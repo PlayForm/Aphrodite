@@ -143,6 +143,6 @@ jobs:
       # errors - accepting/ignoring them is a policy decision for a human,
       # not something this pass makes unilaterally. Until triaged, expect
       # this job to be red.
-      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
+      - uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4
         with:
           command: check
