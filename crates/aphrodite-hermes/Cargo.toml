@@ -18,7 +18,7 @@ path = "src/lib.rs"
 [dependencies]
 aphrodite = { path = "../aphrodite", version = "1.8.2", default-features = false }
 serde_json = { workspace = true }
-notify = "8.2.1"
+notify = "9.0.0"
 
 # Build-time FFI codegen (cbindgen -> aphrodite_hermes.h -> ctypesgen ->
 # plugins/aphrodite/_bindings.py). These crates are consumed by build.rs and
