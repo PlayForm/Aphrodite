@@ -12,4 +12,10 @@ use std::sync::{Mutex, OnceLock};
 /// whatever session the current LLM turn belongs to, so the flag must track
 /// the turn's session, NOT whichever transform hook fired last (subagent
 /// results could otherwise redirect the toggle to the wrong root).
+///
+/// Acquired with a BOUNDED lock (`Sync::Bounded::Fn`) on every site: it is
+/// written on every `pre_llm_call` and read by hooks Hermes gives no session id,
+/// so an abandoned worker holding it would park the next turn. Every reader has
+/// a fail-open answer (`Last`/`Root` fall back to the `session.current` file; a
+/// wedged write is skipped and recovered from that same file).
 pub(crate) static Current:OnceLock<Mutex<String>> = OnceLock::new();

@@ -15,3 +15,6 @@ pub(crate) mod Root;
 pub(crate) mod Set;
 
 mod State;
+
+#[cfg(test)]
+mod Test;

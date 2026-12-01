@@ -27,10 +27,13 @@ pub(crate) fn Fn(Session:&str, Parent:&str) -> String {
 		.or_else(|| {
 			// The guard is a closure-local: it drops when this block yields, so
 			// the caller's log line is emitted with no lock held.
-			let mut Map = Chain::State::Parent
-				.get_or_init(|| Mutex::new(HashMap::new()))
-				.lock()
-				.unwrap_or_else(std::sync::PoisonError::into_inner);
+			//
+			// Bounded (fail-open): a wedged graph means the edge cannot be
+			// learned and the walk cannot run, so `?` degrades to the caller's
+			// `unwrap_or_else` - the session is its own root, the same answer
+			// `Chain::Fn::Fn` gives a caller that holds no guard.
+			let mut Map =
+				aphrodite::Sync::Bounded::Fn(Chain::State::Parent.get_or_init(|| Mutex::new(HashMap::new())))?;
 
 			Map.entry(Session.to_string()).or_insert_with(|| Parent.to_string());
 

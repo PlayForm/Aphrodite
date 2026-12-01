@@ -23,15 +23,17 @@ use crate::Session::{
 /// released before contending on any session state mutex. A scope ends it, not a
 /// `drop` call: `MutexGuard` is a `Drop` type that lives to the end of its scope,
 /// so the scope is the thing that has to be right.
+///
+/// The registry acquisition is BOUNDED (fail-open): a wedged registry means the
+/// sweep could not even enumerate, so it reports zero reach instead of blocking
+/// the watcher. `Watcher::Continue` keeps watching on `Applied == 0`, which is
+/// exactly the right answer for "could not look".
 pub(crate) fn Fn(f:impl Fn(&mut AphroditeState)) -> Report::Struct::Struct {
-	let Sessions:Vec<Arc<Mutex<AphroditeState>>> = {
-		let Map = Store
-			.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
-			.lock()
-			.unwrap_or_else(std::sync::PoisonError::into_inner);
-
-		Map.values().cloned().collect()
-	};
+	let Sessions:Vec<Arc<Mutex<AphroditeState>>> =
+		match aphrodite::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(std::collections::HashMap::new()))) {
+			None => return Report::Struct::Struct { Applied:0, Skipped:0, Reload:0 },
+			Some(Guard) => Guard.values().cloned().collect(),
+		};
 
 	Sessions.into_iter().fold(
 		Report::Struct::Struct { Applied:0, Skipped:0, Reload:0 },

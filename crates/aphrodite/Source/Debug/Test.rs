@@ -70,3 +70,31 @@ fn Reset() {
 	assert_eq!(m["markers_created"], 0);
 	assert_eq!(m["retrieves"], 0);
 }
+
+#[test]
+fn RootWedge() {
+	// A wedged root-session slot must degrade, never block: an abandoned worker
+	// holds this mutex on every `pre_llm_call`, so a plain `.lock()` here would
+	// park the next turn. Both paths have a fail-open answer - the publish is
+	// skipped, and the read falls through to `session.current`, which carries the
+	// same id.
+	let Slot = crate::Debug::Root::Const::RootSession.get_or_init(|| std::sync::Mutex::new(String::new()));
+	let _Wedged = Slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+
+	let Start = std::time::Instant::now();
+	crate::Debug::Root::Store::Fn::Fn("probe-wedged-root");
+	let Stored = Start.elapsed().as_millis();
+
+	let ReadStart = std::time::Instant::now();
+	crate::Debug::Root::Current::Fn::Fn();
+	let Read = ReadStart.elapsed().as_millis();
+
+	assert!(
+		Stored < 500,
+		"a wedged slot must skip the publish within the bounded window, took {Stored}ms"
+	);
+	assert!(
+		Read < 500,
+		"a wedged slot must fall through to the file within the bounded window, took {Read}ms"
+	);
+}

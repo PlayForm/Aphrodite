@@ -16,11 +16,16 @@ use crate::Debug::Chain::{In, State::Parent};
 /// The locking wrapper, for callers that hold no guard of their own. The guard
 /// is held across [`In::Fn::Fn`] only, which locks nothing; callers that already
 /// hold it must call [`In::Fn::Fn`] directly instead of nesting this call.
+///
+/// Bounded (fail-open): a wedged graph (an abandoned worker holds it) answers
+/// with the session as its OWN root instead of blocking the hook that asked. The
+/// debug flag then resolves to that session's scoped flag - a degraded answer,
+/// but a returned one. Never a parked turn.
 pub(crate) fn Fn(Session:&str) -> Vec<String> {
-	let Map = Parent
-		.get_or_init(|| Mutex::new(HashMap::new()))
-		.lock()
-		.unwrap_or_else(std::sync::PoisonError::into_inner);
+	let Map = Parent.get_or_init(|| Mutex::new(HashMap::new()));
 
-	In::Fn::Fn(&Map, Session)
+	match aphrodite::Sync::Bounded::Fn(Map) {
+		Some(Guard) => In::Fn::Fn(&Guard, Session),
+		None => vec![Session.to_string()],
+	}
 }

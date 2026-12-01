@@ -45,9 +45,14 @@ pub(crate) fn Fn(on:bool) -> anyhow::Result<(String, String)> {
 
 	// `Option::iter` is the zero-or-one loop: a cache that was never
 	// initialised simply does not run the body.
+	//
+	// Bounded (fail-open): a wedged cache lock skips the invalidation, not the
+	// toggle - the flag write above already happened, and a stale entry is
+	// picked up as soon as the file's mtime changes again.
 	Flag::Cache::Map.get().iter().for_each(|Cache| {
-		let mut Held = Cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-		Held.remove(&Key);
+		aphrodite::Sync::Bounded::Fn(Cache).into_iter().for_each(|mut Held| {
+			Held.remove(&Key);
+		});
 	});
 
 	Ok((Tree, Path.to_string_lossy().into_owned()))

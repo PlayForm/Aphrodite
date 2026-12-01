@@ -12,4 +12,9 @@ use std::{
 /// session_id -> parent_session_id map, learned from `pre_llm_call` kwargs.
 /// Bounded: a session records its parent exactly once; the map only grows
 /// with the number of distinct sessions, which is small per process.
+///
+/// Acquired with a BOUNDED lock (`Sync::Bounded::Fn`) on every acquisition site:
+/// the map is process-global and read on every `pre_llm_call`, so an abandoned
+/// worker holding it would park every later turn. A wedged map degrades to
+/// "this session is its own root", never to a blocked hook.
 pub(crate) static Parent:OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();

@@ -11,4 +11,9 @@ use crate::Debug::Root::Store;
 ///
 /// Whether the value needs storing at all is `Store`'s decision; this leaf only
 /// decides whether there is a value to store.
+///
+/// Fail-open: `Store` acquires the slot with a bounded lock, so a wedged slot
+/// skips this update instead of parking the `pre_llm_call` hook that called us.
+/// The skipped value is recoverable - `Root::Current` falls back to the
+/// `session.current` file the bridge persists.
 pub fn Fn(Root:&str) { (!Root.is_empty()).then_some(Root).into_iter().for_each(Store::Fn::Fn); }

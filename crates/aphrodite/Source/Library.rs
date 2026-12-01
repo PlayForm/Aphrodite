@@ -58,6 +58,9 @@ pub mod Session;
 pub mod Stage2;
 pub mod State;
 pub mod StructExtract;
+/// Bounded mutex acquisition shared by the engine and the Hermes bridge: one
+/// deadline, one degrade contract, no second copy of the `try_lock` loop.
+pub mod Sync;
 pub mod Template;
 
 // Proxy modules (used by main.rs binary) - gated behind the `Proxy`

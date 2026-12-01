@@ -26,6 +26,10 @@ use crate::Debug::Flag::{self, State};
 /// holding the registry lock across a TOML load. Two callers that both miss read
 /// the file twice and store the same answer; that is cheaper than serialising
 /// them.
+///
+/// Both acquisitions are BOUNDED (fail-open): a wedged cache lock skips the memo,
+/// never the answer - the file is still read below, so a debug flag costs a
+/// stat() instead of parking the hook that asked.
 pub(crate) fn Fn(Path:&Path) -> State::Enum::Enum {
 	let Key = Path.to_string_lossy().into_owned();
 	let Modified = std::fs::metadata(Path).and_then(|Meta| Meta.modified());
@@ -36,12 +40,8 @@ pub(crate) fn Fn(Path:&Path) -> State::Enum::Enum {
 		.map(|Age| Age.as_secs_f64())
 		.unwrap_or(0.0);
 
-	let Cached = {
-		let Map = Flag::Cache::Map.get_or_init(|| Mutex::new(HashMap::new()));
-		let Guard = Map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-
-		Guard.get(&Key).filter(|(Stamp, _)| *Stamp == Mtime).map(|(_, Flag)| *Flag)
-	};
+	let Cached = aphrodite::Sync::Bounded::Fn(Flag::Cache::Map.get_or_init(|| Mutex::new(HashMap::new())))
+		.and_then(|Guard| Guard.get(&Key).filter(|(Stamp, _)| *Stamp == Mtime).map(|(_, Flag)| *Flag));
 
 	Cached.unwrap_or_else(|| {
 		let Fresh = match &Modified {
@@ -88,9 +88,13 @@ pub(crate) fn Fn(Path:&Path) -> State::Enum::Enum {
 			},
 		};
 
-		let Map = Flag::Cache::Map.get_or_init(|| Mutex::new(HashMap::new()));
-		let mut Guard = Map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-		Guard.insert(Key, (Mtime, Fresh));
+		// Bounded (fail-open): a wedged cache lock skips the STORE, not the
+		// answer - `Fresh` is returned either way, the memo is just lost.
+		if let Some(mut Guard) =
+			aphrodite::Sync::Bounded::Fn(Flag::Cache::Map.get_or_init(|| Mutex::new(HashMap::new())))
+		{
+			Guard.insert(Key, (Mtime, Fresh));
+		}
 
 		Fresh
 	})

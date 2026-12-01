@@ -13,8 +13,12 @@
 //! try_lock (a wedged session degrades fail-open, never blocks the gateway).
 //!
 //! The registry mutex itself is held only for the HashMap get-or-create -
-//! never while running hook work - so it cannot be wedged by an abandoned
-//! worker; it blocks with poison recovery like any plain static mutex.
+//! never while running hook work - AND acquired through the same bounded lock as
+//! the session state: a worker abandoned inside the get-or-create must degrade
+//! the lookup to a throwaway state, never park every hook in the gateway. The
+//! debug/telemetry locks on the hook path take that bound too; the deadline
+//! itself lives in `aphrodite::Sync::Bounded::Fn`, so there is one number to
+//! audit, not one per module.
 //!
 //! Leaves: `Registry/` owns the map and its get-or-create, `Lock/` the
 //! bounded acquisition every caller routes through (and the named `Outcome` it

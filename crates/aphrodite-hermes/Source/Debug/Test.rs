@@ -148,3 +148,63 @@ fn probe_flag_read_distinguishes_off_from_absent() {
 		"a missing flag file must read as absent, never as an explicit off"
 	);
 }
+
+// ── Subagent `pre_llm_call` regression (the gateway wedge): `Record::Fn::Fn`
+// with a NON-empty parent must COMPLETE. The pre-fix shape held the
+// `Chain::State::Parent` guard across a walk that re-locked the same
+// non-reentrant `std::sync::Mutex`, so every subagent turn parked its hook
+// thread forever - while holding the process-global lock - and the host
+// abandoned the worker. A hang IS the failure mode, so the worker thread plus
+// the deadline turn a regression into a FAILED test instead of a stalled
+// suite. ──
+#[test]
+fn probe_record_session_with_parent_completes() {
+	// Serialised with the slot probes: `Record` rewrites `session.current`, and a
+	// probe that asserts against that file must not race the writer.
+	let _Guard = crate::Session::Guard::Fn::test_guard();
+
+	let (Sender, Receiver) = std::sync::mpsc::channel();
+
+	std::thread::spawn(move || {
+		crate::Debug::Session::Record::Fn::Fn("probe-tree-root", "");
+		crate::Debug::Session::Record::Fn::Fn("probe-tree-child", "probe-tree-root");
+		crate::Debug::Session::Record::Fn::Fn("probe-tree-grandchild", "probe-tree-child");
+
+		let _ = Sender.send(crate::Debug::Session::Last::Fn::Fn());
+	});
+
+	let LastSeen = Receiver.recv_timeout(std::time::Duration::from_secs(5)).expect(
+		"record_session with a parent must not deadlock: the chain walk re-locked the mutex it was already holding",
+	);
+
+	assert_eq!(
+		LastSeen, "probe-tree-grandchild",
+		"the last recorded session must be the grandchild"
+	);
+}
+
+// ── Wedged graph: hold the session-parent mutex (what an abandoned worker
+// leaves behind) and ask for a walk. It must answer "this session is its own
+// root" inside the bounded window, never block toward the hook timeout. ──
+#[test]
+fn probe_wedged_chain_lock_fails_open_to_its_own_root() {
+	let _Guard = crate::Session::Guard::Fn::test_guard();
+
+	let Map =
+		crate::Debug::Chain::State::Parent.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+	let _Wedged = Map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+
+	let Start = std::time::Instant::now();
+	let Chain = crate::Debug::Chain::Fn::Fn("probe-wedged-chain");
+	let Elapsed = Start.elapsed().as_millis();
+
+	assert_eq!(
+		Chain,
+		vec!["probe-wedged-chain".to_string()],
+		"a wedged graph must degrade to the session as its own root"
+	);
+	assert!(
+		Elapsed < 500,
+		"a wedged graph must answer within the bounded window, took {Elapsed}ms"
+	);
+}

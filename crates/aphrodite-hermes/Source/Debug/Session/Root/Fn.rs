@@ -18,18 +18,17 @@ use crate::Debug::{Chain, Session::State::Current};
 /// the walk takes `Chain::State::Parent`, and holding one process-global guard
 /// while acquiring another is how a lock-order inversion is born.
 ///
+/// Fail-open: a wedged slot reports NO root instead of blocking. The toggle's
+/// own caller (`Session::Set::Fn`) falls back to `Last::Fn::Fn` - the persisted
+/// id - so the degraded answer is still a usable session, never a parked hook.
+///
 /// Dev-only: the only caller is the `aphrodite_debug` tool, gated behind
 /// `debug_assertions` so release dylibs register exactly the 13 production
 /// tools.
 pub(crate) fn Fn() -> String {
-	let Recent = {
-		let Guard = Current
-			.get_or_init(|| Mutex::new(String::new()))
-			.lock()
-			.unwrap_or_else(std::sync::PoisonError::into_inner);
-
-		Guard.clone()
-	};
+	let Recent = aphrodite::Sync::Bounded::Fn(Current.get_or_init(|| Mutex::new(String::new())))
+		.map(|Guard| Guard.clone())
+		.unwrap_or_default();
 
 	Recent
 		.is_empty()

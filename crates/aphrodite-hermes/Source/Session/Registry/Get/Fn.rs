@@ -29,19 +29,22 @@ use crate::{
 /// That is what keeps the seed - a TOML load on first call, and the config
 /// watcher's thread spawn - outside the registry lock, the one lock every
 /// session in the gateway shares.
+///
+/// Both acquisitions are BOUNDED (fail-open): a wedged registry (an abandoned
+/// worker holds it) hands back a THROWAWAY state seeded from the template
+/// instead of blocking. The throwaway's mutation is discarded and the session is
+/// simply not registered on this call - the same degradation `with_shared` uses
+/// for a wedged session lock, and far cheaper than parking every hook behind one
+/// abandoned worker.
 pub(crate) fn Fn(sid:&str) -> Arc<Mutex<AphroditeState>> {
 	let Key = match sid {
 		"" => Fallback,
 		sid => sid,
 	};
 
-	let Registered = {
-		let Map = Store
-			.get_or_init(|| Mutex::new(HashMap::new()))
-			.lock()
-			.unwrap_or_else(std::sync::PoisonError::into_inner);
-
-		Map.get(Key).cloned()
+	let Registered = match aphrodite::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(HashMap::new()))) {
+		None => return Arc::new(Mutex::new(Template::Fn::Fn().clone())),
+		Some(Guard) => Guard.get(Key).cloned(),
 	};
 
 	match Registered {
@@ -52,10 +55,11 @@ pub(crate) fn Fn(sid:&str) -> Arc<Mutex<AphroditeState>> {
 		None => {
 			let Seed = Arc::new(Mutex::new(Template::Fn::Fn().clone()));
 
-			let mut Map = Store
-				.get_or_init(|| Mutex::new(HashMap::new()))
-				.lock()
-				.unwrap_or_else(std::sync::PoisonError::into_inner);
+			let Some(mut Map) = aphrodite::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(HashMap::new()))) else {
+				// Wedged between the lookup and the insert: hand back the seed
+				// rather than block. The session registers on a later call.
+				return Seed;
+			};
 
 			Map.entry(Key.to_string()).or_insert(Seed).clone()
 		},

@@ -28,22 +28,23 @@ use crate::Debug::{Runtime, Session::State::Current};
 ///
 /// An empty string means "nothing recorded and nothing persisted", which the
 /// callers read as no session context rather than inventing one.
+///
+/// Fail-open: a wedged in-process slot (an abandoned worker holds it) falls
+/// straight through to the persisted file instead of blocking - the same
+/// fallback a fresh process uses, and it answers with the same id.
 pub(crate) fn Fn() -> String {
-	{
-		let Guard = Current
-			.get_or_init(|| Mutex::new(String::new()))
-			.lock()
-			.unwrap_or_else(std::sync::PoisonError::into_inner);
-
+	let InProcess = aphrodite::Sync::Bounded::Fn(Current.get_or_init(|| Mutex::new(String::new()))).and_then(|Guard| {
 		match Guard.as_str() {
-			"" => {},
-			Session => return Session.to_string(),
+			"" => None,
+			Session => Some(Session.to_string()),
 		}
-	}
+	});
 
 	// Reload fallback: read the persisted session id from the runtime home.
-	std::fs::read_to_string(Runtime::Fn::Fn().join("session.current"))
-		.ok()
-		.map(|s| s.trim().to_string())
-		.unwrap_or_default()
+	InProcess.unwrap_or_else(|| {
+		std::fs::read_to_string(Runtime::Fn::Fn().join("session.current"))
+			.ok()
+			.map(|s| s.trim().to_string())
+			.unwrap_or_default()
+	})
 }

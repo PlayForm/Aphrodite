@@ -20,18 +20,19 @@ use crate::Debug::{
 /// `session.current`, because the point of that file is to track the CURRENT
 /// turn, not to be a one-time record. The parent edge, by contrast, is inserted
 /// once (`or_insert_with`) so a later contradictory edge cannot rewrite history.
+///
+/// Fail-open on both state writes: the in-process slot is acquired with a
+/// bounded lock, so a wedged slot skips the update instead of parking the hook.
+/// Nothing is lost by the skip - the `session.current` write below still happens,
+/// and `Last::Fn::Fn` reads it back, so the cost is one file read, not the id.
 pub(crate) fn Fn(Session:&str, Parent:&str) {
 	// `Option::iter` is the zero-or-one loop: a call with no session id has no
 	// edge to record and no scope to publish, so nothing below runs for it.
 	(!Session.is_empty())
 		.then(|| {
-			{
-				let mut Held = Current
-					.get_or_init(|| Mutex::new(String::new()))
-					.lock()
-					.unwrap_or_else(std::sync::PoisonError::into_inner);
-				*Held = Session.to_string();
-			}
+			aphrodite::Sync::Bounded::Fn(Current.get_or_init(|| Mutex::new(String::new())))
+				.into_iter()
+				.for_each(|mut Held| *Held = Session.to_string());
 
 			// Persist across process restarts: a fresh Hermes process (and every
 			// separate shim exec) starts with empty Rust statics, so the session
