@@ -1,0 +1,53 @@
+# Illustrative portable door metadata; not an active library or accepted runtime config.
+schema_version = 1
+library = "aphrodite-disclosure-orientation"
+revision = "example-v1"
+default_mode = "demand"
+auxiliary_enabled = false
+
+[[door]]
+id = "rust.build.repair"
+kind = "procedure"
+revision = "v1"
+origin = "operator-review-required"
+brief = "Inspect compiler diagnostics, read exact spans, patch and verify."
+triggers = ["rust compiler failure", "repair build"]
+negative_triggers = ["verbatim log request", "unrelated test task"]
+requires = ["terminal", "read_file", "patch"]
+effect = "mutation-possible"
+activation = "explicit"
+retire_when = "verified check or unresolved decision"
+body = "Inspect actionable diagnostics; obtain exact native read baseline before editing; preserve warnings and verify the requested check."
+fallback = "native"
+max_render_tokens = 160
+
+[[door]]
+id = "evidence.json.aggregate"
+kind = "evidence"
+revision = "v1"
+origin = "operator-review-required"
+brief = "Compute exact bounded aggregates from authorized stored JSON."
+triggers = ["count", "group", "sum", "filter records"]
+requires = []
+effect = "read"
+activation = "explicit"
+retire_when = "query answered or ambiguity"
+operators = ["count", "filter", "group", "sum"]
+fallback = "bounded exact selected fields"
+max_render_tokens = 120
+
+[[door]]
+id = "rust.check.diagnostics"
+kind = "recipe"
+revision = "v1"
+origin = "operator-review-required"
+brief = "Run native cargo check and extract compiler diagnostic locations."
+requires = ["terminal"]
+effect = "unknown-until-native-validation"
+activation = "explicit"
+retire_when = "native result normalized or unknown outcome"
+fallback = "native"
+max_render_tokens = 160
+
+# This metadata does not grant tool execution, scope, approval, provider routing,
+# instruction authority or permission to expose data. No executable code here.
