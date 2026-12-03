@@ -130,6 +130,14 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   applied the edit. Re-read the target before re-applying, or the retry inserts
   the replacement twice - a duplicate `use` line is E0252, and in a wave of
   hundreds of patches it will not be the one you re-check by hand.
+- For a wave of twenty or more mechanical edits, run them as ONE scripted pass
+  instead of one patch call per file: replace on the exact old string, assert
+  the match count equals what you expected, and treat "new string present, old
+  string absent" as already-applied rather than an error. The assertion turns a
+  stale anchor into a loud stop (a silent no-op looks exactly like success), and
+  the idempotent guard makes a re-run after a half-failed batch safe. Print one
+  line per file with its anchor, so the batch output is itself the record of
+  what changed.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not
   Parse::Git::Fn::Fn. A method defined in a separate impl file is called
   through its owning type, not imported as a free function.
@@ -149,7 +157,11 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 - Relative includes use the new file location; module imports use the
   logical module graph. Treat docs and attributes as belonging to their item.
 - Test files can exist without being declared; compare discovered test
-  identities and counts, not a text grep alone.
+  identities and counts, not a text grep alone. A family harness relocates to
+  the context's shared `<Context>/Test/<Family>.rs` battery and is declared
+  `mod <Family>;` inside the existing `#[cfg(test)] pub mod Test` block, whose
+  own doc stays byte-identical - it is a shared block, and adding a file does
+  not license rewording it.
 - Keep process-wide tracing initialization, lock ownership, lazy evaluation
   and ordering unchanged. A flaky tracing capture is not justification to
   alter runtime behavior during atomization.

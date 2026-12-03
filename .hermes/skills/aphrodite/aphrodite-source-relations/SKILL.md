@@ -97,6 +97,26 @@ Content/
             JS.rs
         Trait/
             Rust.rs
+    Split.rs
+    Split/
+        Close.rs
+        Quote.rs
+    Segment.rs
+    Segment/
+        Marker.rs
+    Marked/
+        Command.rs
+        Output.rs
+    Prepared.rs
+    Prepared/
+        Apply.rs
+        Claims.rs
+        Prepare.rs
+        Segment.rs
+    Hint/
+        Error.rs
+        Signal.rs
+        Truncate.rs
 ```
 
 Git status preview builder is a composition of parser and renderer in the
@@ -108,6 +128,16 @@ shared, feature-safe owner. Preserve lazy priority and exact model-visible
 preview strings. Stage2 reduction is not the same operation as Preview.
 Compression and retrieval must preserve exact original bytes and marker
 contracts; grouping does not authorize behavior changes.
+
+Chain splitting is one machine inside this context, not a top-level domain:
+`Split.rs` plus `Split/{Close,Quote}.rs` parse a command; `Marked/` writes the
+marker rewrite and re-reads the marked output back apart; `Segment.rs` plus
+`Segment/Marker.rs` is the item passed between them and the exact bytes of its
+wire marker; `Prepared/` owns the batch a split produces, where prepare is pure
+and apply is the only mutating leaf; `Hint/` is the per-segment error hint. The
+marker geometry is part of the CCR contract - a relocation may not change a
+produced byte, and the hint vocabulary is content-level only, never mechanism
+vocabulary.
 
 ## Session and transport
 

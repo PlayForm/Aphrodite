@@ -153,6 +153,7 @@ After any multi-region edit:
   prefixes (or any dense-backslash content), rewrite the whole file with
   write_file instead of patching; if a script silently misbehaves after a
   patch, verify the critical lines with `od -c` before debugging the logic.
+- **A bulk edit whose diff is far larger than the edit may be the write pipeline, not you.** The pipeline can normalise em/en dashes and ellipses across the WHOLE file, so a prose-heavy edit stages hundreds of punctuation-only lines. Check `git diff --numstat HEAD -- <file>` after any such edit before staging; the detection check, the parent-line restore and the auto-committer interaction live in `git-operations` -> `references/workspace-commit-hygiene.md`. Do not re-derive the restore here.
 - A resolver that replaces whole marker blocks must know what follows each
   block: code-followed blocks need the trailing newline, blank-followed
   blocks do not.

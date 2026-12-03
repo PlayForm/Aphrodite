@@ -147,6 +147,16 @@ stale; a later `checkout Current` lands on the OLD tip and the parent's
 post-commit hook bumps the gitlink DOWN to it - fetch + MERGE (never
 rebase - user forbids it) the remote tip back in, then re-bump.
 
+## 5. Workspace commit hygiene
+
+The edit pipeline can normalise em dashes/ellipses across a whole file, and an
+external auto-committer can commit the working tree mid-session. Both are
+checked before every commit: read `git log --oneline -5`/`git show --stat HEAD`
+first, and compare `git diff --numstat HEAD -- <file>` against the edit you made.
+Restore normalised lines from the parent, split a swept commit with `git reset
+--soft HEAD~1`, and leave a pre-existing dirty file unstaged.
+Full procedure: `references/workspace-commit-hygiene.md`.
+
 ## Related skills
 
 - `submodule-fleet-management` - bulk-reset/sync many submodules (fleet-level, read-only mirrors)

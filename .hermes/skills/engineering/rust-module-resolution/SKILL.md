@@ -98,7 +98,13 @@ Use a pure inline namespace only when there is no canonical atomic item for
 it. If an index grows to dominate its owner, document a named declaration-only
 file exception; do not generate code or create thousands of lines in
 Library.rs simply to meet a count. Keep the module order deterministic and
-preserve cfg annotations, docs and visibility. Do not add a path attribute
+preserve cfg annotations, docs and visibility. Which doc survives a collapse
+depends on its shape: a namespace-only facade keeps its doc verbatim on the
+inline block, re-addressing only the path references it names; a facade whose
+module gains a canonical file moves its doc onto that file, above the file's
+own module doc; and a unary kind directory drops the facade's one-line summary,
+because the leaf already carries a superset and keeping both leaves two
+paragraphs saying the same thing. Do not add a path attribute
 to compensate for a broken plan. Existing intentional path/include mechanisms
 must be inventoried separately, not silently deleted.
 
@@ -129,7 +135,15 @@ consumers and published API, pub(crate) for crate consumers, pub(super) or
 private for local use. A transposed operation may lose its previous ancestor
 privacy. Resolve that by moving the owning item and its dependent impl together,
 or deliberate narrow visibility with an explicit review; never blanket pub.
-Rust's restricted visibilities must name ancestors. Check private fields,
+Rust's restricted visibilities must name ancestors, so a context transposition
+invalidates every `pub(in crate::OldContext)` at once - the old path stops
+being an ancestor of the moved item and the build fails on E0742. Rewrite them
+with the imports, not after them: re-anchor to the narrowest new ancestor that
+still contains every consumer (`pub(in crate::Content::Prepared)` when Apply,
+Claims, Prepare and Segment all live under it), which is strictly narrower than
+the old context-wide reach and therefore satisfies never-widen. Enumerate the
+consumers from the code before choosing the ancestor; `pub(crate)` is a
+fallback, never the default. Check private fields,
 impls, sealed traits and nested test access.
 
 ## Imports and names

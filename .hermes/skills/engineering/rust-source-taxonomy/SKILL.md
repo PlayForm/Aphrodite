@@ -102,6 +102,15 @@ equivalent: the module's path supplies its semantic name. For ordinary
 independent definitions the export is exactly one of Fn, Struct, Enum, Trait,
 Const, Static, Type, Union or Macro, as supported by Rust's actual namespace
 and macro rules. Do not name a free function ParseGit or put it in Fn.rs.
+The rule renames an existing item, not only a new one: a `const Marker` or a
+`const Vocabulary` becomes `pub const Const` in `Marker.rs` / `Signal.rs`, and
+the old name is recovered at each call site with a local alias
+(`Segment::Marker::Const as Marker`, `Signal::Const as Vocabulary`) so no body
+identifier moves. A leaf whose only item is a const or a static follows the
+same shape - the legacy `Subject/Const.rs` holding a named const becomes
+`Subject/<Name>.rs` holding `Const`, never `Subject/Const.rs` holding `<Name>`.
+A pre-existing leaf that still keeps a semantic item name is a deviation to
+repair, not a precedent to copy.
 Keep visibility at the minimum necessary; nameless does not mean public.
 
 One file owns one independent semantic definition, including a private one.
