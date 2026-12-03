@@ -564,6 +564,23 @@ proxy half hot-reloads via `POST /reload` while the dylib half
 (`terminal_threshold`, `engine_threshold_pct`, `preview_max_chars`) is read at
 dylib load and needs the gateway restarted.
 
+## Feature-flag rollout gate (config vs. loaded dylib)
+
+A config key that changes ENGINE behavior is read at dylib load. `auto_reload`
+applies the VALUE to the running process immediately, so flipping a rewrite
+flag (`chain_split`) while an older dylib is still loaded makes the old code
+rewrite commands without the matching transform - the segment markers then
+reach the model raw. Order: build, install, restart, and only then enable the
+flag.
+
+`aphrodite_rebuild` reports the dylib the RUNNING process holds; a commit or
+version mismatch against the files in `~/.hermes/aphrodite/binaries/` is the
+restart signal, not an install failure.
+
+Auto-backgrounding semantics (prefix table vs `poll_worker_all`), how it
+composes with chain splitting, and the ctypes probe that proves a rewrite
+before a restart: `references/auto-backgrounding.md`.
+
 ## Retrieve-first doctrine
 
 In a compressed session every read returns `<<<CCR:hash|type|size>>>`. When a
@@ -611,6 +628,16 @@ gates). The per-mode lists are the worked criteria in
 - Never assume a new import is safe - a symbol the target module lacks
   silently kills the plugin at session start. After adding imports, test
   `python3 -c "import aphrodite"`.
+- **Patch against the working tree, never an old commit's file.** A
+  `git show <commit>:path` read returns that commit's tree; after atomization
+  its import paths and module names are stale, and a fuzzy patch then writes
+  the old shape into the new tree (unresolved imports, not a visible conflict).
+  Read the target with `read_file` immediately before patching it.
+- **A plan table evaluates every row.** Putting a computed batch in a row
+  (`Plan::Split(Prepared.unwrap())`) panics for every input where the batch is
+  absent, because the whole table is built before `find`. A plan that carries a
+  computed value is a fall-through statement, not a row; keep the table for
+  pure boolean predicates only.
 - Version bump locations and release notes are owned by
   `aphrodite-release-flow` / `aphrodite-release-workflow` - never bump or
   announce versions from this skill.
