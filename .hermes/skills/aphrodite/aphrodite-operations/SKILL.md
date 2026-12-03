@@ -91,6 +91,13 @@ compressed marker. The full tool-API doctrine lives in
    reachable by the prefetch/retrieve workflow.
 4. **Do other work while waiting** - dispatch prefetches and independent
    tasks, then poll readiness.
+5. **Issue tracked-edit tools directly, not through a loop** - `execute_code`'s
+   `hermes_tools.*` helpers `json.loads` the tool response, so a response
+   replaced by a `<<<CCR:...>>>` marker raises a decode error mid-loop. Batch
+   `patch`/`read_file` calls in one assistant turn instead. If such a loop
+   dies, the calls before the crash point already applied: verify those files
+   before re-issuing the same edit, because a blind retry either double-edits
+   or reports "no change" and hides the edit that landed.
 
 Anti-pattern: `read_file` 3+ times on the same file with different offsets -
 each call returns a fresh compressed marker.

@@ -146,6 +146,28 @@ or synthetic facades. Review the resolved Rust graph, not a filename regex.
 Report actual deltas including added files when strict atomization splits
 multi-item files. See rust-source-schema-audit.
 
+### Proving a move preserved bytes in a dirty wave
+
+In a carded wave the working tree already carries earlier cards' uncommitted
+edits, so `cmp <(git show HEAD:<old>) <new>` reports DIFF for every moved
+file and proves nothing about your move. Snapshot the bytes before the move
+(`cp` into `.hermes/tmp/`) and compare against that snapshot, or diff against
+HEAD and confirm every hunk is an edit you did not make. Name the baseline you
+used; an unexplained "identical to HEAD" claim is false in this tree.
+
+An ARRT context created by an earlier card is often still UNTRACKED. `git diff
+HEAD` then shows only the deletions and `git status --short` collapses the whole
+`Source/Content/` directory into a single `??` line, so a scope filter such as
+`git status --short -- Source/Content/Parse` reports nothing and the work looks
+lost. Confirm with `git ls-files -v <path>` (empty output = untracked) and
+`git status --short -uall` before concluding a file was left unchanged.
+
+A reference sweep must find nothing, so a shell search that exits 1 means no
+matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1
+as clean, 0 as a hit to repair, 2 as a real error - never invert them. Use
+`search_files` for interactive lookup; use the shell sweep only where its exit
+status is itself the evidence.
+
 Compile and test separately (root of the actual checkout; record command,
 cwd, commit/tree, feature set, exit status, test count and blocked dependencies):
 
@@ -207,6 +229,9 @@ change per wave and follow the repo's publication boundaries.
 
 - [Move ledger](references/move-ledger.md) - one row per independent item, the
   identity-to-address mapping that survives every phase, and the collision checks.
+- [Import path resolver](scripts/check-use-paths.py) - resolve every `use crate::`
+  path against the module graph without invoking cargo, for a wave whose build
+  gate is deferred; reports stale segments, moved items and missing module files.
 - [Migration card](templates/migration-card.md) - the body skeleton for one card
   of a carded wave: scope, target map, the no-commit/no-build prohibitions,
   reference repairs, ownership of shared roots, and a structural definition of

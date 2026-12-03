@@ -149,6 +149,31 @@ prefer inline mod Node { ... } in its owner; a named declaration-only
 Node.rs is a documented exception when required for visibility, manageable
 review boundaries or tooling. Never create an empty facade as a reflex.
 
+A family with an entry point plus its relations is ONE subtree, not sibling
+relation directories: `XML.rs` (the entry answer) beside `XML/Classify.rs`
+and `XML/Document.rs`. Reading a card's `<Subject>/<Relation>/Fn.rs ->
+<Relation>/<Subject>.rs` row literally scatters that family across three
+addresses and manufactures two unary relation directories, which the
+minimal-path normal form rejects. Keep the subject as the family parent,
+keep the entry beside its folder, and record the deviation from the map row
+instead of following a wrong mapping.
+
+The diagnostic is mechanical: a relation directory holding exactly one file,
+whose name is the subject of a sibling `<Subject>.rs` entry in the same
+parent, is the anti-pattern. `<Context>/Parse/<Relation>/<Subject>.rs` repeated
+once per relation beside a `<Context>/Parse/<Subject>.rs` entry is one machine,
+not five relations - write `Parse/<Subject>/<Relation>.rs` instead. Apply this
+check before the first `mv`: once the files are scattered, every unary relation
+directory looks individually defensible and the shape survives review.
+
+A relation that holds both an operation and the value it produces
+(`X/Relation/Fn.rs` beside `X/Relation/Struct.rs`) likewise does not become two
+relation directories. The value type moves to the type-level relation the family
+already shares (`Record/Git.rs` beside `Parse/Record/Git.rs`), or the producer
+takes the verb (`Event` enum beside `Classify` fn); the operation keeps the
+subject-parented address. Both halves of such a pair cannot share one path, and
+neither may be given a kind-only directory to separate them.
+
 ## Vocabulary and placement
 
 Use PascalCase, full words, singular nouns and present-tense verbs. Acronyms

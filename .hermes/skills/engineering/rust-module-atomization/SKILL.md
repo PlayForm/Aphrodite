@@ -95,6 +95,25 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 
 ## Compile-time pitfalls
 
+- Collapsing a unary `<Parent>/Fn.rs` into `<Parent>.rs` needs three repairs
+  beyond the move itself: the `::Fn::Fn` tail at every call site becomes
+  `::Fn`; a brace-grouped `use crate::X::{A, Moved::Struct::Struct}` only
+  matches a literal path rule when the moved module is the first entry, so
+  check every group member rather than the whole line; and the child `mod`
+  declarations that lived in the dropped `mod.rs` must be written into the
+  definition file that gained children. A brace group whose members now resolve
+  through two crate roots (`crate::Preview::{Moved::X, Stayed::Y}`) cannot stay
+  one statement - split it into one `use` per root, and re-import the moved
+  parent under its old local alias (`use crate::Content::Parse;`) so the call
+  sites keep reading `Parse::X::Fn`.
+- A facade whose children disperse to different relations never becomes an
+  inline block; its module doc moves verbatim onto the item that inherits the
+  role - the entry file, or the shared record both producers return. Drop a
+  kind-only facade doc ("`X` leaves.") outright: it names no domain concept.
+- A patch call that errors while decoding its own response may still have
+  applied the edit. Re-read the target before re-applying, or the retry inserts
+  the replacement twice - a duplicate `use` line is E0252, and in a wave of
+  hundreds of patches it will not be the one you re-check by hand.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not
   Parse::Git::Fn::Fn. A method defined in a separate impl file is called
   through its owning type, not imported as a free function.
