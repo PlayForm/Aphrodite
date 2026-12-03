@@ -154,8 +154,12 @@ Exactly three resolutions are legal, in this order:
 2. **Delete the alias and write the qualified path** at the use sites:
    `Protection::Enum::Required`, `Assessment::Enum::Skip`,
    `Budget::Truncation::Enum`. The full path IS the address.
-3. **Keep it** only when it aliases a CONST or STATIC, which lives in the value
-   namespace and collides with no module.
+3. **Keep it** only when it aliases a CONST, STATIC or FN, which live in the
+   value namespace and collide with no module - measured with `rustc`:
+   `use self::X::Fn as X;` beside `mod X;` compiles, while
+   `use self::X::Enum as X;` is E0255. "Does not collide" is not "is house
+   style": when the module name is already in scope the alias is still
+   redundant (rule 1), so a green build is not permission to keep it.
 
 Sweep with `grep -rn "as Other" <source root>` - every hit is a manufactured
 alias - and check each module file for a name declared twice
@@ -233,6 +237,11 @@ Node/Child.rs. Do not also create Node/mod.rs. If a node is only a namespace,
 prefer inline mod Node { ... } in its owner; a named declaration-only
 Node.rs is a documented exception when required for visibility, manageable
 review boundaries or tooling. Never create an empty facade as a reflex.
+An inline namespace still owns its children on disk at
+`<Owner>/<Node>/<Child>.rs`: `Transport.rs` holding
+`pub mod Body { pub mod Capped; }` resolves `Body::Capped` from
+`Transport/Body/Capped.rs`. The directory exists with no facade file, and that
+is the finished form - not a missing `Body.rs`.
 
 A family with an entry point plus its relations is ONE subtree, not sibling
 relation directories: `XML.rs` (the entry answer) beside `XML/Classify.rs`

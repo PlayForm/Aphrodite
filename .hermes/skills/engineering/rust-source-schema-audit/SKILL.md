@@ -31,6 +31,7 @@ verification:
         - .hermes/skills/engineering/rust-source-taxonomy/SKILL.md
         - crates/aphrodite/Source/Library.rs
         - crates/aphrodite-hermes/Source/Library.rs
+        - Maintain/SourceSchema/Source/Main.rs
 mutation_level: read-only
 ---
 
@@ -61,9 +62,32 @@ cargo metadata --no-deps --format-version 1
 ```
 
 The grep is a candidate finder only: aliases, macros, cfg, comments and
-associated names require resolution. Use a Rust parser or manual item
-inspection plus the compiler for semantic results. Cargo metadata may need a
-valid workspace checkout. Record unavailable probes honestly.
+associated names require resolution. For the four structural invariants run
+`Maintain/SourceSchema` - a standalone `syn` parser that answers declarations,
+collisions, imports and reachability in one pass and exits non-zero on a
+violation; see [the auditor](references/source-schema-auditor.md) for its
+command, its tree model and what it cannot see. Use manual item inspection plus
+the compiler for everything else (atomicity, ownership, contracts). Cargo
+metadata may need a valid workspace checkout. Record unavailable probes
+honestly.
+
+## When to Use
+
+- Auditing a `Source/` tree before or after a migration wave, or answering a
+  card that asks whether a module graph, a condensation claim or a move ledger
+  is sound.
+- The compiler reports E0428 (a name declared twice), E0255 (a `use .. as X`
+  rebinding a module) or E0432/E0433 (an unresolved path) and its own
+  suggestion is the wrong repair.
+- A `.rs` file may exist that no declaration reaches, or a declared child may
+  have no file on disk.
+- Any read-only review of atomicity, ownership or contracts in the ARRT tree.
+
+## Map
+
+- [The auditor](references/source-schema-auditor.md) - the `syn` tool that
+  answers the four structural invariants, the tree model it implements, its
+  blind spots, and how to prove it still detects the failure it was written for.
 
 ## Audit dimensions
 
