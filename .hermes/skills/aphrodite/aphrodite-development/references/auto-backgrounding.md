@@ -42,11 +42,16 @@ belt-and-braces.
 One `modify` carries both rewrites; testing backgrounding first would silently
 disable splitting.
 
-- chain rewrite: `a && b && c` -> `a ; echo __APHRODITE_SEG__ 1>&2 ; b ; ...`
+- chain rewrite (required form): `a && b && c` -> `a && { echo __APHRODITE_SEG__ 1>&2; b; } && { echo __APHRODITE_SEG__ 1>&2; c; }`. The current `Marked::Command` joins segments with `;`, which drops the short-circuit - treat that as a defect, not the contract.
 - background: `background=true`, `notify_on_complete=true`
 
 Rules:
 
+- **`&&` must survive the rewrite.** Joining segments with `;` turns `a && b`
+  into `a ; b`: the later segment runs after a failure, so a `check && test`
+  gate can look green on a red check. Nest each following segment in
+  `&& { echo MARK 1>&2; ...; }` so a marker exists only when its segment
+  actually ran - and a missing marker is itself the stop signal.
 - The background predicate reads the **original** command. Its label is
   model-facing, and the rewritten command carries the mechanism's own
   vocabulary (`__APHRODITE_SEG__`).

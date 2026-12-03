@@ -71,6 +71,7 @@ rules back into this file; the owner skills are the single source.
 | Retrieve-first doctrine (when a `<<<CCR:...>>>` marker appears, resolve it via `aphrodite_retrieve` before any other action)                                        | `aphrodite-tool-testing`                                                                                                                           |
 | Historical evidence: hook invocation verification method, parameter-mismatch incidents, ContextEngine API/integration/pitfalls, session discoveries                 | `aphrodite-hook-contracts/references/` + `aphrodite-context-engine-contract/references/` (evidence only; the owner skills define current behavior) |
 | Dylib diagnostics (no tracing subscriber in the Hermes host; stderr fallback via `has_been_set()`, surfaced state fields like `config_error`)                       | `aphrodite-engine-observability`                                                                                                                   |
+| Hermes middleware (`tool_request`, `tool_execution`, `llm_request`, `llm_execution`): what each may change, ordering against hooks/approvals, tool-surface virtualization | `aphrodite-hook-contracts/references/hermes-middleware.md`                                                                                         |
 
 ## Current plugin surface (loader-derived)
 

@@ -103,9 +103,22 @@ compressed marker. The full tool-API doctrine lives in
    Call the tool itself - `terminal`, `read_file`, `patch` - and let the marker
    come back to you, where it is content you can retrieve. Batch
    `patch`/`read_file` calls in one assistant turn instead of looping. If such a loop
-   dies, the calls before the crash point already applied: verify those files
-   before re-issuing the same edit, because a blind retry either double-edits
-   or reports "no change" and hides the edit that landed.
+dies, the calls before the crash point already applied: verify those files
+before re-issuing the same edit, because a blind retry either double-edits
+or reports "no change" and hides the edit that landed.
+6. **Shell work that must run synchronously goes through `subprocess`, not
+   `hermes_tools`** - a multi-step rewrite, or a gate whose exit code IS the
+   evidence, needs the command's stdout and status in one call.
+   `subprocess.run(["bash", "-lc", cmd], capture_output=True, text=True)` never
+   parses a tool response, so a compressed result cannot break it, and it returns
+   `returncode`, which is what a gate is. Run it through `bash -lc` rather than a
+   bare argv list: the toolchain environment (`CARGO_HOME` above all) comes from
+   the shell profile, and a bare `["cargo", ...]` inherits only the Python
+   process env, falls back to the default cargo home and dies on a registry cache
+   it may not write. Keep `execute_code` for the logic and let `bash` own the
+   environment. The same rule covers a `terminal` call that returns only a
+   session handle instead of output: the command DID run, so read the redirected
+   `.hermes/tmp/` file instead of re-issuing it.
 
 Anti-pattern: `read_file` 3+ times on the same file with different offsets -
 each call returns a fresh compressed marker.

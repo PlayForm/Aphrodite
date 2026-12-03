@@ -593,8 +593,9 @@ may never be compressed, retrieval exemptions): `aphrodite-compression-safety`.
 
 A change is done only when its mode's acceptance list passes with recorded
 output - report what commands printed, never "should pass" (AGENTS.md quality
-gates). The per-mode lists are the worked criteria in
-`references/acceptance.md`.
+gates). A yes/no question gets a one-line verdict first, then the evidence -
+the user should not have to ask again to extract the answer. The per-mode
+lists are the worked criteria in `references/acceptance.md`.
 
 ## Validate-phase pitfalls
 
@@ -638,6 +639,15 @@ gates). The per-mode lists are the worked criteria in
   absent, because the whole table is built before `find`. A plan that carries a
   computed value is a fall-through statement, not a row; keep the table for
   pure boolean predicates only.
+- **A kanban worker may be running in this same checkout.** Worker workspaces
+  are `dir` workspaces pointing at the repo root, so a dispatched card stages
+  your uncommitted edits into its own change set (`M ` staged) and its
+  atomization moves can delete a file you just edited (`D ` staged). Before
+  concluding an edit was lost, search the tree for the symbol with
+  `search_files` - after a move it lives at the new path. Do not restart the
+  gateway while a card is `running`: the worker is a child process and dies
+  with it. A repo-wide `grep -rn` can time out while the worker builds; use
+  `search_files` (ripgrep, gitignore-aware) instead.
 - Version bump locations and release notes are owned by
   `aphrodite-release-flow` / `aphrodite-release-workflow` - never bump or
   announce versions from this skill.

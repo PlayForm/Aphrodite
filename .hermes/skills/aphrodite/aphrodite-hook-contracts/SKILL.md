@@ -268,6 +268,18 @@ def _store_conversation_turn(
 - `transform_llm_output` - sibling of `post_llm_call` (`agent/turn_finalizer.py:420-427`): the first non-empty string replaces the final response. The plugin does not provide it; a future provider must re-verify the current call site.
 - `pre_api_request` / `post_api_request` - the old claim "in VALID_HOOKS but zero invocation sites" is STALE (historical). Current Hermes fires `pre_api_request` from `agent/turn_api_request.py:52-63` and `post_api_request` from `agent/turn_response_intake.py:67-69`, both gated on `has_hook` (source-derived; grep the current source to confirm). Aphrodite still does not register them, and message mutation still belongs to the context engine - re-derive the contract before relying on either.
 
+## Middleware (not a hook)
+
+Hermes has a middleware layer that is stronger than the hook surface:
+`tool_request` rewrites tool args before `pre_tool_call` and before approvals,
+`tool_execution` wraps the dispatch, `llm_request` rewrites the provider
+payload (including the `tools` array), and `llm_execution` wraps the provider
+call. It is registered from Python (`ctx.register_middleware`), not from
+`provides_hooks`. Use it when a rewrite must be seen by the approval gate or
+must compose with other plugins; use a hook for observation and for
+`block`/`approve`. Kinds, call sites, ordering, and caveats:
+`references/hermes-middleware.md`.
+
 ## Known parameter mismatches (historical evidence -> negative tests)
 
 Every wrong-param incident is a permanent negative test: the handler signature must accept the correct names, and a fixture invoking the hook with only the wrong names must NOT silently produce a destructive empty result. The wrong-param -> correct-param matrix lives in `references/hook-parameter-mismatches.md`.
@@ -296,6 +308,7 @@ Evidence notes moved here from `aphrodite-hook-reference` (keep as evidence; the
 - `references/hook-invocation-verification.md` - the source-verification recipe
 - `references/hook-parameter-mismatches.md` - wrong-param incidents mapped to correct params (summary matrix included)
 - `references/hook-test-cases.md` - the 10-case hook test matrix and the sentinel-output test
+- `references/hermes-middleware.md` - the four middleware kinds, their call sites, ordering against hooks/approvals, and the tool-surface virtualization seam
 
 ## Claim-to-test matrix
 

@@ -357,7 +357,14 @@ Session::State::Struct};` with no `crate::Prefetch` substring to replace, so a
 `text.replace("crate::Prefetch", "crate::Runtime::Prefetch")` pass misses it -
 the members are the only place the old root appears. A bare `Prefetch::`
 replacement then over-corrects the members already rewritten, and
-`crate::Runtime::Runtime::Prefetch` still parses, so it surfaces late. Rewrite
+`crate::Runtime::Runtime::Prefetch` still parses, so it surfaces late. A token
+rename that reaches the crate ROOT collides with a declaration already there:
+`s/ConfigurationLoader/Configuration/g` turns `pub mod ConfigurationLoader;`
+into a second `pub mod Configuration;` beside the existing one, which is E0428
+produced by the sweep itself rather than by the move. Re-read the crate root's
+`pub mod` list after any sweep that renames a top-level component and merge the
+two declarations into one line - the gate on that line is decided by the leaves,
+not by whichever spelling happened to survive. Rewrite
 the member root with a lookbehind that excludes both a segment separator and
 the new prefix (`(?<![\w:])Prefetch::` -> `Runtime::Prefetch::`, applied AFTER
 the `crate::Prefetch` pass), and cover the multi-line member form
@@ -556,6 +563,18 @@ the real break in the diff.
   default, no-default, all-features and each meaningful supported combination.
   Check the bridge's no-default dependency in a separate invocation, because
   workspace feature unification can hide a missing dependency.
+- When a gated context root becomes ungated, three mechanical edits follow
+  together and only the third is visible in a default build. (1) The gate moves
+  from the parent `mod` line onto the narrowest leaf `mod` lines - one
+  `#[cfg(feature = "...")]` per leaf that touches the optional dependency, never
+  a gate on a shared parent. (2) Every `#[cfg(test)] mod Test;` inside the
+  now-ungated root must become `#[cfg(all(test, feature = "..."))]`: the parent
+  used to supply that half of the condition implicitly, and the no-default test
+  build now compiles the battery against absent types. (3) A `use` of a gated
+  type inside the ungated tree keeps its own `#[cfg]` on the import as well as on
+  the item that consumes it - an ungated `use` of a gated type is E0432 in the
+  no-default leg and nowhere else. Verify with the CONSUMER's command
+  (`cargo check -p <crate> --no-default-features`), never the workspace check.
 - Keep case-insensitive filesystem collisions out of the plan. Use a temporary
   path for a case-only rename on a case-insensitive checkout.
 - Preserve path privacy and lifetimes; reorganizing a module can change drop,
@@ -606,3 +625,10 @@ the count read 8 for 7 includes. Keep the counted token out of comments, or
 count a pattern only the code can carry
 (`grep -c 'env!("CARGO_MANIFEST_DIR")'`) - and read a `grep -c` result as a
 count, not a verdict, when the surrounding text can match the same pattern.
+When the gate is instead `grep -rn <retired-token> crates/ --include=*.rs`
+printing NOTHING, and the deliverable is a migration table that must name that
+token, the tables cannot live in the `.rs` comment that documents them: put them
+in `.hermes/notes/<TOPIC>.md` and leave a pointer comment in the source that
+still states the rule in prose. The note sits outside `crates/`, so the gate
+stays empty and the record survives; an inline first draft produces exactly the
+hits the gate forbids, all of them in the comment.

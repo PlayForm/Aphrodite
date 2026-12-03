@@ -75,7 +75,19 @@ resolver reports it because the declaration it would check is itself gated
 away. Confirm against the consumer's `Cargo.toml` dependency line before
 accepting the row. When the row is crossed, keep both contexts top-level,
 ARRT-ify each in place, and record the deviation in the handoff instead of the
-merge. The same probe decides a leaf that has two plausible homes
+merge.
+
+The merge is still legal when the card requires it, and the resolution is to
+INVERT the gate rather than drop it: ungate the context root, then put
+`#[cfg(feature = "...")]` on each leaf `mod` line that actually needs the
+optional dependency - one line per leaf, nothing on a shared parent. Derive the
+leaf list from the dependency, not from taste: `grep -n 'clap::' <context>/**/*.rs`
+names the modules that cannot compile without the feature, and everything else in
+the context is ungated. Then make the CONSUMER's own command the evidence:
+`cargo check -p <bridge-crate> --no-default-features` must exit 0 bare. A green
+`cargo check --workspace --release` is NOT evidence here, because workspace
+feature unification turns the feature on for the whole graph and hides exactly
+the break this inversion can cause. The same probe decides a leaf that has two plausible homes
 (`Configuration/Home` vs `Runtime/Home`): they are not interchangeable when
 only one of the candidate parents is ungated, so the gate picks the owner and
 the semantic argument is secondary.
@@ -191,6 +203,19 @@ itself missing (`E0583 Library.rs  mod Session; -> missing Session.rs`) while
 every child reads as an orphan - the same report a genuinely broken graph
 produces. Derive the root from the crate `Source` path, and `test -f`
 `Source/<Context>.rs` before running the resolvers.
+
+A scripted wave must be able to prove it ran to the END, not just that it
+started. `set -e` plus a cleanup step is the trap: `git mv` leaves the source
+directory tree behind, so the `rmdir` that follows a batch of moves fails on the
+first non-empty parent and `set -e` exits before the remaining moves and before
+the completion echo - the script reports nothing, part of the batch landed, and
+the next command reads the half-moved tree as a different bug. Put cleanup last,
+and end every wave script with an explicit `echo <MARKER>` that the caller gates
+on; a missing marker is a partial application to reconcile against `git status`,
+never a failure to re-run. Drive the file list with
+`find <paths> -name '*.rs' -exec perl -pi -e '...' {} +` rather than
+`mapfile`/arrays - macOS ships bash 3.2, where `mapfile` does not exist and the
+script dies on its first line with every rewrite untouched.
 
 Order the sweep list so an ALIAS rule runs before the generic one it feeds. A
 generic `Registry::State::Store -> Registry::Store::Static` also matches the
