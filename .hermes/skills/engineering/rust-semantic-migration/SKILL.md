@@ -239,6 +239,17 @@ definition. This catches what a per-file `cmp` cannot, because after a wave the
 files no longer correspond one-to-one (46 legacy files became 26), so there is
 no pair left to compare.
 
+A `-` line that is a bare method call (`.unwrap()`, `.into_raw()`, a chain
+continuation with its leading `.`) is RE-TYPING damage, not a rename: when a
+body is retyped rather than moved, the dot or the receiver silently drops and
+the matching `+` line in `new - old` is the same text without it. Restore those
+lines from the snapshot instead of explaining them as part of the move - a
+single missing `.` is a compile error no resolver reports and a deferred-build
+wave ships. The snapshot is also what makes the verdict possible at all on a
+one-file scope, and its LOCATION follows the card's prohibitions: a card that
+forbids writing `.hermes/tmp/` still needs the baseline, so copy to the agent's
+own scratch directory and name that path in the handoff.
+
 A surviving declaration line in `old - new` is a defect, not a rename.
 `pub mod Child;` with no counterpart in `new - old` means a child declaration
 was dropped rather than dissolved: the new leaf is orphaned, no resolver

@@ -65,9 +65,15 @@ per file with the anchor it matched.
   exactly as `topdown=False` yields it.
 - Print one line per file with its anchor, and each assembled file's byte length,
   so a truncated assembly is visible in the batch output.
-- A `patch` call that errors while decoding its own response may still have
-  applied the edit. Re-read the target before re-applying, or the retry inserts
-  the  replacement twice - a duplicate `use` line is E0252.
+- A `patch` or `write_file` call that errors while decoding its own response may
+  still have applied the edit. Re-read the target before re-applying, or the
+  retry inserts the replacement twice - a duplicate `use` line is E0252. The
+  same failure ABORTS a bulk emit loop on its first iteration: the first file is
+  on disk, the rest are missing, and the traceback names the wrapper rather than
+  the tree, so the batch looks untouched. Enumerate the scope after the failure
+  and write only the files that are absent; for a batch of many small files
+  prefer a plain `open(path, "w")` write over the tool wrapper - the write is
+  the operation, and its response is not evidence about it.
 
 ## The context root goes one level up
 
