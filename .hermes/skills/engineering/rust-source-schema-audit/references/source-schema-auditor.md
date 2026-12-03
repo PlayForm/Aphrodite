@@ -1,22 +1,22 @@
 # The `syn` auditor for the four structural invariants
 
 `Maintain/SourceSchema` is the instrument for the mechanical half of this
-audit. It parses every `Source/` root with `syn` and answers four questions the
-compiler answers badly or not at all. It replaces the four advisory Python
-checkers that shipped with the migration (under
-`rust-semantic-migration/scripts/`): those tested a declared file's existence,
-guessed reachability from ancestor file names, inspected only `use crate::`
-paths, and compared line multisets. Do not extend them - if a task asks you to
-fix one, answer with this tool instead.
+audit. It parses every `Source/` root with `syn` and answers the structural
+questions the compiler answers badly or not at all. It replaced the four
+advisory Python checkers that shipped with the migration; those are deleted,
+not deprecated - they tested a declared file's existence, guessed reachability
+from ancestor file names, inspected only `use crate::` paths, and compared line
+multisets. Do not reintroduce them: if an old instruction names one, answer
+with this tool.
 
 ## Command
 
 ```sh
 cargo run --manifest-path Maintain/SourceSchema/Cargo.toml -- \
-    --root crates/aphrodite/Source \
-    --root crates/aphrodite-hermes/Source \
-    --format markdown|json \
-    --audit declaration,collision,import,reachability
+	--root crates/aphrodite/Source \
+	--root crates/aphrodite-hermes/Source \
+	--format markdown | json \
+	--audit declaration,collision,import,reachability
 ```
 
 Exit `1` on any violation (or an unparsable file), `0` on a clean tree, `2` on a
@@ -25,16 +25,17 @@ in a script that swallows it.
 
 ## The four audits
 
-| Audit | Question | Compiler error it pre-empts |
-| --- | --- | --- |
-| `declaration` | does each module's `mod X;` set equal the child files and directories on disk, with no duplicate name? | E0428 (duplicate), E0761 (`X.rs` and `X/mod.rs`), E0583 (missing file) |
-| `collision` | does a `use .. as X` bind a name a sibling `mod X` owns, or that another `use` binds? | E0255, E0252 |
-| `import` | does every `use` path and every fully-qualified body path resolve? | E0432, E0433 |
-| `reachability` | is every `.rs` file reachable from a target root by declaration alone? | none - the file is silently never compiled |
+| Audit          | Question                                                                                               | Compiler error it pre-empts                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `declaration`  | does each module's `mod X;` set equal the child files and directories on disk, with no duplicate name? | E0428 (duplicate), E0761 (`X.rs` and `X/mod.rs`), E0583 (missing file) |
+| `collision`    | does a `use .. as X` bind a name a sibling `mod X` owns, or that another `use` binds?                  | E0255, E0252                                                           |
+| `import`       | does every `use` path and every fully-qualified body path resolve?                                     | E0432, E0433                                                           |
+| `reachability` | is every `.rs` file reachable from a target root by declaration alone?                                 | none - the file is silently never compiled                             |
 
-`atomicity` and `ownership` are declared stubs; the tool accepts them on
-`--audit` and reports zero. Definition atomicity and contract review remain
-manual.
+`atomicity` and `ownership` are implemented. `atomicity` classifies every file
+and prints the census beside the violations; `ownership` is advisory and never
+contributes to the exit code. Contract review remains manual. The class table
+behind both lives in [atomicity and ownership](atomicity-and-ownership.md).
 
 ## The tree model it implements
 
@@ -65,10 +66,10 @@ zero with those counters (thousands of imports and body paths on the Aphrodite
 tree) is evidence; a zero without them is an empty run.
 
 Blind spots, each a deliberate silence rather than a guess: item-level macros
-(`stateful!(..)` defines names no parser sees, so an unresolved *final* segment
+(`stateful!(..)` defines names no parser sees, so an unresolved _final_ segment
 in such a module is not reported), `cfg` (every declaration counts whether or
 not its gate is on), associated items (`Struct::new` after a type name is
-accepted without checking the impl), glob imports (an unknown *first* segment in
+accepted without checking the impl), glob imports (an unknown _first_ segment in
 a module with `use ..::*` is not reported), cross-crate interiors (only the
 crate name is checked against the manifest), and `#[path]` child directories.
 
@@ -85,7 +86,7 @@ declaring parent is reported as an orphan instead of as the failure under test.
   identity with `git show <commit>:<path> | shasum` against `shasum <fixture>`.
 - Keep a `clean/` fixture that must report zero. Without it the suite proves
   only that the tool complains.
-- Assert the count *and* the detail text, and assert the deliberate
+- Assert the count _and_ the detail text, and assert the deliberate
   non-reports (below) - a count alone cannot tell a namespace-aware audit from
   one that flags every alias.
 

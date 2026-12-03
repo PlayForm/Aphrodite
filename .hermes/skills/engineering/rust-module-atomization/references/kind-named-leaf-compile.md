@@ -132,7 +132,7 @@ what the directory already is, not by the leaf's own name:
   `#[allow(clippy::module_inception)]` and its justification comment with the
   inception. Rewrite `Dir::Dir::Item` -> `Dir::Item` everywhere, including
   brace-group members (`Dir::{A, Dir::Struct as Alias}` -> `Dir::{A, Struct as
-  Alias}`) and the `use` group that imported the inner module.
+Alias}`) and the `use` group that imported the inner module.
 - **A sibling `<Dir>.rs` already owns a definition** - the directory is the
   subject's family and the leaf is its relation, so the LEAF is what is wrong,
   not the directory. Rename it to the operation it performs

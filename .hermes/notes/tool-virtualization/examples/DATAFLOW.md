@@ -110,13 +110,17 @@ the sandbox allowlist; adding them requires an explicit scoped grant and runtime
 
 ```json
 {
-  "steps": [
-    {"id":"build","tool":"terminal","args":{"command":"cargo check --message-format=json"}},
-    {"id":"diag","op":"project","from":"build","fields":["diagnostics.locations"]},
-    {"id":"paths","op":"distinct","from":"diag","fields":["path"]},
-    {"id":"sample","op":"limit","from":"paths","count":10}
-  ],
-  "emit":["diag","sample"]
+	"steps": [
+		{
+			"id": "build",
+			"tool": "terminal",
+			"args": { "command": "cargo check --message-format=json" }
+		},
+		{ "id": "diag", "op": "project", "from": "build", "fields": ["diagnostics.locations"] },
+		{ "id": "paths", "op": "distinct", "from": "diag", "fields": ["path"] },
+		{ "id": "sample", "op": "limit", "from": "paths", "count": 10 }
+	],
+	"emit": ["diag", "sample"]
 }
 ```
 
@@ -130,11 +134,17 @@ and cursor. Cycle detection and deterministic ordering required.
 ## 5. Reference joins
 
 ```json
-{"ref":"r_fixture_1","fields":["diagnostics.locations"],"budget":500}
+{ "ref": "r_fixture_1", "fields": ["diagnostics.locations"], "budget": 500 }
 ```
 
 ```json
-{"op":"join","left":"r_fixture_1","right":"r_fixture_2","on":["path","revision"],"fields":["diagnostic","signature"]}
+{
+	"op": "join",
+	"left": "r_fixture_1",
+	"right": "r_fixture_2",
+	"on": ["path", "revision"],
+	"fields": ["diagnostic", "signature"]
+}
 ```
 
 Join only within same trusted authority and compatible revision. If revision mismatches,

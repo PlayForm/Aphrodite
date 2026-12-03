@@ -18,13 +18,14 @@ Treat the reported sites as the START of the sweep, never as its scope.
    was read.
 2. Sweep every context the migration emptied, by name:
 
-   ```
-   for p in 'crate::Preview::' 'crate::Proxy::' 'crate::ConfigurationLoader::' 'crate::Home::'; do
-     echo "=== $p"; grep -rn "$p" crates/ --include=*.rs; done
-   ```
+    ```
+    for p in 'crate::Preview::' 'crate::Proxy::' 'crate::ConfigurationLoader::' 'crate::Home::'; do
+      echo "=== $p"; grep -rn "$p" crates/ --include=*.rs; done
+    ```
 
-   Cover both crates plus `tests/`, `examples/` and `benches/`; a grep rooted at
-   `crates/` does all three.
+    Cover both crates plus `tests/`, `examples/` and `benches/`; a grep rooted at
+    `crates/` does all three.
+
 3. Judge each hit against the tree. A hit is a defect only when the named item
    no longer lives at that path. A context that still exists is not stale: a
    reference into an item that is still inside it stays, even if that context is
@@ -41,11 +42,11 @@ parses, so nothing fails at the import statement; the failure is at the item.
 
 Resolve segment by segment:
 
-| What the tree shows | Fault | Repair |
-| --- | --- | --- |
-| root missing entirely | root renamed or relocated | repoint the whole path |
-| root present, middle segment absent | subtree moved to another context | repoint from the new context, keep the tail |
-| root and middle present, item absent | item renamed or kind-collapsed | repoint to the item's new name |
+| What the tree shows                  | Fault                            | Repair                                      |
+| ------------------------------------ | -------------------------------- | ------------------------------------------- |
+| root missing entirely                | root renamed or relocated        | repoint the whole path                      |
+| root present, middle segment absent  | subtree moved to another context | repoint from the new context, keep the tail |
+| root and middle present, item absent | item renamed or kind-collapsed   | repoint to the item's new name              |
 
 ## The alias that shadows its own module
 

@@ -74,13 +74,14 @@ If historical text persists, state change must be clear; request selector may re
 old optional procedural blocks only if native protocol/cache allows.
 
 Three operating modes:
+
 - Demand: model asks for door; deterministic search returns matching metadata; open explicit.
 - Assist: deterministic route from trusted tool status/task phase suggests one card ID;
   model can accept/decline or host auto-activate a reviewed low-risk card if configured.
 - Prepare: offline or optional auxiliary model ranks allowed cards and candidate evidence
   views; host validates and chooses, no generated authority.
-Start Demand, then Assist, then Prepare. Do not silently inject a classifier's guess
-as mandatory instruction. Avoid repeatedly reactivating the same card on every retry.
+  Start Demand, then Assist, then Prepare. Do not silently inject a classifier's guess
+  as mandatory instruction. Avoid repeatedly reactivating the same card on every retry.
 
 ## 4. Questions as the interface
 

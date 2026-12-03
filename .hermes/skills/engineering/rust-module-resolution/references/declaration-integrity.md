@@ -27,7 +27,7 @@ Kilobyte` beside `pub mod Kilobyte;` collides with nothing and is wanted. Never
 2. **Nested-kind shorthand - delete the alias and spell the full path at every
    use site.** `Protection::Enum as Protection` becomes `Protection::Enum` (the
    field type) and `Protection::Enum::Required`/`::Optional`; `Assessment::Enum
-   as Assessment` becomes `Assessment::Enum::Skip`/`::Archive`; likewise
+as Assessment` becomes `Assessment::Enum::Skip`/`::Archive`; likewise
    `Document::Enum::Html`, `Hint::Enum`, `Source::Enum`, `Measured::Struct`,
    `Outcome::Enum`, `Budget::Truncation::Enum`.
 3. **Const/static/fn alias - keep it.** It occupies the value namespace.

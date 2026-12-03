@@ -139,12 +139,27 @@ Do not collapse a decision requiring reasoning/approval into a deterministic gra
 
 ```json
 [
-  {"role":"assistant","content":null,"tool_calls":[
-    {"id":"call_a","type":"function","function":{"name":"terminal","arguments":"{\"command\":\"cargo check\"}"}},
-    {"id":"call_b","type":"function","function":{"name":"terminal","arguments":"{\"command\":\"cargo fmt --check\"}"}}
-  ]},
-  {"role":"tool","tool_call_id":"call_a","content":"OK | cargo check passed"},
-  {"role":"tool","tool_call_id":"call_b","content":"OK | formatting check passed"}
+	{
+		"role": "assistant",
+		"content": null,
+		"tool_calls": [
+			{
+				"id": "call_a",
+				"type": "function",
+				"function": { "name": "terminal", "arguments": "{\"command\":\"cargo check\"}" }
+			},
+			{
+				"id": "call_b",
+				"type": "function",
+				"function": {
+					"name": "terminal",
+					"arguments": "{\"command\":\"cargo fmt --check\"}"
+				}
+			}
+		]
+	},
+	{ "role": "tool", "tool_call_id": "call_a", "content": "OK | cargo check passed" },
+	{ "role": "tool", "tool_call_id": "call_b", "content": "OK | formatting check passed" }
 ]
 ```
 

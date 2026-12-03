@@ -15,9 +15,9 @@ ps -Ao pid,command | grep '<Product>.app/Contents/MacOS'
 
 Inside the bundle:
 
-| Path | Holds |
-|---|---|
-| `Contents/Resources/app.asar` | main-process bundle, package.json, assets (a few MB) |
+| Path                                         | Holds                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `Contents/Resources/app.asar`                | main-process bundle, package.json, assets (a few MB)                |
 | `Contents/Resources/app.asar.unpacked/dist/` | the renderer AND the electron main/preload bundles (hundreds of MB) |
 
 The electron-builder config sets `asar.unpack: ['**/*.node', '**/prebuilds/**',
@@ -32,11 +32,11 @@ pnpm --filter hermes run build
 
 # 2. Prove the new code is in the build (pick a string unique to the change)
 grep -rl '<new string>' apps/desktop/dist/assets | head
-test -f apps/desktop/dist/hermes-build.json   # build stamp: commit + output hash
+test -f apps/desktop/dist/hermes-build.json # build stamp: commit + output hash
 
 # 3. Replace the unpacked renderer in place (the app may keep running)
 rsync -a --delete apps/desktop/dist/ \
-  "apps/desktop/release/<platform>-<arch>/<Product>.app/Contents/Resources/app.asar.unpacked/dist/"
+	"apps/desktop/release/<platform>-<arch>/<Product>.app/Contents/Resources/app.asar.unpacked/dist/"
 
 # 4. Restart the app; it loads the new files from disk
 ```
@@ -51,8 +51,8 @@ unpacked `dist/assets`, not only against the source build.
 the path for a shippable app/DMG, not for loading a change:
 
 - `dist` builds the DMG too, and the DMG step needs `HERMES_PYTHON` pointing at
-the prepared build interpreter; without it the run stops at `prepare-dmgbuild`
-with "Set HERMES_PYTHON to the prepared build interpreter".
+  the prepared build interpreter; without it the run stops at `prepare-dmgbuild`
+  with "Set HERMES_PYTHON to the prepared build interpreter".
 - `pnpm --filter hermes run builder -- --dir` skips the DMG and needs no Python,
   but on a large checkout or an external volume electron-builder can spend many
   minutes CPU-bound before it writes anything into the bundle. Check progress by

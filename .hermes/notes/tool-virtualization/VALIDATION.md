@@ -30,20 +30,20 @@ manually. Respect branch/version/release ceremony and existing boundary skills.
 
 ## 2. Required regression tests
 
-| Area | Negative and positive probes |
-| --- | --- |
-| Audience | local persistent, remote persistent, remote per-call, nested JSON indexing, programmatic terminal, final stdout |
-| Redaction | synthetic sentinel in env dump, file, stderr, preview, log, archive, recursive retrieve; no real secret |
-| Outcome | exit 0 with meaningful stdout, nonzero no-match, signal, timeout, cancellation, partial mutation, pending approval |
-| Verification | native verification evidence survives capture; failure hints remain actionable |
-| Scope | two sessions and profiles, identical digest, different payload, missing IDs, concurrent nested tools, gateway child |
-| Durability | storage failure, crash before/after commit, LRU pressure, restart, nested refs, expiration, session deletion |
-| Protocol | parallel groups, invalid tool calls, retry, provider-native reasoning, multimodal, empty replacement |
-| Dedup | read -> ref -> reread, read -> mask -> reread, file change, compaction, programmatic read |
-| Middleware | continuation invoked once, exception before/after dispatch, no duplicate mutation, override unload restores |
-| Permissions | disabled tools, unknown scope, path traversal, approval blocked, model-supplied scope spoof, stale schema |
-| Context | cold/warm cache, long turn, manual compress, reset, smaller model, child clone, request-local selection |
-| Retrieval | exact vs projected, bounded depth/bytes/tokens, cursor, cycles, marker literal, stale revision, no re-compression |
+| Area         | Negative and positive probes                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Audience     | local persistent, remote persistent, remote per-call, nested JSON indexing, programmatic terminal, final stdout     |
+| Redaction    | synthetic sentinel in env dump, file, stderr, preview, log, archive, recursive retrieve; no real secret             |
+| Outcome      | exit 0 with meaningful stdout, nonzero no-match, signal, timeout, cancellation, partial mutation, pending approval  |
+| Verification | native verification evidence survives capture; failure hints remain actionable                                      |
+| Scope        | two sessions and profiles, identical digest, different payload, missing IDs, concurrent nested tools, gateway child |
+| Durability   | storage failure, crash before/after commit, LRU pressure, restart, nested refs, expiration, session deletion        |
+| Protocol     | parallel groups, invalid tool calls, retry, provider-native reasoning, multimodal, empty replacement                |
+| Dedup        | read -> ref -> reread, read -> mask -> reread, file change, compaction, programmatic read                           |
+| Middleware   | continuation invoked once, exception before/after dispatch, no duplicate mutation, override unload restores         |
+| Permissions  | disabled tools, unknown scope, path traversal, approval blocked, model-supplied scope spoof, stale schema           |
+| Context      | cold/warm cache, long turn, manual compress, reset, smaller model, child clone, request-local selection             |
+| Retrieval    | exact vs projected, bounded depth/bytes/tokens, cursor, cycles, marker literal, stale revision, no re-compression   |
 
 Hard gates: zero duplicate mutations; zero false success on negative fixtures; zero
 cross-scope disclosure; zero unrecoverable issued refs within promised retention; no

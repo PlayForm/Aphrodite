@@ -68,8 +68,7 @@ in run ledger even if main model never sees input.
 
 For a query where deterministic result sufficient, auxiliary value is negative unless
 it lowers another measurable cost. For uncertain cases:
-expected benefit = expected avoided primary input/output+inference+rework cost
-                   - auxiliary input/output+verification+extra latency+recall cost.
+expected benefit = expected avoided primary input/output+inference+rework cost - auxiliary input/output+verification+extra latency+recall cost.
 Use measured provider usage and actual total task cost, not token-count substitution
 alone. Include risk of incorrect routing and missed necessary evidence; require task
 success parity and no security/effect violations. Auxiliary per-output invocation

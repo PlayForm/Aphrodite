@@ -103,9 +103,9 @@ compressed marker. The full tool-API doctrine lives in
    Call the tool itself - `terminal`, `read_file`, `patch` - and let the marker
    come back to you, where it is content you can retrieve. Batch
    `patch`/`read_file` calls in one assistant turn instead of looping. If such a loop
-dies, the calls before the crash point already applied: verify those files
-before re-issuing the same edit, because a blind retry either double-edits
-or reports "no change" and hides the edit that landed.
+   dies, the calls before the crash point already applied: verify those files
+   before re-issuing the same edit, because a blind retry either double-edits
+   or reports "no change" and hides the edit that landed.
 6. **Shell work that must run synchronously goes through `subprocess`, not
    `hermes_tools`** - a multi-step rewrite, or a gate whose exit code IS the
    evidence, needs the command's stdout and status in one call.

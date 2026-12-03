@@ -1,7 +1,7 @@
 ---
 name: rust-semantic-migration
 description: "Use when migrating Rust modules to ARRT source addresses."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
@@ -11,7 +11,14 @@ date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, rust, taxonomy, architecture]
-        related_skills: [rust-module-atomization, rust-source-schema-audit, parallel-delegation-execution, aphrodite-testing-discipline, aphrodite-source-relations]
+        related_skills:
+            [
+                rust-module-atomization,
+                rust-source-schema-audit,
+                parallel-delegation-execution,
+                aphrodite-testing-discipline,
+                aphrodite-source-relations,
+            ]
 status: active
 scope:
     repositories:
@@ -48,6 +55,42 @@ This skill turns a proposed source schema into a verified move. It is not
 authority to change behavior, merge independent items, touch submodules,
 alter release identity or push unasked. Orient first. The current Development
 tree and its tests are the baseline; the target map is a hypothesis.
+
+## The wave gate - entry and exit
+
+This is the condition of the phase, not advice about it.
+
+**Entry.** A wave may not begin while the tree does not compile. Run
+`cargo check --workspace --release` on the exact commit the wave starts from and
+require exit 0. A wave that starts on a red tree cannot tell its own damage from
+the damage it inherited, and every later "the move was lossless" claim becomes
+unprovable.
+
+**Exit.** A wave is not complete until all three are green on the wave's tree:
+
+```sh
+cargo check --workspace --release
+cargo test --workspace --release
+python3 Maintain/check_ffi_contract.py
+```
+
+A passing static FFI checker is NOT evidence that the dylib builds: it parses
+symbols, it does not compile, and it passes on a tree that cannot produce a dylib
+at all. A structural audit is not a build either - zero violations across
+declaration, collision, import and reachability means the module graph is
+well-formed, never that the tree compiles.
+
+A card that defers the build defers this gate: it must say so in its handoff,
+and the next wave's FIRST cards are repair cards with every improvement card
+gated behind them. A drained board is not a completed wave.
+
+**The worked example is the ARRT programme that landed this tree.** It removed
+1,015 of 2,457 `Source/**.rs` files (41 %) and 43,356 of 2,325,039 source bytes
+(1.9 %) - and shipped a tree carrying 49 compile errors, recorded by the repair
+wave that followed. Condensation is cheap to measure; atomicity is not. The
+ratio is the lesson: a file count and a byte count both read as success while
+the tree did not build, and the errors were all addresses - a path that resolved
+to the wrong definition or to none.
 
 ## Phase 0 - Baseline
 
@@ -98,19 +141,23 @@ an unrelated dirty workspace or rewind Development to undo a partial migration.
 
 ### The corpus, measured - "all Rust files" is not `find -name '*.rs'`
 
-A `find . -name '*.rs'` on this repo answers ~6,900 where the real scope is
-~2,460, because most of the difference is not source:
+A `find . -name '*.rs'` on this repo answers 5,665 (target, vendor and
+node_modules excluded) where the real scope is 1,442, because most of the
+difference is not source. Counted after the migration; the ARRT baseline was
+2,457 in scope:
 
-| Root | Files | Why it is not in scope |
-| --- | --- | --- |
-| `crates/aphrodite/Source` | 2,057 | core crate - in scope |
-| `crates/aphrodite-hermes/Source` | 400 | adapter crate - in scope |
-| `.hermes/tmp/*` | ~3,400 | scratch backups of earlier `Source/` trees |
-| `Site/Module/Aphrodite` | 478 | a stale snapshot of this same repo (pre-`Source/` `src/` layout) vendored for the website module |
-| `bench/corpus` | 1 | a benchmark fixture, not a definition |
-| `vendor/` | - | vendored dependency tree - never |
-| `plugins/aphrodite` | - | generated bindings loader, not Rust |
-| `target/`, `node_modules/` | - | build output |
+| Root                             | Files | Why it is not in scope                     |
+| -------------------------------- | ----- | ------------------------------------------ |
+| `crates/aphrodite/Source`        | 1,196 | core crate - in scope                      |
+| `crates/aphrodite-hermes/Source` | 246   | adapter crate - in scope                   |
+| `.hermes/tmp/*`                  | 4,065 | scratch backups of earlier `Source/` trees |
+| `bench/corpus`                   | 1     | a benchmark fixture, not a definition      |
+| `vendor/`                        | -     | vendored dependency tree - never           |
+| `plugins/aphrodite`              | -     | generated bindings loader, not Rust        |
+| `target/`, `node_modules/`       | -     | build output                               |
+
+`Site/Module/Aphrodite` used to hold a 478-file stale snapshot of this repo; it
+is gone from the tree and no count above includes it.
 
 Count per root and print that table, exclusions named, before a card exists.
 Relocating a stale snapshot or a scratch backup is damage wearing a migration's
@@ -126,7 +173,8 @@ is not the one the tree suggests:
 find crates/*/Source -name '*.rs' -exec basename {} \; | sort | uniq -c | sort -rn
 ```
 
-Measured on the baseline: 1,097 `mod.rs`, 670 `Fn.rs`, 141 `Struct.rs`, 96
+Measured on the pre-migration baseline (the landed tree has zero `mod.rs` and
+zero kind-named files): 1,097 `mod.rs`, 670 `Fn.rs`, 141 `Struct.rs`, 96
 `Enum.rs`, 59 `Const.rs`. A tree in that shape is MOSTLY atomic at the leaf - the
 wave is facade dissolution (`mod.rs` to inline `mod`, `X/Fn.rs` to `X.rs`) plus
 kind-renaming of items and their call sites, NOT wholesale family transposition.
@@ -156,7 +204,8 @@ single retrieval marker, so reading 80 files one at a time costs 80 retrievals.
 Dump the whole subtree into one scratch file with a `//===FILE=== <relpath>`
 header per file, read that once (one marker, one retrieve, the entire family in
 context), and keep the dump as the pre-move baseline for the line-multiset proof
-below. `scripts/line-multiset-diff.py --dump` writes exactly that file.
+below. Build that dump with one `find ... -exec cat` pass and a `//===FILE===`
+header per file; the skill ships no script for it.
 
 Use references/move-ledger.md. No two unrelated definitions may target the
 same case-folded path. A file with multiple independent definitions expands
@@ -320,9 +369,9 @@ directory (`Terminal.rs`, `ToolResult.rs`), so the new counter is short and the
 verdict reads as a large `old - new` against an EMPTY `new - old` - the same
 broken proof from the other end. Collect the candidate set as `walk(dir)` PLUS
 `dir + ".rs"` for each node, print the new file count beside the old, and treat
-an empty `new - old` as a broken candidate baseline. `scripts/line-multiset-diff.py`
-already adds the sibling node file to both its dump and its tree read, so run it
-instead of hand-rolling the walk - a hand-rolled `os.walk` is exactly the
+an empty `new - old` as a broken candidate baseline. The candidate set must be
+`walk(dir)` PLUS `dir + ".rs"` for each node, and its count must equal the
+auditor's file total for the same roots - a hand-rolled `os.walk` is exactly the
 short-candidate-set failure, and it fails silently because the only symptom is a
 `-` list of lines you know you never edited.
 
@@ -461,92 +510,72 @@ four error kinds a mechanical relocation leaves, the dominant namespace-collisio
 family, and the baseline-equivalence procedure that proves behaviour survived.
 
 "Structurally consistent" is still a claim you have to earn without cargo. After
-the moves and before the handoff, run
-`python3 <skill-dir>/scripts/check-use-paths.py <crate>/Source` - the crate
-root, NO subtree argument - and require two facts: `checked` is in the
-thousands, and no `FAIL` line names a file under your subtree. It resolves
-every `crate::` use against the module graph, so a stale import surfaces now
-instead of in the follow-up card. The subtree form
-(`... <crate>/Source <subtree>`) prints `checked=0 fail=0`: the filter empties
-the counter as well as the report, so `fail=0` there is a vacuous pass that
-proves nothing - never cite it as evidence. Read the `FAIL` lines by owner: a
-path in another card's family is that card's in-flight work, name it in the
-handoff and leave it alone; a path in your subtree is yours to repair.
+the moves and before the handoff, run the auditor over BOTH Source roots:
 
-A `FAIL` whose path ends at an item the module never literally declares is a
-third blind spot, not a break: a `macro_rules!` export generator (a
-`stateful!`-style shape) produces the `fn` at expansion time, so the scanner
-resolves the module and then finds no such item in it. Confirm by grepping the
-module file for the symbol and finding it as an invocation argument
-(`grep -n '<Symbol>' <Module>.rs` -> `\t<Symbol>,`) before treating it as a
-stale path; name it in the handoff as a macro-generated export rather than
-"fixing" the import, because the symbol is real to the compiler, to cbindgen
-and to every host that calls it.
+```sh
+cargo run --manifest-path Maintain/SourceSchema/Cargo.toml -- \
+	--root crates/aphrodite/Source \
+	--root crates/aphrodite-hermes/Source \
+	--audit declaration,collision,import,reachability
+```
 
-`INLINE` lines are expected for ARRT namespace blocks - read them, do not treat
-them as failures, but do not read the label as a pass either: it only says the
-path resolved THROUGH an inline module, and a genuinely broken path lands in the
-same bucket. Re-rooting a brace group is the usual cause - rewriting
+Require `Total: **0**` WITH the header counters present (measured on this tree:
+1,442 files, 1,580 modules, 2,055 definitions, 1,438 declarations, 3,316 imports,
+1,598 body paths). The counters are the evidence - a zero without them is an
+empty run, and a zero whose file count falls short of the inventory is a scope
+that never loaded. Exit 1 is a violation, exit 2 a malformed command line. Read
+the violations by owner: a path in another card's family is that card's in-flight
+work, name it in the handoff and leave it alone; a path in your subtree is yours
+to repair.
+
+A violation whose path ends at an item the module never literally declares is a
+documented blind spot, not a break: an item-level `macro_rules!` export generator
+(a `stateful!`-style shape) produces the `fn` at expansion time, so the parser
+sees no such item. Confirm by grepping the module file for the symbol and finding
+it as an invocation argument (`grep -n '<Symbol>' <Module>.rs` -> `\t<Symbol>,`)
+before treating it as a stale path; name it in the handoff as a macro-generated
+export rather than "fixing" the import, because the symbol is real to the
+compiler, to cbindgen and to every host that calls it.
+
+Re-rooting a brace group is the usual import break: rewriting
 `use crate::{Resolve::X, Session::State::Struct}` into `use crate::Session::{...}`
 without stripping the member's own `Session::` produces
-`crate::Session::Session::State::Struct`, which the scanner prints as `INLINE`.
-Read every INLINE line that names your subtree and check each segment against
-the module graph; a repeated segment is a real break even though it is not a
-`FAIL`. So is a segment naming a family an EARLIER card already moved: a path
-left in your subtree can carry two stale segments at once, a relocated family
-plus a collapsed kind dir (`crate::Proxy::Compress::Chat::Outcome::Struct::Struct`
-where `Compress` is now `Transport::Compress` and `Outcome/Struct.rs` is now
-`Outcome.rs`). Repair it from the target's CURRENT address - read the occupying
-file for the real item name - instead of re-rooting the old string, and repair
-it even though the family belongs to another card: the file is in your scope, so
-a stale import in it is yours, which is exactly what the card's "import lines
-are the only edit permitted outside your scope" licenses. `e0583` is advisory, never the pass criterion: the scanner
-keys the crate root (`Library.rs`) as a module instead of the root, so every
-top-level `mod X;` in it is reported missing, and it omits inline parents when
-checking an out-of-line `mod X;` inside a `pub mod Y { ... }` block. Read each
-`e0583` line and confirm the file is genuinely absent (one `test -f`) before
-calling it a break; a count in the hundreds with a clean `fail` is that noise,
-not a broken graph. For the exact answer run
-`python3 <skill-dir>/scripts/check-mod-declarations.py <crate>/Source`:
-it resolves each declaration against the logical module directory and tracks
-inline `mod Y { ... }` ancestors, so it reports genuinely missing files and the
-collisions among declarations it resolves. It does NOT report a surviving
-`X/mod.rs` beside a new `X.rs` when nothing declares `X` a second time - that
-pair is E0761, a compile-only error, and a deferred-build wave reaches the
-handoff with it intact (measured: `checked=1397 missing=0` while fifteen
-`X.rs`/`X/mod.rs` pairs still stood). End every facade-collapse pass with the
-inventory assertion that `find <scope> -name mod.rs` lists nothing, or only a
-context root you deliberately kept as `mod.rs` (the landed tree keeps none - a
-namespace-only root is `Hook.rs` beside `Hook/`); the file count, not the
-resolver, is that gate. Pass the crate root alone, not a subtree: the
-subtree form filters out the named node files that sit beside their
-directories, so its `checked` count reads like a pass while those declarations
-go unchecked. Run it at the CRATE ROOT: a named node file (`Context/Flow.rs`) sits BESIDE its directory, so a
-subtree filter never sees the declarations inside it and returns a small
-`checked` count that reads like a pass while the root file goes unchecked - a
-subtree run reported `checked=15` for a family whose root file declares ten
-modules, and the crate-root run that actually covered them reported
-`checked=1832`. Read the report lines that name your paths, whatever the
-subtree form would have printed. A `missing=` line is not only a lost file: it
-is also how a forgotten inline-block conversion surfaces, when a `pub mod
-Render;` survives in the file that was supposed to absorb `Render` as an inline
-block - the fix is to write the block, not to restore `Render.rs`. Neither resolver substitutes for a compiler -
-run them, then report the cargo matrix as deferred, never as passed. A resolver
-that dies on a `SyntaxError` is a broken skill script, not a clean gate: patch
-the script with `skill_manage` and re-run rather than reporting the check as
-skipped. Reconcile the count too:
+`crate::Session::Session::State::Struct`, and the `import` audit reports it
+because the doubled segment resolves to nothing. Repair it from the target's
+CURRENT address - read the occupying file for the real item name - instead of
+re-rooting the old string, and repair it even though the family belongs to
+another card: the file is in your scope, so a stale import in it is yours, which
+is exactly what the card's "import lines are the only edit permitted outside your
+scope" licenses. A path left in your subtree can carry two stale segments at once,
+a relocated family plus a collapsed kind dir
+(`crate::Proxy::Compress::Chat::Outcome::Struct::Struct` where `Compress` is now
+`Transport::Compress` and `Outcome/Struct.rs` is now `Outcome.rs`).
+
+End every facade-collapse pass with the inventory assertion that
+`find <scope> -name mod.rs` lists nothing, or only a context root you
+deliberately kept as `mod.rs` (the landed tree keeps none - a namespace-only root
+is `Hook.rs` beside `Hook/`). The `declaration` audit resolves the graph, and the
+file count is the cheaper gate that catches the `X.rs`/`X/mod.rs` pair: that pair
+is E0761 and the audit reports it, where the old Python resolver could not.
+
+A forgotten inline-block conversion surfaces as a `declaration` violation rather
+than a lost file: when a `pub mod Render;` survives in the file that was supposed
+to absorb `Render` as an inline block, the missing `Render.rs` is the report, and
+the fix is to write the block, not to restore `Render.rs`.
+
+The audit does not substitute for a compiler: run it, then report the cargo
+matrix as deferred, never as passed. Reconcile the count too:
 `git status --short | grep -c '^ D <your-subtree>'` must equal the definitions
 you moved plus the facades you deleted, because a shortfall is a file overwritten
 rather than relocated.
 
-Read the orphan report by owner before treating a line as your break. A BINARY
-root file is always listed - `Bin/SetupHelper.rs` is declared by the binary's own
-`Main.rs`, which the scan does not treat as an ancestor module file - so it is a
-structural entry, not a finding, and it survives every card of the wave
-unchanged. Likewise read the summary's `legacy_mod_rs=N` as the WAVE's remaining
-facades, not your card's: it counts the whole crate, so a card that dissolved its
-own facades still sees a number in the dozens from the families no card has
-reached yet. Only a line naming a path under your scope is yours.
+Read a `reachability` violation by owner before treating it as your break. A
+BINARY root file is not an orphan: `Bin/SetupHelper.rs` is declared by the
+binary's own `Main.rs`, and the auditor reads target roots from the crate
+manifest, so it is a structural entry and it survives every card of the wave
+unchanged. Likewise a `facade`/`legacy_mod_rs` count belongs to the WAVE, not to
+your card: a card that dissolved its own facades still sees the families no card
+has reached yet. Only a path under your scope is yours.
 
 Run the repo's real packaging tests, bindings regeneration/drift checks,
 plugin tests and live round-trip through the actual loader per
@@ -572,33 +601,23 @@ change per wave and follow the repo's publication boundaries.
 
 ## Local claim-to-test matrix
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| Lossless relocation | Item move ledger | Baseline/candidate identity comparison | Every item accounted for | Restore missing item |
-| No hidden target collision | Destination plan | Exact and case-folded path scan | Unique paths per item | Reclassify |
-| No test silently lost | Test discovery baseline | Compare normalized names and counts | Equal set or approved delta | Restore declarations |
-| Consumer contracts intact | Cargo/ABI/wire baseline | Full target matrix and real plugin tests | Same contracts and passing gates | Repair or block |
-| No uncontrolled mutation | Git baseline | Compare changed paths | Only approved scope | Stop and reconcile |
+| Claim                      | Evidence source         | Test                                     | Pass condition                   | Failure response     |
+| -------------------------- | ----------------------- | ---------------------------------------- | -------------------------------- | -------------------- |
+| Lossless relocation        | Item move ledger        | Baseline/candidate identity comparison   | Every item accounted for         | Restore missing item |
+| No hidden target collision | Destination plan        | Exact and case-folded path scan          | Unique paths per item            | Reclassify           |
+| No test silently lost      | Test discovery baseline | Compare normalized names and counts      | Equal set or approved delta      | Restore declarations |
+| Consumer contracts intact  | Cargo/ABI/wire baseline | Full target matrix and real plugin tests | Same contracts and passing gates | Repair or block      |
+| No uncontrolled mutation   | Git baseline            | Compare changed paths                    | Only approved scope              | Stop and reconcile   |
 
 ## Map
 
 - [Move ledger](references/move-ledger.md) - one row per independent item, the
   identity-to-address mapping that survives every phase, and the collision checks.
-- [Import path resolver](scripts/check-use-paths.py) - resolve every `use crate::`
-  path against the module graph without invoking cargo, for a wave whose build
-  gate is deferred; reports stale segments, moved items and missing module files.
-- [Module declaration resolver](scripts/check-mod-declarations.py) - resolve every
-  out-of-line `mod X;` against the logical module directory, carrying inline
-  `mod Y { ... }` ancestors, so the E0583 question gets an exact answer instead
-  of a judgement call about the other resolver's advisory noise.
-- [Orphan module finder](scripts/check-orphan-modules.py) - list every `.rs` file
-  that no ancestor module file declares, the silent failure a merged `X.rs`
-  produces when it gains a `Child.rs` but not `pub mod Child;`; the declaration
-  resolver cannot see it because it validates declarations that exist.
-- [Line multiset diff](scripts/line-multiset-diff.py) - snapshot a tree before
-the move and diff its meaningful-line multiset against the new tree afterwards,
-so a wave that turned 46 files into 26 can still prove no body or string literal
-was lost; every `-` line must be a rewrite you can name.
+- [The source-schema auditor](../rust-source-schema-audit/references/source-schema-auditor.md)
+    - `Maintain/SourceSchema`, the `syn` tool that answers declaration, collision,
+      import and reachability in one pass and exits non-zero on a violation. It
+      replaced the four Python checkers this skill used to ship; they are deleted,
+      not deprecated, and a wave must not reintroduce them.
 - [Migration card](templates/migration-card.md) - the body skeleton for one card
   of a carded wave: scope, target map, the no-commit/no-build prohibitions,
   reference repairs, ownership of shared roots, and a structural definition of

@@ -11,8 +11,8 @@ A pasted compiler log, an issue comment or an external audit is a hypothesis.
 Re-run the failing command at `HEAD` and count:
 
 ```sh
-cargo check -p <crate> --all-features --message-format=short 2>&1 \
-  | grep -E '^error|error\[' | sed 's|.*Source/||' | sort | uniq -c | sort -rn
+cargo check -p --message-format=short < crate > --all-features 2>&1 \
+	| grep -E '^error|error\[' | sed 's|.*Source/||' | sort | uniq -c | sort -rn
 ```
 
 That histogram is the card decomposition. Print the total and the site count;
@@ -27,12 +27,12 @@ Every mechanical relocation leaves exactly these. Fix them in this order and
 count each kind, because a count per kind is what tells you whether the wave is
 mechanical or whether the layout is genuinely wrong.
 
-| Kind | Symptom | Repair |
-| --- | --- | --- |
-| **Missing declaration** | a file exists, nothing declares it; `E0583`, or a module silently absent from the graph | add `pub mod X;` to the nearest owning module - never by creating `mod.rs` |
-| **Stale path** | `E0433` "cannot find `X` in `Y`", `E0425`, an `include_str!` that cannot read | repoint to the item's CURRENT address; do not re-root the old string |
-| **Half-applied conversion** | one site uses the kind-named export, its callers still use the legacy name | finish the conversion at the callers, never revert the converted side |
-| **Genuine design break** | two independent definitions want one address, or a definition has no meaningful subject | a meaningful relation; never a kind-only directory or a suffix. If the only honest fix is a package split, stop and say so |
+| Kind                        | Symptom                                                                                 | Repair                                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Missing declaration**     | a file exists, nothing declares it; `E0583`, or a module silently absent from the graph | add `pub mod X;` to the nearest owning module - never by creating `mod.rs`                                                 |
+| **Stale path**              | `E0433` "cannot find `X` in `Y`", `E0425`, an `include_str!` that cannot read           | repoint to the item's CURRENT address; do not re-root the old string                                                       |
+| **Half-applied conversion** | one site uses the kind-named export, its callers still use the legacy name              | finish the conversion at the callers, never revert the converted side                                                      |
+| **Genuine design break**    | two independent definitions want one address, or a definition has no meaningful subject | a meaningful relation; never a kind-only directory or a suffix. If the only honest fix is a package split, stop and say so |
 
 ## The dominant family: a module and an alias fighting over one name
 
@@ -59,7 +59,7 @@ A duplicate declaration survives every file-existence check, because both
 
 ## The embedded-asset depth trap
 
-`include_str!` / `include_bytes!` are relative to the *source file*, so every
+`include_str!` / `include_bytes!` are relative to the _source file_, so every
 relocation that changes a module's depth silently breaks them, and the error
 names a path that is one `../` too long or too short. Do not "fix" the depth:
 that encodes the property the migration just changed and the next move breaks it
@@ -79,7 +79,7 @@ restoration, not a repoint.
 One linear chain, highest priority first, so only the head is ever `ready`:
 
 1. **Repair cards**, one per error family, each owning a disjoint file list and
-   gated on a *text probe* of its own class
+   gated on a _text probe_ of its own class
    (`cargo check … | grep -cE 'E0255|E0428|E0432'` prints `0`). A repair card may
    run the compiler as a diagnostic and must report the count for its own class
    before and after; it must not chase errors outside its class.
@@ -243,24 +243,24 @@ measurement.
 ## Pitfalls
 
 - **A static FFI checker passing is not the dylib building.** It parses symbols;
-it does not compile. A wave can report "static FFI contract: passed" while
-`cargo check` fails with 49 errors. Never cite it as build evidence.
+  it does not compile. A wave can report "static FFI contract: passed" while
+  `cargo check` fails with 49 errors. Never cite it as build evidence.
 - **Never resolve a collision by renaming the module.** The module name is the
-address; renaming it moves every consumer to buy one alias.
+  address; renaming it moves every consumer to buy one alias.
 - **A duplicate `pub mod` is invisible to every resolver.** File-existence
-checks accept both lines. Only the compiler or a per-file `uniq -d` catches it.
+  checks accept both lines. Only the compiler or a per-file `uniq -d` catches it.
 - **`grep` returning nothing is the PASS condition for a stale-path sweep,** so
-read exit `1` as clean, `0` as a hit, `2` as a real error. Never invert them.
+  read exit `1` as clean, `0` as a hit, `2` as a real error. Never invert them.
 - **Do not fold improvements into repair cards.** The repair wave's whole value
-is that its verdict is unambiguous; a card that also restructures cannot be
-verified by a count.
+  is that its verdict is unambiguous; a card that also restructures cannot be
+  verified by a count.
 - **An external audit is a hypothesis per row.** Confirm each named site in the
-source before briefing it, and adjudicate its *proposals* against the taxonomy's
-own diagnostic - an audit can praise the anti-pattern and propose transposing
-the one family that is already correct.
+  source before briefing it, and adjudicate its _proposals_ against the taxonomy's
+  own diagnostic - an audit can praise the anti-pattern and propose transposing
+  the one family that is already correct.
 - **A `git grep` pathspec with `*` does not cross `/`.** `-- 'crates/*/Source/ABI'`
-matches no file and reports a symbol count of zero; pass each crate path
-explicitly (`-- crates/a/Source/ABI crates/b/Source/ABI`). Compare symbol SETS
-(`grep -o 'fn <prefix>_[A-Za-z_]*' | sort -u`), not diff lines: a body that a
-formatter pulled onto one line is not an identifier change, and a line-level
-diff will show it as one.
+  matches no file and reports a symbol count of zero; pass each crate path
+  explicitly (`-- crates/a/Source/ABI crates/b/Source/ABI`). Compare symbol SETS
+  (`grep -o 'fn <prefix>_[A-Za-z_]*' | sort -u`), not diff lines: a body that a
+  formatter pulled onto one line is not an identifier change, and a line-level
+  diff will show it as one.

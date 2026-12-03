@@ -11,6 +11,7 @@ contracts. Code consumers receive exact native shape; do not make nested execute
 read a model receipt. Prior audience/redaction/scope/durability gates are mandatory.
 
 Modes (same prior delivery taxonomy, with finer Project types):
+
 - Ack: verified side effect/result state, only if no data needed.
 - Reference: type, coverage, scope-bound recoverable handle, minimal decision signal.
 - Project: exact field/count/range/delta/diagnostic/aggregate with provenance.
@@ -34,34 +35,35 @@ blocked approval, meaningful error, code/image data, unsupported host: fail open
 delivery only; authorization stays fail closed. No auto-retry of effects.
 
 A result is eligible for no raw delivery only when:
+
 1. trusted Model audience, known execution contract and scope;
 2. outcome, effect state, verification and actionable uncertainty are represented;
 3. no explicit full/range evidence requirement is ignored;
 4. every claimed recoverable handle resolves for authorized retention;
 5. native read-tracking and provider message pairing preserved;
 6. output omitted is redundant for current decision, not just expensive.
-For unknown case, preserve existing safe delivery; log reason. Do not optimize threshold
-by byte length alone. A five-character answer can be essential; a 100KB log can be noise.
+   For unknown case, preserve existing safe delivery; log reason. Do not optimize threshold
+   by byte length alone. A five-character answer can be essential; a 100KB log can be noise.
 
 ## 3. Native tool overloading coverage
 
-| Native family | Minimum observation | When open more |
-| --- | --- | --- |
-| terminal build/test/fmt | verified exit + counts, actionable errors/warnings, ref | diagnostic spans, exact log requested, unparsed/truncated output |
-| terminal arbitrary | native status + output/ref only where known | command stdout is requested data; unknown parsing -> full |
-| process_manage | process ID, running/exited state, new delta, exit | log range, errors, interactive prompt, pending approval |
-| read_file | native exact requested page initially; explicit structural projection later | edit baseline, exact text, ambiguities; essential bypass until integration |
-| search_files | native count/files_only when sufficient; grouped matches | exact matches with lines/context, continuation |
-| write_file/patch | mutation status, paths, verification, warnings | conflict, partial effect, diff needed; preserve native read-before-write |
-| execute_code | stdout deliberately emitted by program, status, errors, reset | nested outputs only via code/explicit authorized retrieval; no inner transformation |
-| web_search/web_extract | source IDs/URLs/dates, exact relevant passages | citations, contradicting evidence, unparsed page |
-| browser/computer_use | state/action, changed nodes, required image | visual reasoning, dialog, unknown action state |
-| delegate_task | child outcome, findings + exact evidence refs | child uncertainty, failed scope, conflicting findings |
-| skill_view/skills_list/skill_manage | native authoritative allowed procedural result | explicit resource load; preserve guards and safety, no raw compression of active rules |
-| memory/session_search | native semantics and scope | explicit historical evidence, provenance; don't hide consent/mutations |
-| todo/cron/user interaction | state transition, remaining work/IDs | failure, confirmation, required user input |
-| MCP/connectors | typed output schema projection + isError/resources | consent, unrecognized schema, exact fields, multimodal |
-| Aphrodite own | native marker/retrieval/catalog results | bounded explicitly selected views; avoid recursive recompression |
+| Native family                       | Minimum observation                                                         | When open more                                                                         |
+| ----------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| terminal build/test/fmt             | verified exit + counts, actionable errors/warnings, ref                     | diagnostic spans, exact log requested, unparsed/truncated output                       |
+| terminal arbitrary                  | native status + output/ref only where known                                 | command stdout is requested data; unknown parsing -> full                              |
+| process_manage                      | process ID, running/exited state, new delta, exit                           | log range, errors, interactive prompt, pending approval                                |
+| read_file                           | native exact requested page initially; explicit structural projection later | edit baseline, exact text, ambiguities; essential bypass until integration             |
+| search_files                        | native count/files_only when sufficient; grouped matches                    | exact matches with lines/context, continuation                                         |
+| write_file/patch                    | mutation status, paths, verification, warnings                              | conflict, partial effect, diff needed; preserve native read-before-write               |
+| execute_code                        | stdout deliberately emitted by program, status, errors, reset               | nested outputs only via code/explicit authorized retrieval; no inner transformation    |
+| web_search/web_extract              | source IDs/URLs/dates, exact relevant passages                              | citations, contradicting evidence, unparsed page                                       |
+| browser/computer_use                | state/action, changed nodes, required image                                 | visual reasoning, dialog, unknown action state                                         |
+| delegate_task                       | child outcome, findings + exact evidence refs                               | child uncertainty, failed scope, conflicting findings                                  |
+| skill_view/skills_list/skill_manage | native authoritative allowed procedural result                              | explicit resource load; preserve guards and safety, no raw compression of active rules |
+| memory/session_search               | native semantics and scope                                                  | explicit historical evidence, provenance; don't hide consent/mutations                 |
+| todo/cron/user interaction          | state transition, remaining work/IDs                                        | failure, confirmation, required user input                                             |
+| MCP/connectors                      | typed output schema projection + isError/resources                          | consent, unrecognized schema, exact fields, multimodal                                 |
+| Aphrodite own                       | native marker/retrieval/catalog results                                     | bounded explicitly selected views; avoid recursive recompression                       |
 
 No blanket same-name override. Implement coverage matrix per host version and actual
 result shape, including agent-inline tools. Preserve native call arguments except

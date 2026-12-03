@@ -11,7 +11,15 @@ date: 2026-12-03
 metadata:
     hermes:
         tags: [aphrodite, rust, taxonomy, architecture]
-        related_skills: [rust-module-resolution, rust-semantic-migration, rust-source-schema-audit, aphrodite-development, aphrodite-ccr-protocol, aphrodite-hook-contracts]
+        related_skills:
+            [
+                rust-module-resolution,
+                rust-semantic-migration,
+                rust-source-schema-audit,
+                aphrodite-development,
+                aphrodite-ccr-protocol,
+                aphrodite-hook-contracts,
+            ]
 status: active
 scope:
     repositories:
@@ -42,16 +50,16 @@ the authority for current paths. Read definitions before assigning ownership.
 
 ## Bounded contexts (core crate)
 
-| Target | Existing candidates | Meaning |
-| ------ | ------------------- | ------- |
-| ABI | ABI | Stable exported C interface, handles and boundaries |
-| Configuration | Configuration, ConfigurationLoader, Home | Configuration representation, paths, inputs, defaults, resolution |
-| Content | Preview, StructExtract, Stage2, ChainSplit | Content kind, detection, parsing, projection, reduction, extraction |
-| Context | Flow, Directive, Template, Scripting | Prompt/context composition, directives and script behavior |
-| Session | State, Session, Catalog, Marker, Retrieve, Resolve | Session identity, lifecycle, stored content and its projections |
-| Transport | Proxy, HTTP portions of Boot and Guard | HTTP request/response, relay, CCR adapters, upstream and transport policy |
-| Runtime | Debug, Logging, Sync, PollWorker, Prefetch | Observability, scheduling, synchronization, worker lifecycle |
-| Setup | Setup | Installation, artifacts, platform registration and verification |
+| Target        | Existing candidates                                | Meaning                                                                   |
+| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |
+| ABI           | ABI                                                | Stable exported C interface, handles and boundaries                       |
+| Configuration | Configuration, ConfigurationLoader, Home           | Configuration representation, paths, inputs, defaults, resolution         |
+| Content       | Preview, StructExtract, Stage2, ChainSplit         | Content kind, detection, parsing, projection, reduction, extraction       |
+| Context       | Flow, Directive, Template, Scripting               | Prompt/context composition, directives and script behavior                |
+| Session       | State, Session, Catalog, Marker, Retrieve, Resolve | Session identity, lifecycle, stored content and its projections           |
+| Transport     | Proxy, HTTP portions of Boot and Guard             | HTTP request/response, relay, CCR adapters, upstream and transport policy |
+| Runtime       | Debug, Logging, Sync, PollWorker, Prefetch         | Observability, scheduling, synchronization, worker lifecycle              |
+| Setup         | Setup                                              | Installation, artifacts, platform registration and verification           |
 
 These are candidate ownership contexts, not mechanical directory moves.
 Hook responsibilities should be classified by the contract and lifecycle they
@@ -214,17 +222,17 @@ merge core and Hermes implementations based on identical filenames.
 
 ## Example semantic mappings
 
-| Legacy path (relative to Source) | Proposed path | Kind |
-| -------------------------------- | ------------- | ---- |
-| Preview/Parse/Git/Fn.rs | Content/Parse/Git.rs | Fn |
-| Preview/Render/Git/Fn.rs | Content/Render/Git.rs | Fn |
-| Preview/Builder/Git.rs | Content/Preview/Git.rs | Fn |
-| StructExtract/Recognize/Rust/Trait/Fn.rs | Content/Recognize/Trait/Rust.rs | Fn |
-| Stage2/Reduce/JSON/Fn.rs | Content/Reduce/JSON.rs | Fn |
-| Configuration/Path/Classify/Fn.rs (Hermes) | Configuration/Classify/Path.rs | Fn |
-| Tool/Registry/Compress/Fn.rs (Hermes) | Tool/Register/Compress.rs | Fn |
-| Schema/Compress/Fn.rs (Hermes) | Tool/Schema/Compress.rs | Fn |
-| Tool/Compress/Fn.rs (Hermes) | Tool/Execute/Compress.rs | Fn |
+| Legacy path (relative to Source)           | Proposed path                   | Kind |
+| ------------------------------------------ | ------------------------------- | ---- |
+| Preview/Parse/Git/Fn.rs                    | Content/Parse/Git.rs            | Fn   |
+| Preview/Render/Git/Fn.rs                   | Content/Render/Git.rs           | Fn   |
+| Preview/Builder/Git.rs                     | Content/Preview/Git.rs          | Fn   |
+| StructExtract/Recognize/Rust/Trait/Fn.rs   | Content/Recognize/Trait/Rust.rs | Fn   |
+| Stage2/Reduce/JSON/Fn.rs                   | Content/Reduce/JSON.rs          | Fn   |
+| Configuration/Path/Classify/Fn.rs (Hermes) | Configuration/Classify/Path.rs  | Fn   |
+| Tool/Registry/Compress/Fn.rs (Hermes)      | Tool/Register/Compress.rs       | Fn   |
+| Schema/Compress/Fn.rs (Hermes)             | Tool/Schema/Compress.rs         | Fn   |
+| Tool/Compress/Fn.rs (Hermes)               | Tool/Execute/Compress.rs        | Fn   |
 
 All rows are proposed mappings, based on the inspected branch at 8bf7bfb.
 They are not a complete migration ledger, nor do they authorize source
@@ -233,9 +241,9 @@ actual target membership, tests and external consumers.
 
 ## Local claim-to-test matrix
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| Context is meaningful | Definitions and call graph | Read owner and consumers | Same lifecycle and boundary | Reclassify |
-| Tool relations distinct | Handler/schema/execution files | Compare exact tool contract | One operation per definition | Keep separate |
-| Shared code feature-safe | Cargo manifests and target graph | No-default and bridge checks | No proxy-only leak | Retain shared owner |
-| Semantic moves preserve product | CCR/hook contracts and fixtures | Existing real loader tests | Same observable results | Block move |
+| Claim                           | Evidence source                  | Test                         | Pass condition               | Failure response    |
+| ------------------------------- | -------------------------------- | ---------------------------- | ---------------------------- | ------------------- |
+| Context is meaningful           | Definitions and call graph       | Read owner and consumers     | Same lifecycle and boundary  | Reclassify          |
+| Tool relations distinct         | Handler/schema/execution files   | Compare exact tool contract  | One operation per definition | Keep separate       |
+| Shared code feature-safe        | Cargo manifests and target graph | No-default and bridge checks | No proxy-only leak           | Retain shared owner |
+| Semantic moves preserve product | CCR/hook contracts and fixtures  | Existing real loader tests   | Same observable results      | Block move          |

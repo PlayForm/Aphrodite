@@ -114,9 +114,9 @@ of following a wrong mapping.
 
 ## Target map
 
-| Legacy (relative to `Source/`) | Target (relative to `Source/`) | Note |
-| --- | --- | --- |
-| `<Legacy/Path>` | `<Target/Path>` | <why> |
+| Legacy (relative to `Source/`) | Target (relative to `Source/`) | Note  |
+| ------------------------------ | ------------------------------ | ----- |
+| `<Legacy/Path>`                | `<Target/Path>`                | <why> |
 
 ## Family notes
 

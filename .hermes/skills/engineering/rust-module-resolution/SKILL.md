@@ -112,8 +112,8 @@ pub mod Function {
 ```
 
 and leave the leaves where they are. A wave that defers the build still catches
-this: rust-semantic-migration's `scripts/check-use-paths.py` reports it as
-`e0583`, which is why that resolver runs before the handoff.
+this: `Maintain/SourceSchema --audit declaration` reports the missing file
+(E0583), which is why that audit runs before the handoff.
 
 Use a pure inline namespace only when there is no canonical atomic item for it
 and the node is small. A namespace-only node is inlined in its nearest owning
@@ -194,13 +194,14 @@ Merging a facade's declaration index with its single leaf into one definition
 file has one legal assembly order: every `//!` module doc first (the facade's
 above the file's own), then the child `mod` declarations, then the imports,
 then the item. A `//!` BLANK line separates the facade block from the leaf block
+
 - joining them with a bare newline concatenates the last facade sentence and the
-first leaf sentence into one paragraph, which reads as a typo and silently
-rewrites both docs. Inner docs must stay above the first item or the merge is E0753,
-and declarations-before-imports-before-item is the shape the landed ARRT files
-use (`State.rs`, `Vars.rs`), so a reader meets the subtree before its body.
-Appending a declaration below an inner doc is safe; appending an inner doc
-below a declaration is not.
+  first leaf sentence into one paragraph, which reads as a typo and silently
+  rewrites both docs. Inner docs must stay above the first item or the merge is E0753,
+  and declarations-before-imports-before-item is the shape the landed ARRT files
+  use (`State.rs`, `Vars.rs`), so a reader meets the subtree before its body.
+  Appending a declaration below an inner doc is safe; appending an inner doc
+  below a declaration is not.
 
 When the merge is scripted, anchor the declaration insertion on the LAST `//!`
 line of the block, or on the blank line that follows it - never on the block's
@@ -434,7 +435,7 @@ and call sites read `Registration::Published::Static as Registration`. A static
 or const alias may reuse the module's name because it lives in the value
 namespace, so this choice costs no body edit. When the old body spelled the
 const THROUGH its module (`Const::SAMPLES`, the shape an `X/Const.rs` leaf
-forces on every caller), the alias goes on the ITEM instead: 
+forces on every caller), the alias goes on the ITEM instead:
 `use ...::Sample::Const as SAMPLES;` and the body drops the `Const::` prefix -
 the one edit no alias can avoid. Name the file for the value's subject in the
 singular (`Sample`), keep the old plural identifier at the site, and do not
@@ -442,19 +443,17 @@ rename the body variable to match the file. The same rule catches a
 leaf that gained children during a collapse - a merged `Nudge/Push.rs` must
 declare `pub mod Maximum;`, a merged `Retrieval/Guidance.rs` must declare
 `Standard` and `Verbose` - so before moving on, grep each new leaf's parent for
-`pub mod <Name>;` for every child directory you created. **The declaration
-resolver cannot catch this one**: it validates declarations that exist, so a
-file nothing declares is never compiled and the tree reports `missing=0`. A
-hand-built merged file that gains `Middleware.rs` but not `pub mod Middleware;`
-is invisible to every resolver and to a `cargo check` of the parent. Run
-`python3 rust-semantic-migration/scripts/check-orphan-modules.py <crate>/Source`
-- the crate root, never the context directory - after a scripted merge pass; a
-surviving `pub mod Child;` in the line multiset's `old - new` is the same
-finding. The root matters for the same file-over-directory reason as the other
-resolvers: a context root (`Runtime.rs`) sits BESIDE its directory, so a scan
-rooted at `Source/Runtime` cannot see it and reports every child of that root as
-an orphan - 13 false orphans for a subtree that had none, which reads as your
-own breakage.
+`pub mod <Name>;` for every child directory you created. **The declaration audit cannot catch this one**: it validates declarations that
+exist, so a file nothing declares is never compiled and the declaration audit
+still reports zero. A hand-built merged file that gains `Middleware.rs` but not
+`pub mod Middleware;` is caught by `--audit reachability`, which walks from the
+target roots: run it at the CRATE ROOT - never the context directory - after a
+scripted merge pass. A surviving `pub mod Child;` in the line multiset's
+`old - new` is the same finding. The root matters for the same
+file-over-directory reason as the other audits: a context root (`Runtime.rs`)
+sits BESIDE its directory, so a root given as `Source/Runtime` cannot see it and
+reports every child of that root as unreachable - 13 false findings for a
+subtree that had none, which reads as your own breakage.
 Verify a borderline case with a standalone
 `rustc --edition 2021 --crate-type lib --out-dir <scratch> probe.rs` instead of
 guessing from memory. `-o /dev/null` alone is not enough on a sandboxed host:
@@ -471,12 +470,11 @@ are the same statement with a narrower audience. A consumer is repointed at the
 leaf path in the same wave. Never introduce one merely to conceal a duplicate
 key. An external compatibility contract is a separate reviewed exception, not
 permission to change public paths silently.
-A `use X::{self, Y};` group is legal Rust and imports `X` plus `X::Y`, but the
-wave's `check-use-paths.py` reads the `self` member as the segment
-`crate::X::self` and prints it as `FAIL`. That is a resolver blind spot, not a
-broken path - confirm by reading the line - and the cheap way past it is to
-write the group as `X, X::Y` (two members, same root) when the resolver is the
-gate the handoff cites.
+A `use X::{self, Y};` group is legal Rust and imports `X` plus `X::Y`. If a
+resolver you cite reads the `self` member as the segment `crate::X::self` and
+reports a failure, that is a resolver blind spot, not a broken path - confirm by
+reading the line - and the cheap way past it is to write the group as `X, X::Y`
+(two members, same root).
 
 Example: use crate::Content::Parse::Record::Git::Fn as ParseRecord; is a local
 binding. A sibling crate uses aphrodite::Content::Parse::Record::Git::Fn if the
@@ -582,17 +580,17 @@ the real break in the diff.
 
 ## Diagnostic triage
 
-| Symptom | Likely fault | Correct response |
-| ------- | ------------ | ---------------- |
-| E0583 | Missing declared module file | Resolve relative to the owning logical module |
-| E0761 | Both Foo.rs and Foo/mod.rs | Choose one canonical owner |
-| E0428 | Duplicate `pub mod X;` in one file, or duplicate item | Delete the later declaration; compare semantic keys for items |
-| E0255 | `use`/alias name equals a `pub mod` name in the same file (type namespace) | Delete a redundant module import, qualify a nested-kind alias (`X::Enum`), or keep a const/static/fn alias (value namespace) - never `as Other*` or a module rename |
-| E0432/E0433 | Stale import, wrong root or cfg, a missing `pub mod X;` for an existing child file, or a MIDDLE segment that moved while the root survives | Resolve symbol in the correct target graph; add the declaration if the file exists |
-| E0603/E0616 | Module or field privacy changed | Inspect previous visibility and actual consumer |
-| E0573 | Imported module instead of type | Use canonical module::Struct or ::Enum |
-| E0119 | Trait impl split into multiple impls | Restore complete trait impl |
-| E0753 | Inner doc in wrong context | Move docs to the owning module boundary |
+| Symptom     | Likely fault                                                                                                                               | Correct response                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E0583       | Missing declared module file                                                                                                               | Resolve relative to the owning logical module                                                                                                                       |
+| E0761       | Both Foo.rs and Foo/mod.rs                                                                                                                 | Choose one canonical owner                                                                                                                                          |
+| E0428       | Duplicate `pub mod X;` in one file, or duplicate item                                                                                      | Delete the later declaration; compare semantic keys for items                                                                                                       |
+| E0255       | `use`/alias name equals a `pub mod` name in the same file (type namespace)                                                                 | Delete a redundant module import, qualify a nested-kind alias (`X::Enum`), or keep a const/static/fn alias (value namespace) - never `as Other*` or a module rename |
+| E0432/E0433 | Stale import, wrong root or cfg, a missing `pub mod X;` for an existing child file, or a MIDDLE segment that moved while the root survives | Resolve symbol in the correct target graph; add the declaration if the file exists                                                                                  |
+| E0603/E0616 | Module or field privacy changed                                                                                                            | Inspect previous visibility and actual consumer                                                                                                                     |
+| E0573       | Imported module instead of type                                                                                                            | Use canonical module::Struct or ::Enum                                                                                                                              |
+| E0119       | Trait impl split into multiple impls                                                                                                       | Restore complete trait impl                                                                                                                                         |
+| E0753       | Inner doc in wrong context                                                                                                                 | Move docs to the owning module boundary                                                                                                                             |
 
 The full post-relocation repair order for the E0255/E0428/E0432 family - the
 three resolutions, duplicate declarations, missing child declarations and the
@@ -611,13 +609,13 @@ as a module resolver. Compiler results are the authority, and tests must
 still be discovered. No claim of compilation is valid without an actual exit
 status from the correct checkout and target.
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| Inline namespace resolves | Rust module declarations | cargo check for owning target | No resolution errors | Repair logical owner |
-| References resolve in test targets | `#[cfg(test)]` modules, `tests/`, `examples/`, `benches/` | `cargo check --all-targets` | Zero E0433/E0425 in that run | Repair the stale `use`; a lib-only check is not evidence |
-| Visibility preserved | Both packages and binaries | Check consumer targets | No privacy regression | Review narrow visibility |
-| Feature isolation | Cargo manifests | Separate no-default/feature checks | All supported graphs compile | Repair gates or report blocker |
-| File references preserved | include macros and packaging | Packaging and FFI gates | Embedded assets and symbols unchanged | Restore path/contract |
+| Claim                              | Evidence source                                           | Test                               | Pass condition                        | Failure response                                         |
+| ---------------------------------- | --------------------------------------------------------- | ---------------------------------- | ------------------------------------- | -------------------------------------------------------- |
+| Inline namespace resolves          | Rust module declarations                                  | cargo check for owning target      | No resolution errors                  | Repair logical owner                                     |
+| References resolve in test targets | `#[cfg(test)]` modules, `tests/`, `examples/`, `benches/` | `cargo check --all-targets`        | Zero E0433/E0425 in that run          | Repair the stale `use`; a lib-only check is not evidence |
+| Visibility preserved               | Both packages and binaries                                | Check consumer targets             | No privacy regression                 | Review narrow visibility                                 |
+| Feature isolation                  | Cargo manifests                                           | Separate no-default/feature checks | All supported graphs compile          | Repair gates or report blocker                           |
+| File references preserved          | include macros and packaging                              | Packaging and FFI gates            | Embedded assets and symbols unchanged | Restore path/contract                                    |
 
 A card whose definition of done is a `grep -c <token>` count is defeated by
 prose that names the token: a doc comment mentioning `CARGO_MANIFEST_DIR` makes

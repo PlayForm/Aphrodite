@@ -1,7 +1,7 @@
 ---
 name: rust-source-schema-audit
 description: "Use when auditing atomic Rust source trees for semantic key duplication, kind-stutter, excess namespace facades, orphaned modules, incomplete migration ledgers or false condensation claims."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
@@ -11,7 +11,13 @@ date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, rust, taxonomy, architecture]
-        related_skills: [rust-semantic-migration, rust-module-atomization, aphrodite-source-relations, aphrodite-testing-discipline]
+        related_skills:
+            [
+                rust-semantic-migration,
+                rust-module-atomization,
+                aphrodite-source-relations,
+                aphrodite-testing-discipline,
+            ]
 status: active
 scope:
     repositories:
@@ -62,14 +68,24 @@ cargo metadata --no-deps --format-version 1
 ```
 
 The grep is a candidate finder only: aliases, macros, cfg, comments and
-associated names require resolution. For the four structural invariants run
+associated names require resolution. For the mechanical invariants run
 `Maintain/SourceSchema` - a standalone `syn` parser that answers declarations,
-collisions, imports and reachability in one pass and exits non-zero on a
-violation; see [the auditor](references/source-schema-auditor.md) for its
-command, its tree model and what it cannot see. Use manual item inspection plus
-the compiler for everything else (atomicity, ownership, contracts). Cargo
-metadata may need a valid workspace checkout. Record unavailable probes
-honestly.
+collisions, imports, reachability, atomicity and ownership in one pass and
+exits non-zero on a violation from any audit except the advisory `ownership`;
+see [the auditor](references/source-schema-auditor.md) for its command, its
+tree model and what it cannot see, and
+[atomicity and ownership](references/atomicity-and-ownership.md) for the class
+table behind `--audit atomicity`. Contract review stays manual. Cargo metadata
+may need a valid workspace checkout. Record unavailable probes honestly.
+
+**The four advisory Python checkers are retired.** `check-use-paths.py`,
+`check-mod-declarations.py`, `check-orphan-modules.py` and
+`line-multiset-diff.py` were deleted with the migration: they tested a declared
+file's existence, guessed reachability from ancestor file names, inspected only
+`use crate::` paths, and compared line multisets. Do not reintroduce them and do
+not follow an older instruction that names one - run the auditor. The line
+multiset has no auditor equivalent; substitute a `--format json` audit before and
+after the move, or a `git diff` against the pinned commit.
 
 ## When to Use
 
@@ -86,8 +102,13 @@ honestly.
 ## Map
 
 - [The auditor](references/source-schema-auditor.md) - the `syn` tool that
-  answers the four structural invariants, the tree model it implements, its
-  blind spots, and how to prove it still detects the failure it was written for.
+  answers the structural invariants, the tree model it implements, its blind
+  spots, and how to prove it still detects the failure it was written for.
+- [Atomicity and ownership](references/atomicity-and-ownership.md) - how the
+  audit decides a file's class (atomic, with-relationships, schema-index,
+  documented-exception, facade, implementation, harness, generated, root), what
+  is not a definition, which definition is canonical, why `ownership` is
+  advisory, and how to add a gate without breaking mirror parity.
 
 ## Audit dimensions
 
@@ -100,26 +121,28 @@ honestly.
    trait impls, note local helpers, test harnesses and named external symbols.
    Distinguish item count from file count. Triage every multi-item file into
    exactly one class, decided by CONSUMERS, not by the `pub` keyword:
-   - inseparable - leave whole: a type and its impls (trait impls whole;
-     inherent impls only when the methods are one API), enum variants, struct
-     fields, and several `#[cfg]` arms of one item (only one arm exists per
-     target);
-   - implementation detail - document: a const, static, type alias or private
-     helper with no consumer outside its own file. It stays, and the file's
-     `//!` doc gains one line beginning `Implementation detail:` naming each
-     item and what uses it. An undocumented one is a violation;
-   - genuine violation - extract: a named item with consumers in other files
-     or in child modules, sitting beside a definition it does not belong to.
-     It gets its own `<Parent>/<Name>.rs` holding the kind name (`Fn`, `Const`);
-     the parent only declares `pub mod Name;`, and every call site is repointed
-     at `Name::Fn` in the same pass. Never a `use self::Name::Fn as Name;`
-     shim - a re-export is a second name for one thing, at any visibility.
-   An unnamed `const _: () = assert!(..)` is an assertion on its entry, not a
-   definition. A facade doc's "one file per family" is a grouping claim, not a
-   definition boundary: a family of public helpers with separate consumers is
-   still N definitions. The converse holds - when the family root's doc
-   enumerates the methods as one API ("the rest are its terms"), keep them
-   whole; that doc is the layout constraint.
+    - inseparable - leave whole: a type and its impls (trait impls whole;
+      inherent impls only when the methods are one API), enum variants, struct
+      fields, and several `#[cfg]` arms of one item (only one arm exists per
+      target);
+    - implementation detail - document: a const, static, type alias or private
+      helper with no consumer outside its own file. It stays, and the file's
+      leading inner-doc block gains one line beginning `Implementation detail:`
+      that names the item and what uses it. An undocumented one is a violation,
+      and so is a documented one that is referenced from another file - a shared
+      item is not a detail;
+    - genuine violation - extract: a named item with consumers in other files
+      or in child modules, sitting beside a definition it does not belong to.
+      It gets its own `<Parent>/<Name>.rs` holding the kind name (`Fn`, `Const`);
+      the parent only declares `pub mod Name;`, and every call site is repointed
+      at `Name::Fn` in the same pass. Never a `use self::Name::Fn as Name;`
+      shim - a re-export is a second name for one thing, at any visibility.
+      An unnamed `const _: () = assert!(..)` is an assertion on its entry, not a
+      definition. A facade doc's "one file per family" is a grouping claim, not a
+      definition boundary: a family of public helpers with separate consumers is
+      still N definitions. The converse holds - when the family root's doc
+      enumerates the methods as one API ("the rest are its terms"), keep them
+      whole; that doc is the layout constraint.
 3. Semantic address: resolve the context, operation/relation and subject.
    Look for repeated owner words, kind-stutter, transposed parallel families,
    ambiguous subjects and generic catch-alls. Evaluate whether the relation
@@ -172,10 +195,10 @@ Do not state percentages for a proposed move until counted.
 
 ## Local claim-to-test matrix
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| Accurate inventory | Pinned git tree | Count per scope | Reproducible totals | Re-scope and recount |
-| No unaccounted definition | Move ledger and Rust inventory | Compare item keys | All items mapped | Flag missing row |
-| Namespace materialization valid | Logical module graph | Inspect resolution and cfg | One active owner | Flag ambiguity/orphan |
-| No false green | Verification log | Inspect exit statuses and feature targets | Claims match actually run tests | Downgrade confidence |
-| Condensation preserves atomicity | Before/after item counts | Compare definitions and exceptions | No unauthorized merges | Reject reduction claim |
+| Claim                            | Evidence source                | Test                                      | Pass condition                  | Failure response       |
+| -------------------------------- | ------------------------------ | ----------------------------------------- | ------------------------------- | ---------------------- |
+| Accurate inventory               | Pinned git tree                | Count per scope                           | Reproducible totals             | Re-scope and recount   |
+| No unaccounted definition        | Move ledger and Rust inventory | Compare item keys                         | All items mapped                | Flag missing row       |
+| Namespace materialization valid  | Logical module graph           | Inspect resolution and cfg                | One active owner                | Flag ambiguity/orphan  |
+| No false green                   | Verification log               | Inspect exit statuses and feature targets | Claims match actually run tests | Downgrade confidence   |
+| Condensation preserves atomicity | Before/after item counts       | Compare definitions and exceptions        | No unauthorized merges          | Reject reduction claim |

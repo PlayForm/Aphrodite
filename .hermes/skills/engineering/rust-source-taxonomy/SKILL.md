@@ -1,7 +1,7 @@
 ---
 name: rust-source-taxonomy
 description: "Use when designing, naming, reviewing, or placing atomic Rust definitions in the reverse-relational Source tree. Canonical owner of the source schema, nameless exports, and file-directory pairing."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
@@ -11,7 +11,14 @@ date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, rust, taxonomy, architecture]
-        related_skills: [rust-module-atomization, rust-module-resolution, rust-semantic-migration, rust-source-schema-audit, aphrodite-source-relations]
+        related_skills:
+            [
+                rust-module-atomization,
+                rust-module-resolution,
+                rust-semantic-migration,
+                rust-source-schema-audit,
+                aphrodite-source-relations,
+            ]
 status: active
 scope:
     repositories:
@@ -45,10 +52,12 @@ kind of thing it is. This skill supersedes the directory-first layout and
 kind-filename requirements of the previous house-style refactor, not the
 functional style, feature gates, safety boundaries or public wire contracts.
 
-The current tree is a migration input, not evidence that the new schema is
-already implemented. Do not silently relocate an entire subsystem when asked
-to fix a bug. For an authorized layout migration use rust-semantic-migration.
-Read aphrodite-source-relations for the product-specific ownership map.
+The tree implements this schema: 1,442 files across the two `Source/` roots,
+zero `mod.rs`, and zero kind-named filenames (the two `Type.rs` files name the
+domain concept, not a Rust kind). Do not silently relocate an entire subsystem
+when asked to fix a bug. For an authorized layout migration use
+rust-semantic-migration. Read aphrodite-source-relations for the
+product-specific ownership map.
 
 ## The canonical key
 
@@ -76,19 +85,19 @@ families; transpose only where the semantic relationship is proven.
 
 Examples (paths relative to Source, proposed not yet landed):
 
-| Legacy | Canonical proposal | Export |
-| ------ | ------------------ | ------ |
-| Preview/Builder/Code.rs | Content/Preview/Code.rs | Fn |
-| Preview/Detector/Git.rs | Content/Detect/Git.rs | Fn |
-| Preview/Parse/Git/Record/Fn.rs | Content/Parse/Record/Git.rs | Fn |
-| Preview/Parse/Git/Record/Struct.rs | Content/Record/Git.rs | Struct |
-| Preview/Summary/Git/Struct.rs | Content/Summary/Git.rs | Struct |
-| StructExtract/Recognize/Rust/Function/Fn.rs | Content/Recognize/Function/Rust.rs | Fn |
-| Stage2/Reduce/Build/Classify/Enum.rs | Content/Class/Build.rs | Enum |
-| Stage2/Reduce/Build/Classify/Fn.rs | Content/Classify/Build.rs | Fn |
-| Schema/Compress/Fn.rs (Hermes) | Tool/Schema/Compress.rs | Fn |
-| Tool/Registry/Compress/Fn.rs (Hermes) | Tool/Register/Compress.rs | Fn |
-| Tool/Compress/Fn.rs (Hermes) | Tool/Execute/Compress.rs | Fn |
+| Legacy                                      | Canonical proposal                 | Export |
+| ------------------------------------------- | ---------------------------------- | ------ |
+| Preview/Builder/Code.rs                     | Content/Preview/Code.rs            | Fn     |
+| Preview/Detector/Git.rs                     | Content/Detect/Git.rs              | Fn     |
+| Preview/Parse/Git/Record/Fn.rs              | Content/Parse/Record/Git.rs        | Fn     |
+| Preview/Parse/Git/Record/Struct.rs          | Content/Record/Git.rs              | Struct |
+| Preview/Summary/Git/Struct.rs               | Content/Summary/Git.rs             | Struct |
+| StructExtract/Recognize/Rust/Function/Fn.rs | Content/Recognize/Function/Rust.rs | Fn     |
+| Stage2/Reduce/Build/Classify/Enum.rs        | Content/Class/Build.rs             | Enum   |
+| Stage2/Reduce/Build/Classify/Fn.rs          | Content/Classify/Build.rs          | Fn     |
+| Schema/Compress/Fn.rs (Hermes)              | Tool/Schema/Compress.rs            | Fn     |
+| Tool/Registry/Compress/Fn.rs (Hermes)       | Tool/Register/Compress.rs          | Fn     |
+| Tool/Compress/Fn.rs (Hermes)                | Tool/Execute/Compress.rs           | Fn     |
 
 The map is conceptual; verify definitions, imports and contracts before
 assigning paths. For example, Git status and Git log are different subjects
@@ -139,17 +148,23 @@ module holds the type namespace and the const the value namespace.
 
 That namespace split is also a trap in the other direction, and it is the single
 largest source of compile errors after a relocation wave. `pub mod X;` puts `X`
-in the type namespace, so a `use … X::Enum as X` in the same module is a
+in the type namespace, so a `use ... X::Enum as X` in the same module is a
 duplicate definition (E0255), and every `X::Variant` at a use site then resolves
 to the module and fails as "expected type, found module" (E0573) or "cannot find
 variant" (E0531) - one bad alias line manufactures four to eight downstream
-errors in the same file. Never resolve it with the compiler's own `as OtherX`
-suggestion: a second name for one definition destroys the invariant that the
-path is the name, and the alias is what the next reader deletes by mistake.
-Exactly three resolutions are legal, in this order:
+errors in the same file.
+
+**Hard prohibition: never resolve a module/import name collision with
+`as Other*`.** Not `as OtherEnum`, not `as OtherStruct`, not any second name for
+one definition. A second name destroys the invariant that the path is the name,
+and the alias is what the next reader deletes by mistake. The compiler offers
+this suggestion for E0255/E0573 and it is wrong every time: sweep with
+`grep -rn "as Other" <source root>` and treat every hit as a manufactured alias
+that must be removed, not renamed. Exactly three resolutions are legal, in this
+order:
 
 1. **Delete the import** when the module name is already in scope. `use
-   self::{Prior, Walk};` after `pub mod Prior; pub mod Walk;`, or a bare
+self::{Prior, Walk};` after `pub mod Prior; pub mod Walk;`, or a bare
    `use self::Enrich;` after `pub mod Enrich;`, is pure redundancy.
 2. **Delete the alias and write the qualified path** at the use sites:
    `Protection::Enum::Required`, `Assessment::Enum::Skip`,
@@ -188,7 +203,10 @@ all named Fn. Keep a trait impl whole, including its associated types and
 constants. Split independent helpers, statics and constants; a function-local
 binding/constant is not a module-level export. Preserve attributes and docs
 with the item. Existing co-located private implementation details may require
-an explicit, justified migration exception until safe extraction is proven.
+an explicit, justified migration exception until safe extraction is proven; the
+exception is written, not implied - the file's `//!` doc gains one line
+beginning `Implementation detail:` naming each item and what uses it, and an
+undocumented extra item stays a violation.
 
 Module declarations are structural, not additional domain definitions.
 One atomic module may contain its item plus declarations of child modules.
@@ -214,6 +232,35 @@ silently move the symbol. Never add `#[export_name]` to a differently-named
 item merely to reach the house-style identifier: the rename buys a cosmetic
 path and puts the contract one attribute typo away from a missing export.
 
+### The three file classes
+
+Every file in the tree is exactly one of three classes, and the class decides
+what may be split:
+
+1. **Atomic definition** - one independent definition under a kind-named export
+   (`Content/Parse/Listing.rs` holding `pub fn Fn`). The default, 866 files.
+2. **Atomic definition with relationships** - one definition that owns its
+   subordinate relations as children (`Session.rs` beside `Session/State.rs`,
+   `Session/Catalog/Marker.rs` beside `Session/Catalog/Marker/Entry.rs`). The
+   root file is the entry answer, the children are its relations, and splitting
+   the root into kind files to lower a line count breaks the family the path
+   describes. 200 files.
+3. **Schema index** - a file whose only job is to declare and document its
+   children (`Source/Library.rs`, `Source/Session.rs`): `pub mod` lines plus a
+   `//!` block, no independent definition. It is a legitimate exception to
+   one-definition-per-file and **must not be split to satisfy a line count**, a
+   depth metric, or a reviewer's "too many declarations" note. Declare it: the
+   file's own `//!` doc carries a line beginning `Schema index:`. 43 files carry
+   that line today, and `Maintain/SourceSchema` classifies a file as a schema
+   index only when the line is present - an undeclared index reads as an
+   atomicity violation.
+
+The census is not a target. `--audit atomicity` prints the class table (atomic,
+with-relationships, schema-index, documented-exception, implementation, harness,
+generated, root, and `facade`/`violation` when non-zero) so a new file can be
+placed deliberately instead of discovered as an outlier. A schema index is a
+class, not a violation. Measured today: 1,442 files, 0 violations.
+
 ## File over directory
 
 ```text
@@ -236,7 +283,11 @@ If a node has both a canonical definition and children, prefer Node.rs and
 Node/Child.rs. Do not also create Node/mod.rs. If a node is only a namespace,
 prefer inline mod Node { ... } in its owner; a named declaration-only
 Node.rs is a documented exception when required for visibility, manageable
-review boundaries or tooling. Never create an empty facade as a reflex.
+review boundaries or tooling. Never create an empty facade as a reflex, and
+declare the exception in the file itself: a declaration-only `Node.rs` carries a
+`//!` line beginning `Schema index:` that names the namespace it provides. That
+line is what separates a legitimate index from a facade - `rust-source-schema-audit`
+reads it, so an undocumented namespace file is a violation, not a judgement call.
 An inline namespace still owns its children on disk at
 `<Owner>/<Node>/<Child>.rs`: `Transport.rs` holding
 `pub mod Body { pub mod Capped; }` resolves `Body::Capped` from
@@ -267,7 +318,10 @@ The check is one command per parent, and it is worth running over the whole tree
 before designing a wave:
 
 ```sh
-for d in Source/*/*/; do n=$(ls "$d" | wc -l); [ "$n" = 1 ] && echo "$d $(ls "$d")"; done
+for d in Source/*/*/; do
+	n=$(ls "$d" | wc -l)
+	[ "$n" = 1 ] && echo "$d $(ls "$d")"
+done
 ```
 
 Read the output against the sibling files: a single-file directory whose stem
@@ -345,16 +399,27 @@ to hit a file-count target.
 - Minimal: shortest unambiguous semantic path, not shortest string. An extra
   dimension earns its place only through ownership, distinction, visibility
   or a real feature/lifecycle boundary.
+- Referential integrity (the seventh invariant): **every definition is
+  reachable through exactly one canonical semantic address in its applicable
+  target graph.** Reachability and uniqueness are different claims - a
+  definition can be reachable twice (a shim, a re-export, an `as Other*` alias)
+  or reachable zero times (a child file no parent declares). The filesystem
+  shape cannot express this dimension: the six mechanical audits (declaration,
+  collision, import, reachability, atomicity, ownership) each answer one half of
+  it and none answers both. Its absence is what produced the 49 compile errors
+  in the wave that landed this tree - every one of them a path that resolved to
+  the wrong address or to no address.
 
 Do not turn this analogy into a runtime ORM, registry macro, generated module
 graph or filesystem database. Static Rust modules remain the implementation.
 
 ## Local claim-to-test matrix
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| Unique semantic keys | Proposed move ledger | Case-folded destination and FQN comparison | No collision | Reclassify by actual meaning |
-| Atomic implementation | Rust item inventory | Inspect syntax and independent definitions | One item or documented indivisible exception | Split or document blocker |
-| No kind-stutter | Source paths and resolved items | Compare module paths before/after | No new kind-only leaf directory | Remove redundant dimension |
-| Canonical file over folder | Module graph | Check file/child pairing | Exactly one owner per namespace | Resolve conflict |
-| External contract | Baseline ABI, wire and test manifests | Compare against candidate | Unchanged unless separately authorized | Stop migration |
+| Claim                      | Evidence source                                       | Test                                                             | Pass condition                               | Failure response                   |
+| -------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------- | ---------------------------------- |
+| Unique semantic keys       | Proposed move ledger                                  | Case-folded destination and FQN comparison                       | No collision                                 | Reclassify by actual meaning       |
+| Atomic implementation      | Rust item inventory                                   | Inspect syntax and independent definitions                       | One item or documented indivisible exception | Split or document blocker          |
+| No kind-stutter            | Source paths and resolved items                       | Compare module paths before/after                                | No new kind-only leaf directory              | Remove redundant dimension         |
+| Canonical file over folder | Module graph                                          | Check file/child pairing                                         | Exactly one owner per namespace              | Resolve conflict                   |
+| External contract          | Baseline ABI, wire and test manifests                 | Compare against candidate                                        | Unchanged unless separately authorized       | Stop migration                     |
+| Referential integrity      | `Maintain/SourceSchema` audit + `grep -rn "as Other"` | `--audit declaration,collision,import,reachability`; alias sweep | 0 violations, 0 alias hits                   | Repair the address, never alias it |

@@ -11,7 +11,13 @@ date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, rust, taxonomy, architecture]
-        related_skills: [rust-module-resolution, rust-semantic-migration, aphrodite-testing-discipline, aphrodite-ccr-protocol]
+        related_skills:
+            [
+                rust-module-resolution,
+                rust-semantic-migration,
+                aphrodite-testing-discipline,
+                aphrodite-ccr-protocol,
+            ]
 status: active
 scope:
     repositories:
@@ -41,18 +47,18 @@ to a pinned name or indivisible language construct.
 
 ## Name exceptions
 
-| Boundary | Preserve |
-| -------- | -------- |
-| C ABI | extern ABI, no_mangle/export_name, symbol names, signature, ownership and free function |
-| Cargo targets | Package names, crate types, explicit Library.rs/Main.rs/helper root paths |
-| Serde | Exact keys, tags, renames, defaults, enum variants and wire shape |
-| Tool schema | Registered names, descriptions, parameter JSON, required fields and output |
-| Traits | Trait method, associated type/const names and complete impl |
-| Inherent methods | Receiver and meaningful distinct method names |
-| Macros | Macro namespace, export rules, proc-macro/attribute-macro pinned identifiers |
-| Tests | Discovery attributes, test name identity, fixtures, feature gates and counts |
-| Public Rust | Published fully-qualified paths and visibility unless an API migration is separately authorized |
-| Data assets | Include paths and embedded directive identifiers, exact bytes where contractual |
+| Boundary         | Preserve                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| C ABI            | extern ABI, no_mangle/export_name, symbol names, signature, ownership and free function         |
+| Cargo targets    | Package names, crate types, explicit Library.rs/Main.rs/helper root paths                       |
+| Serde            | Exact keys, tags, renames, defaults, enum variants and wire shape                               |
+| Tool schema      | Registered names, descriptions, parameter JSON, required fields and output                      |
+| Traits           | Trait method, associated type/const names and complete impl                                     |
+| Inherent methods | Receiver and meaningful distinct method names                                                   |
+| Macros           | Macro namespace, export rules, proc-macro/attribute-macro pinned identifiers                    |
+| Tests            | Discovery attributes, test name identity, fixtures, feature gates and counts                    |
+| Public Rust      | Published fully-qualified paths and visibility unless an API migration is separately authorized |
+| Data assets      | Include paths and embedded directive identifiers, exact bytes where contractual                 |
 
 Preserve the ABI symbol instead of renaming it Fn. A trait implementation is
 one atomic definition even when Rust requires multiple methods. A struct's
@@ -97,10 +103,10 @@ than hiding the break behind the architecture refactor.
 
 ## Local claim-to-test matrix
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| ABI stable | Symbol and binding baseline | FFI contract checker and generated binding diff | Same symbols/signatures | Restore ABI |
-| Wire stable | Serde/tool/CCR fixtures | Compare serialized and model-visible output | Same contract | Restore spelling or behavior |
-| Atomicity legal | Rust traits and macro definitions | Compiler across targets | No coherence or scope failure | Restore indivisible item |
-| Test and assets stable | Discovery and package inventory | Compare normalized test set and packaged resources | No loss | Restore declaration or path |
-| Public API addressed | Consumer and release baseline | Review resolved public paths | Unchanged or explicitly approved | Block migration |
+| Claim                  | Evidence source                   | Test                                               | Pass condition                   | Failure response             |
+| ---------------------- | --------------------------------- | -------------------------------------------------- | -------------------------------- | ---------------------------- |
+| ABI stable             | Symbol and binding baseline       | FFI contract checker and generated binding diff    | Same symbols/signatures          | Restore ABI                  |
+| Wire stable            | Serde/tool/CCR fixtures           | Compare serialized and model-visible output        | Same contract                    | Restore spelling or behavior |
+| Atomicity legal        | Rust traits and macro definitions | Compiler across targets                            | No coherence or scope failure    | Restore indivisible item     |
+| Test and assets stable | Discovery and package inventory   | Compare normalized test set and packaged resources | No loss                          | Restore declaration or path  |
+| Public API addressed   | Consumer and release baseline     | Review resolved public paths                       | Unchanged or explicitly approved | Block migration              |

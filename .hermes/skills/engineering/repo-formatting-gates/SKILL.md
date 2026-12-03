@@ -178,13 +178,13 @@ nightly` setup AND a separate "fmt only" step with its own dated pin
 - **Decide whether a format failure is YOURS before reformatting a shared
   file.** On a tree that already carries other workers' dirty files, run the
   formatter against the committed version (`git show HEAD:<file> |
-  <formatter> --stdin-filepath <file> --check` - stdin form resolves the repo's
+<formatter> --stdin-filepath <file> --check` - stdin form resolves the repo's
   config and plugins from the real path and leaves no scratch file; a
   `git show HEAD:<file> > <scratch>` copy at a foreign path needs the config
   passed explicitly or its verdict is not comparable) and diff the formatter's
   own output
   against the working file (`<formatter> <file> > <scratch2>; diff -u <file>
-  <scratch2>`): if no hunk touches the lines you added, the failure belongs to
+<scratch2>`): if no hunk touches the lines you added, the failure belongs to
   someone else's prose. Never `--write` that file to make your own gate green -
   it rewrites their paragraphs into your diff and buries your change. Report
   the pre-existing failure with that evidence and leave the file to its owner;
@@ -206,7 +206,7 @@ install` from inside it.** Repos living under a parent workspace root that
   0), so a failing formatter piped through `tail` reports a false PASS - the
   classic "fmt: CLEAN" on a red gate. Capture the real status by redirecting
   and echoing `$?` after the command (`fmt --check > log 2>&1; echo
-  "EXIT:$?"`); run it unpiped and let the harness truncate the output. Do NOT
+"EXIT:$?"`); run it unpiped and let the harness truncate the output. Do NOT
   reach for `${PIPESTATUS[0]}` as the portable fix: it is bash-only and expands
   EMPTY in zsh (the macOS default shell, where the array is `$pipestatus`,
   1-indexed), so a script relying on it records no status at all and reads as a

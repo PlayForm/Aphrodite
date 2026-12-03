@@ -19,7 +19,7 @@ per file with the anchor it matched.
   included. A teardown that removes only the leaves and then asserts "no
   leftover files" stops MID-teardown - every new file written, every leaf gone,
   the facades still standing - which is the one state that reads as success in
-  a directory listing and is not.  Delete the facades in the same pass, and make
+  a directory listing and is not. Delete the facades in the same pass, and make
   that leftover check a pre-write inventory assertion, not a post-write one.
   Build the input set from the PLAN - every legacy path - not from the files the
   pass happened to read: a unary facade whose one-line summary you deliberately
@@ -59,7 +59,7 @@ per file with the anchor it matched.
   the empty-directory prune - do not re-run the whole pass, whose originals are
   already gone.
 - Prune the emptied tree bottom-up and never sort the walk. `sorted(os.walk(d,
-  topdown=False))` restores parent-before-child, so the first `rmdir` of a
+topdown=False))` restores parent-before-child, so the first `rmdir` of a
   parent hits a non-empty directory, raises, and aborts the teardown with files
   already created and only part of the legacy tree removed. Iterate the walk
   exactly as `topdown=False` yields it.
@@ -128,7 +128,7 @@ Rewrite the statement as a tree, not as a string.
 4. Regroup the mapped leaves and re-emit. Group by the first three segments
    (`crate::Transport::Request`) and take the longest common module prefix
    within each group, so `Cache::Lookup::{Enum::Enum as CacheLookup, Fn::Fn as
-   LookupCache}` comes back as one group while `crate::Proxy::Metadata::...`
+LookupCache}` comes back as one group while `crate::Proxy::Metadata::...`
    returns to its own statement.
 
 5. Post-condition: grep the OLD ROOT SEGMENT, not the old leaf path, and read
@@ -304,20 +304,19 @@ rewrite instead of failing loudly.
 ## Verify after the pass
 
 Re-run the grep that motivated the pass and require an empty result, and re-run
-rust-semantic-migration's `check-mod-declarations.py` at the CRATE ROOT: a
-scripted pass creates module declarations as fast as it creates files, and a declaration whose file never got written is E0583 that no anchor assertion
+`Maintain/SourceSchema` with `--audit declaration` at the CRATE ROOT: a
+scripted pass creates module declarations as fast as it creates files, and a
+declaration whose file never got written is E0583 that no anchor assertion
 catches.
 
-A leftover `X/mod.rs` beside the new `X.rs` is invisible to BOTH resolvers.
-`check-mod-declarations.py` reports `missing=0`, because nothing declares `X`
-twice and it has no collision to report; `check-orphan-modules.py` files the
-leftover under its legacy-facade count instead of calling it an orphan. Only the
-compiler sees it, as E0761, and a deferred-build wave has no compiler. So the
-pass is not finished when the writes and deletes succeed: close it with
-`find <scope> -name mod.rs` and require exactly the context roots you
-deliberately kept (the crate-level `Node.rs` equivalents), reading the file list
-rather than a count of zero - a scan rooted at the family instead of the scope
-reports a clean zero while the sibling facade sits one level up.
+A leftover `X/mod.rs` beside the new `X.rs` is the E0761 pair, and the
+`declaration` audit reports it: it compares each module's `mod X;` set against
+the child files and directories on disk and flags the duplicate owner. Do not
+rely on it alone - close the pass with `find <scope> -name mod.rs` and require
+exactly the context roots you deliberately kept (the crate-level `Node.rs`
+equivalents), reading the file list rather than a count of zero - a scan rooted
+at the family instead of the scope reports a clean zero while the sibling facade
+sits one level up.
 
 ## The doc extractor stops at the first item
 
@@ -426,9 +425,9 @@ An outside consumer reaches a moved family through
 `use crate::Proxy::{ ... Family::X ... }`, where the family name is not preceded
 by `Proxy::`. A sweep keyed on `Proxy::Family` reports clean while those sites
 stay stale, and the compile error lands in a file outside the card's scope. Run
-`check-use-paths.py` at the CRATE ROOT and repair every `FAIL` that names a
-module you moved, even when your own grep exits 1; the resolver reads the
-`use` tree, the grep reads a string.
+`Maintain/SourceSchema --audit import` at the CRATE ROOT and repair every
+violation that names a module you moved, even when your own grep exits 1; the
+audit reads the `use` tree, the grep reads a string.
 
 ## Splitting a multi-const `Const.rs` in the same pass
 
@@ -455,7 +454,7 @@ emit one file per item:
   that described the split as blocked is false once the split lands, so drop it
   rather than re-addressing it;
 - give each file only the `std` imports its own body needs. `use std::{ffi::{CStr,
-  CString}, os::raw::c_char};` becomes two separate statements across the
+CString}, os::raw::c_char};` becomes two separate statements across the
   outputs, which the code multiset reports as `ffi::{CStr, CString}` gone and
   `ffi::CStr` / `ffi::CString` added - an expected rewrite, not a lost line;
 - an item that calls a sibling emits `use super::<Sibling>::Fn as <old_name>;`,

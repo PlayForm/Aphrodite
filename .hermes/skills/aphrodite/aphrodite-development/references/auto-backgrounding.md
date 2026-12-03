@@ -64,7 +64,7 @@ Rules:
 ## Prove a rewrite without restarting (ctypes probe)
 
 ```sh
-python3 - <<'PY'
+python3 - << 'PY'
 import ctypes, json, os
 D = ctypes.CDLL(os.path.expanduser("~/.hermes/aphrodite/binaries/libaphrodite_hermes.dylib"))
 D.aphrodite_hermes_call_hook.restype = ctypes.c_void_p

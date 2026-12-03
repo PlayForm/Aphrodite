@@ -273,7 +273,7 @@ literal turns a correct install into a red gate.
 
 - Permitted: re-run `aphrodite setup` after a build to refresh loader + pin.
 - When setup prints `catalog install - report-only, loader NOT written by
-  setup`, the loader was **not** refreshed and still calls the old dylib's FFI
+setup`, the loader was **not** refreshed and still calls the old dylib's FFI
   symbols. Remove `~/.hermes/plugins/aphrodite` and re-run setup from the
   fresh `target/release` binary; setup then creates the directory itself and
   writes the matching loader (verified by the `__init__.py` / `plugin.yaml`

@@ -19,14 +19,14 @@ Do not promise exact original beyond what storage retains.
 
 ```json
 {
-  "found": true,
-  "ref": "r_fixture_1",
-  "representation": "diagnostics",
-  "coverage": "partial",
-  "items": [{"code":"E0432","path":"src/lib.rs","line":7}],
-  "next_cursor": "cursor_fixture_2",
-  "revision": "rev_fixture",
-  "exact_selected_fields": true
+	"found": true,
+	"ref": "r_fixture_1",
+	"representation": "diagnostics",
+	"coverage": "partial",
+	"items": [{ "code": "E0432", "path": "src/lib.rs", "line": 7 }],
+	"next_cursor": "cursor_fixture_2",
+	"revision": "rev_fixture",
+	"exact_selected_fields": true
 }
 ```
 
@@ -35,7 +35,7 @@ reference, projection, revision, and expiry; it is opaque to the model. A subseq
 page cannot silently switch revisions or different authority.
 
 ```json
-{"ref":"r_fixture_1","fields":["diagnostics"],"cursor":"cursor_fixture_2","budget":500}
+{ "ref": "r_fixture_1", "fields": ["diagnostics"], "cursor": "cursor_fixture_2", "budget": 500 }
 ```
 
 Proposed ref field is a future alias API; initial Native+ schema uses hash.
@@ -48,7 +48,12 @@ explicit limit error, never a lossy summary masquerading as exact. Distinguish f
 capture from truncated native output, redacted content and unrecoverable omissions.
 
 ```json
-{"found":true,"coverage":"truncated","content":"captured tail","native_spill_available":false}
+{
+	"found": true,
+	"coverage": "truncated",
+	"content": "captured tail",
+	"native_spill_available": false
+}
 ```
 
 No claim that omitted data can be recovered. If spill exists, native authorized path
@@ -57,7 +62,7 @@ retrieval may recover the retained body; never rerun a mutation to reconstruct o
 ## 4. Failure and scope
 
 ```json
-{"found":false,"error":"Reference unavailable in this session"}
+{ "found": false, "error": "Reference unavailable in this session" }
 ```
 
 For wrong scope and absent reference use equivalent external response; internal

@@ -19,21 +19,21 @@ whenever markers can be issued. Measure actual schema tokens, tool-choice errors
 
 ## 2. Per-tool proposals
 
-| Tool or family | Model default | Must preserve |
-| --- | --- | --- |
-| terminal | command-specific receipt, diagnostics, reference | exit status, signal, cwd, evidence, approval, spill |
-| process | state transition and new output | process ID, pending state, cursor, exit |
-| read_file | native exact page initially; explicit projection later | content coverage, version, line numbers, continuation |
-| search_files | grouped path/range/matches or count | total vs returned, pagination, ordering |
-| write_file / patch | verified change receipt | partial mutation, LSP warnings, changed paths, errors |
-| execute_code | final explicitly printed projection | native status, tool errors, traceback, kernel reset, spill |
-| web search / extract | source index and selected excerpts | source URLs, dates, evidence, pagination |
-| browser | actionable state/delta | element identity, navigation, errors, images when needed |
-| skill_view / memory | native initially | safety rules, actual mutation, dedup behavior |
-| delegate_task | findings and evidence references | unresolved scope, child failure/interrupt, permissions |
-| session_search | scoped matches | session identity and authorization |
-| todo | delta where contract allows | remaining work and failed mutation |
-| MCP / connectors | output-schema-aware projection | isError, structured content, consent, resource links |
+| Tool or family       | Model default                                          | Must preserve                                              |
+| -------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| terminal             | command-specific receipt, diagnostics, reference       | exit status, signal, cwd, evidence, approval, spill        |
+| process              | state transition and new output                        | process ID, pending state, cursor, exit                    |
+| read_file            | native exact page initially; explicit projection later | content coverage, version, line numbers, continuation      |
+| search_files         | grouped path/range/matches or count                    | total vs returned, pagination, ordering                    |
+| write_file / patch   | verified change receipt                                | partial mutation, LSP warnings, changed paths, errors      |
+| execute_code         | final explicitly printed projection                    | native status, tool errors, traceback, kernel reset, spill |
+| web search / extract | source index and selected excerpts                     | source URLs, dates, evidence, pagination                   |
+| browser              | actionable state/delta                                 | element identity, navigation, errors, images when needed   |
+| skill_view / memory  | native initially                                       | safety rules, actual mutation, dedup behavior              |
+| delegate_task        | findings and evidence references                       | unresolved scope, child failure/interrupt, permissions     |
+| session_search       | scoped matches                                         | session identity and authorization                         |
+| todo                 | delta where contract allows                            | remaining work and failed mutation                         |
+| MCP / connectors     | output-schema-aware projection                         | isError, structured content, consent, resource links       |
 
 Agent-loop and multimodal tools remain native until proven compatible. Do not override
 tools merely to shorten results. Use the existing transform seam. Override only when a
@@ -82,12 +82,21 @@ A possible declarative graph (proposal, not executable API):
 
 ```json
 {
-  "steps": [
-    {"id": "build", "tool": "terminal", "args": {"command": "cargo check --message-format=json"}},
-    {"id": "locations", "op": "project", "from": "build", "fields": ["diagnostics.locations"]},
-    {"id": "unique", "op": "distinct", "from": "locations"}
-  ],
-  "emit": ["unique"]
+	"steps": [
+		{
+			"id": "build",
+			"tool": "terminal",
+			"args": { "command": "cargo check --message-format=json" }
+		},
+		{
+			"id": "locations",
+			"op": "project",
+			"from": "build",
+			"fields": ["diagnostics.locations"]
+		},
+		{ "id": "unique", "op": "distinct", "from": "locations" }
+	],
+	"emit": ["unique"]
 }
 ```
 

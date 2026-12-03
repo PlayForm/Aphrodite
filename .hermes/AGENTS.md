@@ -5,20 +5,22 @@ Welcome! You're working on Aphrodite: a blazing-fast CCR compression engine
 `<<<CCR:hash|type|size>>>` markers so agents keep full context at a fraction
 of the token cost. Read this file first - it is the map.
 
-## Current state (verified 2026-09-20)
+## Current state (verified 2026-12-03)
 
 - **Binary 1.5.0** - `crates/aphrodite` (plus `crates/aphrodite-hermes`,
   `package.json`, `plugins/aphrodite/BINARY_VERSION`). Live values:
   `aphrodite --version` / `aphrodite_stats` (hardcoded doc numbers drift).
-- **Layout (ARRT target, migration not yet implemented)** - the existing
-  directory-first Rust tree is migration input. Both crates retain
-  `Source/Library.rs` and the binary `Source/Main.rs`. The canonical target is
-  one independent definition per semantic file, kind-named exports, specific
-  operation/relation before subject, and an atomic named file beside its child
-  folder. Pure namespaces may be inline. Read `rust-source-taxonomy`,
-  `aphrodite-source-relations` and `rust-module-resolution` before Rust layout
-  edits; use `rust-semantic-migration` for a verified migration. Preserve ABI,
-  package/target identity, wire contracts and existing consumer visibility.
+- **Layout (ARRT, migrated)** - the tree is the semantic schema, not migration
+  input: 1,196 files under `crates/aphrodite/Source` and 246 under
+  `crates/aphrodite-hermes/Source` (1,442 total), **zero** `mod.rs`, and no
+  kind-named filename (`Fn.rs`, `Struct.rs`, ...). The two `Type.rs` files name
+  the domain concept, not a Rust kind. Both crates keep `Source/Library.rs` and
+  the binary keeps `Source/Main.rs`. The migration landed as `d20e61c6` (merge
+  `aa9c5944`) on the ARRT policy baseline `ab0d45a0`. `rust-source-taxonomy`
+  owns the schema - read it before any Rust layout edit - and
+  `Maintain/SourceSchema` audits it; `rust-semantic-migration` carries the wave
+  gate. The build and the test suite are the standing gates: a structural
+  audit proves the graph is well-formed, never that it compiles.
 - **Plugin 2.2.0** - `plugins/aphrodite` is a git submodule
   (PlayForm/Aphrodite-Hermes, remote `Source`). It is a **pure loader**: all
   compression/engine logic lives in the Rust dylib
@@ -29,7 +31,7 @@ of the token cost. Read this file first - it is the map.
   (binary + dylib, auto-downloaded/auto-updated), `directives/`,
   `hotreload/` (dylib hot-reloads on mtime), `ccr.db`. The layout
   self-heals on start (re-copies binaries/directives/hotreload).
-- **Skills live dev-side** in `.hermes/skills/` (58 skills) and auto-load
+- **Skills live dev-side** in `.hermes/skills/` (66 skills) and auto-load
   because the repo is listed in `skills.trusted_project_dirs`
   (`~/.hermes/config.yaml`).
 - **Issue #11 preview machinery (landed in 1.4.6)** - honest previews: the
@@ -45,7 +47,7 @@ of the token cost. Read this file first - it is the map.
   post-merge, post-checkout, pre-push) auto-commit submodule gitlink updates
   so pointers are never orphaned; they run only in the main parent
   (superproject guard) and only touch real mode-160000 gitlinks.
-- **Two version tracks, never conflated**: binary 1.4.x vs plugin 2.1.x.
+- **Two version tracks, never conflated**: binary 1.5.x vs plugin 2.2.x.
   `BINARY_VERSION` is a live distribution pointer - bumped LAST at tag time.
 
 ## Key paths
@@ -76,20 +78,30 @@ of the token cost. Read this file first - it is the map.
 - Scratch lives in `.hermes/tmp/` (gitignored contents, tracked
   `.gitkeep`); bulky fixtures are gzip/tar.gz'd in place.
 
-## Quality gates - verified results (2026-09-18)
+## Quality gates - verified results (2026-12-03)
 
-| Gate                                                                                        | Result                                                |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `cargo test -p aphrodite` (lib + bins)                                                      | 406 passed (377 lib + 29 bins), 0 failed, 1 ignored   |
-| `cargo test -p aphrodite-hermes`                                                            | 52 passed                                             |
-| `python3 crates/aphrodite-hermes/codegen/test_finalize_bindings.py`                         | 23/23 OK                                              |
-| `python3 Maintain/tests/test_check_ffi_contract.py`                                         | 13/13 (50 asserts)                                    |
-| checker: `python3 Maintain/check_ffi_contract.py`                                           | PASS, 0 violations                                    |
-| drift-guard: `diff -q plugins/aphrodite/__init__.py crates/aphrodite/templates/__init__.py` | identical                                             |
-| repro: `python3 <sigserve-scratch>/repro.py`                                                | SURVIVED (no crash)                                   |
-| `ruff check plugins/aphrodite/`                                                             | 0 errors (2 known pre-existing perf-probe exclusions) |
-| `cargo clippy -p aphrodite -- -D warnings`; `npx pyright plugins/aphrodite/`                | clean                                                 |
-| `npx prettier --check .hermes/**/*.md`                                                      | clean (tabs, width 100, proseWrap preserve)           |
+Every row was run on this tree on 2026-12-03. A gate that was not re-run is
+absent rather than carried over from an older date; run the plugin Python gates
+(`ruff`, `pyright`, the bindings drift-guard) before a release claim.
+
+| Gate                                                                                                              | Result                                       |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `cargo check --workspace --release`                                                                               | exit 0                                       |
+| `cargo test --workspace --release`                                                                                | 690 passed, 0 failed, 2 ignored; exit 0      |
+| `python3 Maintain/check_ffi_contract.py`                                                                          | PASS - 0 violations, 0 warnings              |
+| `python3 Maintain/tests/test_check_ffi_contract.py`                                                               | 14/14 cases, 55 asserts                      |
+| `python3 crates/aphrodite-hermes/codegen/test_finalize_bindings.py`                                               | 23 tests, OK                                 |
+| `cargo run --manifest-path Maintain/SourceSchema/Cargo.toml -- --audit declaration,collision,import,reachability` | 1,442 files, 2,055 definitions; 0 violations |
+| `cargo clippy --workspace --all-targets -- -D warnings`                                                           | **exit 101** - 10 diagnostics                |
+| `cargo fmt --all --check`                                                                                         | **exit 1** - 5 files                         |
+| `npx prettier --check '.hermes/**/*.md'`                                                                          | exit 0                                       |
+
+Two gates are red and neither is cosmetic. All five `cargo fmt` diffs and all
+ten clippy diagnostics sit in files the migration rewrote, so they are
+migration debt rather than old noise: an unused `Guarded` import in
+`Configuration/Test/Apply/Template.rs`, a collapsible `if` in
+`Hook/ToolResult/Select.rs`, and five `use crate::{...}` ordering diffs.
+Fixing them is the next repair card, not a release claim.
 
 Release claims are backed by the gate output recorded above.
 

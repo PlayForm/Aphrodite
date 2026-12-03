@@ -15,17 +15,17 @@ Before (abbreviated Hermes terminal schema; omitted fields still exist):
 
 ```json
 {
-  "name": "terminal",
-  "parameters": {
-    "type": "object",
-    "properties": {
-      "command": {"type": "string"},
-      "background": {"type": "boolean", "default": false},
-      "timeout": {"type": "integer", "minimum": 1},
-      "workdir": {"type": "string"}
-    },
-    "required": ["command"]
-  }
+	"name": "terminal",
+	"parameters": {
+		"type": "object",
+		"properties": {
+			"command": { "type": "string" },
+			"background": { "type": "boolean", "default": false },
+			"timeout": { "type": "integer", "minimum": 1 },
+			"workdir": { "type": "string" }
+		},
+		"required": ["command"]
+	}
 }
 ```
 
@@ -33,12 +33,12 @@ After (additive patch to properties, not a replacement of the omitted native fie
 
 ```json
 {
-  "view": {
-    "type": "string",
-    "enum": ["auto", "full", "diff", "ref", "ack"],
-    "default": "auto",
-    "description": "Model output preference; full returns available native output. Ack only when sufficient."
-  }
+	"view": {
+		"type": "string",
+		"enum": ["auto", "full", "diff", "ref", "ack"],
+		"default": "auto",
+		"description": "Model output preference; full returns available native output. Ack only when sufficient."
+	}
 }
 ```
 
@@ -52,22 +52,21 @@ only to shorten output.
 
 ## 2. File and patch schemas
 
-| Native tool | Existing fields | Proposed delivery additions |
-| --- | --- | --- |
-| read_file | path, offset, limit | full/signature/imports/exports/tests |
-| search_files | pattern,target,path,file_glob,limit,offset,order,output_mode,context | view; preserve native projections |
-| write_file | path,content | view; verified receipt |
-| patch | path,old_string,new_string,replace_all; dynamic V4A patch | view; diff or verified receipt |
-| process_manage | action,session_id,data,timeout,offset,acknowledge,limit | view; preserve pending state |
-| execute_code | code,reset | view of final result only |
+| Native tool    | Existing fields                                                      | Proposed delivery additions          |
+| -------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| read_file      | path, offset, limit                                                  | full/signature/imports/exports/tests |
+| search_files   | pattern,target,path,file_glob,limit,offset,order,output_mode,context | view; preserve native projections    |
+| write_file     | path,content                                                         | view; verified receipt               |
+| patch          | path,old_string,new_string,replace_all; dynamic V4A patch            | view; diff or verified receipt       |
+| process_manage | action,session_id,data,timeout,offset,acknowledge,limit              | view; preserve pending state         |
+| execute_code   | code,reset                                                           | view of final result only            |
 
 Native search already has output_mode=content/files_only/count; use it rather than add
 redundant flags. Full read means available page with native continuation, not a promise of
 entire file. Signature projection must not establish native full-file write baseline.
 
 Native patch has a model-family-specific V4A variant. Source:
-[Hermes file_tools.py](
-https://github.com/NousResearch/hermes-agent/blob/30d00825fb4253b34fb568e036f3a33988a9bc9e/tools/file_tools.py#L1259-L1406).
+[Hermes file_tools.py](https://github.com/NousResearch/hermes-agent/blob/30d00825fb4253b34fb568e036f3a33988a9bc9e/tools/file_tools.py#L1259-L1406).
 Do not normalize away either shape. For a replacement, use path/old_string/new_string;
 for V4A, use patch only with native rules. Reject ambiguous mixes instead of inventing a
 precedence. Preserve host support for existing legacy invocations through compatibility routes.
@@ -84,13 +83,13 @@ Existing catalog enumerates entries. Sources:
 Before:
 
 ```json
-{"hash":"0123456789abcdef","query":"E0432"}
+{ "hash": "0123456789abcdef", "query": "E0432" }
 ```
 
 After (proposed additive strict mode):
 
 ```json
-{"hash":"0123456789abcdef","fields":["diagnostics"],"budget":500,"exact":true}
+{ "hash": "0123456789abcdef", "fields": ["diagnostics"], "budget": 500, "exact": true }
 ```
 
 Budget is an estimated model-token ceiling; offset/limit use units of the selected
@@ -104,23 +103,29 @@ Search (discover) -> Read (materialize) -> Apply (mutate) -> Run (execute) -> St
 (observe or explicitly manage). Separate operations and conditional validation:
 
 ```json
-{"domain":"symbol","query":"AphroditeState","path":"crates","fields":["path","signature"],"limit":20}
+{
+	"domain": "symbol",
+	"query": "AphroditeState",
+	"path": "crates",
+	"fields": ["path", "signature"],
+	"limit": 20
+}
 ```
 
 ```json
-{"path":"src/lib.rs","view":"full","offset":1,"limit":50}
+{ "path": "src/lib.rs", "view": "full", "offset": 1, "limit": 50 }
 ```
 
 ```json
-{"op":"replace","path":"src/lib.rs","old_string":"a()","new_string":"b()","view":"diff"}
+{ "op": "replace", "path": "src/lib.rs", "old_string": "a()", "new_string": "b()", "view": "diff" }
 ```
 
 ```json
-{"kind":"shell","command":"cargo test","background":true,"notify":true}
+{ "kind": "shell", "command": "cargo test", "background": true, "notify": true }
 ```
 
 ```json
-{"domain":"process","action":"poll","session_id":"proc_fixture_1"}
+{ "domain": "process", "action": "poll", "session_id": "proc_fixture_1" }
 ```
 
 These names are candidate aliases, not real native Hermes tools. Web/browser/MCP/user
@@ -140,15 +145,17 @@ patch, terminal. Do not advertise arbitrary plugin or process tool access to the
 Example:
 
 ```json
-{"query":"read file","limit":5}
+{ "query": "read file", "limit": 5 }
 ```
 
 ```json
-{"name":"read_file"}
+{ "name": "read_file" }
 ```
 
 ```json
-{"code":"from hermes_tools import read_file\nr = read_file(path='src/lib.rs')\nprint(r.get('content', ''))"}
+{
+	"code": "from hermes_tools import read_file\nr = read_file(path='src/lib.rs')\nprint(r.get('content', ''))"
+}
 ```
 
 No hidden native mutation or arbitrary eval through schema search. On tool discovery,
@@ -160,12 +167,12 @@ Current [catalog](https://github.com/PlayForm/Aphrodite/blob/ffc4916fa50f8f6ae68
 has thirteen release-visible schemas, plus dev debug. The following is an alternative
 to the five generic tools, not a second simultaneous interface:
 
-| Candidate | Existing families |
-| --- | --- |
-| aphrodite_retrieve | Retrieve, File, Diff (only where contracts match) |
-| aphrodite_search | Search, Catalog |
-| aphrodite_inspect | Stats, PrefetchStatus, Smoke |
-| aphrodite_manage | Compress, Directive, Reclassify, Prefetch, Rebuild |
+| Candidate          | Existing families                                  |
+| ------------------ | -------------------------------------------------- |
+| aphrodite_retrieve | Retrieve, File, Diff (only where contracts match)  |
+| aphrodite_search   | Search, Catalog                                    |
+| aphrodite_inspect  | Stats, PrefetchStatus, Smoke                       |
+| aphrodite_manage   | Compress, Directive, Reclassify, Prefetch, Rebuild |
 
 Preserve semantic differences and old names as compatibility routes until tested. Management
 is deferred and operator-authorized. Smoke/debug are not unrestricted model operations.
@@ -175,7 +182,7 @@ is not itself a token saving; measure schema tokens, alias failures and retry co
 Example candidate management call:
 
 ```json
-{"op":"prefetch","hash":"0123456789abcdef"}
+{ "op": "prefetch", "hash": "0123456789abcdef" }
 ```
 
 Do not expose an unconstrained options object that can invoke arbitrary handlers. Use

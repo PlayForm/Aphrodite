@@ -10,12 +10,12 @@ anchors, not coordinates.
 `hermes_cli/middleware.py` defines exactly four, and `VALID_MIDDLEWARE` is the
 accepted set:
 
-| Kind | Contract | Applied at |
-| --- | --- | --- |
-| `tool_request` | Rewrite tool args. Returns `{"args": {...}}`; `original_args` preserved; chain composes across plugins; trace entries (`source`/`reason`/`name`) | `apply_tool_request_middleware` -> `tools/calls.py` `handle_function_call`, `agent/tool_executor.py` `_hermes_pipeline` |
-| `tool_execution` | Wrap the dispatch: `next_call(payload)` is single-use; may rewrite args, short-circuit, or post-process the result | `run_tool_execution_middleware` -> same two call sites |
-| `llm_request` | Rewrite the provider payload (`api_kwargs`: messages, **tools**, params, extra_body) before every API call | `agent/turn_api_request.py` `build_request_payload` |
-| `llm_execution` | Wrap the provider call itself | `agent/turn_api_call.py` |
+| Kind             | Contract                                                                                                                                         | Applied at                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `tool_request`   | Rewrite tool args. Returns `{"args": {...}}`; `original_args` preserved; chain composes across plugins; trace entries (`source`/`reason`/`name`) | `apply_tool_request_middleware` -> `tools/calls.py` `handle_function_call`, `agent/tool_executor.py` `_hermes_pipeline` |
+| `tool_execution` | Wrap the dispatch: `next_call(payload)` is single-use; may rewrite args, short-circuit, or post-process the result                               | `run_tool_execution_middleware` -> same two call sites                                                                  |
+| `llm_request`    | Rewrite the provider payload (`api_kwargs`: messages, **tools**, params, extra_body) before every API call                                       | `agent/turn_api_request.py` `build_request_payload`                                                                     |
+| `llm_execution`  | Wrap the provider call itself                                                                                                                    | `agent/turn_api_call.py`                                                                                                |
 
 ## Ordering
 
@@ -55,12 +55,12 @@ session) instead of a directives file.
 
 ## Choosing the seam
 
-| Need | Seam |
-| --- | --- |
-| Strip/normalize a command the model wrote (exit-status echo, leading `cd` -> `workdir`) | `tool_request` |
-| Run N real executions for one virtual call (chain executor, batch, retry) | `tool_execution` |
-| Change which tools the model sees, or their schemas/descriptions | `llm_request` (rewrite `api_kwargs["tools"]`) |
-| Observe only, or veto/approve a call | hooks (`pre_tool_call`, `post_tool_call`, transforms) |
+| Need                                                                                    | Seam                                                  |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Strip/normalize a command the model wrote (exit-status echo, leading `cd` -> `workdir`) | `tool_request`                                        |
+| Run N real executions for one virtual call (chain executor, batch, retry)               | `tool_execution`                                      |
+| Change which tools the model sees, or their schemas/descriptions                        | `llm_request` (rewrite `api_kwargs["tools"]`)         |
+| Observe only, or veto/approve a call                                                    | hooks (`pre_tool_call`, `post_tool_call`, transforms) |
 
 ## Caveats
 

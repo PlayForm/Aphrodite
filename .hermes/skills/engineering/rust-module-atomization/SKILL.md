@@ -11,7 +11,13 @@ date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, rust, taxonomy, architecture]
-        related_skills: [rust-semantic-migration, rust-source-schema-audit, parallel-delegation-execution, test-driven-development]
+        related_skills:
+            [
+                rust-semantic-migration,
+                rust-source-schema-audit,
+                parallel-delegation-execution,
+                test-driven-development,
+            ]
 status: active
 scope:
     repositories:
@@ -66,7 +72,7 @@ rust-semantic-migration and for compiler mechanics rust-module-resolution.
    beside its child directory can own an item plus module declarations.
    Read the family root's own doc before choosing the name: a facade that
    states its split rule (`split by the leaf each test exercises`, `one file
-   per route group`) decides the replacement name, and that sentence must be
+per route group`) decides the replacement name, and that sentence must be
    updated with it.
 3. Pure extraction: move bodies, docs, attrs and cfg without logic edits.
    Keep the full trait impl indivisible; separate inherent methods where
@@ -147,7 +153,7 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   it, not by skipping it: the value takes the subject (`Subject.rs` holding
   `Enum`) and the producer takes the verb (`Subject/Classify.rs` holding `Fn`),
   so call sites become `Subject::Classify::Fn` while `Subject::Enum::Variant`
-  loses one segment.  A blanket regex cannot tell the two cases apart, so scope
+  loses one segment. A blanket regex cannot tell the two cases apart, so scope
   it to the module names you actually collapsed - and anchor each rewrite on
   the owning path prefix, not on the bare module name. A scoped name is also
   an INTERIOR segment of other families' paths: collapsing `Guard::Fn::Fn` for
@@ -270,9 +276,9 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 
 ## Local claim-to-test matrix
 
-| Claim | Evidence source | Test | Pass condition | Failure response |
-| ----- | --------------- | ---- | -------------- | ---------------- |
-| Definition not lost | Baseline/candidate move ledger | Compare independent item set | Every definition accounted for | Restore missing item |
-| Atomic source | Item and module inventory | Review semantic key and kind | One independent definition per file | Split or document exception |
-| Behavior preserved | Baseline suite and fixtures | Run same targets after move | Same results and test set | Reverse or repair wave |
-| Contracts preserved | ABI/wire/public API inventory | Contract and consumer gates | No unapproved change | Block |
+| Claim               | Evidence source                | Test                         | Pass condition                      | Failure response            |
+| ------------------- | ------------------------------ | ---------------------------- | ----------------------------------- | --------------------------- |
+| Definition not lost | Baseline/candidate move ledger | Compare independent item set | Every definition accounted for      | Restore missing item        |
+| Atomic source       | Item and module inventory      | Review semantic key and kind | One independent definition per file | Split or document exception |
+| Behavior preserved  | Baseline suite and fixtures    | Run same targets after move  | Same results and test set           | Reverse or repair wave      |
+| Contracts preserved | ABI/wire/public API inventory  | Contract and consumer gates  | No unapproved change                | Block                       |

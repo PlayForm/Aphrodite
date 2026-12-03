@@ -21,11 +21,22 @@ recovery route visible. Operator rules and user constraints outside this card.
 ## 2. Door request and answer
 
 ```json
-{"question":"How do I investigate a Rust compiler failure?","kind":"procedure","limit":3}
+{ "question": "How do I investigate a Rust compiler failure?", "kind": "procedure", "limit": 3 }
 ```
 
 ```json
-{"doors":[{"id":"rust.build.repair","revision":"v1","brief":"Inspect diagnostics, read exact spans, patch and verify","requires":["terminal","read_file","patch"],"when":"failed compiler check"}],"coverage":"catalog"}
+{
+	"doors": [
+		{
+			"id": "rust.build.repair",
+			"revision": "v1",
+			"brief": "Inspect diagnostics, read exact spans, patch and verify",
+			"requires": ["terminal", "read_file", "patch"],
+			"when": "failed compiler check"
+		}
+	],
+	"coverage": "catalog"
+}
 ```
 
 Open requested card with exact revision; host validates trust and grant.
@@ -35,7 +46,7 @@ Alternative use native skill_view with approved skill mapping; don't duplicate.
 ## 3. Native tool discovery
 
 ```json
-{"queries":["retrieve stored evidence","inspect process state"],"limit":3}
+{ "queries": ["retrieve stored evidence", "inspect process state"], "limit": 3 }
 ```
 
 tool_search returns grouped names and shared metadata; tool_describe(names) loads
@@ -82,7 +93,7 @@ currency/unit or missing values, show uncertainty and ask only necessary questio
 ## 6. Recipe vs programmatic execution
 
 ```json
-{"recipe":"rust.check.diagnostics","revision":"v1","args":{"workdir":"fixture"}}
+{ "recipe": "rust.check.diagnostics", "revision": "v1", "args": { "workdir": "fixture" } }
 ```
 
 Recipe uses native terminal and exact compiler JSON parsing, selects diagnostic spans,
