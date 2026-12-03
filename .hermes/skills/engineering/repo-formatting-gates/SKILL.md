@@ -1,7 +1,7 @@
 ---
 name: repo-formatting-gates
-description: "Use when running a repo's formatting gates with CI parity - the CI toolchain and CI scope, never the PATH formatter."
-version: 1.1.0
+description: "Use when running a repo's format gates with CI parity."
+version: 1.4.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -17,10 +17,34 @@ status: active
 
 # Repo formatting gates
 
+## When to Use
+
+Load before running, changing or repairing any repo's formatter: a `--check`
+gate, a format config change (line width, tabs vs spaces, a new formatter), a
+red format gate in CI, or a write pass over the tree. Also load when the ask
+is "format everything with <style>" - the style lives in more than one config
+file.
+
 Run and repair a repo's formatting gates the way CI actually enforces them.
 The cardinal rule: the gate that counts is the one CI runs, with CI's
 TOOLCHAIN and CI's SCOPE - never the formatter that happens to be on PATH
 and never a root-wide sweep the CI gate does not make.
+
+A formatter plugin must have a surface. Census the repo's file types before
+installing one (`git ls-files | sed 's/.*\.//' | sort | uniq -c`): a plugin
+declared in `plugins` but absent from `node_modules` aborts the entire run, and
+a plugin with no matching file never runs at all. Record the rejected plugins
+and the reason in the config header.
+
+## Map
+
+- `references/width-and-indent-change.md` - where width and indent style are
+  declared, what must move together, what "tabs everywhere" cannot mean, and
+  how to run and verify a whole-tree reformat.
+- `references/prettier-plugin-aggregation.md` - how to inventory the Prettier
+  plugins used across `~/Developer`, which config is the house base, how to
+  scan a fleet tree without hanging, and why a plugin with no matching file
+  type is never installed.
 
 ## Procedure
 
@@ -63,11 +87,34 @@ and never a root-wide sweep the CI gate does not make.
   `rust-analyzer.rustfmt.overrideCommand: ["rustup", "run", "<pin>",
 "rustfmt"]` in .vscode/settings.json or editor formatting diverges from
   CI. Check for the existing override before touching the formatter.
-- **Never reformat vendored submodule content.** A root-wide formatter
-  pass walks `vendor/` (submodule checkouts are in the working tree, not
-  gitignored). Reformatting them dirties submodules and rewrites upstream
-  docs. Scope by `git ls-files` (excludes submodule trees) or the CI
-  scope; keep `vendor/` in the format ignore lists.
+- **Never reformat vendored submodule content - and a glob does not respect
+  your intent.** A root-wide pass walks `vendor/` or `Module/` (submodule
+  checkouts live in the working tree; the parent's VCS ignore file says
+  nothing about them). Reformatting them dirties submodules and rewrites
+  upstream docs. Two mechanisms let it happen even when `.prettierignore`
+  names the tree: a write target passed as a GLOB
+  (`prettier --write "**/*.sh"`) is expanded by prettier itself, and a
+  per-owner ignore list (`Module/<owner>/` once per submodule) silently stops
+  covering an owner that a later pin added. The tell is
+  `[error] No parser could be inferred for file <vendored script>` with exit
+  code 2 - prettier reached a file you believed was excluded. Build the write
+  list with `find` instead and keep ONE blanket directory entry, so neither
+  the glob nor the ignore file has to be trusted alone:
+
+  ```sh
+  find . -path ./Module -prune -o -type f -name "*.sh" \
+      -not -path "./node_modules/*" -exec ./node_modules/.bin/prettier --write {} +
+  ```
+
+  Settle "is this file actually ignored?" with
+  `prettier --file-info <path>` (`"ignored": true`), never by reading the
+  ignore file - and prefer `find`+`-exec ... {} +` over `| xargs`, which runs
+  the formatter once with no arguments on an empty file set.
+- **A shell guard may refuse to execute a `node_modules/.bin/*` shim.** When
+  that happens the formatter is not broken and the gate script is not wrong:
+  invoke the CLI entry directly (`node node_modules/prettier/bin/prettier.cjs
+  --check .`) to get the verdict, and leave the script calling the local
+  binary, which is what a normal shell and CI run.
 - **Latest ruff formats Python blocks inside .md files** - a `ruff format
 --check .` at the repo root flags doc/note files (and vendored wikis)
   that the CI's scoped ruff never checks. This is a tool-version change,
@@ -136,7 +183,9 @@ install` from inside it.** Repos living under a parent workspace root that
   `pnpm install --ignore-workspace --no-lockfile`; the VS Code prettier
   extension likewise resolves plugins from the ambient workspace - harmless
   when versions match, but verify with the local binary, never the editor
-  log.
+  log. When the repo itself IS the workspace root, `pnpm add -D` refuses with
+  `ERR_PNPM_ADDING_TO_ROOT` - pass `-w` (`pnpm add -w -D <pkg>`), then prove
+  the new plugin resolves with one local `prettier --check .`.
 - **A gate verdict must come from the formatter's own exit code, never
   `cmd | tail -N && echo PASS`.** The `&&` binds to `tail`'s exit code (always
   0), so a failing formatter piped through `tail` reports a false PASS - the
@@ -155,3 +204,16 @@ install` from inside it.** Repos living under a parent workspace root that
   refresh leaves the tree gate-clean with zero manual follow-up; a stable
   `prettier --write` on generated files then only pads tables and is
   reproducible output.
+- **A width or indent preference lives in EVERY formatter config - changing
+  one leaves the repo split.** `max_width` (rustfmt) and `printWidth`
+  (prettier) are separate declarations with separate owners, and
+  `.editorconfig` mirrors the indent style for editors. Move them in one
+  commit and update the comment that quotes the old number; a lone change
+  means half the tree wraps at the old width and re-diffs on every later
+  pass.
+- **"Tabs everywhere" stops at YAML and TOML.** Those grammars reject tab
+  indentation, so the prettier overrides that keep `*.{yml,yaml}`,
+  `*.json` and `*.toml` on two spaces are load-bearing, not leftovers -
+  removing one makes the parser fail with `Tabs are not allowed as
+  indentation`. Say so when the request is "tabs everywhere" instead of
+  flattening the override.

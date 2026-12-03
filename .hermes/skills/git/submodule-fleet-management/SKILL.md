@@ -1,6 +1,6 @@
 ---
 name: submodule-fleet-management
-description: "Use when resetting, syncing, or keeping Aphrodite's submodule fleet (plugins/aphrodite with remote 'Source', vendor/headroom, vendor/rtk) on-branch with auto-synced gitlinks (hooks)."
+description: "Use when a submodule fleet needs reset, sync or path rename."
 version: 1.2.0
 author: Hermes Agent
 license: MIT
@@ -27,7 +27,14 @@ status: active
 
 **Class:** many git repos at once (submodule/vendor fleet): pristine resets, branch-name/remote normalization, roster/coverage auditing, destructive-operation discipline.
 
-References:
+## When to Use
+
+- A fleet of pinned submodules must be reset, re-branched, re-pointed or renamed.
+- `git submodule status` fails, or disagrees with the index, `.gitmodules` or the on-disk directories.
+- Gitlinks, `core.worktree` pointers or nested submodule `.git` files must move together.
+- A superproject's path dependencies and docs name submodule paths that are about to change.
+
+## Map
 
 - `references/submodule-fleet-reset/reset-and-branch-sync.md` - reset recipe, default-branch resolution, enumeration, verification.
 - `references/submodule-fleet-reset/shallow-depth-truncation.md` - shallow-depth truncation.
@@ -37,6 +44,7 @@ References:
 - `references/formatter-parity.md` - byte-identical mirrors between editor and CI.
 - `references/dir-to-submodule-conversion.md` - plain dirs to own repos to gitlinks walkthrough.
 - `references/fleet-driver-patterns.md` - driver shape, `index.lock`, tags, sparse, verification.
+- `references/renaming-submodule-paths.md` - the four records that move together, case-insensitive no-op renames, nested pointers, `sync` vs `init`.
 - `references/user-repo-conventions.md` - user remote/branch conventions (`Source`, `Parent`, `Current`).
 
 ## Core rules
@@ -127,6 +135,14 @@ git tag -l | xargs -n 100 git tag -d
 
 Missing `<slug>.status` = the module mid-flight when the run died; re-run `--only <that-module>` (idempotent). Do NOT re-run the whole fleet: `pgrep` live git first. Detail: `references/fleet-driver-patterns.md` §Interrupted.
 
+## Renaming submodule paths (fleet-wide)
+
+A submodule is four linked records - index gitlink, working-tree directory, gitdir under `.git/modules/<path>`, and `core.worktree` inside that gitdir - and a rename that moves fewer than four leaves `git submodule status` and `git status` both failing. Move the gitlink by index surgery (`git rm --cached` + `git update-index --cacheinfo 160000,<sha>,<new>`) rather than `git mv`, which needs a working tree an uninitialised submodule does not have. Derive the target from the URL, print the whole mapping before mutating, then `git submodule sync --recursive` **and** `git submodule init` (sync updates existing config entries, init creates them; sync alone leaves every entry `-`).
+
+A rename is not finished when the index is clean: files that *list* submodule paths - a roster/selection set (`Module/Selection/<Group>.txt`), a fleet driver, path dependencies, formatter ignore lists - still name the old paths and fail silently. Validate every roster entry against `.gitmodules` after the sweep; a group that resolves to zero modules is the tell.
+
+A case-insensitive filesystem (APFS) makes a case-only rename a silent no-op while `isdir(new)` still returns true, so rename through a temp name and read the real spelling from the parent directory listing. Nested submodules carry their own `.git` pointer through the old parent path and must be rewritten too. Full procedure, collision handling and verification: `references/renaming-submodule-paths.md`.
+
 ## Hand-registered submodules are uninitialized until `git submodule init`
 
 Manual registration leaves `submodule.<name>.url` out of repo config (`git submodule status` shows `-`); `git submodule init <path>` clears it. Sparse/partial submodules MUST be hand-cloned (`git submodule add` takes neither `--filter` nor `--sparse`): `git clone --depth N --filter=blob:none --sparse` + `sparse-checkout set <cone>`. Detail: `references/fleet-driver-patterns.md` §Sparse.
@@ -156,6 +172,16 @@ Nightly-only rustfmt options (`space_after_colon = false`, `imports_granularity`
 ## Reporting to the user
 
 Exit code, counts, the _specific_ drift found. Do not commit moved submodule pointers unless asked.
+
+**A reset to LATEST upstream is not a reset to the recorded pin.** Resetting to the pin restores what the superproject already records; resetting to latest deliberately moves every pin forward, so the checkout alone is reverted by the next `git submodule update` - stage each new gitlink or the operation did nothing. Say so before running it: a fleet on latest changes the exact dependency versions the build compiles against, so a tree that was green can fail afterwards for reasons that have nothing to do with your change.
+
+## A vendored dependency that does not compile
+
+A pinned submodule can be broken on its own terms. Prove it before touching your own code: `cargo check -p <dependency>` from the workspace, or `cargo check` inside the checkout. The error is then a fact about the pin, not a defect you introduced — and no amount of rewriting your call sites will clear it.
+
+- **`E0283` naming a type parameter "declared on the enum" is a call-site annotation, not a redesign.** When the parameter appears only INSIDE the argument's type (`Callback<K>`), nothing in the argument constrains it, so inference has no candidate. The fix is `self.insert::<K>(..)` at each call site; enumerate them in that file, they are usually three or four.
+- **A local patch to a pinned dependency is ephemeral by construction.** It dirties the submodule (`git -C <sub> status` shows `M <file>`), and this skill's own reset-to-latest discards it — after which the build fails again for a reason nobody connects to the reset. Before patching, pick one: upstream the fix, carry it on a fork and re-point the submodule, or exclude the dependent crate from the gate with the dependency named in the gate script.
+- **Never make a gate green by an unqualified exclusion.** `--exclude <crate>` in a check script stops noticing when that crate regresses; the exclusion has to name the dependency that forces it, so the next reader knows what to remove once the pin is fixed.
 
 ## Claim-to-test table
 

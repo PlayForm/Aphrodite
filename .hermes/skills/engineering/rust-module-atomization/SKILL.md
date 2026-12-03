@@ -1,6 +1,6 @@
 ---
 name: rust-module-atomization
-description: "Use when atomizing a Rust file into a per-item module tree in the Aphrodite crates, keeping the suite green at every phase."
+description: "Use when atomizing a Rust file into a per-item module tree."
 version: 1.1.0
 author: Hermes Agent
 license: MIT
@@ -24,6 +24,15 @@ Split a monolithic `.rs` file into a reverse-taxonomy module tree (leaf = most
 specific: one detector/arm/predicate per file) WITHOUT losing behavior. The
 suite being green at every phase is the safety property; never skip a phase
 to save a build.
+
+## When to Use
+
+- A monolithic `.rs` file must become a per-item module tree: one detector, arm,
+  predicate or item per file.
+- A crate must be converted to the house `Source/<Domain>/<Item>.rs` layout with
+  kind-named leaves, one definition and one export per file.
+- A migration that has to stay green at every phase, so a mid-flight failure
+  leaves a buildable tree rather than a half-moved module.
 
 ## Procedure (phase-gated; run the full suite after each phase)
 
@@ -146,6 +155,24 @@ only its module dir. Procedure:
    classification passes / CHANGELOG / docs (same files, guaranteed
    conflicts); the parent does the reference sweep (grep for the old
    monolithic paths) after the wave.
+7. **A worker's exit code is a self-report about a tree you did not see.** A
+   child can verify in a scratch mirror - `cargo check` there passes while the
+   real workspace cannot resolve a path dependency - and still report
+   `exit_code: 0` truthfully. Require every worker's gate command to name the
+   absolute cwd it ran in, and re-run the authoritative gate yourself in the
+   real tree before accepting a wave. When the tree moves under a worker (an
+   auto-committer, a second developer repointing a dependency, an
+   uninitialised submodule), its numbers describe a tree that no longer
+   exists: check `git log` and `cargo metadata` before believing a green OR a
+   red report, and treat "the repo now fails to resolve because HEAD moved" as
+   a fact about the tree, not a defect in the worker.
+8. **Take the tight loop back when the loop is compile-fix.** A rewrite that
+   needs a dozen small edits between compiles is cheaper for the parent, which
+   already holds the file contents and the error text, than for a child that
+   must rediscover both - and a child that stalls on provider retries delivers
+   nothing while holding the tree. Delegate slices that are large, independent
+   and cheap to verify (a documentation tree, a disjoint crate set); keep the
+   crate whose every file is a compile iteration.
 
 ## Parallel waves (delegation)
 
@@ -208,6 +235,11 @@ Splitting the test battery alongside (`Test/<Area>.rs`) is proven by a sorted
 name-set diff, not by the suite: `grep -oE '^\s*fn (test_|prop_|regression_)\w+'
 <old file> | sort` against the same over `Test/` - the lists must be identical and
 the counts equal.
+
+Compile-time rules for kind-named leaves - an inherent-method leaf is called, not
+imported; one trait impl is one file; a PascalCase local shadows its own type; a
+feature-gated module is invisible to the default check; an attribute macro may
+pin a parameter name - live in `references/kind-named-leaf-compile.md`.
 
 ## Phase 3: the alias sweep (deleting the compatibility re-exports)
 

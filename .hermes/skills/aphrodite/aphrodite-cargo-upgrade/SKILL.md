@@ -11,7 +11,7 @@ date: 2026-09-25
 metadata:
     hermes:
         tags: [aphrodite, cargo, upgrade, rust, breakpoints, pinning, migrate, compile]
-        related_skills: [aphrodite-boundaries, aphrodite-orientation]
+        related_skills: [aphrodite-boundaries, aphrodite-orientation, cargo-workspace-upgrade]
 status: active
 scope:
     repositories:
@@ -115,6 +115,10 @@ cargo upgrade --dry-run <cluster>   # e.g. axum, or tokio-tungstenite alone
 cargo update -p <cluster-member> --dry-run
 ```
 
+`cargo upgrade` preserves the old requirement's precision (`0.10` → `0.11`, not
+`0.11.3`); pad a req to three components before the run when a full version is
+wanted (mechanics: `cargo-workspace-upgrade`).
+
 The proposed change must touch ONE compatibility cluster: networking
 (reqwest/tokio-tungstenite), web routing (axum), Python FFI
 (pyo3/pyo3-log), crypto/hash (sha2), or an unrelated single crate.
@@ -169,7 +173,8 @@ Classes (recognition strings and examples in
 source; trait-bound change → migrate source or pin locally; feature rename
 → migrate feature string; semver incompatibility → pin locally or revert;
 runtime route behavior → pin + behavioral tests; ABI/FFI change → pin +
-FFI contract gates; security advisory → pin to patched minor or defer.
+FFI contract gates; security advisory → pin to patched minor, or - when no fixed release exists - a
+recorded `deny.toml` ignore (see "Advisory with no fixed release").
 
 **Stop if** two classes both plausibly match. Resolve by compiling the crate
 at the old version to isolate the change.
@@ -214,6 +219,25 @@ A crate-local pin overrides the workspace version. It MUST be recorded,
 because it can hide a split dependency graph (`cargo tree -p <crate>`
 disagrees with the rest of the workspace) and it adds behavioral-test
 obligation for both versions' runtime paths.
+
+### Advisory with no fixed release
+
+`cargo deny check advisories` can fail on a dependency that has NO patched
+version: read the advisory's affected range before pinning anything, because
+"pin to patched minor" has no referent when the range covers every published
+release. Decide on that evidence, not on habit:
+
+- **Record the acceptance in `deny.toml`, never a bare `ignore = [...]`.** The
+  entry carries the advisory id plus two facts: the affected version range, and
+  why the vulnerable path is unreachable in THIS build (which feature or target
+  selects it). A bare id is indistinguishable from a silenced warning, and the
+  next reader cannot tell whether it was ever re-checked.
+- **Reachability is a build fact, not a hope.** An advisory naming a
+  CPU-specific backend is not reachable from a target that cannot select that
+  backend; name the target and the feature in the comment, so the entry expires
+  by itself the day either one moves.
+- **A pin is not the answer here.** Pinning a crate that is vulnerable at every
+  version changes nothing but the lockfile - it looks like action and is not.
 
 ## Step 6 - Run behavioral tests (compilation is not enough)
 
@@ -306,6 +330,13 @@ because an unrecorded pin is indistinguishable from an accidental pin.
 
 Core rule: if a claim cannot be tested, do not write an operational
 instruction that relies on it.
+
+## Sibling skill
+
+A whole-workspace refresh (every owned crate at once, static full-version specs,
+no `=` pins, incompatible majors allowed) and the generic feature/API breakpoint
+classes live in `cargo-workspace-upgrade`. This tree stays the
+Aphrodite-specific decision record: cluster by cluster, pin ledger, runtime gates.
 
 ## Test matrix (claim → test)
 
