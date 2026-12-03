@@ -91,6 +91,18 @@ prefix table `null` for `ls`. Env overrides let one script cover every mode:
   `read_file`/`search_files` non-blocking - Hermes' `pre_tool_call` accepts only
   `modify`/`block`/`approve`, and only `terminal`/`process` have a `background`
   argument.
+- **Gate backgrounding on the command CLASS, not on "all".** Measured terminal
+  traffic is dominated by interactive query pipelines (`grep`, `echo`, `git`,
+  `ls`, `sed`, `for`) whose output the next step consumes; only a small minority
+  are build/test phases. Blanket backgrounding adds a poll to every query. Split
+  only verification-shaped chains and leave pipelines whole - their segments are
+  data flow, not independent steps. Measurement recipe:
+  `hermes-execution-resilience` -> `references/tool-call-behaviour.md`.
+- **Argument normalization that approvals must see belongs in `tool_request`
+  middleware, not `pre_tool_call`.** `tool_request` runs before hooks and
+  approvals and preserves `original_args`; the four middleware kinds and their
+  ordering are mapped in `hermes-provider-plugin-development` ->
+  `references/deep-hooks-and-request-middleware.md`.
 - Storage is eager: `State.Store.Put` runs inline in `transform_tool_result`
   (in-process LRU, 500 entries / 256 MB). "Lazy" describes retrieval, not
   storage; deferring the put only adds a resolvability race.
