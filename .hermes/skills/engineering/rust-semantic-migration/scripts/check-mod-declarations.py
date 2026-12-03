@@ -29,7 +29,7 @@ MOD_IN = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_]\w*)\s*\{")
 PATH_ATTR = re.compile(r'^#\[path\s*=\s*"([^"]+)"\s*\]')
 
 # This repo's crate roots. A root resolves its children against its OWN
-directory, not against `<stem>/`. Extend when a target is added.
+# directory, not against `<stem>/`. Extend when a target is added.
 ROOT_STEMS = {"Library", "Main", "SetupHelper"}
 
 
