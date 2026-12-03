@@ -9,11 +9,7 @@ pub mod AddMarker;
 pub mod WithPrompt;
 
 pub(super) use self::{AddMarker::Fn as AddMarker, WithPrompt::Fn as WithPrompt};
-
-use crate::{
-	Context::Directive::Model::Struct as Directive,
-	Session::State::Struct as AphroditeState,
-};
+use crate::{Context::Directive::Model::Struct as Directive, Session::State::Struct as AphroditeState};
 
 /// A state carrying one directive, active and ready to render.
 pub(super) fn WithDirective(name:&str, body:&str) -> AphroditeState {

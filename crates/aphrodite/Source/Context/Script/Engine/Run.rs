@@ -6,6 +6,8 @@
 //! payload → scope → chain → answer, with no mutable pair threaded by hand.
 //!
 //! `Run`: evaluate every script's hook function.
+//!
+//! Schema index: the namespace over these 2 child modules; no definition of its own.
 
 pub mod Chain;
 pub mod Scope;

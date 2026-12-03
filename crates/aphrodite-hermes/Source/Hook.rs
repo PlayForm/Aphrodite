@@ -11,6 +11,8 @@
 //! maps a compression payload to the value Hermes substitutes, `PostTool` and
 //! `Log` are the dev-only debug-bridge lines (they never affect a return
 //! value).
+//!
+//! Schema index: the namespace over these 5 child modules; no definition of its own.
 
 pub mod Call;
 pub mod Log;

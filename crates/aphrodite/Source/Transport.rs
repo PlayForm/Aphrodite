@@ -9,6 +9,8 @@
 //! `Compress` rewrites a Chat Completions response, `Marker` renders the marker
 //! the model reads, and `Threshold` owns the compression defaults, the value
 //! object and its resolver.
+//!
+//! Schema index: the namespace over these 30 child modules; no definition of its own.
 
 pub mod Analysis;
 

@@ -1,6 +1,7 @@
 # cleanup - catalog, summarize, verify nothing left behind
 
-After significant work: make sure nothing you were handed is still unresolved, summarize, and leave the session tidy.
+After significant work: make sure nothing you were handed is still unresolved,
+summarize, and leave the session tidy.
 
 ## Cleanup checklist
 

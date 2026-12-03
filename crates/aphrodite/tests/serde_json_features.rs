@@ -14,6 +14,17 @@
 //! grant, so losing the features fails a test regardless of how they were
 //! lost.
 
+// House style: module directories and item names are PascalCase
+// (`Source/Preview/Detector/mod.rs`, `Struct`, `Fn`). The convention is the
+// contract, so the snake_case module lint is switched off crate-wide rather
+// than renamed away at every declaration.
+#![allow(non_snake_case)]
+// House style: every branch is a `match`, even when one arm is empty, so a
+// debug statement can be added to that arm without restructuring the decision.
+// That is the opposite of `single_match`'s default, so the lint is switched off
+// crate-wide rather than rewriting the decision as `if let`.
+#![allow(clippy::single_match)]
+
 #[test]
 fn SerdeJSONPreservesInsertionOrder() {
 	let v:serde_json::Value = serde_json::from_str(r#"{"z":1,"a":2,"m":3}"#).unwrap();

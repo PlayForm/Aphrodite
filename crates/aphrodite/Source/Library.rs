@@ -35,6 +35,11 @@
 // of `obfuscated_if_else`'s default, which asks for the `if .. else ..` back,
 // so the lint is switched off crate-wide rather than re-branching every site.
 #![allow(clippy::obfuscated_if_else)]
+// House style: every branch is a `match`, even when one arm is empty, so a
+// debug statement can be added to that arm without restructuring the decision.
+// That is the opposite of `single_match`'s default, so the lint is switched off
+// crate-wide rather than rewriting the decision as `if let`.
+#![allow(clippy::single_match)]
 
 pub mod ABI;
 pub mod Configuration;

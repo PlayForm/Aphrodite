@@ -22,6 +22,8 @@
 //! the nudge lifetimes are behaviour, not presentation: "improving" a sentence
 //! here changes the agent, and the compression machinery must stay invisible -
 //! the injected text teaches retrieval vocabulary, never the mechanism.
+//!
+//! Schema index: the namespace over these 11 child modules; no definition of its own.
 
 pub mod Engine {
 	//! The context engine's contribution to a turn's injected context.

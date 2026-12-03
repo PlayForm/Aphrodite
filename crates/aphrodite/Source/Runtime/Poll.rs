@@ -33,6 +33,8 @@
 //! Nothing outside `Registry` pushes, removes or retains: capacity, deduplication
 //! and eviction order used to be re-derived by four modules and are now decisions
 //! of one.
+//!
+//! Schema index: the namespace over these 16 child modules; no definition of its own.
 
 pub mod Apply;
 pub mod Check;

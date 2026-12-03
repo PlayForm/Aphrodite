@@ -13,6 +13,8 @@
 //! a panic becomes error JSON instead of aborting the host process, and every
 //! string it returns is allocated by `Guard::ToC::Fn` and reclaimed only by
 //! `FreeString`.
+//!
+//! Schema index: the namespace over these 11 child modules; no definition of its own.
 
 pub mod CallHook;
 pub mod DispatchTool;

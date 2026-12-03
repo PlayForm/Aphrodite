@@ -6,6 +6,8 @@
 //! owns that object and the single install pass that writes it, `Key/` derives
 //! the view keys, `Chunk/` says how content is cut, and `Marker` renders the
 //! instant marker the model reads.
+//!
+//! Schema index: the namespace over these 5 child modules; no definition of its own.
 
 pub mod Chunk;
 pub mod Container;

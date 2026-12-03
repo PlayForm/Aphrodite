@@ -26,6 +26,8 @@
 //! load-bearing: Rust pays for functions, then structs, then traits, then impls out of one
 //! budget, and a file with many functions therefore reports no traits at all rather than a
 //! fraction of each.
+//!
+//! Schema index: the namespace over these 35 child modules; no definition of its own.
 
 pub mod Budget {
 	//! The preview budget: a total and a running remainder.

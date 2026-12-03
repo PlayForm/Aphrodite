@@ -15,6 +15,8 @@
 #![allow(non_upper_case_globals)]
 // A two-branch decision is a value, not a branch; see `Library.rs`.
 #![allow(clippy::obfuscated_if_else)]
+// Every branch is a `match`, even with an empty arm; see `Library.rs`.
+#![allow(clippy::single_match)]
 
 mod Boot;
 

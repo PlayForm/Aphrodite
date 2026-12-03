@@ -18,6 +18,8 @@
 //! `Execute/Compress` the store-and-marker step they share. Each leaf owns one item
 //! named by its kind; this facade declares children and keeps the two old item
 //! names alive for callers.
+//!
+//! Schema index: the namespace over these 6 child modules; no definition of its own.
 
 mod Arg;
 pub(crate) mod Execute {

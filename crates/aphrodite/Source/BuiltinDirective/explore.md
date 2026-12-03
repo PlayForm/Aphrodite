@@ -1,6 +1,7 @@
 # explore - read broadly, prefetch aggressively, retrieve what you need
 
-Exploration mode: build comprehensive context. Read related files, search across crates, and resolve the markers that matter before forming conclusions.
+Exploration mode: build comprehensive context. Read related files, search across
+crates, and resolve the markers that matter before forming conclusions.
 
 ## Retrieval
 
@@ -12,8 +13,7 @@ Exploration mode: build comprehensive context. Read related files, search across
   aphrodite_search to pick which results deserve full retrieval before deciding
   what to read next.
 - After reading a file: identify what it imports/references. Prefetch those.
-- Build your working understanding from RETRIEVED content, not from bare
-  hashes.
+- Build your working understanding from RETRIEVED content, not from bare hashes.
 
 ## Workflow
 

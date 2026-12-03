@@ -5,7 +5,7 @@
 //! crate-wide [`EnvironmentGuard`] - without it a concurrent test's transient
 //! `$HERMES_HOME` would silently rewrite the answer under test.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::Runtime::Home::{
 	Configuration::Fn as ConfigurationPath,
@@ -100,7 +100,7 @@ fn DegradedReturnsNoneAndDot() {
 	ClearAll();
 	// HOME/HERMES_HOME/APHRODITE_HOME cleared; dirs::home_dir() still
 	// resolves on a real machine, so runtime_home() must keep working.
-	assert!(RuntimeHome().is_absolute() || RuntimeHome() == PathBuf::from("."));
+	assert!(RuntimeHome().is_absolute() || RuntimeHome() == Path::new("."));
 	assert_eq!(RuntimeOpt().is_some(), dirs::home_dir().is_some());
-	assert!(HermesHome().is_absolute() || HermesHome() == PathBuf::from("."));
+	assert!(HermesHome().is_absolute() || HermesHome() == Path::new("."));
 }

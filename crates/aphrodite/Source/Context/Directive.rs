@@ -27,6 +27,8 @@
 //! This facade declares the tree and nothing else. A consumer names the leaf
 //! (`Directive::Model::Struct`), so the file that defines an item is the only place it is defined
 //! and there is exactly one way to spell it.
+//!
+//! Schema index: the namespace over these 11 child modules; no definition of its own.
 
 pub mod Action;
 pub mod Build;

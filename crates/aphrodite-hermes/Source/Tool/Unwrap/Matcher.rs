@@ -10,6 +10,8 @@
 //! `Sole/` is the one leaf here that is not a shape: it is the shared narrowing
 //! two matchers require ("this field is the whole object"), handed over as the
 //! narrowed object rather than re-tested inside each matcher's `filter`.
+//!
+//! Schema index: the namespace over these 8 child modules; no definition of its own.
 
 pub mod Error;
 pub mod Patch;

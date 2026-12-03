@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::super::Shared::{Globals, Guarded};
+use super::super::Shared::Globals;
 use crate::Configuration::Document::Struct as Configuration;
 
 // ── Pre-Rust port: `Global` publishes `[templates]` +

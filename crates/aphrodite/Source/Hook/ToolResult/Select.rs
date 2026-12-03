@@ -54,8 +54,9 @@ pub(crate) fn Fn<'a>(Policy:&Policy, Input:Input<'a>) -> Plan<'a> {
 		return Plan::Passthrough(Reason);
 	}
 	if Unmarked && Policy.ChainSplit && Content.contains(Marker) {
-		if let Some(Prepared) = PrepareChain(Content) {
-			return Plan::Split(Prepared);
+		match PrepareChain(Content) {
+			Some(Prepared) => return Plan::Split(Prepared),
+			None => {},
 		}
 	}
 	if BelowThreshold {

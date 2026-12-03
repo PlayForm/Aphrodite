@@ -5,8 +5,8 @@
 
 The core compression engine. Produces both the `aphrodite` binary (HTTP proxy on
 `:9797`/`:9798`) and `libaphrodite.dylib` (best-effort cdylib for external
-embedding; the Hermes plugin loads the bridge crate's `libaphrodite_hermes.dylib`
-instead - see `crates/aphrodite-hermes/README.md`).
+embedding; the Hermes plugin loads the bridge crate's
+`libaphrodite_hermes.dylib` instead - see `crates/aphrodite-hermes/README.md`).
 
 [crates.io](https://crates.io/crates/aphrodite) ·
 [docs](https://github.com/PlayForm/Aphrodite/tree/Development/docs/README.md)
@@ -39,7 +39,8 @@ tool output → classify → template → store → <<<CCR:hash|type|size>>>
 
 Four pipeline stages, all under 1ms:
 
-1. **Classify** - 26-type regex classifier (`diff`, `build_output`, `code_rust`, ...)
+1. **Classify** - 26-type regex classifier (`diff`, `build_output`, `code_rust`,
+   ...)
 2. **Template** - TOML-driven preview templates per content type
 3. **Store** - blake3 hash → SQLite or in-memory → CCR marker
 4. **Preview** - Structured `[type:metadata]` the LLM reads instantly
@@ -75,10 +76,10 @@ src/
 
 ## C ABI (25 functions)
 
-The 25 `#[unsafe(no_mangle)] extern "C"` exports in `lib.rs` (22 written out plus 3
-macro-generated: `aphrodite_compress`, `aphrodite_transform`,
-`aphrodite_terminal`) form the core C ABI. The `aphrodite-hermes` bridge
-crate links this crate as an rlib and exposes its own higher-level ABI
+The 25 `#[unsafe(no_mangle)] extern "C"` exports in `lib.rs` (22 written out
+plus 3 macro-generated: `aphrodite_compress`, `aphrodite_transform`,
+`aphrodite_terminal`) form the core C ABI. The `aphrodite-hermes` bridge crate
+links this crate as an rlib and exposes its own higher-level ABI
 (`libaphrodite_hermes.dylib` - see `crates/aphrodite-hermes/README.md`); the
 Python plugin's ctypes bindings (`_bindings.py`) are generated from the bridge
 header, not from these exports.
@@ -87,8 +88,10 @@ header, not from these exports.
 
 ## Dependencies
 
-- `headroom-core` - Content transforms + classifier + SQLite backend (vendored fork at `vendor/headroom/`)
-- `axum` / `tokio` / `tower-http` - HTTP proxy (optional, gated behind `proxy` feature)
+- `headroom-core` - Content transforms + classifier + SQLite backend (vendored
+  fork at `vendor/headroom/`)
+- `axum` / `tokio` / `tower-http` - HTTP proxy (optional, gated behind `proxy`
+  feature)
 - `serde` / `serde_json` - Serialization
 - `blake3` - Content-addressed hashing
 
@@ -96,12 +99,13 @@ header, not from these exports.
 
 ## See Also
 
-- [Installing Aphrodite](https://github.com/PlayForm/Aphrodite/tree/Development/docs/install/README.md) - which artifact you
-  need, per-platform install guides, troubleshooting
-- [aphrodite.toml Configuration](https://github.com/PlayForm/Aphrodite/tree/Development/docs/config/aphrodite-toml.md) - full
-  TOML schema this crate's `config.rs` deserializes
-- [Hermes Integration](https://github.com/PlayForm/Aphrodite/tree/Development/docs/hermes-integration.md) - how this binary's
-  sibling dylib crate (`aphrodite-hermes`) plugs into Hermes Agent
+- [Installing Aphrodite](https://github.com/PlayForm/Aphrodite/tree/Development/docs/install/README.md) -
+  which artifact you need, per-platform install guides, troubleshooting
+- [aphrodite.toml Configuration](https://github.com/PlayForm/Aphrodite/tree/Development/docs/config/aphrodite-toml.md) -
+  full TOML schema this crate's `config.rs` deserializes
+- [Hermes Integration](https://github.com/PlayForm/Aphrodite/tree/Development/docs/hermes-integration.md) -
+  how this binary's sibling dylib crate (`aphrodite-hermes`) plugs into Hermes
+  Agent
 
 ## License
 

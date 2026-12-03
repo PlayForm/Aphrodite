@@ -35,6 +35,8 @@
 //! across a call that can block. The registry lock is therefore released before
 //! any session's state mutex is taken, and the seed a new session is built from
 //! (a TOML load, and the watcher's thread spawn) is built OUTSIDE it.
+//!
+//! Schema index: the namespace over these 7 child modules; no definition of its own.
 
 pub mod Broadcast;
 pub mod Guard;

@@ -30,6 +30,8 @@
 //! Nothing here compresses, rewrites or re-stores content. Resolution is a pure read, and the
 //! one bug this module exists to prevent is a resolve that silently alters the bytes it was
 //! asked to return.
+//!
+//! Schema index: the namespace over these 11 child modules; no definition of its own.
 
 pub mod Expand;
 pub mod Expansion;

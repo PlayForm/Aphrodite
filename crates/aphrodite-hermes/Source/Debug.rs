@@ -41,6 +41,8 @@
 //! owns the bridge into the core logger, `Init/` owns the subscriber and its
 //! recorded ownership, `Warn` the always-visible diagnostic. Each leaf owns one
 //! item named by its kind; this root only declares children.
+//!
+//! Schema index: the namespace over these 8 child modules; no definition of its own.
 
 mod Chain;
 pub(crate) mod Flag;

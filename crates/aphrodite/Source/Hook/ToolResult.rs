@@ -13,6 +13,8 @@
 //! This facade declares the tree and nothing else. A consumer names the leaf
 //! (`Hook::ToolResult::Inner::Fn`), so the file that defines an item is the
 //! only place it is defined.
+//!
+//! Schema index: the namespace over these 7 child modules; no definition of its own.
 
 pub mod Apply;
 pub mod Entry;

@@ -20,11 +20,8 @@ pub(crate) async fn Spawn(response:&'static str) -> std::net::SocketAddr {
 		loop {
 			let n = Socket.read(&mut Buffer).await.unwrap_or(0);
 
-			match n == 0 || Buffer[..n].windows(4).any(|w| w == b"\r\n\r\n") {
-				true => {
-					break;
-				},
-				false => {},
+			if n == 0 || Buffer[..n].windows(4).any(|w| w == b"\r\n\r\n") {
+				break;
 			}
 		}
 		let _ = Socket.write_all(response.as_bytes()).await;

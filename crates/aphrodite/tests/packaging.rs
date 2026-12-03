@@ -15,6 +15,17 @@
 //! before any publish. A `build.rs` cannot do this reliably: it runs against
 //! the checkout (files present) and is skipped under `cargo publish --no-verify`.
 
+// House style: module directories and item names are PascalCase
+// (`Source/Preview/Detector/mod.rs`, `Struct`, `Fn`). The convention is the
+// contract, so the snake_case module lint is switched off crate-wide rather
+// than renamed away at every declaration.
+#![allow(non_snake_case)]
+// House style: every branch is a `match`, even when one arm is empty, so a
+// debug statement can be added to that arm without restructuring the decision.
+// That is the opposite of `single_match`'s default, so the lint is switched off
+// crate-wide rather than rewriting the decision as `if let`.
+#![allow(clippy::single_match)]
+
 use std::{path::Path, process::Command};
 
 /// Extract the asset path from every `include_str!` occurrence on a line.

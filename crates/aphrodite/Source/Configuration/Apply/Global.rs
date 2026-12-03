@@ -11,6 +11,8 @@
 //! the globals zero times or N times depending on which session locks were free.
 //!
 //! Publishing this document's rendering settings into the process globals.
+//!
+//! Schema index: the namespace over these 2 child modules; no definition of its own.
 
 pub mod Publish;
 pub mod Rendering;

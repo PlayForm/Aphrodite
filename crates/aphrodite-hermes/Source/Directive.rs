@@ -21,6 +21,8 @@
 //! the set is (as `Entry` values), `Materialize/` writes it and reports what
 //! happened to each file, `Into` joins the three for the C ABI export. Each leaf
 //! owns one item named by its kind; this facade only declares children.
+//!
+//! Schema index: the namespace over these 6 child modules; no definition of its own.
 
 mod Builtin;
 mod Entry;

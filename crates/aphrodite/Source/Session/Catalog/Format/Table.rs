@@ -5,8 +5,7 @@ use std::collections::VecDeque;
 use crate::{
 	Content::Format::Floor::Fn as FloorBoundary,
 	Session::{
-		Catalog::Size::Fn as FmtSize,
-		Catalog::Marker::Entry::Struct as MarkerEntry,
+		Catalog::{Marker::Entry::Struct as MarkerEntry, Size::Fn as FmtSize},
 		State::Struct as AphroditeState,
 	},
 };

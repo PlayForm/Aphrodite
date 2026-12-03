@@ -8,6 +8,17 @@
 //! `warning:`, `[ERROR]`, `ValueError:`) or conventionally UPPERCASE levels,
 //! so bare lowercase identifiers never trip log detection.
 
+// House style: module directories and item names are PascalCase
+// (`Source/Preview/Detector/mod.rs`, `Struct`, `Fn`). The convention is the
+// contract, so the snake_case module lint is switched off crate-wide rather
+// than renamed away at every declaration.
+#![allow(non_snake_case)]
+// House style: every branch is a `match`, even when one arm is empty, so a
+// debug statement can be added to that arm without restructuring the decision.
+// That is the opposite of `single_match`'s default, so the lint is switched off
+// crate-wide rather than rewriting the decision as `if let`.
+#![allow(clippy::single_match)]
+
 use std::path::PathBuf;
 
 /// Absolute path to the bench corpus fixture, or `None` if this checkout has

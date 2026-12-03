@@ -30,6 +30,8 @@
 //! is `Fn`), plus `All.rs` (the ordered array), `Get.rs` (lookup by name) and
 //! `Empty.rs` (the shared argument-less parameter block). The text of every
 //! schema is a contract with the model: copy it, never reword it.
+//!
+//! Schema index: the namespace over these 18 child modules; no definition of its own.
 
 pub(crate) mod All;
 mod Catalog;

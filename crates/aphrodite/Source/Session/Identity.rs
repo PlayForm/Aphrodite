@@ -15,6 +15,8 @@
 //! None of the three is display text. A command LINE is display text and stays a
 //! `String` (`Record::command`); a preview is display text and stays a `String`.
 //! The distinction is the point: an identity is compared, a label is read.
+//!
+//! Schema index: the namespace over these 4 child modules; no definition of its own.
 
 pub mod Command;
 pub mod Content;

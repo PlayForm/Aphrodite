@@ -7,6 +7,8 @@
 //! allocator - both are process-fatal in a dylib loaded into Hermes' Python
 //! process, which is why `Guard::Panic::Fn` and the `CString::into_raw` /
 //! `CString::from_raw` pairing are non-negotiable.
+//!
+//! Schema index: the namespace over these 6 child modules; no definition of its own.
 
 pub mod Error;
 pub mod FromC;

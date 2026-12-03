@@ -5,6 +5,8 @@
 //! This module is the memory that bridges those gaps: the last id seen, the
 //! graph edge it came with, and the persisted copy that survives a process
 //! restart (a fresh shim exec starts with empty Rust statics).
+//!
+//! Schema index: the namespace over these 6 child modules; no definition of its own.
 
 pub(crate) mod Last;
 pub(crate) mod Record;

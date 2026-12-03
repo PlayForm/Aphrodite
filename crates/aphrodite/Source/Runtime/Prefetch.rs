@@ -15,6 +15,8 @@
 //! This facade only declares. A caller names the leaf
 //! (`Prefetch::Files::Fn::prefetch_files`), so the file that defines an item
 //! is the only place it is defined.
+//!
+//! Schema index: the namespace over these 13 child modules; no definition of its own.
 
 pub mod Apply;
 pub mod Arrival;

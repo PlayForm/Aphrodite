@@ -22,6 +22,8 @@
 //! - `Route` - the dispatch routing table, decoded and prepared before the
 //!   session lock is taken.
 //! - `Stateful` - the `stateful!` shape.
+//!
+//! Schema index: the namespace over these 32 child modules; no definition of its own.
 
 // `macro_rules!` is textually scoped: this declaration must stay above the
 // modules that expand the macro (`Compress`, `Transform`, `Terminal`), or their

@@ -2,8 +2,8 @@
 
 use crate::Session::{
 	Archive::Fn as Archive,
-	Engine::Plan::Struct as Plan,
 	Catalog::Marker::Entry::Struct as Entry,
+	Engine::Plan::Struct as Plan,
 	State::Struct as AphroditeState,
 };
 

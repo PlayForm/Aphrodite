@@ -9,6 +9,8 @@
 //! The path and read children are reachable crate-wide because the session and
 //! log modules both address a flag file directly - resolution is not the only
 //! reader.
+//!
+//! Schema index: the namespace over these 7 child modules; no definition of its own.
 
 pub(crate) mod Global;
 pub(crate) mod Read;

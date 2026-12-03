@@ -8,6 +8,8 @@
 //! counters and timings the engine reports; `Logging` owns the one `tracing`
 //! subscriber and the stderr sink that has to work before it exists; `Sync`
 //! owns the deadline-bounded `try_lock` loop every caller degrades through.
+//!
+//! Schema index: the namespace over these 6 child modules; no definition of its own.
 
 pub mod Debug {
 	//! DEV-ONLY env-gated debug logger (TEMPORARY development instrumentation).

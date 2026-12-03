@@ -1,6 +1,9 @@
 # ccr-handling - reading markers, retrieving content
 
-Some tool output arrives as a short marker instead of inline text: <<<CCR:hash|type|size>>>. The hash identifies the content, the type says what kind it is, the size says how large. That marker IS the content - retrieve it to see the full text.
+Some tool output arrives as a short marker instead of inline text:
+<<<CCR:hash|type|size>>>. The hash identifies the content, the type says what
+kind it is, the size says how large. That marker IS the content - retrieve it to
+see the full text.
 
 - When a tool result contains <<<CCR:hash|type|size>>>, the hash is the key:
   aphrodite_retrieve(hash) returns the full original content.

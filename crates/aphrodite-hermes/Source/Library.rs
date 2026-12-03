@@ -58,6 +58,11 @@
 #![allow(clippy::upper_case_acronyms)]
 // A two-branch decision is a value, not a branch; see `aphrodite`'s `Library.rs`.
 #![allow(clippy::obfuscated_if_else)]
+// House style: every branch is a `match`, even when one arm is empty, so a
+// debug statement can be added to that arm without restructuring the decision.
+// That is the opposite of `single_match`'s default, so the lint is switched off
+// crate-wide rather than rewriting the decision as `if let`.
+#![allow(clippy::single_match)]
 
 pub mod ABI;
 pub mod Configuration;

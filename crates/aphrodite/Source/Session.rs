@@ -11,6 +11,8 @@
 //! mutates the history before that section is written. Everything else is
 //! lifecycle plumbing called from the hooks. This facade declares and
 //! re-exports; it defines nothing.
+//!
+//! Schema index: the namespace over these 20 child modules; no definition of its own.
 
 pub mod Archive;
 pub mod Catalog;

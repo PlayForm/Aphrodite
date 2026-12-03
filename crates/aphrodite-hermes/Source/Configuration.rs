@@ -8,6 +8,8 @@
 //! all - the live session owns its directive set, so the authority to overwrite it
 //! is absent rather than undone - and `Path/` predicts which compression path a
 //! tool call will take from those config fields.
+//!
+//! Schema index: the namespace over these 4 child modules; no definition of its own.
 
 pub mod Path;
 pub mod Reload;

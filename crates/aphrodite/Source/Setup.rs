@@ -25,6 +25,8 @@
 //! `Setup/` names, and both modules are `pub` because the binary - a separate
 //! crate target - calls them. The rest of the tree is `pub(crate)`: it is
 //! structure, not surface.
+//!
+//! Schema index: the namespace over these 12 child modules; no definition of its own.
 
 pub(crate) mod Artifact {
 	//! Downloading a release asset into a staging path.

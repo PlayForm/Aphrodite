@@ -1,6 +1,6 @@
 //! Whether one apply pass is a reason to keep watching.
 
-use crate::Session::Watcher::Outcome;
+use crate::Session::{Broadcast::Report, Watcher::Outcome};
 
 /// The "keep watching?" decision, in one place and as a function of the pass.
 ///
@@ -18,7 +18,12 @@ use crate::Session::Watcher::Outcome;
 ///     saying "stop", and the old code stopped on both.
 pub(crate) fn Fn(Pass:&Outcome::Enum) -> bool {
 	match Pass {
-		Outcome::Enum::Failed(_) => true,
+		Outcome::Enum::Failed(Report::Struct { Applied, Skipped, Reload }) => {
+			// A failed pass keeps watching whatever it reached; the reach is
+			// carried on the variant for the caller's report, not for this verdict.
+			let _Reach = (Applied, Skipped, Reload);
+			true
+		},
 		Outcome::Enum::Applied(Report) => Report.Reload > 0 || Report.Applied == 0,
 	}
 }

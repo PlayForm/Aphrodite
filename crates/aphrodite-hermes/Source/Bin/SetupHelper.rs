@@ -22,6 +22,8 @@
 //! build (`cargo build --release -p aphrodite-hermes`).
 
 #![allow(non_snake_case)]
+// Every branch is a `match`, even with an empty arm; see `Library.rs`.
+#![allow(clippy::single_match)]
 
 fn main() {
 	// Which build this is, not just which version: the same question the dylib's

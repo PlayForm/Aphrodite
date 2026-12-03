@@ -69,10 +69,10 @@
 //! the data they touch, implemented on that domain's `Struct`.
 
 use crate::Session::{
+	Catalog::Marker::Struct as Marker,
 	ChainSplit::Struct as ChainSplit,
 	Configuration::Struct as Configuration,
 	Directive::Struct as Directive,
-	Catalog::Marker::Struct as Marker,
 	Event::Struct as Event,
 	File::Struct as File,
 	PollWorker::Struct as PollWorker,

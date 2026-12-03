@@ -38,6 +38,8 @@
 //! This file declares only. A caller names the leaf
 //! (`Configuration::Proxy::Mode::Enum`), so the file that defines an item is
 //! the only place it is defined.
+//!
+//! Schema index: the namespace over these 10 child modules; no definition of its own.
 
 pub mod Apply {
 	//! Writing resolved configuration into runtime state.

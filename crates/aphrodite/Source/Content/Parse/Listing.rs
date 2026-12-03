@@ -6,7 +6,11 @@
 pub mod Keep;
 pub mod Kind;
 
-use crate::Content::{Input::Struct as Input, Parse::Record::Listing::Fn as Entry, Summary::Listing::Struct as Summary};
+use crate::Content::{
+	Input::Struct as Input,
+	Parse::Record::Listing::Fn as Entry,
+	Summary::Listing::Struct as Summary,
+};
 
 /// Parse a directory listing into its file and directory counts and its extensions.
 ///

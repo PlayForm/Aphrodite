@@ -12,6 +12,8 @@
 //! deliberate: the decisions are unit-testable without an axum `Request`, and a
 //! middleware that ever grows logic of its own is a defect, not a convenience.
 //! Weakening any check here reopens a documented hole - see `SECURITY.md`.
+//!
+//! Schema index: the namespace over these 5 child modules; no definition of its own.
 
 pub mod Bearer;
 pub mod Host;

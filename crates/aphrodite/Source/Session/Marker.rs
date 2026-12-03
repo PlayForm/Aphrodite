@@ -19,6 +19,8 @@
 //!
 //! This facade re-exports the exact public names the rest of the crate (and
 //! `aphrodite-hermes` via `Library.rs`) depends on.
+//!
+//! Schema index: the namespace over these 3 child modules; no definition of its own.
 
 pub mod Format;
 
