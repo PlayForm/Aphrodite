@@ -3,26 +3,29 @@
   "version": "1.9.0-next",
   "private": true,
   "description": "CCR compression proxy + absorptive preview pipeline for Hermes Agent",
-  "license": "CC0-1.0",
   "repository": "PlayForm/Aphrodite",
+  "license": "CC0-1.0",
   "scripts": {
     "Check": "bash Maintain/Check.sh",
     "Check:FFI": "python3 Maintain/check_ffi_contract.py",
     "Check:Parity": "python3 Maintain/CheckParity.py",
     "Format": "bash Maintain/Format.sh",
     "Format:LineEndings": "bash Maintain/Format.sh dos2unix",
-    "Format:Shell": "bash Maintain/Format.sh shell",
     "Format:Prettier": "bash Maintain/Format.sh prettier",
     "Format:Rust": "bash Maintain/Format.sh rust",
+    "Format:Shell": "bash Maintain/Format.sh shell",
     "FormatCheck": "prettier --check ."
   },
   "devDependencies": {
+    "@ianvs/prettier-plugin-sort-imports": "4.7.1",
     "prettier": "3.10.1",
-    "prettier-plugin-sh": "0.20.2"
+    "prettier-plugin-packagejson": "3.0.3",
+    "prettier-plugin-sh": "0.20.2",
+    "prettier-plugin-toml": "4.1.0"
   },
+  "packageManager": "pnpm@12.4.2",
   "engines": {
     "node": ">=20.20.2",
     "pnpm": ">=9"
-  },
-  "packageManager": "pnpm@12.4.2"
+  }
 }
