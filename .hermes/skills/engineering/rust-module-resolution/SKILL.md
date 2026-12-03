@@ -104,14 +104,41 @@ inline block, re-addressing only the path references it names; a facade whose
 module gains a canonical file moves its doc onto that file, above the file's
 own module doc; and a unary kind directory drops the facade's one-line summary,
 because the leaf already carries a superset and keeping both leaves two
-paragraphs saying the same thing. Do not add a path attribute
+paragraphs saying the same thing.
+
+Merging a facade's declaration index with its single leaf into one definition
+file has one legal assembly order: every `//!` module doc first (the facade's
+above the file's own), then the child `mod` declarations, then the imports,
+then the item. Inner docs must stay above the first item or the merge is E0753,
+and declarations-before-imports-before-item is the shape the landed ARRT files
+use (`State.rs`, `Vars.rs`), so a reader meets the subtree before its body.
+Appending a declaration below an inner doc is safe; appending an inner doc
+below a declaration is not.
+
+When the leaf's own `//!` is only a path-naming label (`//! Template::Get::Fn:
+the currently registered [templates] section.`), keep the facade's summary as
+the module doc and drop the label: re-addressing it to the new path restates the
+module name the file already carries, and the contract detail lives on the
+item's `///`. The landed tree shows one module doc per file - read a migrated
+sibling before inventing a merge. Two `//!` paragraphs that each describe the
+module are the failure, not the safe default.
+
+Re-address named paths one at a time, never with a blanket substitution of the
+old component. A trailing `/` in prose means a directory: drop it where the node
+became a file (`Set/` -> `Set`, `Render/` -> `Render`), keep it where a child
+directory still exists (`State/`, `Vars/`, `Extract/`, `Family/` while they own
+children). A doc describing the file it now lives in names the item (`Fn`) or
+the file, not a directory that no longer exists. Do not add a path attribute
 to compensate for a broken plan. Existing intentional path/include mechanisms
 must be inventoried separately, not silently deleted.
 
-When an earlier card already materialized the context root as an inline index
-(`Source/Content.rs` holding `pub mod X { ... }` blocks), EXTEND it: insert your
-blocks at the existing alphabetical position and leave every other declaration
-byte-identical. Do not convert it to one-file-per-namespace, do not introduce
+When an earlier card already materialized the context root, EXTEND it in the
+shape it already has and never convert one shape into the other. A root holding
+inline blocks (`Source/Content.rs` with `pub mod X { ... }`) takes one more block
+at the existing alphabetical position; a root holding named modules
+(`Source/Context.rs` with `pub mod Directive;`) takes one more `pub mod X;` line.
+Leave every other declaration byte-identical either way. Do not convert a
+named-module root to inline blocks or the reverse, do not introduce
 `Content/mod.rs`, and do not reorder another card's block while you are in the
 file - the root is shared, and two cards rewriting it is the collision this
 layout exists to avoid. The root repeats spellings: `pub mod Record {` appears
@@ -160,10 +187,21 @@ file is a duplicate definition. This is the ordinary file-over-directory shape -
 the entry `X.rs` declares its children and also consumes their types - so choose
 the alias before writing it (`NormalisedLine`, `StateMachine`, `FileSummary`)
 and leave the body identifiers alone by aliasing the constructor instead:
-`let Normalised = NormalisedLine::new(Line);`. A function alias is safe
-(`mod Decide;` plus `use ...::Decide::Fn as Decide;`) because functions live in
-the value namespace. Verify a borderline case with a standalone
-`rustc --edition 2021 -o /dev/null probe.rs` instead of guessing from memory.
+`let Normalised = NormalisedLine::new(Line);`. When the body spells the type as
+a struct literal, keep the module name and qualify the literal instead of
+aliasing: `Chain { Content:.., Touched:false }` becomes
+`Chain::Struct { Content:.., Touched:false }` - one token per site, no new name,
+and the body identifiers stay put. That is the common case when a merged
+`Run.rs` declares `pub mod Chain;` while its own body builds the chain
+accumulator. A function, static or const alias is safe
+(`mod Decide;` plus `use ...::Decide::Fn as Decide;`, or `pub mod Templates;`
+beside `use self::Templates::Static as Templates;`) because those items live in
+the value namespace while the module occupies the type namespace. E0255 is a
+TYPE-namespace rule; a module name may be reused by an item that is not a type.
+Verify a borderline case with a standalone
+`rustc --edition 2021 -o /dev/null probe.rs` instead of guessing from memory,
+and when a sandboxed rustc cannot create its temp dir, point `TMPDIR` at a
+writable scratch directory rather than abandoning the probe.
 No permanent facade pub use aliases or forwarding wrappers
 merely to conceal a duplicate key. An external compatibility contract is a
 separate reviewed exception, not permission to change public paths silently.

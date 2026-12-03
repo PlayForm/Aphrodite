@@ -113,6 +113,12 @@ the test contract, or changes the public Rust API without an explicit decision.
 Classify each as unchanged, migrated, blocked or documented exception. The
 reviewed mapping must be injective for item keys.
 
+A target row that repeats its own parent (`Context/Script/Script/Struct.rs`) is
+the map generator restating the context, not a semantic distinction: collapse
+the subject onto the context root (`Context/Script.rs` beside
+`Context/Script/Child.rs`) and record the deviation from the row in the
+handoff, instead of building the stutter and defending it later.
+
 ## Phase 2 - Collapse structural duplication
 
 First remove unary kind directories with their canonical atomic file, e.g.
@@ -155,6 +161,24 @@ file and proves nothing about your move. Snapshot the bytes before the move
 HEAD and confirm every hunk is an edit you did not make. Name the baseline you
 used; an unexplained "identical to HEAD" claim is false in this tree.
 
+The cheapest whole-subtree proof is a line multiset, not a file diff. Collect
+every non-blank, non-`//` line from `git show HEAD:<legacy tree>` and from the
+new tree, then print `old - new` and `new - old` as counters. Every surviving
+line must be a rewrite you can name - the `::Fn::Fn` collapse, a dissolved
+`pub mod Fn;`, a `use` path, an item rename, a doc line you re-addressed. An
+unexplained function body or string literal in `old - new` is a lost
+definition. This catches what a per-file `cmp` cannot, because after a wave the
+files no longer correspond one-to-one (46 legacy files became 26), so there is
+no pair left to compare.
+
+Two baselines, and they disagree: the WORKING TREE is the source of truth for
+content, HEAD is the source of truth for originality. An earlier card may
+already have edited a file inside your scope - fixing a cross-family path in
+place before you moved it - so moving the working-tree bytes is correct while
+those same lines show as unexplained against HEAD. Attribute every `old - new`
+line to either your own declared rewrite or an earlier card's landed edit
+before calling the move lossless; a line that is neither is a stop.
+
 An ARRT context created by an earlier card is often still UNTRACKED. `git diff
 HEAD` then shows only the deletions and `git status --short` collapses the whole
 `Source/Content/` directory into a single `??` line, so a scope filter such as
@@ -167,6 +191,11 @@ matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1
 as clean, 0 as a hit to repair, 2 as a real error - never invert them. Use
 `search_files` for interactive lookup; use the shell sweep only where its exit
 status is itself the evidence.
+
+A sweep for the old module name still hits preserved test names and a prose
+family name, and that is the PASS state, not a leftover: test identities are a
+contract, so report "only the preserved test name and one prose mention"
+instead of renaming a test to make the grep clean.
 
 Compile and test separately (root of the actual checkout; record command,
 cwd, commit/tree, feature set, exit status, test count and blocked dependencies):
@@ -195,9 +224,16 @@ run by someone who expects to find them.
 
 "Structurally consistent" is still a claim you have to earn without cargo. After
 the moves and before the handoff, run
-`python3 <skill-dir>/scripts/check-use-paths.py <crate>/Source <your-subtree>`
-and read `fail=0` as the pass: it resolves every `crate::` use against the
-module graph, so a stale import surfaces now instead of in the follow-up card.
+`python3 <skill-dir>/scripts/check-use-paths.py <crate>/Source` - the crate
+root, NO subtree argument - and require two facts: `checked` is in the
+thousands, and no `FAIL` line names a file under your subtree. It resolves
+every `crate::` use against the module graph, so a stale import surfaces now
+instead of in the follow-up card. The subtree form
+(`... <crate>/Source <subtree>`) prints `checked=0 fail=0`: the filter empties
+the counter as well as the report, so `fail=0` there is a vacuous pass that
+proves nothing - never cite it as evidence. Read the `FAIL` lines by owner: a
+path in another card's family is that card's in-flight work, name it in the
+handoff and leave it alone; a path in your subtree is yours to repair.
 `INLINE` lines are expected for ARRT namespace blocks - read them, do not treat
 them as failures. `e0583` is advisory, never the pass criterion: the scanner
 keys the crate root (`Library.rs`) as a module instead of the root, so every
@@ -205,9 +241,13 @@ top-level `mod X;` in it is reported missing, and it omits inline parents when
 checking an out-of-line `mod X;` inside a `pub mod Y { ... }` block. Read each
 `e0583` line and confirm the file is genuinely absent (one `test -f`) before
 calling it a break; a count in the hundreds with a clean `fail` is that noise,
-not a broken graph. Do not
-hand-roll a throwaway graph checker; this script already covers the two errors a
-relocation actually makes. Reconcile the count too:
+not a broken graph. For the exact answer run
+`python3 <skill-dir>/scripts/check-mod-declarations.py <crate>/Source <subtree>`:
+it resolves each declaration against the logical module directory and tracks
+inline `mod Y { ... }` ancestors, so it reports only genuinely missing files and
+both-file/mod.rs collisions. Neither resolver substitutes for a compiler - run
+them, then report the cargo matrix as deferred, never as passed. Reconcile the
+count too:
 `git status --short | grep -c '^ D <your-subtree>'` must equal the definitions
 you moved plus the facades you deleted, because a shortfall is a file overwritten
 rather than relocated.
@@ -251,6 +291,10 @@ change per wave and follow the repo's publication boundaries.
 - [Import path resolver](scripts/check-use-paths.py) - resolve every `use crate::`
   path against the module graph without invoking cargo, for a wave whose build
   gate is deferred; reports stale segments, moved items and missing module files.
+- [Module declaration resolver](scripts/check-mod-declarations.py) - resolve every
+  out-of-line `mod X;` against the logical module directory, carrying inline
+  `mod Y { ... }` ancestors, so the E0583 question gets an exact answer instead
+  of a judgement call about the other resolver's advisory noise.
 - [Migration card](templates/migration-card.md) - the body skeleton for one card
   of a carded wave: scope, target map, the no-commit/no-build prohibitions,
   reference repairs, ownership of shared roots, and a structural definition of

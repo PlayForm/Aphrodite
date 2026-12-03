@@ -138,6 +138,16 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   the idempotent guard makes a re-run after a half-failed batch safe. Print one
   line per file with its anchor, so the batch output is itself the record of
   what changed.
+- A facade-dissolution wave is mostly MERGES, not replacements: `X/mod.rs` plus
+  `X/Fn.rs` becomes one `X.rs`. Assemble those in the same scripted pass instead
+  of hand-writing the merged file - read the leaf, split its leading `//!` block
+  from the body (consume the `//!` lines and the blank lines between them, stop
+  at the first item), then emit the file in rust-module-resolution's merge order
+  (docs, declarations, imports, item). A hand-written merge silently drops a doc
+  paragraph or a tab and looks identical to success in review; a script that
+  only moves bytes cannot. Assert the anchor count on every doc path repair
+  exactly as for a replacement, and print each target's byte length so a
+  truncated assembly is visible in the batch output.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not
   Parse::Git::Fn::Fn. A method defined in a separate impl file is called
   through its owning type, not imported as a free function.
