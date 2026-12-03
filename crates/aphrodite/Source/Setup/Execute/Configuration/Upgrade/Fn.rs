@@ -7,7 +7,7 @@ use toml_edit::DocumentMut;
 
 use crate::Setup::{
 	Audit::Keys::Fn::Difference,
-	Execute::Configuration::Backup::Fn as Backup,
+	Execute::Configuration::Backup::Fn::Fn as Backup,
 	Write::{ConfigurationTemplate::Const as Template, Permissions::Fn as SecurePerms},
 };
 

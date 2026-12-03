@@ -69,6 +69,7 @@ pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
 		Step::Enum::Enum::Dylib,
 		Step::Enum::Enum::Configuration,
 	]
+	.into_iter()
 	// The loader and the manifest are the only two artifacts that go into the Hermes
 	// home, so they are the only two a directory setup does not own makes report-only.
 	.chain(Owned.then_some(Step::Enum::Enum::Manifest))
