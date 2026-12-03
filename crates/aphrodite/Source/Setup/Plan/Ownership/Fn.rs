@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::Setup::Write::Marker;
+
 use super::Enum::Enum;
 
 /// Decide who owns `PluginDirectory`, without writing anything.
@@ -48,8 +50,23 @@ pub(crate) fn Fn(PluginDirectory:&Path, HermesHome:&Path) -> Enum {
 /// than read as "not a catalog install".
 fn Canonical(PluginDirectory:&Path, HermesHome:&Path) -> Enum {
 	match (std::fs::canonicalize(PluginDirectory), std::fs::canonicalize(HermesHome)) {
-		(Ok(Resolved), Ok(Home)) => Resolved.starts_with(&Home).then_some(Enum::Catalog).unwrap_or(Enum::Dev),
+		(Ok(Resolved), Ok(Home)) => {
+			Resolved.starts_with(&Home).then(|| Inside(PluginDirectory)).unwrap_or(Enum::Dev)
+		},
 		(Err(e), _) => Enum::Uninspectable { Cause:format!("resolve {}: {e}", PluginDirectory.display()) },
 		(_, Err(e)) => Enum::Uninspectable { Cause:format!("resolve the Hermes home {}: {e}", HermesHome.display()) },
 	}
+}
+
+/// A real directory inside the Hermes home: a catalog install, unless setup wrote
+/// the ownership marker itself.
+///
+/// `download.sh`/`download.ps1` place a full plugin checkout there and Hermes owns
+/// it - setup writing into that directory would fight the downloader. But setup
+/// also writes its own loader into this directory on a fresh install, and by path
+/// alone the two are identical. Without the marker the second run reads setup's own
+/// install as a catalog install and silently stops refreshing the loader, which is
+/// an upgrade that leaves a shim older than the dylib.
+fn Inside(PluginDirectory:&Path) -> Enum {
+	PluginDirectory.join(Marker::Const::Const).exists().then_some(Enum::Dev).unwrap_or(Enum::Catalog)
 }

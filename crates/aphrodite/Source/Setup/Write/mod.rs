@@ -20,6 +20,7 @@ pub mod BinaryName;
 pub mod BinaryVersion;
 pub mod ConfigurationTemplate;
 pub mod InitPy;
+pub(crate) mod Marker;
 pub mod Permissions;
 pub mod PluginShim;
 pub mod PluginYAML;

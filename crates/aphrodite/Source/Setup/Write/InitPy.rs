@@ -9,7 +9,10 @@ use std::fs;
 
 use anyhow::Context;
 
-use crate::Setup::{Run::Context::Struct as SetupContext, Write::Permissions::Fn as SecurePerms};
+use crate::Setup::{
+	Run::Context::Struct as SetupContext,
+	Write::{Marker, Permissions::Fn as SecurePerms},
+};
 use super::PluginShim;
 
 /// Write `__init__.py` into the plugin directory.
@@ -17,6 +20,11 @@ use super::PluginShim;
 /// Always overwritten (03-F8): a re-run of `aphrodite setup` must refresh a
 /// doctored or stale shim rather than keep it, because a shim older than the dylib
 /// calls FFI symbols that no longer exist.
+///
+/// The ownership marker is written here rather than as its own step: taking the
+/// directory and recording that it was taken are one act, and a plan that could
+/// run one without the other would produce an install the next run refuses to
+/// refresh.
 ///
 /// It is not a template and it writes no runtime data - the loader lives in the
 /// hooks-only plugin directory and resolves binaries, configuration and state from
@@ -34,5 +42,11 @@ pub(crate) fn Fn(Context:&SetupContext) -> anyhow::Result<()> {
 	println!("writing __init__.py -> {}", path.display());
 	fs::write(&path, PluginShim::Const).with_context(|| format!("write the plugin loader {}", path.display()))?;
 	SecurePerms(&path, 0o644)?;
+
+	// The directory is setup's from this point on: the marker is what tells the
+	// next run that, because by path alone it looks exactly like a catalog
+	// install (see `Marker`).
+	Marker::Fn::Fn(Context)?;
+
 	Ok(())
 }

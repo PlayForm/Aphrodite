@@ -21,13 +21,16 @@
 //! - `Write/` writes every installed file, the two `include_str!` templates included;
 //! - `MacOS/` applies the Gatekeeper-safe treatment to each artifact copy on macOS.
 //!
-//! `Run::Entry::Fn` is the only item anything outside `Setup/` names, and `Run` is
-//! `pub` because the binary - a separate crate target - calls it. The rest of the tree
-//! is `pub(crate)`: it is structure, not surface.
+//! `Run::Entry::Fn` and `Launch::Fn::Fn` are the only items anything outside
+//! `Setup/` names, and both modules are `pub` because the binary - a separate
+//! crate target - calls them. The rest of the tree is `pub(crate)`: it is
+//! structure, not surface.
 
 pub(crate) mod Artifact;
+pub(crate) mod Audit;
 mod Dylib;
 pub(crate) mod Execute;
+pub mod Launch;
 #[cfg(target_os = "macos")]
 mod MacOS;
 pub(crate) mod Plan;

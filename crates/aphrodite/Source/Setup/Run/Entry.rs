@@ -10,7 +10,7 @@
 
 use crate::{
 	Configuration::CLI::Setup::Struct::Struct as SetupArgs,
-	Setup::{Execute, Plan, Plan::Ownership, Verify::Hermes::Fn as VerifyHermes},
+	Setup::{Audit, Execute, Plan, Plan::Ownership, Verify::Hermes::Fn as VerifyHermes},
 };
 
 /// Run the setup/bootstrap process.
@@ -66,6 +66,12 @@ pub fn Fn(Args:&SetupArgs) -> anyhow::Result<()> {
 		Plan.Context.AphroditeDirectory.display()
 	);
 	println!("  {} of {} steps completed", Report.Completed.len(), Plan.Steps.len());
+
+	// A preserved configuration is the operator's file, and the one thing an
+	// upgrade can silently fall behind on: a release that adds a key writes it
+	// into the template, and this run leaves the file alone. Report the gap; do
+	// not close it.
+	Plan.Preserved.as_deref().map(Audit::Keys::Fn::Fn).transpose()?;
 
 	match Plan.Ownership {
 		Ownership::Enum::Enum::Catalog | Ownership::Enum::Enum::Uninspectable { .. } => {

@@ -1,5 +1,7 @@
 //! What a setup run is going to do.
 
+use std::path::PathBuf;
+
 use crate::Setup::{Plan::Ownership, Run::Context::Struct as SetupContext};
 use super::Step;
 
@@ -26,4 +28,12 @@ pub(crate) struct Struct {
 	pub Ownership:Ownership::Enum::Enum,
 	/// The ordered steps, already filtered by the ownership decision.
 	pub Steps:Vec<Step::Enum::Enum>,
+	/// The configuration this run preserves, when there is one and `--force` was
+	/// not given.
+	///
+	/// It is a value rather than a re-check of `Path::exists` at the end of the
+	/// run: the file the plan saw is the file the report is about, and asking
+	/// again after the steps have run would answer about whatever is there by
+	/// then.
+	pub Preserved:Option<PathBuf>,
 }

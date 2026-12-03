@@ -54,7 +54,10 @@ pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
 	let Owned = matches!(Ownership, Ownership::Enum::Enum::Dev | Ownership::Enum::Enum::Stale);
 
 	let ConfigurationPath = Context.AphroditeDirectory.join("aphrodite.toml");
-	let WriteConfiguration = !ConfigurationPath.exists() || Args.Force;
+	let Existing = ConfigurationPath.exists().then_some(ConfigurationPath.clone());
+	let WriteConfiguration = Args.Force || Existing.is_none();
+	// Kept only when there is something to keep and `--force` is not replacing it.
+	let Preserved = Existing.and_then(|Path| (!Args.Force).then_some(Path));
 
 	let Steps:Vec<Step::Enum::Enum> = vec![
 		Step::Enum::Enum::Create,
@@ -71,5 +74,5 @@ pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
 	.chain([Step::Enum::Enum::Pin, Step::Enum::Enum::Register])
 	.collect();
 
-	Ok(Struct::Struct { Context, Ownership, Steps })
+	Ok(Struct::Struct { Context, Ownership, Steps, Preserved })
 }

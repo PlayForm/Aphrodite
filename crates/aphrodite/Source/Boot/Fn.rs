@@ -50,10 +50,14 @@ pub fn Fn() -> anyhow::Result<()> {
 	}
 }
 
-/// A completed `setup` run: `--no-launch` stops here, anything else starts the proxy.
+/// A completed `setup` run: `--no-launch` stops here, anything else starts the
+/// installed proxy as a process of its own.
+///
+/// It is deliberately not `Serve()`: the installer used to become the proxy, so
+/// `aphrodite setup` never returned and any pipeline around it never closed.
 fn AfterSetup(Args:&SetupArgs) -> anyhow::Result<()> {
 	match Setup::Run::Entry::Fn(Args) {
-		Ok(()) => Args.NoLaunch.then_some(()).map_or_else(Launched, |()| Ok(())),
+		Ok(()) => Args.NoLaunch.then_some(()).map_or_else(|| Setup::Launch::Fn::Fn(Args), |()| Ok(())),
 		Err(e) => {
 			// The subscriber cannot exist on this path yet: `setup` runs
 			// before the configuration is parsed, so this is the
@@ -64,13 +68,6 @@ fn AfterSetup(Args:&SetupArgs) -> anyhow::Result<()> {
 			std::process::exit(1);
 		},
 	}
-}
-
-/// Hand over to the proxy, saying so once.
-fn Launched() -> anyhow::Result<()> {
-	println!("setup complete, starting proxy...");
-
-	Serve()
 }
 
 /// Build the runtime and run the proxy on it.
