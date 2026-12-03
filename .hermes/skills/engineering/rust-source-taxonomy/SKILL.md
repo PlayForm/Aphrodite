@@ -4,7 +4,7 @@ description:
     "Use when designing, naming, reviewing, or placing atomic Rust definitions
     in the reverse-relational Source tree. Canonical owner of the source schema,
     nameless exports, and file-directory pairing."
-version: 1.1.1
+version: 1.1.2
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
@@ -122,12 +122,9 @@ whose only body is a binding (`if Cond { if let Some(X) = Y { ... } }`) is the
 one place the rule reshapes code: keep the outer `if` and make the inner
 decision a `match`, so the arm still exists to grow into.
 
-A clippy count is not the size of the debt. `cargo` aborts the remaining targets
-once the first one fails, so a run that stops inside `aphrodite`'s lib test
-never reaches the examples, the integration tests or `aphrodite-hermes` - a
-measured "10 diagnostics" became 190 plus three more roots on the next pass. Fix
-the visible batch, re-run, and expect the next batch before claiming the gate is
-close.
+The gate mechanics that go with these allows - why a failing clippy count is
+truncated, and how to force a re-lint of every target - live in
+`repo-formatting-gates`.
 
 ## Atomicity and nameless exports
 

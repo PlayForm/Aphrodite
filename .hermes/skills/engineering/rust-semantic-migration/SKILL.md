@@ -1,7 +1,7 @@
 ---
 name: rust-semantic-migration
 description: "Use when migrating Rust modules to ARRT source addresses."
-version: 1.1.0
+version: 1.1.1
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
@@ -481,6 +481,15 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo fmt --all -- --check
 python3 Maintain/check_ffi_contract.py
 ```
+
+A red clippy row is the one line of that matrix that lies about its size:
+`cargo` aborts the remaining targets once the first one fails, so the reported
+diagnostics cover only the targets it reached - a crate's lib test can hide its
+own examples, its integration tests and every other workspace crate. Fix the
+visible batch, re-run, and force the package's whole target set with
+`cargo clean -p <crate>` before calling the gate green, because a re-run that
+only prints `Finished` can be serving cached verdicts. `repo-formatting-gates`
+carries the full rule set.
 
 **An instruction not to build does not delete this phase - it defers it.** When
 the person says the wave must not commit, build or verify, every card carries

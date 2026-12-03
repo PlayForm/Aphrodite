@@ -1,7 +1,7 @@
 ---
 name: repo-formatting-gates
 description: "Use when running a repo's format gates with CI parity."
-version: 1.4.0
+version: 1.5.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -66,6 +66,35 @@ and the reason in the config header.
    newly-flagged set with no matching source edits usually means the tool
    version moved (new ruff formats Python inside .md, new rustfmt reflows) -
    compare against what the CI scope actually covers before touching files.
+
+## Lint gates beside the formatter
+
+A formatter gate and a lint gate fail differently, and the lint gate's own
+output lies about its size.
+
+- **A failing diagnostic count is truncated, never the size of the debt.**
+  `cargo` aborts the remaining targets once the first one fails, so a run that
+  stops in one crate's lib test never reaches its bins, examples, integration
+  tests, benches or the other workspace crates. Fix the visible batch, re-run,
+  and expect the next batch; scope a card, an estimate or a claim from the
+  FINAL count, never from the first one.
+- **Cargo caches lint verdicts per target.** After edits, a re-run that prints
+  only `Finished` can be reporting cached results for targets you never
+  re-linted. Force the package's whole target set with
+  `cargo clean -p <crate> [-p <crate>]` and re-run the gate; that is the
+  evidence a green verdict covers every target rather than the one that changed.
+- **`--all-targets` on the WORKSPACE is the gate; `-p <crate>` is not a
+  substitute.** A package-scoped run can also resolve features differently from
+  the workspace run and pull dependencies the workspace build never needed.
+  Verify with the exact command CI runs.
+- **A style lint that contradicts the repo's documented house style is switched
+  off crate-wide in the crate root, with a rationale comment - never per-site
+  `#[allow]` and never by renaming the code to satisfy it.** Crate-root inner
+  attributes do not reach `examples/`, `tests/` or `benches/`: each is its own
+  crate, so it needs the same block. `#[expect(lint)]` is not a workaround when
+  the lint fires in some targets and not others - `unfulfilled_lint_expectations`
+  turns the expectation into an error under `-D warnings`; make the value
+  actually read (destructure it) instead.
 
 ## Pitfalls
 
