@@ -1,0 +1,26 @@
+[package]
+name = "source-schema"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "A syntax-aware auditor for the structural invariants of the Aphrodite Source/ tree."
+
+# Deliberately NOT a member of the workspace: `cargo check --workspace` must not
+# build a Maintain/ tool. An empty `[workspace]` roots this crate here, so the
+# root manifest needs no `exclude` entry and the workspace dependency graph is
+# untouched.
+[workspace]
+
+[[bin]]
+name = "source-schema"
+path = "Source/Main.rs"
+
+[dependencies]
+# `span-locations` is what turns a `Span` into a line number outside a proc
+# macro; without it every reported line would be 0.
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+serde_json = "1.0.154"
+syn = { version = "2.0.119", features = ["full", "visit", "extra-traits"] }
+
+[dev-dependencies]
+serde_json = "1.0.154"

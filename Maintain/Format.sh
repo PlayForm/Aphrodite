@@ -12,7 +12,7 @@
 #
 # Configuration:
 #   .editorconfig  - Shared indent/newline rules (shfmt reads this)
-#   .prettierrc    - Prettier options (prettier-plugin-sh handles .sh)
+#   prettier.config.mjs - Prettier options (shared ~/Developer base config)
 #   .prettierignore - Paths excluded from Prettier formatting
 #   rustfmt.toml   - rustfmt options (nightly, edition 2024)
 #

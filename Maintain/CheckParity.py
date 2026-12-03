@@ -89,6 +89,13 @@ SPEC = {
         (("name", "cargo clippy"), ("alias", "ci-clippy")),
         (("name", "cargo fmt --check"), ("alias", "ci-fmt")),
     ],
+    "SourceSchema": [
+        (("uses", "actions/checkout"), INFRA),
+        (("uses", "dtolnay/rust-toolchain"), INFRA),
+        (("uses", "actions/cache"), INFRA),
+        (("name", "source schema"), ("alias", "ci-schema")),
+        (("name", "source schema (atomicity, report only)"), ("script", "SchemaAtomicity")),
+    ],
     "Test": [
         (("uses", "actions/checkout"), INFRA),
         (("uses", "dtolnay/rust-toolchain"), INFRA),

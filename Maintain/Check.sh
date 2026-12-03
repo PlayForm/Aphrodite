@@ -6,6 +6,7 @@
 # Usage:
 #   sh Maintain/Check.sh            # every CI step, in CI order
 #   sh Maintain/Check.sh rust       # Rust job only (check, clippy, fmt)
+#   sh Maintain/Check.sh schema     # source-schema job (structural gate, atomicity report)
 #   sh Maintain/Check.sh test       # Test job only (test, hooks, dylib, pytest)
 #   sh Maintain/Check.sh python     # Python job only (submodules, ruff, pyright)
 #   sh Maintain/Check.sh deny       # Deny job only (cargo deny)
@@ -108,7 +109,6 @@ RunStep() {
 SkipStep() {
 	Label=$1
 	Why=$2
-
 	Steps=$((Steps + 1))
 	Skipped=$((Skipped + 1))
 	SkippedList="$SkippedList
@@ -119,6 +119,35 @@ SkipStep() {
 	\echo "========================================"
 	\echo "SKIPPED: $Why"
 	\echo "========================================"
+	\echo ""
+}
+
+# ReportStep: run a CI step that is report-only (`continue-on-error: true`).
+#
+# It mirrors the CI semantics exactly: the command runs, its status is printed,
+# and the runner keeps going either way. Used for the `atomicity` audit until it
+# flips to blocking in Check.yml - the same flip removes this function's only
+# caller.
+ReportStep() {
+	Label=$1
+	CiStep=$2
+	shift 2
+
+	\echo "========================================"
+	\echo "$Label"
+	\echo "========================================"
+	\echo "CI step: $CiStep"
+	\echo "Command: $*"
+	\echo "========================================"
+	\echo ""
+
+	Steps=$((Steps + 1))
+
+	if "$@"; then
+		\echo "→ $Label: PASS"
+	else
+		\echo "→ $Label: REPORTED (report-only in CI, not a gate)"
+	fi
 	\echo ""
 }
 
@@ -247,6 +276,22 @@ CheckRust() {
 	RunStep "cargo fmt --check" "Rust / cargo fmt --check" cargo ci-fmt
 }
 
+#--- SourceSchema job --------------------------------------------------------
+
+CheckSchema() {
+	cd "$Root"
+	RunStep "source schema" "source schema / source schema" cargo ci-schema
+
+	# Report-only: CI sets `continue-on-error: true` on this step, so the local
+	# mirror reports the class census without failing the run.
+	cd "$Root"
+	ReportStep "source schema (atomicity, report only)" "source schema / source schema (atomicity, report only)" SchemaAtomicity
+}
+
+SchemaAtomicity() {
+	cargo run --manifest-path Maintain/SourceSchema/Cargo.toml -- --root crates/aphrodite/Source --root crates/aphrodite-hermes/Source --audit atomicity
+}
+
 #--- Test job ----------------------------------------------------------------
 
 CheckTest() {
@@ -341,12 +386,13 @@ CheckDeny() {
 #===============================================================================
 
 case "$Wanted" in
-	all | rust | test | python | deny | parity)
+	all | rust | schema | test | python | deny | parity)
 		;;
 	--help | -h)
-		\echo "Usage: $0 [rust|test|python|deny|parity]"
+		\echo "Usage: $0 [rust|schema|test|python|deny|parity]"
 		\echo ""
 		\echo "  rust    cargo check, cargo clippy, cargo fmt --check"
+		\echo "  schema  source-schema structural gate + report-only atomicity"
 		\echo "  test    cargo test, dynamic_hooks tests, dylib build, pytest"
 		\echo "  python  submodule verify, ruff, pyright"
 		\echo "  deny    cargo deny check"
@@ -370,6 +416,10 @@ RunParity
 
 if Should rust; then
 	CheckRust
+fi
+
+if Should schema; then
+	CheckSchema
 fi
 
 if Should test; then

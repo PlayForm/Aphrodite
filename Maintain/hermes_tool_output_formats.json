@@ -162,7 +162,12 @@
       "{\"total_count\": 8, \"query\": \"compression\", \"results\": [{\"turn\": 3, \"content\": \"...\", \"score\": 0.95}, ...]}"
     ],
     "classification_type": "search_results (JSON with 'total_count' + 'query'); json_list (array); json (object)",
-    "key_extraction_fields": ["query (q)", "total count", "turn numbers", "relevance scores"],
+    "key_extraction_fields": [
+      "query (q)",
+      "total count",
+      "turn numbers",
+      "relevance scores"
+    ],
     "compression_benefit": "medium - result sets scale with session length"
   },
   {
@@ -183,9 +188,16 @@
   {
     "tool_name": "skill_view",
     "output_shape": "Full SKILL.md content displayed as markdown/text. Structured with frontmatter (YAML headers) and markdown body.",
-    "examples": ["---\nname: skill-name\ndescription: ...\n---\n\n# Skill Title\nContent..."],
+    "examples": [
+      "---\nname: skill-name\ndescription: ...\n---\n\n# Skill Title\nContent..."
+    ],
     "classification_type": "text (long markdown); json (if frontmatter parsed as JSON); code (if view of code skill)",
-    "key_extraction_fields": ["skill name", "description", "line count (ln)", "heading structure"],
+    "key_extraction_fields": [
+      "skill name",
+      "description",
+      "line count (ln)",
+      "heading structure"
+    ],
     "compression_benefit": "medium - skills can be 100+ lines; structure preview useful"
   },
   {
@@ -222,7 +234,10 @@
       "Could you clarify whether you want the token proxy or cache proxy?"
     ],
     "classification_type": "text (short string)",
-    "key_extraction_fields": ["question text (first 110 chars)", "option count"],
+    "key_extraction_fields": [
+      "question text (first 110 chars)",
+      "option count"
+    ],
     "compression_benefit": "very low - short prompts"
   },
   {
@@ -293,7 +308,12 @@
       "{\"action\": \"click\", \"element\": \"button 'Submit'\", \"navigated\": true, \"new_url\": \"...\"}"
     ],
     "classification_type": "json (structured); text (narrative confirmation)",
-    "key_extraction_fields": ["element", "action result", "new URL", "page state change"],
+    "key_extraction_fields": [
+      "element",
+      "action result",
+      "new URL",
+      "page state change"
+    ],
     "compression_benefit": "low-medium - includes snapshot delta"
   },
   {
@@ -315,7 +335,12 @@
       "{\"action\": \"scroll\", \"direction\": \"down\", \"amount\": 500, \"new_position\": {\"y\": 1500}}"
     ],
     "classification_type": "json (structured); text (plain)",
-    "key_extraction_fields": ["direction", "amount", "new position", "action result"],
+    "key_extraction_fields": [
+      "direction",
+      "amount",
+      "new position",
+      "action result"
+    ],
     "compression_benefit": "low - very short"
   },
   {
@@ -392,7 +417,12 @@
       "{\"url\": \"/tmp/gen_abc123.png\", \"dimensions\": \"1024x1024\", \"prompt\": \"...\", \"seed\": 42}"
     ],
     "classification_type": "json (structured); text (plain result)",
-    "key_extraction_fields": ["image path/url", "dimensions", "prompt summary", "line count (ln)"],
+    "key_extraction_fields": [
+      "image path/url",
+      "dimensions",
+      "prompt summary",
+      "line count (ln)"
+    ],
     "compression_benefit": "low - typically short"
   },
   {
@@ -430,7 +460,12 @@
       "Todo list:\n- [x] Task 1 (done)\n- [ ] Task 2 (pending)"
     ],
     "classification_type": "json_list (array); tabular (if table); text (markdown list)",
-    "key_extraction_fields": ["task count", "completed count", "pending count", "line count (ln)"],
+    "key_extraction_fields": [
+      "task count",
+      "completed count",
+      "pending count",
+      "line count (ln)"
+    ],
     "compression_benefit": "low-medium - todo lists are typically manageable"
   },
   {
@@ -475,7 +510,11 @@
       "Turn History: 2 turns\n\nT2: read_file proxy.rs, terminal cargo build, compress result\nT1: aphrodite_retrieve abc123def456, patch src/main.rs"
     ],
     "classification_type": "aphrodite (auto-expanded inline); text (structured turn summaries)",
-    "key_extraction_fields": ["turn count (turns)", "turn summaries", "recent hashes"],
+    "key_extraction_fields": [
+      "turn count (turns)",
+      "turn summaries",
+      "recent hashes"
+    ],
     "compression_benefit": "not applicable - meta-tool, auto-expanded"
   },
   {
@@ -485,7 +524,11 @@
       "Referenced Files: 3 files\n\nread_file:\n  /path/to/file1.py\n  /path/to/file2.rs\n\nwrite_file:\n  /path/to/output.json"
     ],
     "classification_type": "aphrodite (auto-expanded inline); text (grouped file listing)",
-    "key_extraction_fields": ["total file count (count)", "by_tool map", "all sorted paths"],
+    "key_extraction_fields": [
+      "total file count (count)",
+      "by_tool map",
+      "all sorted paths"
+    ],
     "compression_benefit": "not applicable - meta-tool, auto-expanded"
   },
   {
@@ -514,7 +557,14 @@
       "{\"error\": \"Hash not found: xyz789\"}"
     ],
     "classification_type": "aphrodite (auto-expanded inline); json (response); text/code_* (resolved content type of expanded payload)",
-    "key_extraction_fields": ["hash", "path", "size", "content preview", "found status", "error"],
+    "key_extraction_fields": [
+      "hash",
+      "path",
+      "size",
+      "content preview",
+      "found status",
+      "error"
+    ],
     "compression_benefit": "not applicable - resolve tool; content returned inline"
   },
   {

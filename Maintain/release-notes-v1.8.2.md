@@ -20,11 +20,11 @@ across `or_insert_with(|| config_template().clone())`, so first init ran
 lock. `last_session()` and the core logger's `note_root_session` /
 `current_root_session` took their `LAST_SESSION` / `ROOT_SESSION` mutexes
 unbounded on every dispatch. And `record_session` held the `SESSION_PARENTS`
-guard across `session_chain()`, which re-locks that same map - `std::sync::Mutex`
-is not reentrant, so **every subagent `pre_llm_call`** parked its hook thread
-permanently on the second lock. That last one is the subagent-shaped wedge:
-delegated sessions hit it first, and a parent session looks healthy while its
-children never return.
+guard across `session_chain()`, which re-locks that same map -
+`std::sync::Mutex` is not reentrant, so **every subagent `pre_llm_call`** parked
+its hook thread permanently on the second lock. That last one is the
+subagent-shaped wedge: delegated sessions hit it first, and a parent session
+looks healthy while its children never return.
 
 All of them now go through one shared primitive, and each skip degrades to the
 cheapest correct answer instead of blocking: a wedged `LAST_SESSION` still
@@ -36,9 +36,9 @@ had.
 
 ### Changes
 
-- **Fix (deadlock)**: `record_session` scopes the `SESSION_PARENTS` insert so the
-  guard is dropped before `session_chain()` re-locks the map. Regression test
-  `test_record_session_with_parent_does_not_deadlock` walks root → child →
+- **Fix (deadlock)**: `record_session` scopes the `SESSION_PARENTS` insert so
+  the guard is dropped before `session_chain()` re-locks the map. Regression
+  test `test_record_session_with_parent_does_not_deadlock` walks root → child →
   grandchild; before the fix it hangs, which is the failure mode it guards.
 - **Fix (bounded locks)**: new `crates/aphrodite/src/sync.rs` exposes
   `aphrodite::sync::bounded` (`try_lock` in a loop behind a ~100 ms wall-clock
@@ -73,11 +73,12 @@ over untouched; the fork does not move at all this cycle.
   `aphrodite-headroom-core` 0.2.1 already published, so its job short-circuits.
 - Toolchain: nightly `1.102.0-nightly (6c709eb42 2026-11-25)`; `rustfmt --check`
   clean on every touched file, so the bump introduces no formatting drift.
-- Gates on the final release tree: `cargo check -p aphrodite -p aphrodite-hermes
---all-targets` ✅ · `cargo build --release -p aphrodite -p aphrodite-hermes` ✅
-  1m41s · `cargo clippy --lib -p aphrodite -p aphrodite-hermes -- -D warnings` ✅
-  (the CI invocation) · `cargo test -p aphrodite -p aphrodite-hermes` ✅ 580
-  passed (500 + 16 + 2 + 62), 0 failed, 1 ignored.
+- Gates on the final release tree:
+  `cargo check -p aphrodite -p aphrodite-hermes --all-targets` ✅ ·
+  `cargo build --release -p aphrodite -p aphrodite-hermes` ✅ 1m41s ·
+  `cargo clippy --lib -p aphrodite -p aphrodite-hermes -- -D warnings` ✅ (the
+  CI invocation) · `cargo test -p aphrodite -p aphrodite-hermes` ✅ 580 passed
+  (500 + 16 + 2 + 62), 0 failed, 1 ignored.
 - Release chain: `Aphrodite/v1.8.2` drives `Build.yml` (Release → 4-target
   matrix → `Finalize`, which regenerates the child's in-tree `SHA256SUMS.txt`,
   pushes it to `plugins/aphrodite`, and tags the child `v2.3.3`); `Publish.yml`
@@ -102,7 +103,8 @@ over untouched; the fork does not move at all this cycle.
 
 ### Links
 
-- **Full Changelog**: https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.8.1...Aphrodite/v1.8.2
+- **Full Changelog**:
+  https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.8.1...Aphrodite/v1.8.2
 - **CHANGELOG.md**: [CHANGELOG.md](CHANGELOG.md)
 - **Issue**: https://github.com/PlayForm/Aphrodite/issues/60
 - **Plugin**: https://github.com/PlayForm/Aphrodite-Hermes
