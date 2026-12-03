@@ -35,7 +35,7 @@ pub(crate) fn Fn(path:&Path) -> anyhow::Result<()> {
 }
 
 /// Keys the spec declares and the existing document does not.
-fn Difference(Spec:&str, Existing:&str) -> Vec<String> {
+pub(crate) fn Difference(Spec:&str, Existing:&str) -> Vec<String> {
 	let Present:Vec<String> = Flat(Existing);
 
 	Flat(Spec).into_iter().filter(|Key| !Present.contains(Key)).collect()

@@ -86,6 +86,11 @@ url = { version = "2.5.8", optional = true }
 uuid = { version = "1.26.1", features = ["v4"], optional = true }
 dirs = { version = "7.0.0" }
 toml = "1.2.1"
+# Format-preserving TOML edits: the setup upgrade inserts the spec keys an
+# existing aphrodite.toml is missing WITHOUT touching the operator's values or
+# the file's comments. `toml` alone parses to values and cannot write them back
+# with their annotations.
+toml_edit = "0.25.19"
 notify = { version = "8.2.1", optional = true }
 regex = "1.13.1"
 blake3 = "1.8.7"

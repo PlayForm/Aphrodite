@@ -1,8 +1,21 @@
 //! Running the plugin-registration command.
 
-use std::process::Command;
+use std::{
+	process::{Command, Stdio},
+	time::{Duration, Instant},
+};
 
-use super::Outcome;
+use super::{Await, Capture, Outcome};
+
+/// How long the registration command may run before setup stops waiting for it.
+///
+/// `hermes plugins enable` answers in about a second on a healthy install. It has
+/// been observed to block for minutes when the gateway holds the lock the CLI
+/// wants during a plugin reload, and setup's contract with it is one sentence -
+/// tell Hermes the plugin exists. A command that has not said that by now has not
+/// said it, and waiting longer only turns a slow registration into a hung
+/// installer.
+const Limit:Duration = Duration::from_secs(60);
 
 /// Run `hermes plugins enable aphrodite` and report what happened.
 ///
@@ -12,16 +25,40 @@ use super::Outcome;
 /// `success()` would collapse the three cases into a boolean and force a second
 /// branch to recover them.
 ///
+/// The run is bounded (`Limit`): the command is polled and killed at the deadline
+/// instead of waited on forever. Its stderr is captured through a pipe rather than
+/// inherited, so nothing it writes can hold setup's own output open - the failure
+/// that made `aphrodite setup | tail` hang even after the proxy was detached.
+///
 /// It is not verification and it does not present anything: the caller decides
-/// whether `NotStarted` fails the run and how to render the other two.
+/// whether `NotStarted` fails the run and how to render the rest.
 pub(crate) fn Fn() -> Outcome::Enum::Enum {
-	match Command::new("hermes").args(["plugins", "enable", "aphrodite"]).output() {
-		Ok(Out) => {
-			match Out.status.code() {
+	let mut Process = match Command::new("hermes")
+		.args(["plugins", "enable", "aphrodite"])
+		.stdin(Stdio::null())
+		.stdout(Stdio::null())
+		.stderr(Stdio::piped())
+		.spawn()
+	{
+		Ok(Process) => Process,
+		Err(e) => return Outcome::Enum::Enum::NotStarted { Cause:e.to_string() },
+	};
+
+	match Await::Fn::Fn(&mut Process, Instant::now() + Limit) {
+		Await::Enum::Enum::Exited(Status) => {
+			let Stderr = Capture::Fn::Fn(&mut Process);
+
+			match Status.code() {
 				Some(0) => Outcome::Enum::Enum::Zero,
-				Code => Outcome::Enum::Enum::NonZero { Code, Stderr:String::from_utf8_lossy(&Out.stderr).into_owned() },
+				Code => Outcome::Enum::Enum::NonZero { Code, Stderr },
 			}
 		},
-		Err(e) => Outcome::Enum::Enum::NotStarted { Cause:e.to_string() },
+		Await::Enum::Enum::Expired => {
+			let _ = Process.kill();
+			let _ = Process.wait();
+
+			Outcome::Enum::Enum::TimedOut { Seconds:Limit.as_secs(), Stderr:Capture::Fn::Fn(&mut Process) }
+		},
+		Await::Enum::Enum::Failed => Outcome::Enum::Enum::NotStarted { Cause:"the registration process could not be waited on".to_string() },
 	}
 }

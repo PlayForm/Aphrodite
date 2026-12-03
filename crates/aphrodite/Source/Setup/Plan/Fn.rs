@@ -31,8 +31,10 @@ use crate::{
 /// reads it.
 ///
 /// The step list is then that decision: `WriteManifest`/`WriteLoader` are simply
-/// absent for a directory setup does not own, and `WriteConfiguration` is absent when
-/// the file already exists and `--force` was not given.
+/// absent for a directory setup does not own, and `Configuration` always runs -
+/// it writes the file when there is none, replaces it under `--force`, and
+/// otherwise adds the spec keys the operator's copy is missing without touching a
+/// single value it already carries.
 pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
 	let HermesHome = Home::Hermes::Opt::Fn::Fn().context("no Hermes home resolvable (set HERMES_HOME or HOME)")?;
 	let RuntimeHome = Home::Runtime::Opt::Fn::Fn()
@@ -54,19 +56,19 @@ pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
 	let Owned = matches!(Ownership, Ownership::Enum::Enum::Dev | Ownership::Enum::Enum::Stale);
 
 	let ConfigurationPath = Context.AphroditeDirectory.join("aphrodite.toml");
-	let Existing = ConfigurationPath.exists().then_some(ConfigurationPath.clone());
-	let WriteConfiguration = Args.Force || Existing.is_none();
 	// Kept only when there is something to keep and `--force` is not replacing it.
-	let Preserved = Existing.and_then(|Path| (!Args.Force).then_some(Path));
+	// The `Configuration` step runs either way; a preserved file is upgraded in
+	// place by the step rather than left alone, so this value is the audit's
+	// subject, not the step's precondition.
+	let Preserved = ConfigurationPath.exists().then_some(ConfigurationPath).filter(|_| !Args.Force);
 
 	let Steps:Vec<Step::Enum::Enum> = vec![
 		Step::Enum::Enum::Create,
 		Step::Enum::Enum::Prepare,
 		Step::Enum::Enum::Binary,
 		Step::Enum::Enum::Dylib,
+		Step::Enum::Enum::Configuration,
 	]
-	.into_iter()
-	.chain(WriteConfiguration.then_some(Step::Enum::Enum::Configuration))
 	// The loader and the manifest are the only two artifacts that go into the Hermes
 	// home, so they are the only two a directory setup does not own makes report-only.
 	.chain(Owned.then_some(Step::Enum::Enum::Manifest))

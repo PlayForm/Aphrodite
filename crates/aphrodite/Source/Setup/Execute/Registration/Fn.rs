@@ -29,6 +29,15 @@ pub(crate) fn Fn() -> anyhow::Result<Register::Outcome::Enum::Enum> {
 
 			crate::Logging::Stderr::Fn::Fn(&format!("warning: hermes plugins enable aphrodite ({Status}): {Stderr}"));
 		},
+		Register::Outcome::Enum::Enum::TimedOut { Seconds, Stderr } => {
+			// Not an install failure: the loader, the pin and the binaries are on
+			// disk. The command never answered, so setup says what it saw and lets
+			// the operator finish registration by hand.
+			crate::Logging::Stderr::Fn::Fn(&format!(
+				"warning: `hermes plugins enable aphrodite` did not answer in {Seconds}s and was stopped: {Stderr}"
+			));
+			println!("  everything is installed; run `hermes plugins enable aphrodite` yourself if Hermes does not list the plugin");
+		},
 		Register::Outcome::Enum::Enum::Zero => {
 			println!("plugin registered with hermes");
 			println!("  note: setup does not read Hermes' plugin list back - whether the plugin loads is unverified");

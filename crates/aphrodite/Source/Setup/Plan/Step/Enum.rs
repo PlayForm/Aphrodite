@@ -20,7 +20,8 @@ pub(crate) enum Enum {
 	Binary,
 	/// Copy or download both dylibs into `binaries/`.
 	Dylib,
-	/// Write `aphrodite.toml` - absent, or `--force`.
+	/// Write `aphrodite.toml`: created when absent, replaced under `--force`, and
+	/// otherwise the spec keys the installed copy is missing are added.
 	Configuration,
 	/// Write the generated `plugin.yaml` manifest.
 	Manifest,

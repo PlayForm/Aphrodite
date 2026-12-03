@@ -202,9 +202,12 @@ ls ~/.hermes/plugins/aphrodite/plugin.yaml ~/.hermes/plugins/aphrodite/__init__.
 ```sh
 test -f ~/.hermes/plugins/aphrodite/plugin.yaml && test -f ~/.hermes/plugins/aphrodite/__init__.py
 echo "LOADER:$?"
-grep -q '^1.6.2$' ~/.hermes/aphrodite/BINARY_VERSION
+test "$(cat ~/.hermes/aphrodite/BINARY_VERSION)" = "$(./target/release/aphrodite --version | sed 's/^aphrodite v//')"
 echo "PIN:$?"
 ```
+
+Never hardcode the expected pin in this check: it moves every release, and a
+literal turns a correct install into a red gate.
 
 **Expected**
 
@@ -227,6 +230,17 @@ echo "PIN:$?"
   in-process. Before that, `setup | tail` hung forever because the installer
   became the proxy and kept the pipe open - a hanging setup was never a slow
   build.
+- **Never pipe `aphrodite setup` through `tail`/`head`.** Redirect it to a file
+  (`./target/release/aphrodite setup > .hermes/tmp/setup.log 2>&1`) and read
+  the file. Any child that inherits the pipe - the proxy it launches, or the
+  `hermes` CLI it shells out to for `plugins enable` - keeps the pipe open
+  after setup itself has exited, so the pipeline never returns.
+- A setup that appears to hang is usually already finished: check
+  `~/.hermes/aphrodite/binaries/`, `BINARY_VERSION` and
+  `~/.hermes/plugins/aphrodite/plugin.yaml` before assuming a failed install.
+  The remaining call - `hermes plugins enable aphrodite` - can block on the
+  gateway's plugin lock during a reload; run it by hand (it answers in about a
+  second when the gateway is idle) rather than re-running the whole setup.
 - A proxy already answering on both ports is left alone ("not starting a
   second"); restart it yourself (`pkill -f binaries/aphrodite`, then run
   `setup` again or start the binary) to load a freshly installed build.
@@ -244,6 +258,12 @@ echo "PIN:$?"
 **Recovery**
 
 - Permitted: re-run `aphrodite setup` after a build to refresh loader + pin.
+- When setup prints `catalog install - report-only, loader NOT written by
+  setup`, the loader was **not** refreshed and still calls the old dylib's FFI
+  symbols. Remove `~/.hermes/plugins/aphrodite` and re-run setup from the
+  fresh `target/release` binary; setup then creates the directory itself and
+  writes the matching loader (verified by the `__init__.py` / `plugin.yaml`
+  version changing to the built crate's).
 - Prohibited: editing the installed loader copy directly instead of repo
   source - the next `aphrodite setup` overwrites the loader, so the edit is
   lost and the repo stays unchanged.
