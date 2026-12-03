@@ -98,6 +98,69 @@ A repair card's acceptance is a count, and counts are the weakest criterion -
 pair each with a probe naming the forbidden construct (`grep -rn 'as Other'`
 must print nothing) so the card cannot pass by hiding what it removed.
 
+## Running the build gate
+
+The build card is where the tree first meets `clippy`, `fmt --check` and the
+runtime FFI tests, so expect a tail, not a warning list. Order the work so the
+multi-minute compile is never on the critical path:
+
+1. Launch `cargo check --workspace --release` in the background
+   (`terminal(background=true, notify=true)`), then take the cheap gates that do
+   not need it while it runs: `cargo fmt --all -- --check`, the static FFI
+   checker, the CI-mirror parity script.
+2. Fix the compile tail one error class at a time and re-run the check after
+   each batch - `cargo check` aborts at the first crate that fails, so a
+   green-to-red swing is normal until the last class is gone.
+3. Run `cargo clippy` WITHOUT `-D warnings` (and with `--all-targets`) first:
+   `-D warnings` turns the first warning into an error and hides the rest, while
+   a plain pass lists the whole set in one run. Fix, then run the canonical
+   `cargo clippy … -- -D warnings` gate.
+4. `cargo test` also stops at the first failing test TARGET. Each run reveals
+   one target's failures; fix and re-run the whole suite rather than guessing
+   which target fails next.
+5. Re-run every canonical gate bare on the final tree - any result from before a
+   later gate reformatted or edited files is stale.
+
+Capture exit codes by redirecting, never through a pipe:
+
+```sh
+cargo check --workspace --release > .hermes/tmp/check.log 2>&1
+echo "EXIT:$?" >> .hermes/tmp/check.log
+```
+
+`${PIPESTATUS[0]}` is bash-only; on zsh (the macOS default) it expands empty and
+the run records no status. Pipe once to read a long log if you must, then re-run
+the canonical command on its own.
+
+`cargo clippy` without `--all-targets` does not compile `cfg(test)` modules, so
+warnings living in `Source/**/Test*.rs` are invisible to the CI gate yet still
+break `cargo test` when they are errors. Triage by target: an `E0423` in a test
+module is a test-gate failure, not a clippy one.
+
+### Harness defects a relocation surfaces
+
+Three classes account for almost every test failure on a freshly relocated
+tree, and none of them is a behaviour change:
+
+- **A fixture path that names a deleted `mod.rs`.** A test embedding
+  `concat!(env!("CARGO_MANIFEST_DIR"), "/Source/X/mod.rs")` points at a file the
+  migration removed. Repoint it to the surviving atomic file (`Source/X.rs`);
+  grep `mod\.rs` across `Source/**/Test*.rs`, `tests/` and `examples/` after any
+  wave that deletes `mod.rs` files.
+- **A guard that parses the OLD embedded-asset address form.** A packaging test
+  that extracts `include_str!("literal")` finds zero targets once the address
+  becomes `concat!(env!("CARGO_MANIFEST_DIR"), …)`. When you change the
+  addressing form, grep the tests for the form you replaced; repair the parser
+  to key on the stable tail (the asset directory), so both forms resolve.
+- **An absolute-zero assertion on a process-global cumulative counter.** A test
+  that reads a metrics snapshot and asserts `0` passed in a smaller suite and
+  fails once more test modules share the binary, because any parallel test that
+  bumps the counter first poisons it. A single green run proves nothing - run
+  the target three times, since the failure is order-dependent. The precondition
+  (a fresh process) cannot be re-established in-process, so
+  `#[ignore = "<reason>"]` is the honest repair; keep the test identifier, and
+  check sibling assertions on the same globals for the latent race.
+
 ## Proving behavioural equivalence against the baseline
 
 A green build proves the tree compiles; it does not prove the migration
@@ -157,3 +220,9 @@ verified by a count.
 source before briefing it, and adjudicate its *proposals* against the taxonomy's
 own diagnostic - an audit can praise the anti-pattern and propose transposing
 the one family that is already correct.
+- **A `git grep` pathspec with `*` does not cross `/`.** `-- 'crates/*/Source/ABI'`
+matches no file and reports a symbol count of zero; pass each crate path
+explicitly (`-- crates/a/Source/ABI crates/b/Source/ABI`). Compare symbol SETS
+(`grep -o 'fn <prefix>_[A-Za-z_]*' | sort -u`), not diff lines: a body that a
+formatter pulled onto one line is not an identifier change, and a line-level
+diff will show it as one.

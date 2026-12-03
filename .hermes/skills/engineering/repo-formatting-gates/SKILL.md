@@ -200,11 +200,20 @@ install` from inside it.** Repos living under a parent workspace root that
 - **A gate verdict must come from the formatter's own exit code, never
   `cmd | tail -N && echo PASS`.** The `&&` binds to `tail`'s exit code (always
   0), so a failing formatter piped through `tail` reports a false PASS - the
-  classic "fmt: CLEAN" on a red gate. Capture the real status: run the
-  formatter unpiped (output auto-truncates anyway), or test
-  `${PIPESTATUS[0]}` / `set -o pipefail` before echoing a verdict. A
-  `{PENDING}` release-note gate row filled from such a run is a false
+  classic "fmt: CLEAN" on a red gate. Capture the real status by redirecting
+  and echoing `$?` after the command (`fmt --check > log 2>&1; echo
+  "EXIT:$?"`); run it unpiped and let the harness truncate the output. Do NOT
+  reach for `${PIPESTATUS[0]}` as the portable fix: it is bash-only and expands
+  EMPTY in zsh (the macOS default shell, where the array is `$pipestatus`,
+  1-indexed), so a script relying on it records no status at all and reads as a
+  pass. A `{PENDING}` release-note gate row filled from such a run is a false
   release claim.
+- **Never run a write pass while a build is in flight.** `cargo fmt --all`
+  rewrites sources in place; running it while `cargo check`/`test`/`clippy` is
+  compiling makes the compiler read files mid-rewrite and can fail or rebuild on
+  mtimes. Sequence the order: long compile in the background, `--check` gates
+  meanwhile, and the write pass only after the build returns - then re-run the
+  canonical `--check` and any gate that compiled the tree.
 - **Generated artifacts must be formatter-canonical BY CONSTRUCTION, and
   the formatter runs AFTER generation (user preference).** A hand-rolled
   exporter that emits tab-indented YAML fails prettier's parser outright
