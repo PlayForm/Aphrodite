@@ -154,7 +154,12 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   groups, `use`-statement-aware alias preservation, the doc-block join and the
   inline-block doc placement) are in
   `references/scripted-sweep-mechanics.md`; read it before writing the script,
-  not after the first silent no-op.
+  not after the first silent no-op. When the script rebuilds a merged file from
+  a source it split on marker strings, slice between the markers in order
+  (`text[start:end]`) and assert each marker occurs once; reassembling as
+  `split(a)[0] + split(b)[1]` silently puts the second block's head before the
+  first block's body, which reads like a formatting glitch and is a lost
+  definition.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not
   Parse::Git::Fn::Fn. A method defined in a separate impl file is called
   through its owning type, not imported as a free function.

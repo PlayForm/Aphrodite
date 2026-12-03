@@ -104,4 +104,4 @@ via a `LazyLock` regex whose hash class is anchored to `[0-9a-fA-F:i]{6,64}`
 | `filter_content` / `paginate`                           | `crates/aphrodite/Source/Retrieve/` |
 | `resolve::expand` / `resolve_recursive` / `resolve_one` | `crates/aphrodite/Source/Resolve/`  |
 | `find_markers` / `parse_marker_hash`                    | `crates/aphrodite/Source/Resolve/`  |
-| `normalize_hash` / `extract_hashes` (HASH_RE)           | `crates/aphrodite/Source/Marker/`   |
+| `normalize_hash` / `extract_hashes` (HASH_RE)           | `crates/aphrodite/Source/Session/Marker/`   |
