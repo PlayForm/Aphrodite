@@ -106,6 +106,22 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   one statement - split it into one `use` per root, and re-import the moved
   parent under its old local alias (`use crate::Content::Parse;`) so the call
   sites keep reading `Parse::X::Fn`.
+- Sweep every kind-name stutter, not just `Fn`. A unary kind directory is
+  `Fn/Fn.rs`, `Struct/Struct.rs` or `Enum/Enum.rs`, and collapsing it leaves
+  `X::Fn::Fn`, `X::Struct::Struct`, `X::Enum::Enum` at the call sites. A
+  `::Fn::Fn` grep misses the type-side ones, which read as ordinary
+  constructor calls - `Summary::Search::Struct::Struct::new()` - so run the
+  kind-pair grep (`::(Fn|Struct|Enum|Const|Trait|Type)::(Fn|Struct|Enum|Const|Trait|Type)`)
+  AND the bare `Struct::Struct` sweep for type positions and struct literals.
+  Then check each hit belongs to your family: an unmigrated family legitimately
+  still reads `Verified::Struct::Struct`, and rewriting it is a cross-card edit.
+- A module-level `const` or private helper that only its own item uses is an
+  implementation detail of that item, not a new independent definition: keep
+  it in the same file when relocating. The landed cards of this wave already
+  do, so splitting one now diverges from the tree and forces `use super::`
+  imports for a value that never leaves the file. "Private independent helpers
+  need their own semantic key" (step 3) is about helpers several items share,
+  not about an item's own constants.
 - A facade whose children disperse to different relations never becomes an
   inline block; its module doc moves verbatim onto the item that inherits the
   role - the entry file, or the shared record both producers return. Drop a

@@ -85,6 +85,14 @@ preserve cfg annotations, docs and visibility. Do not add a path attribute
 to compensate for a broken plan. Existing intentional path/include mechanisms
 must be inventoried separately, not silently deleted.
 
+When an earlier card already materialized the context root as an inline index
+(`Source/Content.rs` holding `pub mod X { ... }` blocks), EXTEND it: insert your
+blocks at the existing alphabetical position and leave every other declaration
+byte-identical. Do not convert it to one-file-per-namespace, do not introduce
+`Content/mod.rs`, and do not reorder another card's block while you are in the
+file - the root is shared, and two cards rewriting it is the collision this
+layout exists to avoid.
+
 ## Crate roots and visibility
 
 The two Cargo packages have distinct Library.rs roots; the core Main.rs and
@@ -121,6 +129,14 @@ the owner type, not through a fictitious module::Fn export. Preserve trait
 method names and one coherent trait impl. A macro_rules definition can have
 different visibility and macro_export behavior; inspect its namespace before
 choosing Macro. See rust-module-atomization/references/kind-named-leaf-compile.md.
+
+Relative imports move only when the logical depth does. A file collapsing from
+`X/Fn.rs` to `X.rs` loses one level, so a former sibling module that is now its
+child is reached as `self::Sibling`: `use super::Line::Fn::Fn as Line;` becomes
+`use self::Line::Fn as Line;`. Replacing a `mod.rs` facade with an inline block
+moves nothing logically, so `super::Sibling` inside its children still resolves
+and must be left byte-identical - rewriting it to `crate::` is churn that buries
+the real break in the diff.
 
 ## Physical path and feature hazards
 

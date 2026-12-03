@@ -193,6 +193,19 @@ of a few thousand files without a compile is not a smaller migration, it is a
 larger debt: the first `cargo check` is where the slips surface, and it must be
 run by someone who expects to find them.
 
+"Structurally consistent" is still a claim you have to earn without cargo. After
+the moves and before the handoff, run
+`python3 <skill-dir>/scripts/check-use-paths.py <crate>/Source <your-subtree>`
+and read `fail=0 e0583=0` as the pass: it resolves every `crate::` use against
+the module graph, so a stale import or a `mod X;` whose file you moved away
+surfaces now instead of in the follow-up card (its `INLINE` lines are expected
+for ARRT namespace blocks - read them, do not treat them as failures). Do not
+hand-roll a throwaway graph checker; this script already covers the two errors a
+relocation actually makes. Reconcile the count too:
+`git status --short | grep -c '^ D <your-subtree>'` must equal the definitions
+you moved plus the facades you deleted, because a shortfall is a file overwritten
+rather than relocated.
+
 Run the repo's real packaging tests, bindings regeneration/drift checks,
 plugin tests and live round-trip through the actual loader per
 aphrodite-testing-discipline. Inspect script arguments and current CI before
