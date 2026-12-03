@@ -1,4 +1,6 @@
-# Kind-named leaves: the compile-time rules
+# Kind-named atomic exports: the compile-time rules
+
+The new canonical physical layout is defined by rust-source-taxonomy. Kind identifiers live inside semantic files. Legacy Fn.rs, Struct.rs and mod.rs examples below are migration inputs, not recommended paths.
 
 Answers: why `crate::Domain::Fn::Fn` does not resolve, why splitting a trait impl
 fails, why a PascalCase local breaks its own type, and why a green default
@@ -6,11 +8,11 @@ fails, why a PascalCase local breaks its own type, and why a green default
 
 ## An inherent-method leaf is called, not imported
 
-A leaf `Domain/Fn.rs` holding `impl Struct { pub fn Fn(...) }` defines no item
-named `Fn` in the module `Domain::Fn`. `use crate::Domain::Fn::Fn;` is
+A semantic file `Domain/Operation.rs` holding `impl Struct { pub fn Fn(...) }` defines no item
+named `Fn` in the module `Domain::Operation`. `use crate::Domain::Operation::Fn;` is
 `E0432: unresolved imports ... no Fn in Domain::Fn`, and the fix is not another
 path: call the method - `Struct::Fn(...)` for an associated fn, `value.Fn(...)`
-for a method. `Domain::Fn::Fn` is the path for a FREE function in that file.
+for a method. `Domain::Operation::Fn` is the path for a FREE function in that file.
 Decide which you are writing before you write the leaf; converting between the
 two later touches every call site and every verification file.
 
@@ -18,8 +20,8 @@ two later touches every call site and every verification file.
 
 `impl Trait for T` may appear once per crate. Three leaves each holding one
 method of the same block are `E0119: conflicting implementations of trait ...
-for type ...`. Put the whole block in one file - house convention
-`Domain/Impl.rs`, beside `Domain/Struct.rs` - and keep the per-method docs
+for type ...`. Put the whole block in one file - a semantic trait/owner path such as
+`Default/Domain.rs`, with the complete trait impl - and keep the per-method docs
 inside it. Splitting an INHERENT impl across files is legal; splitting a trait
 impl is not.
 
@@ -44,7 +46,7 @@ way.
 ## Feature-gated modules are invisible to the default check
 
 `#[cfg(feature = "x")] pub mod Native;` is not compiled by `cargo check` without
-the feature, so a missing `mod.rs` inside it, a stale path or a broken signature
+the feature, so a missing or ambiguous module declaration inside it, a stale path or a broken signature
 stays latent while every gate you ran is green. Two gates close it: run the
 structural mod-resolution script over the WHOLE tree (it reads files, not the
 build), and compile each feature once -
@@ -60,7 +62,7 @@ turn your own gate green; that trades a truthful red for an untracked fork.
 ## Read the attribute macro before renaming what it names
 
 An attribute can pin a parameter name or a function's spelling, and a rename pass
-cannot see the requirement. Read the macro's own source first (`Source/<Attr>/Fn.rs`
+cannot see the requirement. Read the macro's own source first (the attribute's actual semantic source file
 or the proc-macro crate) and keep what it asserts:
 
 - an attribute that requires its first parameter to be named `sink` rejects every

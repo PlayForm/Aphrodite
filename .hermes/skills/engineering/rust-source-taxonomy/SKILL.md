@@ -1,0 +1,198 @@
+---
+name: rust-source-taxonomy
+description: "Use when designing, naming, reviewing, or placing atomic Rust definitions in the reverse-relational Source tree. Canonical owner of the source schema, nameless exports, and file-directory pairing."
+version: 1.0.0
+author: Hermes Agent
+license: MIT
+platforms: [macos, linux, windows]
+category: engineering
+category_taxonomy: engineering/rust-source-taxonomy
+date: 2026-12-03
+metadata:
+    hermes:
+        tags: [engineering, rust, taxonomy, architecture]
+        related_skills: [rust-module-atomization, rust-module-resolution, rust-semantic-migration, rust-source-schema-audit, aphrodite-source-relations]
+status: active
+scope:
+    repositories:
+        - PlayForm/Aphrodite
+    branches:
+        - Development
+owns:
+    - Atomic Reverse-Relational Taxonomy (ARRT) and canonical naming grammar
+    - Atomicity, kind-named exports, relation ordering and exceptions
+    - Semantic key uniqueness and normalization rules
+depends_on:
+    - aphrodite-orientation
+    - aphrodite-boundaries
+supersedes: []
+verification:
+    source_of_truth:
+        - .hermes/skills/engineering/rust-source-taxonomy/SKILL.md
+        - crates/aphrodite/Source/Library.rs
+        - crates/aphrodite-hermes/Source/Library.rs
+mutation_level: read-only
+---
+
+# Atomic Reverse-Relational Taxonomy (ARRT)
+
+## Authority and intent
+
+The filesystem is a semantic schema, not a catalog of Rust syntax and not a
+literal SQL database or runtime ORM. A source definition has one canonical
+address; its path expresses what it means, its declaration expresses what
+kind of thing it is. This skill supersedes the directory-first layout and
+kind-filename requirements of the previous house-style refactor, not the
+functional style, feature gates, safety boundaries or public wire contracts.
+
+The current tree is a migration input, not evidence that the new schema is
+already implemented. Do not silently relocate an entire subsystem when asked
+to fix a bug. For an authorized layout migration use rust-semantic-migration.
+Read aphrodite-source-relations for the product-specific ownership map.
+
+## The canonical key
+
+```text
+Source/[Context]/[Operation]/[Relation...]/Subject.rs
+Context::Operation::Relation::Subject::Kind
+```
+
+All bracketed dimensions are optional. Subject is the mandatory terminal
+semantic name. Context is retained only when it is a meaningful bounded
+context or interface/feature boundary. Order specific predicates and
+operations before the subject or broader relation they qualify. Read a path
+from left to right as a query: Parse / Record / Git = parse a record of Git
+content. This is operation/relation-first within an optional context, not a
+blind reversal of every directory string. A record, a policy or a request
+without an operation can start with its defining relation.
+
+One owner, one canonical address. The physical key omits Kind unless two
+independent definitions actually collide; resolve a collision by a meaningful
+relation (e.g. Decode/Request vs Request, Classify vs Class, Register vs
+Execute), never by adding a kind-only directory or inventing a meaningless
+suffix. Do not confuse an operation on a subject with a relationship that
+belongs to that subject. Use the same axis vocabulary across comparable
+families; transpose only where the semantic relationship is proven.
+
+Examples (paths relative to Source, proposed not yet landed):
+
+| Legacy | Canonical proposal | Export |
+| ------ | ------------------ | ------ |
+| Preview/Builder/Code.rs | Content/Preview/Code.rs | Fn |
+| Preview/Detector/Git.rs | Content/Detect/Git.rs | Fn |
+| Preview/Parse/Git/Record/Fn.rs | Content/Parse/Record/Git.rs | Fn |
+| Preview/Parse/Git/Record/Struct.rs | Content/Record/Git.rs | Struct |
+| Preview/Summary/Git/Struct.rs | Content/Summary/Git.rs | Struct |
+| StructExtract/Recognize/Rust/Function/Fn.rs | Content/Recognize/Function/Rust.rs | Fn |
+| Stage2/Reduce/Build/Classify/Enum.rs | Content/Class/Build.rs | Enum |
+| Stage2/Reduce/Build/Classify/Fn.rs | Content/Classify/Build.rs | Fn |
+| Schema/Compress/Fn.rs (Hermes) | Tool/Schema/Compress.rs | Fn |
+| Tool/Registry/Compress/Fn.rs (Hermes) | Tool/Register/Compress.rs | Fn |
+| Tool/Compress/Fn.rs (Hermes) | Tool/Execute/Compress.rs | Fn |
+
+The map is conceptual; verify definitions, imports and contracts before
+assigning paths. For example, Git status and Git log are different subjects
+if they have independent formats; use Status/Git and Log/Git only where the
+ownership actually matches. Do not infer identity merely from a shared word.
+
+## Atomicity and nameless exports
+
+Rust has no anonymous/default export. A kind identifier is the house-style
+equivalent: the module's path supplies its semantic name. For ordinary
+independent definitions the export is exactly one of Fn, Struct, Enum, Trait,
+Const, Static, Type, Union or Macro, as supported by Rust's actual namespace
+and macro rules. Do not name a free function ParseGit or put it in Fn.rs.
+Keep visibility at the minimum necessary; nameless does not mean public.
+
+One file owns one independent semantic definition, including a private one.
+A struct's fields, enum's variants, a trait's required items and a complete
+trait impl are inseparable constituents of one definition, not separate files.
+An inherent impl can contain one independent method per file where legal;
+method names remain meaningful because a receiver cannot have many methods
+all named Fn. Keep a trait impl whole, including its associated types and
+constants. Split independent helpers, statics and constants; a function-local
+binding/constant is not a module-level export. Preserve attributes and docs
+with the item. Existing co-located private implementation details may require
+an explicit, justified migration exception until safe extraction is proven.
+
+Module declarations are structural, not additional domain definitions.
+One atomic module may contain its item plus declarations of child modules.
+A crate root, build script, or explicit test harness is a special structural
+entry, not an ordinary leaf. Preserve Rust main, trait method spellings,
+external SDK/proc-macro pins, no_mangle/export_name ABI symbols, generated
+bindings, serialization field names, tool strings and protocol names.
+Test identifiers are not mechanically renamed to Fn: preserve discovery and
+test-name sets. Prefer atomic new test cases and retain cohesive existing
+harnesses where splitting would disturb test identity or fixture behavior.
+
+## File over directory
+
+```text
+Parse.rs
+Parse/
+    Git.rs
+    Record/
+        Git.rs
+```
+
+The canonical atomic file sits beside (above in the logical hierarchy) its
+same-named subordinate folder. It is not nested inside its own folder as
+Fn.rs, Struct.rs or mod.rs. A directory only represents an actual relation
+or necessary namespace. Inline declaration-only namespace blocks in the
+nearest existing owning module/root remove empty facade files where practical.
+Do not add generated indexes, custom path resolution or aliases merely to
+make the count smaller. See rust-module-resolution for exact Rust mechanics.
+
+If a node has both a canonical definition and children, prefer Node.rs and
+Node/Child.rs. Do not also create Node/mod.rs. If a node is only a namespace,
+prefer inline mod Node { ... } in its owner; a named declaration-only
+Node.rs is a documented exception when required for visibility, manageable
+review boundaries or tooling. Never create an empty facade as a reflex.
+
+## Vocabulary and placement
+
+Use PascalCase, full words, singular nouns and present-tense verbs. Acronyms
+remain uppercase (ABI, JSON, HTTP, LLM, URL, ID, CCR); respect protocol names
+and external identifiers. Use Configuration not Config, Environment not Env,
+Directory not Dir. Use established technical terms (Rust, Git, XML, JS).
+Common operations: Detect, Parse, Classify, Resolve, Render, Preview, Reduce,
+Extract, Read, Write, Get, Set, Insert, Remove, Evict, Apply, Register, Execute.
+Common relations: Record, Summary, Request, Response, Outcome, Policy, Guard,
+Limit, Entry, Event, Target, Source, Schema, Identity, Registry, Catalog.
+Use a noun only when it denotes an actual domain concept. A directory named
+Fn, Struct, Enum, Const, Impl, Utility, Common or Helper is not an owner.
+State, Type, Entry and Error are legitimate when their actual meaning is
+clear, not when used as unqualified dumping grounds.
+
+A new independent definition starts with its semantic question, not with
+its Rust syntax. Find the existing family, establish context/operation/
+relation/subject, remove dimensions already implied by the parent, check
+uniqueness in both exact and case-folded form, choose the kind identifier,
+then decide the nearest owner for module declarations. A move without a
+clear benefit stays out of scope. Never merge independent definitions solely
+to hit a file-count target.
+
+## Relational normal forms (architectural analogy)
+
+- Atomic: one independent definition per file.
+- Keyed: the semantic key identifies exactly one declaration; no alias paths
+  or duplicate operation/subject combinations.
+- Non-redundant: no component repeats a parent or just names the Rust kind.
+- Independent: transport, runtime, content and session lifetimes are not
+  collapsed merely because they share vocabulary.
+- Minimal: shortest unambiguous semantic path, not shortest string. An extra
+  dimension earns its place only through ownership, distinction, visibility
+  or a real feature/lifecycle boundary.
+
+Do not turn this analogy into a runtime ORM, registry macro, generated module
+graph or filesystem database. Static Rust modules remain the implementation.
+
+## Local claim-to-test matrix
+
+| Claim | Evidence source | Test | Pass condition | Failure response |
+| ----- | --------------- | ---- | -------------- | ---------------- |
+| Unique semantic keys | Proposed move ledger | Case-folded destination and FQN comparison | No collision | Reclassify by actual meaning |
+| Atomic implementation | Rust item inventory | Inspect syntax and independent definitions | One item or documented indivisible exception | Split or document blocker |
+| No kind-stutter | Source paths and resolved items | Compare module paths before/after | No new kind-only leaf directory | Remove redundant dimension |
+| Canonical file over folder | Module graph | Check file/child pairing | Exactly one owner per namespace | Resolve conflict |
+| External contract | Baseline ABI, wire and test manifests | Compare against candidate | Unchanged unless separately authorized | Stop migration |

@@ -12,9 +12,9 @@ Fields are read from each SKILL.md frontmatter (`name`, `version`, `category`,
 `status`, `mutation_level`, `successor`). `mutation_level` defaults to `local`
 when a skill does not declare it; observed values: `read-only`, `local`,
 `publish`, `mutate`, `mutates`, `orchestration`. `successor` is set only for
-archived skills. 59 skills total: 58 active, 1 archived.
+archived skills. 66 skills total: 65 active, 1 archived.
 
-## aphrodite (18)
+## aphrodite (19)
 
 | Skill                             | Version | Status | Mutation level | Category  | Description                                                                                                                               |
 | --------------------------------- | ------- | ------ | -------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,16 +26,17 @@ archived skills. 59 skills total: 58 active, 1 archived.
 | aphrodite-ccr-protocol            | 1.1.0   | active | read-only      | aphrodite | Use when producing, parsing, resolving, or versioning CCR markers.                                                                        |
 | aphrodite-compression-safety      | 1.1.0   | active | read-only      | aphrodite | Use when deciding what may be compressed, how messages are sliced, or how recursion and re-compression are prevented in the CCR pipeline. |
 | aphrodite-context-engine-contract | 1.1.0   | active | read-only      | aphrodite | Use when configuring, debugging, or verifying the Aphrodite context engine.                                                               |
-| aphrodite-development             | 2.1.0   | active | local          | aphrodite | Use when developing the aphrodite plugin.                                                                                                 |
+| aphrodite-development | 2.4.0 | active | local | aphrodite | Use when developing the aphrodite plugin. |
 | aphrodite-engine-observability    | 1.1.0   | active | read-only      | aphrodite | Use when probing, diagnosing, or verifying Aphrodite engine health.                                                                       |
 | aphrodite-hook-contracts          | 1.1.0   | active | read-only      | aphrodite | Use when implementing or debugging Aphrodite Hermes hooks.                                                                                |
 | aphrodite-hook-reference          | 2.1.0   | active | read-only      | aphrodite | Use when deciding which aphrodite hook/context contract to consult.                                                                       |
 | aphrodite-operations              | 2.1.0   | active | local          | aphrodite | Use when operating inside an aphrodite-compressed session or the Aphrodite repo.                                                          |
-| aphrodite-orientation             | 1.1.0   | active | read-only      | aphrodite | Use when starting any Aphrodite workflow or debugging session.                                                                            |
+| aphrodite-orientation | 1.2.0 | active | read-only | aphrodite | Use when starting any Aphrodite workflow or debugging session. |
 | aphrodite-release-flow            | 2.2.0   | active | publish        | aphrodite | Use when releasing or hotfixing Aphrodite (parent + plugin submodule), or verifying the live CCR engine after a bump.                     |
 | aphrodite-release-workflow        | 2.2.0   | active | publish        | aphrodite | Use when releasing Aphrodite.                                                                                                             |
-| aphrodite-testing-discipline      | 2.1.0   | active | local          | aphrodite | Use when probing, testing, or verifying the Aphrodite plugin or dylib.                                                                    |
+| aphrodite-testing-discipline | 2.3.0 | active | local | aphrodite | Use when probing, testing, or verifying the Aphrodite plugin or dylib. |
 | aphrodite-tool-testing            | 2.3.0   | active | read-only      | aphrodite | Use when teaching or verifying aphrodite CCR tool usage.                                                                                  |
+| aphrodite-source-relations | 1.0.0 | active | read-only | aphrodite | Use when classifying Aphrodite Rust definitions into the proposed normalized reverse-relational bounded contexts and operation-first content/tool families; consult before relocating source across old domains. |
 
 ## git (7)
 
@@ -88,22 +89,28 @@ archived skills. 59 skills total: 58 active, 1 archived.
 | github-readme-generation  | 1.2.0   | active | local          | docs     | Use when generating, editing, or restyling PlayForm/Aphrodite READMEs. |
 | markdown-readme-audit-fix | 1.2.0   | active | local          | docs     | Use when fixing README markdown formatting and links.                  |
 
-## engineering (12)
+## engineering (18)
 
 | Skill                           | Version | Status | Mutation level | Category    | Description                                                                                                                                                                                                                      |
 | ------------------------------- | ------- | ------ | -------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | aphrodite-public-markdown-tools | 1.0.0   | active | local          | engineering | Use when running public-markdown link hygiene (inventory/rewrite/branch-flip), .vscode/settings.json parity utilities (ruff port, squash resolve, nightly-rustfmt override), or the crates/aphrodite dep-bump to Current's pins. |
-| code-quality-improvement        | 1.2.0   | active | local          | engineering | Use when improving code quality and docs across the Aphrodite monorepo (Rust crates, plugin Python, .hermes docs).                                                                                                               |
+| code-quality-improvement | 1.3.0 | active | local | engineering | Use when improving code quality and docs across the Aphrodite monorepo (Rust crates, plugin Python, .hermes docs). |
 | macos-binary-deployment         | 1.1.0   | active | mutates        | engineering | Use when deploying the freshly built Aphrodite binary and libaphrodite_hermes.dylib into ~/.hermes/aphrodite/binaries on macOS.                                                                                                  |
 | parallel-delegation-execution   | 1.1.0   | active | orchestration  | engineering | Use when running large repo tasks as parallel delegate waves on the Aphrodite monorepo (PlayForm/Aphrodite, Development branch).                                                                                                 |
 | plan                            | 1.1.0   | active | local          | engineering | Use when asked to plan, not execute (absorbed writing-plans).                                                                                                                                                                    |
 | repo-formatting-gates           | 1.1.0   | active | local          | engineering | Use when running a repo's formatting gates with CI parity.                                                                                                                                                                       |
-| rust-comment-quality            | 1.1.0   | active | local          | engineering | Use when replacing stale //! TODO markers with structured module documentation in the Aphrodite Rust crates.                                                                                                                     |
-| rust-module-atomization         | 1.1.0   | active | local          | engineering | Use when atomizing a Rust file into a per-item module tree in the Aphrodite crates, keeping the suite green at every phase.                                                                                                      |
+| rust-comment-quality | 1.2.0 | active | local | engineering | Use when replacing stale //! TODO markers with structured module documentation in the Aphrodite Rust crates. |
+| rust-module-atomization | 2.0.0 | active | mutate | engineering | Use when splitting Rust definitions into atomic semantic source files without behavior changes, preserving nameless exports and the reverse-relational taxonomy. |
 | shell-script-conventions        | 1.1.0   | active | local          | engineering | Use when editing shell scripts in the Aphrodite workspace or the user's private rc files.                                                                                                                                        |
-| simplify-code                   | 1.2.0   | active | local          | engineering | Use when simplifying recent Aphrodite code.                                                                                                                                                                                      |
+| simplify-code | 1.3.0 | active | local | engineering | Use when simplifying recent Aphrodite code. |
 | surgical-file-editing           | 1.1.0   | active | local          | engineering | Use when patch mangles whitespace on multi-line edits in the Aphrodite monorepo (crates, plugin Python, .hermes docs).                                                                                                           |
 | test-driven-development         | 1.3.0   | active | local          | engineering | Use when coding test-first in the Aphrodite monorepo.                                                                                                                                                                            |
+| rust-source-taxonomy | 1.0.0 | active | read-only | engineering | Use when designing, naming, reviewing, or placing atomic Rust definitions in the reverse-relational Source tree. Canonical owner of the source schema, nameless exports, and file-directory pairing. |
+| rust-module-resolution | 1.0.0 | active | mutate | engineering | Use when materializing the reverse-relational Rust module graph: named module files, inline namespace indexes, child directories, visibility, cfg and macro resolution. |
+| rust-semantic-migration | 1.0.0 | active | mutate | engineering | Use when planning or executing a behavior-preserving transition from directory-first Rust modules to atomic reverse-relational source addresses. Requires a reviewed semantic move ledger and phase-gated verification. |
+| rust-source-schema-audit | 1.0.0 | active | read-only | engineering | Use when auditing atomic Rust source trees for semantic key duplication, kind-stutter, excess namespace facades, orphaned modules, incomplete migration ledgers or false condensation claims. |
+| rust-atomic-contracts | 1.0.0 | active | read-only | engineering | Use when atomizing or relocating Rust definitions that are pinned by ABI, serialized data, trait/macro rules, test identity, packaging, or published Rust interfaces. |
+| turn-budgeted-problem-solving | 2.0.0 | active | local | engineering | Use when a task needs deep multi-step reasoning or debugging and implementation. |
 
 ## curation (2)
 

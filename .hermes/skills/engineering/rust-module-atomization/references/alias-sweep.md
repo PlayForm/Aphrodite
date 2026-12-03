@@ -1,4 +1,6 @@
-# The alias sweep, mechanically
+# The alias sweep, mechanically (legacy migration reference)
+
+This reference describes removal of aliases from the previous directory-first tree. Its paths are historical inputs, not new layout examples. Use the semantic move ledger and rust-module-resolution for the new canonical addresses. Never introduce compatibility re-exports just to run this sweep; preserve separately approved published API contracts.
 
 Four passes over the tree, each one cheap to re-run, driven by what the
 compiler says rather than by a pattern you hoped was complete.

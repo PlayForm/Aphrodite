@@ -1,13 +1,13 @@
 ---
 name: rust-comment-quality
 description: Use when replacing stale //! TODO markers with structured module documentation in the Aphrodite Rust crates.
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
 category: engineering
 category_taxonomy: engineering/rust-comment-quality
-date: 2026-09-25
+date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, documenting, converting, scanning, ascii-writing]
@@ -20,6 +20,17 @@ status: active
 Upgrade stale action-marker TODOs (`//! TODO: ...`) into structured module
 documentation that states implementation status: what's wired, what's
 stubbed, what's planned.
+
+## Documentation under the atomic source schema
+
+Use rust-source-taxonomy for new Rust addresses. Document the semantic purpose,
+invariants, limitations and actual visibility of the one independent item.
+Do not duplicate the file's path or declaration kind in its doc headline.
+Namespace-only inline modules keep meaningful inner docs at their own module
+boundary; relocating a facade must not discard its rationale or cfg. A named
+atomic file may contain child declarations without a second implementation.
+Do not add mod.rs solely to hold prose. Historical path examples remain
+historical; live references follow the current source, not an unlanded plan.
 
 ## When to use
 

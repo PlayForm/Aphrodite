@@ -2,6 +2,11 @@
 
 ## 1. Authority
 
+For source layout and new helper placement, the canonical authority is now
+`rust-source-taxonomy` and its `rust-module-resolution` companion. The
+historical path examples below describe the pre-ARRT tree, not mandatory
+new destinations. The functional rules and behavior remain unchanged.
+
 This document owns control flow, representation, laziness, ownership at effect boundaries, and
 the naming of new helpers. It defers to `.hermes/notes/HOUSE-STYLE-REFACTOR.md` for where code
 lives and how it is spelled: §4.1 (identifiers), §4.2 (no `pub use`), §4.4 (`anyhow`), §4.5
@@ -343,7 +348,14 @@ for overlapping lifetimes is cloned once, at the point where the second owner ap
 comment naming that owner. A clone that exists because a closure captures by reference and the
 borrow checker complained is a signal to change the closure's capture or the value's type.
 
-## 8. How a new helper is named here
+## 8. How a new helper is named here (legacy examples)
+
+Use the active taxonomy for all new placement: a free function exports `Fn`
+from a semantic file, e.g. `Guard/Reject.rs`, not `Guard/Reject/Fn.rs`.
+A canonical file can sit beside its child folder; pure namespace declarations
+may be inline. The examples below preserve the old paths for historical
+context and must be translated through the actual target/root and semantic
+move ledger. Do not apply their directory-first rename instructions.
 
 The review proposes helpers named `RejectWhen`, `MatchTerminal`, `BindOne`, `DecideRetry`,
 `SelectEviction`, `CountedSample`. None of those names survive in this tree: a helper becomes a

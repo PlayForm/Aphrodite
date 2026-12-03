@@ -1,13 +1,13 @@
 ---
 name: simplify-code
 description: Use when simplifying recent Aphrodite code. Parallel agent review.
-version: 1.2.0
+version: 1.3.0
 author: Hermes Agent # inspired by Claude Code /simplify
 license: MIT
 platforms: [linux, macos, windows]
 category: engineering
 category_taxonomy: engineering/simplify-code
-date: 2026-09-25
+date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, simplifying, reviewing, refactoring, aggregating, delegating]
@@ -28,6 +28,16 @@ searches the codebase for a single class of problem without diluting its
 attention; they run concurrently, so you pay the latency of one review, not
 four.
 
+## Simplification respects atomic source
+
+For Rust, rust-source-taxonomy owns the canonical layout. Review duplicated
+semantic keys, kind-stutter, unnecessary facades and misplaced operation
+families, not merely file count. Do not consolidate independent definitions
+into a monolith or turn nameless exports into named free functions.
+Recommend structural relocations through rust-semantic-migration rather
+than silently broadening a recent-diff cleanup. Runtime duplication and
+source-tree redundancy are different findings.
+
 ## When to Use
 
 - User says "simplify", "simplify my changes", "simplify these changes",
@@ -37,7 +47,7 @@ four.
   `efficiency`, `altitude` → run only that reviewer or weight aggregation
   toward it); **dry run** ("just report" → present findings, apply nothing,
   ask before applying); **scope** ("last commit", "staged",
-  `crates/aphrodite-hermes/src/` → narrow the diff source)
+  `crates/aphrodite-hermes/Source/` → narrow the diff source)
 
 Do NOT auto-run after every edit or tack it onto unrelated tasks - it costs
 four subagents' worth of tokens. Invoke only when the user explicitly asks.
@@ -85,7 +95,7 @@ git diff HEAD                                         # 2. if empty, include sta
 git diff --staged                                     # "staged changes"
 git diff HEAD~1                                       # "the last commit"
 git diff main...HEAD                                  # "this branch" / "my PR"
-git diff -- crates/aphrodite-hermes/src/engine/mod.rs # specific file(s)
+git diff -- crates/aphrodite-hermes/Source/Library.rs # specific file(s)
 ```
 
 Empty everywhere → fall back to files the user named or edited this session;

@@ -1,13 +1,13 @@
 ---
 name: aphrodite-development
 description: "Use when developing the aphrodite plugin. Mode-branched (source vs installed) session setup, verifiable dev-loop gates, inert auto-expand doctrine."
-version: 2.3.0
+version: 2.4.0
 author: Hermes Agent
 license: MIT
 platforms: [macos]
 category: aphrodite
 category_taxonomy: aphrodite/aphrodite-development
-date: 2026-09-25
+date: 2026-12-03
 metadata:
     hermes:
         tags: [aphrodite, development, dev-loop, cargo-watch, source-mode, build]
@@ -53,6 +53,20 @@ Local iteration and runtime readiness for the Aphrodite monorepo
 **Prepare** and **Validate** phases of the unified lifecycle (full table in
 `aphrodite-orientation`); it is `mutation_level: local` - it edits local
 source, config, and scratch, never Git history or releases.
+
+## Rust source schema and migration boundary
+
+Read rust-source-taxonomy before adding or moving a Rust definition,
+aphrodite-source-relations for the proposed ownership map, and
+rust-module-resolution for module graph mechanics. The existing tree remains
+legacy until a verified move lands. Preserve atomic definitions and kind-named
+exports; order specific operation/relation before subject; put the atomic
+file beside its child folder; use inline pure namespaces where practical.
+Do not create a kind-only directory/facade or merge independent items.
+A source relocation is a separate phase-gated change under
+rust-semantic-migration. Verify actual consumer targets, no-default features,
+ABI/wire stability, test discovery and package assets. Keep the dev-loop
+and runtime doctrine below unchanged.
 
 ## Choose a mode before any build advice
 

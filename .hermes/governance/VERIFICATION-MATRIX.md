@@ -69,3 +69,12 @@ must end with the same probes.
 - Threshold literals never appear in an expected output unless the step first
   reads the active configuration and prints the value it is about to test
   (live-read rule).
+
+## Atomic source migration verification
+
+| Claim | Read-only probe | Expected output | Failure action |
+| ----- | --------------- | --------------- | -------------- |
+| Canonical semantic address | Compare baseline/candidate move ledger, exact and case-folded paths | One owner per independent definition; no collisions | Reclassify or block wave |
+| No lost source/tests | Inspect module graph and compare normalized discovery names/counts | Every definition and test accounted for | Restore missing declaration/item |
+| Contract stable | Compare ABI/wire/public path and package baseline | No unauthorized change | Block migration |
+| Compiler evidence | Inspect recorded Cargo/FFI/loader gate exits and actual target graph | All claimed gates actually passed | Report blocked/unrun/failed accurately |

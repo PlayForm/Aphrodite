@@ -1,13 +1,13 @@
 ---
 name: aphrodite-orientation
 description: "Use when starting any Aphrodite workflow or debugging session. Mandatory preflight gate: verify repository, branch, submodule, and runtime state first."
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 platforms: [macos]
 category: aphrodite
 category_taxonomy: aphrodite/aphrodite-orientation
-date: 2026-09-25
+date: 2026-12-03
 metadata:
     hermes:
         tags: [aphrodite, orientation, preflight, git, submodule, safety]
@@ -53,6 +53,16 @@ benchmarking, or testing-run the orientation gate and interpret the output
 against the skill's declared scope. This skill owns the Orient phase of the
 unified lifecycle; it performs read-only inspection only
 (`mutation_level: read-only`).
+
+## Source schema orientation
+
+For Rust layout work identify the actual Library.rs, Main.rs and binary
+target roots, feature graph and current module paths before proposing any
+move. Read rust-source-taxonomy and aphrodite-source-relations for the target
+schema. A proposed path is not a current path. A local checkout orientation
+and a connector's pinned Git tree are different evidence: record which was
+available, and never claim local build or dirty-state verification from a
+remote read alone.
 
 ## Orientation gate (5 read-only commands)
 

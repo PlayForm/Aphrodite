@@ -1,13 +1,13 @@
 ---
 name: aphrodite-testing-discipline
 description: "Use when probing, testing, or verifying the Aphrodite plugin or dylib: always exercise the ACTUAL plugin source code, never hand-rolled ctypes probes; always test with real code paths; keep all scratch under .hermes/tmp."
-version: 2.2.0
+version: 2.3.0
 author: Hermes Agent
 license: MIT
 platforms: [macos]
 category: aphrodite
 category_taxonomy: aphrodite/aphrodite-testing-discipline
-date: 2026-09-25
+date: 2026-12-03
 metadata:
     hermes:
         tags: [aphrodite, testing, ffi, ctypes, probes, discipline, negative-tests, hermeticity]
@@ -47,6 +47,17 @@ mutation_level: local
 # Aphrodite Testing Discipline
 
 Hard rules for probing, testing, and verifying the Aphrodite plugin and its dylib. Every rule is a response to a past failure; references/negative-tests.md converts each failure into a permanent prevention.
+
+## Source-layout verification
+
+For atomic source migrations use rust-semantic-migration and
+rust-source-schema-audit. Compare discovered test identities through the
+old-to-new ledger and counts, not just a passing suite: a missing module
+declaration can silently remove tests. Exercise each crate target,
+no-default and supported feature combinations, public paths, FFI symbols,
+generated bindings, embedded assets and packaging. Preserve real plugin
+round-trip behavior, schema and marker bytes. A remote documentation-only
+change does not prove a Rust migration has compiled.
 
 ## Stop if / Recovery
 

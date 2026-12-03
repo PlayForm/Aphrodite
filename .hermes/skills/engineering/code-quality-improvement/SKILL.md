@@ -1,13 +1,13 @@
 ---
 name: code-quality-improvement
 description: Use when improving code quality and docs across the Aphrodite monorepo (Rust crates, plugin Python, .hermes docs).
-version: 1.2.0
+version: 1.3.0
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
 category: engineering
 category_taxonomy: engineering/code-quality-improvement
-date: 2026-09-25
+date: 2026-12-03
 metadata:
     hermes:
         tags: [engineering, documenting, surveying, converting, escaping]
@@ -18,6 +18,17 @@ status: active
 # Code Quality Improvement
 
 Systematically improve code quality and documentation across a large codebase (100+ files) without breaking existing functionality. This is not a rewrite - it is a disciplined pass through existing code: better comments, safer error handling, stale TODOs converted to structured docs, and alignment with project conventions, preserving all functionality.
+
+## Rust semantic layout review
+
+Read rust-source-taxonomy and rust-source-schema-audit before evaluating
+Rust structure. Distinguish atomization from needless structural files:
+one independent definition, one canonical semantic address, kind-named
+export, operation/relation-first ordering and named file beside child
+folder. Do not merge unrelated definitions, abbreviate names or introduce
+generic utilities to make metrics smaller. A layout migration is a
+separate authorized wave under rust-semantic-migration; an ordinary
+comment/error-handling cleanup does not authorize it.
 
 ## When to Use
 

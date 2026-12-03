@@ -69,3 +69,9 @@ register.
 Rows C-005 through C-018 were logged by the 2026-09-20 rewrite wave (see
 table above). Any future conflict found during development appends C-019+
 following the schema below.
+
+## Source taxonomy decision (2026-12-03)
+
+| ID | Documents involved | Conflict | Decision | Canonical owner | Verification |
+| -- | ------------------ | -------- | -------- | --------------- | ------------ |
+| C-020 | HOUSE-STYLE-REFACTOR.md, rust-module-atomization, AGENTS.md | Mandatory directory-first mod.rs/kind filenames versus atomic semantic files | ARRT is the target; old paths are migration input, one independent item and kind export retained; inline pure namespaces where practical | rust-source-taxonomy | rust-source-schema-audit and reviewed semantic move ledger; compile gates required for source moves |

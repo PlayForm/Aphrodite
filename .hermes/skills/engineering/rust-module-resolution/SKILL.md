@@ -1,0 +1,169 @@
+---
+name: rust-module-resolution
+description: "Use when materializing the reverse-relational Rust module graph: named module files, inline namespace indexes, child directories, visibility, cfg and macro resolution."
+version: 1.0.0
+author: Hermes Agent
+license: MIT
+platforms: [macos, linux, windows]
+category: engineering
+category_taxonomy: engineering/rust-module-resolution
+date: 2026-12-03
+metadata:
+    hermes:
+        tags: [engineering, rust, taxonomy, architecture]
+        related_skills: [rust-module-atomization, rust-semantic-migration, rust-source-schema-audit]
+status: active
+scope:
+    repositories:
+        - PlayForm/Aphrodite
+    branches:
+        - Development
+owns:
+    - Rust module graph mechanics and namespace materialization
+    - Visibility, cfg, crate roots, imports, relative paths and compiler diagnostics
+depends_on:
+    - rust-source-taxonomy
+    - aphrodite-orientation
+supersedes: []
+verification:
+    source_of_truth:
+        - .hermes/skills/engineering/rust-source-taxonomy/SKILL.md
+        - crates/aphrodite/Source/Library.rs
+        - crates/aphrodite-hermes/Source/Library.rs
+mutation_level: mutate
+---
+
+# Rust Module Resolution for Atomic Source
+
+Read rust-source-taxonomy first. This skill owns how the semantic key becomes
+a legal Rust module graph; it does not decide the meaning of that key.
+
+## Named modules and sibling folders
+
+In a crate rooted at Source/Library.rs, a declaration pub mod Content; resolves
+to Source/Content.rs or the legacy Source/Content/mod.rs, never both. Prefer
+Content.rs only if Content owns a definition or a necessary declaration index.
+Content.rs may declare pub mod Parse; which resolves to Content/Parse.rs.
+Parse.rs may in turn declare Record and Git children. It does not need
+Parse/mod.rs. A canonical Fn in Parse.rs is compatible with child declarations.
+
+```rust
+// Source/Library.rs (crate root)
+pub mod Content {
+    pub mod Parse;
+}
+
+// Source/Content/Parse.rs (atomic item + child declarations)
+pub(crate) mod Record {
+    pub(crate) mod Git;
+}
+
+/// Parse content using its selected format.
+pub(crate) fn Fn() {
+    // Existing implementation.
+}
+
+// Source/Content/Parse/Record/Git.rs
+/// Parse one Git record.
+pub(crate) fn Fn() {
+    // Existing implementation.
+}
+```
+
+Content and Record are inline namespace-only modules. The paths are
+Content::Parse::Fn and Content::Parse::Record::Git::Fn. Rust resolves an
+out-of-line module relative to its logical module directory, including
+inline ancestors. Do not mistake physical directory names for a declaration.
+The compiler still needs a mod declaration for every module. A declaration
+of a child module is not a second independent domain definition.
+
+Use a pure inline namespace only when there is no canonical atomic item for
+it. If an index grows to dominate its owner, document a named declaration-only
+file exception; do not generate code or create thousands of lines in
+Library.rs simply to meet a count. Keep the module order deterministic and
+preserve cfg annotations, docs and visibility. Do not add a path attribute
+to compensate for a broken plan. Existing intentional path/include mechanisms
+must be inventoried separately, not silently deleted.
+
+## Crate roots and visibility
+
+The two Cargo packages have distinct Library.rs roots; the core Main.rs and
+Hermes Bin/SetupHelper.rs are separate binary crates/roots. A module visible
+through the library is not automatically visible through the binary's crate::.
+Read Cargo.toml, explicit target paths and module declarations before moving
+anything. The same filesystem path can be included by two targets; inspect
+each target's graph. Do not move a core type into a proxy-only or scripting-only
+module when the bridge consumes the core without default features.
+
+Keep the narrowest legal visibility. Preserve pub for real cross-crate
+consumers and published API, pub(crate) for crate consumers, pub(super) or
+private for local use. A transposed operation may lose its previous ancestor
+privacy. Resolve that by moving the owning item and its dependent impl together,
+or deliberate narrow visibility with an explicit review; never blanket pub.
+Rust's restricted visibilities must name ancestors. Check private fields,
+impls, sealed traits and nested test access.
+
+## Imports and names
+
+Rewrite the full logical path, not strings containing the old component.
+A semantic map must identify the target crate/root, module path and item
+namespace. Resolve self/super, nested use trees, glob imports, local aliases,
+associated paths, type positions and macro paths. Keep a local import alias
+when needed to distinguish two Fn/Struct imports; local use aliases are not
+public re-exports. No permanent facade pub use aliases or forwarding wrappers
+merely to conceal a duplicate key. An external compatibility contract is a
+separate reviewed exception, not permission to change public paths silently.
+
+Example: use crate::Content::Parse::Record::Git::Fn as ParseRecord; is a local
+binding. A sibling crate uses aphrodite::Content::Parse::Record::Git::Fn if the
+item is public. Associated method files contain impl blocks; call through
+the owner type, not through a fictitious module::Fn export. Preserve trait
+method names and one coherent trait impl. A macro_rules definition can have
+different visibility and macro_export behavior; inspect its namespace before
+choosing Macro. See rust-module-atomization/references/kind-named-leaf-compile.md.
+
+## Physical path and feature hazards
+
+- Move include_str!, include_bytes!, include!, file! snapshots, cbindgen
+  configuration, Cargo target paths, scripts, packaging and workflow filters
+  according to their actual resolution rule. Compute relative paths from the
+  new source file, not by guessing a number of parent segments.
+- Preserve all outer and inner attributes, cfg, cfg_attr, lint gates, module
+  docs, macro ordering and test declarations. When an inline block replaces
+  a module file, place its attributes and inner docs at the correct boundary.
+- A feature-disabled file may be structurally valid but never compiled. Check
+  default, no-default, all-features and each meaningful supported combination.
+  Check the bridge's no-default dependency in a separate invocation, because
+  workspace feature unification can hide a missing dependency.
+- Keep case-insensitive filesystem collisions out of the plan. Use a temporary
+  path for a case-only rename on a case-insensitive checkout.
+- Preserve path privacy and lifetimes; reorganizing a module can change drop,
+  macro scope, and resolution even when code bodies are copied verbatim.
+
+## Diagnostic triage
+
+| Symptom | Likely fault | Correct response |
+| ------- | ------------ | ---------------- |
+| E0583 | Missing declared module file | Resolve relative to the owning logical module |
+| E0761 | Both Foo.rs and Foo/mod.rs | Choose one canonical owner |
+| E0428 | Duplicate module or item | Compare semantic keys and declarations |
+| E0432/E0433 | Stale import, wrong root or cfg | Resolve symbol in the correct target graph |
+| E0603/E0616 | Module or field privacy changed | Inspect previous visibility and actual consumer |
+| E0573 | Imported module instead of type | Use canonical module::Struct or ::Enum |
+| E0119 | Trait impl split into multiple impls | Restore complete trait impl |
+| E0753 | Inner doc in wrong context | Move docs to the owning module boundary |
+
+## Verification
+
+Run the structural audit first, then the actual Cargo matrix from
+rust-semantic-migration. Never treat a balanced-braces check or regex match
+as a module resolver. Compiler results are the authority, and tests must
+still be discovered. No claim of compilation is valid without an actual exit
+status from the correct checkout and target.
+
+| Claim | Evidence source | Test | Pass condition | Failure response |
+| ----- | --------------- | ---- | -------------- | ---------------- |
+| Inline namespace resolves | Rust module declarations | cargo check for owning target | No resolution errors | Repair logical owner |
+| Visibility preserved | Both packages and binaries | Check consumer targets | No privacy regression | Review narrow visibility |
+| Feature isolation | Cargo manifests | Separate no-default/feature checks | All supported graphs compile | Repair gates or report blocker |
+| File references preserved | include macros and packaging | Packaging and FFI gates | Embedded assets and symbols unchanged | Restore path/contract |

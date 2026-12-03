@@ -1,77 +1,34 @@
 # House-Style Refactor - Aphrodite crates
 
-Both crates under `crates/` adopt the PlayForm Rust house style
-(`PlayForm/Cargo/Run`, `Dotology`): one export per file, item named by kind,
-deeply nested PascalCase modules grouped by function, `mod.rs` facades.
+## Current layout authority (2026-12-03)
 
-Package identity is unchanged: `crates/aphrodite` stays `aphrodite`,
-`crates/aphrodite-hermes` stays `aphrodite-hermes`, and every
-`libaphrodite_hermes.dylib` path, CI alias, release asset and plugin loader
-reference stays valid.
+The canonical target is Atomic Reverse-Relational Taxonomy (ARRT). Read
+[the source taxonomy skill](../skills/engineering/rust-source-taxonomy/SKILL.md)
+for the binding grammar, [module resolution](../skills/engineering/rust-module-resolution/SKILL.md)
+for Rust mechanics, and [Aphrodite source relations](../skills/aphrodite/aphrodite-source-relations/SKILL.md)
+for the proposed contexts. Use rust-semantic-migration for source moves.
+The tree has not been migrated by this policy update.
 
-## The contract
+Retain Source/Library.rs, Source/Main.rs, package identities, FFI symbols,
+full PascalCase words, uppercase acronyms, singular names, nameless
+kind-named exports and one independent definition per file. Atomic files
+sit beside their child directories; namespace-only modules are inline where
+practical. The semantic grammar is Source/[Context]/[Operation]/[Relation...]/Subject.rs.
+Do not repeat Rust kinds in the path. Do not require mod.rs or a directory
+for a single item. Never merge independent definitions to reduce file count.
+Module declarations are structural, not separate definitions. Preserve
+trait/ABI/macro/test/serialization contracts and document any necessary
+exception. No permanent internal facade aliases. Public Rust compatibility
+requires an explicit decision. Existing runtime/control-flow and formatting
+rules are unaffected; RUST-STYLE-FUNCTIONAL.md owns control flow.
 
-1. **Crate root is `Source/Library.rs`** (lib) and `Source/Main.rs` (bin).
-   `Cargo.toml` carries `[lib] path = "Source/Library.rs"` and
-   `[[bin]] path = "Source/Main.rs"`. `Library.rs` holds crate docs, the
-   `#![allow(non_snake_case)]` gate, module declarations and re-exports -
-   nothing else.
-2. **A module is a PascalCase directory** with a `mod.rs` facade listing
-   `pub mod <Leaf>;` one per line.
-3. **One export per file.** A leaf file owns exactly one item and names it by
-   kind: `Struct`, `Enum`, `Fn`, `Trait`, `Const`. The directory path carries
-   the domain, the item name carries the kind. Consumers path to it:
-   `Preview::Builder::Build::Fn`, `State::Marker::Struct`.
-4. **Full words, never abbreviations.** `Configuration` not `Config`,
-   `Environment` not `Env`, `Language` not `Lang`, `Number` not `Num`,
-   `Directory` not `Dir`.
-5. **Acronyms and product names fully capitalised**: `URL`, `URI`, `ID`,
-   `JSON`, `XML`, `HTML`, `CSV`, `YAML`, `JS`, `CLI`, `API`, `SDK`, `CCR`,
-   `SSE`, `ABI`, `FFI`, `LLM`, `MCP`, `RPC`, `gRPC` as `GRPC`.
-   In an identifier, a path component or a filename, never the lowercase-Camel
-   tail: `Abi`, `Api`, `Ccr`, `Cli`, `Sse`, `Ffi`, `Llm`, `Mcp`, `Rpc`,
-   `Grpc`, `Id`, `Url`, `Uri`, `Json`, `Xml`, `Html`, `Csv`, `Yaml`, `Js`,
-   `Macos`. `snake_case` identifiers keep the acronym lowercase (`ccr_marker`,
-   `api_url`) - there `ccr` is already fully capitalised, and `fn CCRMarker`
-   would fail `non_snake_case` under `-D warnings`. A product name keeps
-   its published spelling where the identifier allows it and its capitalised
-   form where it does not: the Apple platform is `MacOS` (never `Macos`),
-   the Apple product in prose is `macOS`.
-6. **Singular, action-oriented, present tense.** `Action` not `Actions`,
-   `Hook` not `Hooks`, `Template` not `Templates`. A directory that groups
-   behaviour is named for the shared verb or purpose: `Render/`, `Parse/`,
-   `Resolve/`, `Load/`, `Store/`.
-7. **Deep nesting is the default.** A leaf that is a group of related items
-   becomes another directory. A leaf file over ~150 lines is a signal to nest
-   once more; the practical ceiling is one screen.
-8. **Facades re-export, they do not define.** A facade may `pub use` a
-   child's item when the child owns the module's canonical item
-   (`Token/mod.rs` → `pub use Token::Struct;`), and must not carry logic.
-9. **Documentation is part of the file.** Every module file opens with a
-   `//!` block saying what the module is for and why it exists; every public
-   item carries `///` docs in the house voice - what it does, what it is not,
-   and the consequence of getting it wrong. No `//! TODO`.
-10. **Tests stay with their module**: `<Module>/Test.rs`, declared
-    `#[cfg(test)] mod Test;`. A test file over ~200 lines splits by area into
-    `<Module>/Test/<Area>.rs`.
-11. **Formatting**: rustfmt with the repo's `rustfmt.toml` (hard tabs,
-    `space_after_colon = false`, `max_width = 120`).
+## Historical directory-first migration
 
-### Deviations, and why
-
-- **C ABI leaves keep their exported identifier.** `Source/ABI/Compress.rs`
-  defines `pub extern "C" fn aphrodite_compress`, not `fn Fn`. The symbol
-  name IS the ABI contract that `aphrodite-hermes`, the ctypes bindings and
-  `Maintain/check_ffi_contract.py` assert; renaming it would break codegen
-  (cbindgen → `_bindings.py`) and the plugin. One export per file still holds.
-- **Struct field names stay `snake_case`.** Several structs are `serde`-
-  serialised onto the proxy wire (`ToolRelayRequest`, `CCRNotification`, the
-  configuration tables). Renaming fields changes JSON a third-party client
-  sees - a wire break, not a style change.
-- **`BuiltinDirective/` keeps lowercase `.md` filenames.** The filenames are
-  the directive identifiers (`focus`, `foresight`, `ccr-handling`) surfaced to
-  the model and to `aphrodite_directive("add", ...)`; the directory is
-  PascalCase, the data filenames are keys.
+The following phases and tree maps are retained as historical records of
+the previous layout; they are not instructions for new source placement.
+The old directory-first requirements, kind filenames and mod.rs facades are
+retired as target conventions. Actual source at the working commit determines
+which legacy paths remain.
 
 ## Naming applied in phase 1 (done)
 
@@ -186,7 +143,7 @@ step depends on, so the order below is the order it runs in.
 
 ### 4.1 Identifiers inside the code
 
-The file/directory rules already apply to every identifier:
+The active taxonomy skill owns file/directory placement. Identifier style continues to apply:
 
 - Types, fields, locals, parameters, constants, statics, generic parameters:
   PascalCase, full words, capitalised acronyms.
@@ -203,10 +160,11 @@ The file/directory rules already apply to every identifier:
 
 ### 4.2 `pub use` removed everywhere
 
-No facade re-exports. A consumer writes the full path
-(`Preview::Builder::Build::Fn`), so the tree itself is the API and there is
-exactly one way to name a thing. This also deletes the phase-2 compatibility
-aliases as a class rather than one by one.
+No new permanent internal facade re-exports. Consumers use the canonical
+semantic path (e.g. proposed `Content::Preview::Build::Fn`). Local import
+aliases remain legal. Preserve externally pinned paths unless a separate
+compatibility decision authorizes change. The historical phase-2 aliases
+were removed; do not recreate them as a migration strategy.
 
 ### 4.3 Branching becomes `match`; iteration becomes combinators
 

@@ -10,13 +10,15 @@ of the token cost. Read this file first - it is the map.
 - **Binary 1.5.0** - `crates/aphrodite` (plus `crates/aphrodite-hermes`,
   `package.json`, `plugins/aphrodite/BINARY_VERSION`). Live values:
   `aphrodite --version` / `aphrodite_stats` (hardcoded doc numbers drift).
-- **Layout (house style, phases 1-3 done)** - both crates use
-  `Source/Library.rs` as the crate root and `Source/Main.rs` for the binary.
-  A module is a PascalCase directory whose `mod.rs` facade only declares, and
-  every leaf file owns **one export**, named by kind (`Struct`, `Fn`, `Enum`,
-  `Const`), so a consumer names the leaf path
-  (`Preview::Builder::Entry::Fn`). The 25 `aphrodite_*` exports live one per
-  file under `crates/aphrodite/Source/ABI/`. No compatibility aliases remain.
+- **Layout (ARRT target, migration not yet implemented)** - the existing
+  directory-first Rust tree is migration input. Both crates retain
+  `Source/Library.rs` and the binary `Source/Main.rs`. The canonical target is
+  one independent definition per semantic file, kind-named exports, specific
+  operation/relation before subject, and an atomic named file beside its child
+  folder. Pure namespaces may be inline. Read `rust-source-taxonomy`,
+  `aphrodite-source-relations` and `rust-module-resolution` before Rust layout
+  edits; use `rust-semantic-migration` for a verified migration. Preserve ABI,
+  package/target identity, wire contracts and existing consumer visibility.
 - **Plugin 2.2.0** - `plugins/aphrodite` is a git submodule
   (PlayForm/Aphrodite-Hermes, remote `Source`). It is a **pure loader**: all
   compression/engine logic lives in the Rust dylib
@@ -93,20 +95,20 @@ Release claims are backed by the gate output recorded above.
 
 ## Skills
 
-The repo skill library lives in `.hermes/skills/` (58 skills, 57 active + 1
+The repo skill library lives in `.hermes/skills/` (66 skills, 65 active + 1
 archived), organized by category; the canonical inventory (version, status,
 mutation level, successor) is `.hermes/governance/SKILL-MANIFEST.md`. Skills
 auto-load (trusted project dir) and are edited in place.
 
 | Category    | Path                                    | Count |
 | ----------- | --------------------------------------- | ----- |
-| aphrodite   | `.hermes/skills/aphrodite/`             | 18    |
+| aphrodite   | `.hermes/skills/aphrodite/`             | 19    |
 | git         | `.hermes/skills/git/`                   | 7     |
 | github      | `.hermes/skills/github/`                | 8     |
 | hermes      | `.hermes/skills/hermes/`                | 7     |
 | release     | `.hermes/skills/release/`               | 2     |
 | docs        | `.hermes/skills/docs/`                  | 2     |
-| engineering | `.hermes/skills/engineering/`           | 11    |
+| engineering | `.hermes/skills/engineering/`           | 18    |
 | curation    | `.hermes/skills/curation/`              | 2     |
 | archived    | `.hermes/skills/benchmark-run-summary/` | 1     |
 
