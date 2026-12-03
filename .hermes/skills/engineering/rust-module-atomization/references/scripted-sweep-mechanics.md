@@ -1,0 +1,112 @@
+# Scripted sweep mechanics
+
+A wave of twenty or more mechanical edits is ONE scripted pass, not one patch
+call per file. The script is also the record of what changed: it prints one line
+per file with the anchor it matched.
+
+## The pass
+
+- Replace on the exact old string and assert the match count equals what you
+  expected. The assertion turns a stale anchor into a loud stop; a silent no-op
+  looks exactly like success.
+- Treat "new string present, old string absent" as already-applied rather than
+  an error, so a re-run after a half-failed batch is safe.
+- Collect every anchor failure, print them, and exit non-zero BEFORE writing
+  anything. A batch that half-applies and then stops leaves a tree you cannot
+  attribute line by line.
+- Print one line per file with its anchor, and each assembled file's byte length,
+  so a truncated assembly is visible in the batch output.
+- A `patch` call that errors while decoding its own response may still have
+  applied the edit. Re-read the target before re-applying, or the retry inserts
+  the replacement twice - a duplicate `use` line is E0252.
+
+## Nested brace groups: match depth, not `[^}]*`
+
+A regex `State::\{([^}]*)\}` stops at the first `}` and silently skips every
+group that contains a nested one:
+
+```rust
+use crate::{
+	PollWorker::Check::Fn::Fn as Check,
+	State::{
+		Identity::{Command::Struct::Struct as Command},
+		Struct::AphroditeState,
+	},
+};
+```
+
+Scan forward with a brace-depth counter from the opening `{` instead, and guard
+the rewrite on the group BODY containing a marker you own
+(`Struct::AphroditeState`, `Marker::Entry::Struct::Struct`). The guard is what
+stops you rewriting another crate's `Proxy::State::{...}` or
+`Debug::State::{...}`, which look identical to a root-relative `State::{...}`
+group once the line is read in isolation.
+
+## The terminal segment of a `use` member IS the binding
+
+Rewriting `crate::State::Struct::AphroditeState` to
+`crate::Session::State::Struct` inside a `use` statement silently renames the
+local binding from `AphroditeState` to `Struct`, and every body identifier that
+used the old name becomes E0425. The sweep has to know whether the occurrence
+sits in a `use` statement:
+
+- inside a `use` (single-line, or a multi-line group opened by `use ... {` and
+  closed by a line ending `;`): emit `...::Struct as AphroditeState`
+- anywhere else (a type position, a turbofish, a `::default()` call): emit
+  `...::Struct` with NO alias, because there is no binding to preserve
+
+Track the `use` state per line: set it on a line whose stripped text starts
+`use `, clear it on a line ending `;`. That covers every brace-group shape in
+this tree, including a group whose members resolve through two crate roots.
+
+## Doc blocks when two files become one
+
+`facade_doc + "\n" + leaf_doc` glues the facade's last `//!` line directly onto
+the leaf's first, so two paragraphs describing the module read as one run-on.
+Join with a `//!` separator line:
+
+```
+//! ...facade doc...
+//!
+//! ...leaf doc...
+```
+
+Which facade doc survives follows rust-module-resolution: a unary kind facade
+drops its one-line summary (the leaf's `///` is a superset); a substantive
+facade doc is kept above the leaf's own `//!`; a facade whose first line is
+verbatim the leaf's title is dropped entirely rather than duplicated.
+
+## An inline namespace block takes its doc INSIDE the body
+
+A dissolved `mod.rs` that becomes an inline block keeps its `//!` doc, but the
+doc belongs inside the block:
+
+```rust
+pub mod Entry {
+	//! The inline store's entry-count bound.
+	//!
+	//! Separate from the byte budget (`super::Budget::Const`) ...
+	pub mod Cap;
+}
+```
+
+Above the `pub mod Entry {` item the same `//!` lines are E0753 (inner doc in
+item position); above the item you would need `///`, which changes the doc kind
+the facade had. Inside the body preserves it verbatim and is the only form that
+is both legal and faithful.
+
+## Order of replacements
+
+Apply the most specific path first and the bare form last: `crate::State::X` and
+`aphrodite::State::X` before a root-relative `State::X`, and a longer member path
+before the shorter one it contains. A shorter rule applied first consumes the
+prefix and leaves the longer form unrecognisable, which then silently skips the
+rewrite instead of failing loudly.
+
+## Verify after the pass
+
+Re-run the grep that motivated the pass and require an empty result, and re-run
+rust-semantic-migration's `check-mod-declarations.py` at the CRATE ROOT: a
+scripted pass creates module declarations as fast as it creates files, and a
+declaration whose file never got written is E0583 that no anchor assertion
+catches.

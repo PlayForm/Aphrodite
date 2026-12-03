@@ -37,6 +37,12 @@ mutation_level: mutate
 
 # Rust Module Atomization
 
+## When to Use
+
+Use when a Rust definition must reach its canonical ARRT address, or a
+multi-item file must be split into one independent definition per file, without
+changing behavior, visibility, wire contracts or test identity.
+
 Atomize the independent definition, not its Rust declaration kind. The
 canonical source layout is owned by rust-source-taxonomy. The current
 directory-first tree is legacy input; do not create Foo/Fn.rs plus
@@ -131,23 +137,14 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   the replacement twice - a duplicate `use` line is E0252, and in a wave of
   hundreds of patches it will not be the one you re-check by hand.
 - For a wave of twenty or more mechanical edits, run them as ONE scripted pass
-  instead of one patch call per file: replace on the exact old string, assert
-  the match count equals what you expected, and treat "new string present, old
-  string absent" as already-applied rather than an error. The assertion turns a
-  stale anchor into a loud stop (a silent no-op looks exactly like success), and
-  the idempotent guard makes a re-run after a half-failed batch safe. Print one
-  line per file with its anchor, so the batch output is itself the record of
-  what changed.
-- A facade-dissolution wave is mostly MERGES, not replacements: `X/mod.rs` plus
-  `X/Fn.rs` becomes one `X.rs`. Assemble those in the same scripted pass instead
-  of hand-writing the merged file - read the leaf, split its leading `//!` block
-  from the body (consume the `//!` lines and the blank lines between them, stop
-  at the first item), then emit the file in rust-module-resolution's merge order
-  (docs, declarations, imports, item). A hand-written merge silently drops a doc
-  paragraph or a tab and looks identical to success in review; a script that
-  only moves bytes cannot. Assert the anchor count on every doc path repair
-  exactly as for a replacement, and print each target's byte length so a
-  truncated assembly is visible in the batch output.
+  instead of one patch call per file, and assemble facade merges in that same
+  pass rather than hand-writing them - a hand-written merge silently drops a doc
+  paragraph or a tab and looks identical to success in review. The mechanics
+  (asserted anchors, idempotent guards, brace-depth matching for nested `use`
+  groups, `use`-statement-aware alias preservation, the doc-block join and the
+  inline-block doc placement) are in
+  `references/scripted-sweep-mechanics.md`; read it before writing the script,
+  not after the first silent no-op.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not
   Parse::Git::Fn::Fn. A method defined in a separate impl file is called
   through its owning type, not imported as a free function.
@@ -182,6 +179,9 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 ## References
 
 - references/kind-named-leaf-compile.md: compiler rules and exceptions.
+- references/scripted-sweep-mechanics.md: the scripted pass that carries a
+  hundred-plus-file wave - anchor assertions, nested brace groups, `use`
+  binding preservation, and doc assembly for merged files.
 - references/alias-sweep.md: historical alias cleanup mechanics; adapt the
   resolved paths to the current semantic ledger, never introduce new aliases.
 - references/legacy-directory-atomization.md: retired directory-first

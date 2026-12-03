@@ -204,7 +204,14 @@ aliasing: `Chain { Content:.., Touched:false }` becomes
 `Chain::Struct { Content:.., Touched:false }` - one token per site, no new name,
 and the body identifiers stay put. That is the common case when a merged
 `Run.rs` declares `pub mod Chain;` while its own body builds the chain
-accumulator. A function, static or const alias is safe
+accumulator. A plain type position takes the same treatment: `VecDeque<Entry>`
+becomes `VecDeque<Entry::Struct>`, so a merged `Marker.rs` that declares
+`pub mod Entry;` drops the `use self::Entry::Struct as Entry;` it inherited from
+its leaf instead of inventing a second name for the same type. Prefer this over
+a new alias whenever the file names the collided type only once or twice; reach
+for a distinct alias (`NormalisedLine`, `StateMachine`) when the body names it
+often enough that qualification would obscure the code. A function, static or
+const alias is safe
 (`mod Decide;` plus `use ...::Decide::Fn as Decide;`, or `pub mod Templates;`
 beside `use self::Templates::Static as Templates;`) because those items live in
 the value namespace while the module occupies the type namespace. E0255 is a
@@ -253,7 +260,10 @@ the real break in the diff.
   new source file, not by guessing a number of parent segments.
 - Preserve all outer and inner attributes, cfg, cfg_attr, lint gates, module
   docs, macro ordering and test declarations. When an inline block replaces
-  a module file, place its attributes and inner docs at the correct boundary.
+  a module file, place its attributes and inner docs at the correct boundary:
+  the dissolved file's `//!` lines go INSIDE the block body, above its first
+  declaration. Above the `pub mod X {` item the same lines are E0753, and above
+  the item you would need `///`, which is a different doc kind.
 - A feature-disabled file may be structurally valid but never compiled. Check
   default, no-default, all-features and each meaningful supported combination.
   Check the bridge's no-default dependency in a separate invocation, because
@@ -270,7 +280,7 @@ the real break in the diff.
 | E0583 | Missing declared module file | Resolve relative to the owning logical module |
 | E0761 | Both Foo.rs and Foo/mod.rs | Choose one canonical owner |
 | E0428 | Duplicate module or item | Compare semantic keys and declarations |
-| E0255 | Local alias duplicates a module declared in the same file | Rename the alias, not the module (see Imports and names) |
+| E0255 | Local alias duplicates a module declared in the same file | Qualify the type, or rename the alias - never the module (see Imports and names) |
 | E0432/E0433 | Stale import, wrong root or cfg | Resolve symbol in the correct target graph |
 | E0603/E0616 | Module or field privacy changed | Inspect previous visibility and actual consumer |
 | E0573 | Imported module instead of type | Use canonical module::Struct or ::Enum |

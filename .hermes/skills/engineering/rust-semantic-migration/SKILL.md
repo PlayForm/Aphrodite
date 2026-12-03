@@ -145,7 +145,14 @@ Operation/relation first, subject last, inside the smallest meaningful
 context. Start with one bounded family (Git status or tool schema/registration
 are good candidates); never rewrite the whole tree by reversing strings.
 Where a collision occurs, distinguish actual concepts (record versus parse,
-class versus classify). Move the complete dependency closure, including
+class versus classify). An occupied target address is not automatically a
+collision: read the occupying file first. If it already consumes the very type
+you are moving (`Session/Turn/Fn.rs` taking `&mut State::Turn::Struct`), the two
+are one domain split across two legacy roots - the move is a MERGE into the
+existing node (`Session/Turn.rs` beside the existing `Session/Turn/Fn.rs`), and
+the deviation from the map row goes in the handoff. Merging is what keeps the
+occupant's own imports repairable instead of forcing a second address for the
+same domain. Move the complete dependency closure, including
 associated impls, tests, consumers and module declarations. Cross-crate
 consumers must be part of the same transactional wave. Maintain no new
 permanent pub use aliases. Preserve existing published compatibility until
