@@ -110,7 +110,7 @@ identifier moves. A leaf whose only item is a const or a static follows the
 same shape - the legacy `Subject/Const.rs` holding a named const becomes
 `Subject/<Name>.rs` holding `Const`, never `Subject/Const.rs` holding `<Name>`.
 A pre-existing leaf that still keeps a semantic item name is a deviation to
-repair, not a precedent to copy. Two variants decide the filename, and the
+repair, not a precedent to copy. Three variants decide the filename, and the
 choice is made from the directory, not from the const's old name. When
 `Const.rs` sits under a directory that already names the thing
 (`Section/Label/Table/Const.rs`), the kind directory collapses onto that subject
@@ -118,7 +118,15 @@ and the file is `Table.rs` holding `Const` - the directory named it, so the old
 const name is the redundant dimension. When `Const.rs` holds two or more
 independently-named consts (`Prompt/Const.rs` with `Fallback` and `Shipped`), it
 expands to one file per const, `Prompt/Fallback.rs` and `Prompt/Shipped.rs`, each
-holding `Const`; the call sites recover both names with local aliases. A const
+holding `Const`; the call sites recover both names with local aliases. When the
+const's directory is already claimed by a sibling definition
+(`Forward/Policy/Struct.rs` beside `Forward/Policy/Const.rs`), `Policy.rs` goes
+to the type and the const takes a child named for the VALUE's subject
+(`Forward/Policy/Shipped.rs` holding `Const`, called as
+`Policy::Shipped::Const as RetryPolicy`) - the same rule that turns
+`Registration/Const.rs` holding `static Registration` into
+`Registration/Published.rs`, and the reason a leaf already named `Const` still
+must not live in `Const.rs`. A const
 used only by the one function beside it is that function's implementation
 detail and may stay in its file as a documented exception.
 Keep visibility at the minimum necessary; nameless does not mean public.

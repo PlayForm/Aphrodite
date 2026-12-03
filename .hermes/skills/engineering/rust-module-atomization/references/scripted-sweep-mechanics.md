@@ -14,6 +14,18 @@ per file with the anchor it matched.
 - Collect every anchor failure, print them, and exit non-zero BEFORE writing
   anything. A batch that half-applies and then stops leaves a tree you cannot
   attribute line by line.
+- Reconcile the plan against the tree before the first write: a relocation of N
+  leaves out of a subtree of N+M files must name all N+M inputs, facades
+  included. A teardown that removes only the leaves and then asserts "no
+  leftover files" stops MID-teardown - every new file written, every leaf gone,
+  the facades still standing - which is the one state that reads as success in
+  a directory listing and is not. Delete the facades in the same pass, and make
+  that leftover check a pre-write inventory assertion, not a post-write one.
+- Prune the emptied tree bottom-up and never sort the walk. `sorted(os.walk(d,
+  topdown=False))` restores parent-before-child, so the first `rmdir` of a
+  parent hits a non-empty directory, raises, and aborts the teardown with files
+  already created and only part of the legacy tree removed. Iterate the walk
+  exactly as `topdown=False` yields it.
 - Print one line per file with its anchor, and each assembled file's byte length,
   so a truncated assembly is visible in the batch output.
 - A `patch` call that errors while decoding its own response may still have
@@ -41,6 +53,43 @@ the rewrite on the group BODY containing a marker you own
 stops you rewriting another crate's `Proxy::State::{...}` or
 `Debug::State::{...}`, which look identical to a root-relative `State::{...}`
 group once the line is read in isolation.
+
+## Expand the `use` tree to leaves; do not chase string rules
+
+A string-rule sweep (`Proxy::X` -> `Transport::X`, `::Fn::Fn` -> `::Fn`) works
+until a statement is a brace group whose members now resolve through two crate
+roots. Then no single replacement string is correct: the group has to split.
+Rewrite the statement as a tree, not as a string.
+
+1. Parse `use ... ;` with a brace-depth counter (never `[^}]*`).
+2. Expand to `(full_path, alias)` leaves: split the group body on commas at
+   depth 0, then recurse into any member that still contains `{`.
+3. Map each leaf by EXACT dict lookup and assert every leaf you own is a key in
+   it. A prefix rule silently retargets a leaf that merely starts with the same
+   segments; a missing key is a definition the plan forgot, and it must stop the
+   pass before any write.
+4. Regroup the mapped leaves and re-emit. Group by the first three segments
+   (`crate::Transport::Request`) and take the longest common module prefix
+   within each group, so `Cache::Lookup::{Enum::Enum as CacheLookup, Fn::Fn as
+   LookupCache}` comes back as one group while `crate::Proxy::Metadata::...`
+   returns to its own statement.
+
+Splitting the alias is where naive implementations break. `str.partition(' as ')`
+on a member finds the FIRST occurrence, which inside
+`Request::{Context::Struct::Struct as RequestContext, Route::Enum::Enum as
+RequestRoute}` is nested - the target becomes a truncated path and the member is
+emitted as garbage that still parses as a path, so it surfaces late. Split
+commas at depth 0 first, then strip a trailing ` as Alias` only when that
+separator sits at depth 0 of the member.
+
+A merged file's own child declarations create the E0255 it inherits. Collapsing
+`FirstLine/Fn.rs` into `FirstLine.rs` gives the file a `pub mod Rule;` the leaf
+never had, while the leaf still carries `use ...::Rule::Type::Type as Rule;` -
+a type alias and a module share the type namespace. Delete the import and
+qualify the type at its one or two sites (`const Rules:[Rule::Type; 3]`); do not
+rename the alias, which leaves the import and the body disagreeing. Every merged
+file that gains children needs this read: list its new `pub mod` names, then
+check each `use ... as <Name>` in the same file against them.
 
 ## The terminal segment of a `use` member IS the binding
 
@@ -74,7 +123,31 @@ Join with a `//!` separator line:
 Which facade doc survives follows rust-module-resolution: a unary kind facade
 drops its one-line summary (the leaf's `///` is a superset); a substantive
 facade doc is kept above the leaf's own `//!`; a facade whose first line is
-verbatim the leaf's title is dropped entirely rather than duplicated.
+verbatim the leaf's title is dropped entirely rather than duplicated. In a tree
+whose facades are one-line summaries that the leaves already carry, the common
+answer is DROP - decide it by comparing the two first lines, not by defaulting
+to "keep both", or every merged file ends up with two paragraphs saying the
+same thing.
+
+A file that also gains child declarations puts a blank line between the doc
+block and the first `pub mod`, and another between the last declaration and the
+first `use`:
+
+```rust
+//! ...doc...
+//!
+//! ...doc...
+
+pub mod Decide;
+pub mod Send;
+
+use ...;
+```
+
+Emit those blank lines in the assembler. `//!` immediately followed by `pub mod`
+is legal Rust, so no compile gate catches the missing line and the batch
+disagrees with every landed sibling only on review - read one already-migrated
+file of this shape before writing the join.
 
 ## An inline namespace block takes its doc INSIDE the body
 

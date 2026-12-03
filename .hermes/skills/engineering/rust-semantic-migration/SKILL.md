@@ -193,6 +193,27 @@ leaves `old - new` empty. Prove docs with a second multiset over the `//!` and
 a `#[cfg(test)]` gate does surface - read every attribute line in `old - new`
 before dismissing it as noise.
 
+Assert the baseline actually loaded before reading the verdict. `git show
+HEAD:<path>` is ALWAYS repo-root-relative, while `git ls-tree -r HEAD .` run
+from a subdirectory returns cwd-relative paths - so a script that `cd`s into
+`crates/<crate>/Source` and feeds its own `ls-tree` output to `git show` gets
+every read refused, an EMPTY old counter, and a verdict of `old - new = 0`: a
+perfect lossless move proved against nothing. The tell is the other side of the
+diff, a large `new - old`. Print the legacy files actually read beside the
+planned count, and refuse to report unless they are equal and the old line total
+is non-zero; treat `old - new == 0` next to a non-empty `new - old` as a broken
+baseline, never as a pass.
+
+Scope the doc multiset to the same file set as the code multiset and expect
+false drops. A namespace-only facade's `//!` block lands in no moved leaf - it
+lands in the parent declaration index (`Source/Transport.rs`) as an inline
+`mod X { ... }` block - so a multiset over the moved subtree alone reports it
+missing. Widen the comparison to the index files you edited, or list each such
+line in the handoff as relocated rather than lost. The same applies to a facade
+one-liner you deliberately dropped because the leaf's doc already carries it,
+and to a sentence the move falsified (`The item lives in \`Const.rs\`` once the
+item lives in the file that declared it).
+
 Two baselines, and they disagree: the WORKING TREE is the source of truth for
 content, HEAD is the source of truth for originality. An earlier card may
 already have edited a file inside your scope - fixing a cross-family path in
@@ -216,6 +237,13 @@ HEAD` then shows only the deletions and `git status --short` collapses the whole
 `git status --short -- Source/Content/Parse` reports nothing and the work looks
 lost. Confirm with `git ls-files -v <path>` (empty output = untracked) and
 `git status --short -uall` before concluding a file was left unchanged.
+
+The same applies to the shared root you just edited: a context root file created
+by an earlier card (`Source/Transport.rs`) is untracked, so `git diff -- <root>`
+prints nothing even after your inline-block insertion landed. Read the file to
+confirm the edit; never re-run the insertion to "make it take", because a second
+`pub mod Body { ... }` block beside the first is E0428 in a file whose correct
+content git cannot restore for you.
 
 A reference sweep must find nothing, so a shell search that exits 1 means no
 matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1
@@ -283,18 +311,28 @@ without stripping the member's own `Session::` produces
 `crate::Session::Session::State::Struct`, which the scanner prints as `INLINE`.
 Read every INLINE line that names your subtree and check each segment against
 the module graph; a repeated segment is a real break even though it is not a
-`FAIL`. `e0583` is advisory, never the pass criterion: the scanner
+`FAIL`. So is a segment naming a family an EARLIER card already moved: a path
+left in your subtree can carry two stale segments at once, a relocated family
+plus a collapsed kind dir (`crate::Proxy::Compress::Chat::Outcome::Struct::Struct`
+where `Compress` is now `Transport::Compress` and `Outcome/Struct.rs` is now
+`Outcome.rs`). Repair it from the target's CURRENT address - read the occupying
+file for the real item name - instead of re-rooting the old string, and repair
+it even though the family belongs to another card: the file is in your scope, so
+a stale import in it is yours, which is exactly what the card's "import lines
+are the only edit permitted outside your scope" licenses. `e0583` is advisory, never the pass criterion: the scanner
 keys the crate root (`Library.rs`) as a module instead of the root, so every
 top-level `mod X;` in it is reported missing, and it omits inline parents when
 checking an out-of-line `mod X;` inside a `pub mod Y { ... }` block. Read each
 `e0583` line and confirm the file is genuinely absent (one `test -f`) before
 calling it a break; a count in the hundreds with a clean `fail` is that noise,
 not a broken graph. For the exact answer run
-`python3 <skill-dir>/scripts/check-mod-declarations.py <crate>/Source <subtree>`:
+`python3 <skill-dir>/scripts/check-mod-declarations.py <crate>/Source`:
 it resolves each declaration against the logical module directory and tracks
 inline `mod Y { ... }` ancestors, so it reports only genuinely missing files and
-both-file/mod.rs collisions. Run it at the CRATE ROOT, not with a subtree
-argument: a named node file (`Context/Flow.rs`) sits BESIDE its directory, so a
+both-file/mod.rs collisions. Pass the crate root alone, not a subtree: the
+subtree form filters out the named node files that sit beside their
+directories, so its `checked` count reads like a pass while those declarations
+go unchecked. Run it at the CRATE ROOT: a named node file (`Context/Flow.rs`) sits BESIDE its directory, so a
 subtree filter never sees the declarations inside it and returns a small
 `checked` count that reads like a pass while the root file goes unchecked - a
 subtree run reported `checked=15` for a family whose root file declares ten
