@@ -196,10 +196,16 @@ run by someone who expects to find them.
 "Structurally consistent" is still a claim you have to earn without cargo. After
 the moves and before the handoff, run
 `python3 <skill-dir>/scripts/check-use-paths.py <crate>/Source <your-subtree>`
-and read `fail=0 e0583=0` as the pass: it resolves every `crate::` use against
-the module graph, so a stale import or a `mod X;` whose file you moved away
-surfaces now instead of in the follow-up card (its `INLINE` lines are expected
-for ARRT namespace blocks - read them, do not treat them as failures). Do not
+and read `fail=0` as the pass: it resolves every `crate::` use against the
+module graph, so a stale import surfaces now instead of in the follow-up card.
+`INLINE` lines are expected for ARRT namespace blocks - read them, do not treat
+them as failures. `e0583` is advisory, never the pass criterion: the scanner
+keys the crate root (`Library.rs`) as a module instead of the root, so every
+top-level `mod X;` in it is reported missing, and it omits inline parents when
+checking an out-of-line `mod X;` inside a `pub mod Y { ... }` block. Read each
+`e0583` line and confirm the file is genuinely absent (one `test -f`) before
+calling it a break; a count in the hundreds with a clean `fail` is that noise,
+not a broken graph. Do not
 hand-roll a throwaway graph checker; this script already covers the two errors a
 relocation actually makes. Reconcile the count too:
 `git status --short | grep -c '^ D <your-subtree>'` must equal the definitions

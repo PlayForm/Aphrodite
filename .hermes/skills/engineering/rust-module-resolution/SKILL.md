@@ -77,6 +77,23 @@ inline ancestors. Do not mistake physical directory names for a declaration.
 The compiler still needs a mod declaration for every module. A declaration
 of a child module is not a second independent domain definition.
 
+A directory is not a module. A move that creates a new relation folder
+(`Recognize/Function/Go.rs`, `Recognize/Class/JS.rs`) must materialize the
+relation itself: `pub mod Function;` needs `Function.rs` or `Function/mod.rs`,
+and a folder alone is E0583 for every file under it. When the relation owns no
+definition of its own, inline it in the nearest owner:
+
+```rust
+pub mod Function {
+    pub mod Go;
+    pub mod JS;
+}
+```
+
+and leave the leaves where they are. A wave that defers the build still catches
+this: rust-semantic-migration's `scripts/check-use-paths.py` reports it as
+`e0583`, which is why that resolver runs before the handoff.
+
 Use a pure inline namespace only when there is no canonical atomic item for
 it. If an index grows to dominate its owner, document a named declaration-only
 file exception; do not generate code or create thousands of lines in
@@ -91,7 +108,11 @@ blocks at the existing alphabetical position and leave every other declaration
 byte-identical. Do not convert it to one-file-per-namespace, do not introduce
 `Content/mod.rs`, and do not reorder another card's block while you are in the
 file - the root is shared, and two cards rewriting it is the collision this
-layout exists to avoid.
+layout exists to avoid. The root repeats spellings: `pub mod Record {` appears
+once inside `Parse` and once at top level, so anchor an insertion on the block's
+own inner doc line and assert the anchor matches exactly once. A bare
+`pub mod X {` anchor inserts the new block into whichever namespace the first
+match lives in.
 
 ## Crate roots and visibility
 
@@ -118,7 +139,18 @@ A semantic map must identify the target crate/root, module path and item
 namespace. Resolve self/super, nested use trees, glob imports, local aliases,
 associated paths, type positions and macro paths. Keep a local import alias
 when needed to distinguish two Fn/Struct imports; local use aliases are not
-public re-exports. No permanent facade pub use aliases or forwarding wrappers
+public re-exports. An alias may NOT equal a module declared in the same file
+(E0255): modules and structs/enums/type aliases share the type namespace, so
+`pub mod Normalised;` beside `use ...::Normalised::Struct as Normalised;` in one
+file is a duplicate definition. This is the ordinary file-over-directory shape -
+the entry `X.rs` declares its children and also consumes their types - so choose
+the alias before writing it (`NormalisedLine`, `StateMachine`, `FileSummary`)
+and leave the body identifiers alone by aliasing the constructor instead:
+`let Normalised = NormalisedLine::new(Line);`. A function alias is safe
+(`mod Decide;` plus `use ...::Decide::Fn as Decide;`) because functions live in
+the value namespace. Verify a borderline case with a standalone
+`rustc --edition 2021 -o /dev/null probe.rs` instead of guessing from memory.
+No permanent facade pub use aliases or forwarding wrappers
 merely to conceal a duplicate key. An external compatibility contract is a
 separate reviewed exception, not permission to change public paths silently.
 
@@ -163,6 +195,7 @@ the real break in the diff.
 | E0583 | Missing declared module file | Resolve relative to the owning logical module |
 | E0761 | Both Foo.rs and Foo/mod.rs | Choose one canonical owner |
 | E0428 | Duplicate module or item | Compare semantic keys and declarations |
+| E0255 | Local alias duplicates a module declared in the same file | Rename the alias, not the module (see Imports and names) |
 | E0432/E0433 | Stale import, wrong root or cfg | Resolve symbol in the correct target graph |
 | E0603/E0616 | Module or field privacy changed | Inspect previous visibility and actual consumer |
 | E0573 | Imported module instead of type | Use canonical module::Struct or ::Enum |

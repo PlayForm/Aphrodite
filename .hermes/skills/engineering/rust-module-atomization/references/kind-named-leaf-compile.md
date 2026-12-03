@@ -86,3 +86,29 @@ module that already has items, so an inner doc comment is `E0753: inner doc
 comment doesn't annotate this use import`. Open such a file with `//` line
 comments. Its imports must be absolute (`use crate::...`) because `super` is not
 the module you expect once the file lives at the crate root.
+
+## A collapsed leaf cannot both declare and import the same name
+
+Collapsing `X/Enum.rs` into `X.rs` makes `X.rs` the module that must also
+declare the sibling it used to import. The old line
+`use crate::X::Reason::Enum as Reason;` now sits beside `pub mod Reason;`, and a
+module and a type alias share the type namespace: `E0255: the name 'Reason' is
+defined multiple times`. The same collision appears as `pub mod Summary;` beside
+`use ...::Summary::Struct as Summary;`. It only fires at the SAME module level -
+an alias like `...::Struct::Rust as RustStruct` is harmless because the names
+differ.
+
+Two repairs, chosen by how the name is used:
+
+- Type position only (a variant field `Reason: Reason,`): drop the import and
+  write the qualified path, `Reason: Reason::Enum`. One type spelling changes.
+- The name is a value the body calls (`Summary::new()`, `Summary.Push(...)`):
+  move that definition out of the module whose child carries the same name -
+  the accumulator belongs in the sibling family that owns aggregates of its
+  kind - and keep the import alias, so the body stays untouched.
+
+Check it before the deferred build: list each new module's child `mod` names
+against its import aliases and treat an exact intersection as E0255. A module
+named `Type` collides the same way with a `type Type` alias, so a leaf that has
+to keep a `Type` child gives the alias a different subject name
+(`Recognizer/Type`).

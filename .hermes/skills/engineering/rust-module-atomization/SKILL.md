@@ -135,9 +135,15 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   through its owning type, not imported as a free function.
 - A trait impl cannot be split into multiple impl Trait for T blocks.
   An inherent impl can split, subject to private field access.
-- A renamed module can shadow a type in another namespace. Distinguish a
-  module from its exported Struct/Enum and preserve local use aliases where
-  needed. Do not rewrite std/core/alloc names or method turbofish by regex.
+- A renamed module can shadow a type in another namespace, and a collapsed leaf
+  that gains its former sibling as a child collides with the old import alias:
+  `pub mod Reason;` beside `use ...::Reason::Enum as Reason;` in one module is
+  E0255, because a module and a type alias share the type namespace. Either
+  write the qualified type (`Reason: Reason::Enum`) or move that definition out
+  of the module whose child has the same name (see
+  `references/kind-named-leaf-compile.md`). Distinguish a module from its exported
+  Struct/Enum and preserve local use aliases where needed. Do not rewrite
+  std/core/alloc names or method turbofish by regex.
 - Feature-gated source may disappear from the default check; run separate
   no-default/feature builds and sibling consumer tests.
 - Relative includes use the new file location; module imports use the
