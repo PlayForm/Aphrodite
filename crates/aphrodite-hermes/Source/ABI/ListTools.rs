@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::{
-	Guard::{Fn::guarded, ToJSON},
-	Schema,
+	Guard::{Panic::Fn as guarded, ToJSON},
+	Tool::Schema,
 };
 
 /// List all registered Hermes tool schemas as JSON array.
@@ -13,5 +13,5 @@ use crate::{
 /// instead of the empty string `unwrap_or_default()` used to hand the caller.
 #[unsafe(no_mangle)]
 pub extern "C" fn aphrodite_hermes_list_tools() -> *mut c_char {
-	guarded(|| ToJSON::Fn::Fn(&serde_json::json!(Schema::All::Fn::Fn())))
+	guarded(|| ToJSON::Fn(&serde_json::json!(Schema::All::Fn())))
 }

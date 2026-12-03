@@ -1,6 +1,6 @@
 //! The one place a TOML section is looked up.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Get a TOML section as a table, or empty if missing.

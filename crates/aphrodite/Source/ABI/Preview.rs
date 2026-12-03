@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, Run::Fn::Fn as Run},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional, Required::Fn::Fn as Required},
+	Boundary::{Answer::Enum as Answer, Run::Fn as Run},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional, Required::Fn as Required},
 };
 
 /// Generate preview for content - port of _marker/preview.py
@@ -26,6 +26,6 @@ pub unsafe extern "C" fn AphroditePreview(Content:*const c_char, CCRType:*const 
 		let Content = Required(Content)?;
 		let CCRType = Optional(CCRType)?;
 
-		Ok(Answer::Text(crate::Preview::Builder::Entry::Fn(&CCRType, &Content)))
+		Ok(Answer::Text(crate::Content::Preview::Entry::Fn(&CCRType, &Content)))
 	})
 }

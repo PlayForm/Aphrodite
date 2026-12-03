@@ -46,7 +46,7 @@ pub(crate) fn Fn(Context:&SetupContext) -> anyhow::Result<()> {
 	// The directory is setup's from this point on: the marker is what tells the
 	// next run that, because by path alone it looks exactly like a catalog
 	// install (see `Marker`).
-	Marker::Fn::Fn(Context)?;
+	Marker::Record::Fn(Context)?;
 
 	Ok(())
 }

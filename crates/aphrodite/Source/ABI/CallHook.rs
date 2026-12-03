@@ -2,7 +2,7 @@
 
 use std::os::raw::c_char;
 
-use crate::ABI::Boundary::Run::Fn::Fn as Run;
+use crate::ABI::Boundary::Run::Fn as Run;
 
 /// Deprecated (report 01-T5): stateless, creates a throwaway AphroditeState
 /// per call. Use `AphroditeInit` + `AphroditeDispatch` (stateful, handle-based)

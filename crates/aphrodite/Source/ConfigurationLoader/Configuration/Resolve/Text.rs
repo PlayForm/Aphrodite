@@ -1,6 +1,6 @@
 //! String knobs.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Resolve String: override → env → toml[section][key] → default.

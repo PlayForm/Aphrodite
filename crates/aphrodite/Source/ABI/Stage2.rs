@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, Run::Fn::Fn as Run},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional, Required::Fn::Fn as Required},
+	Boundary::{Answer::Enum as Answer, Run::Fn as Run},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional, Required::Fn as Required},
 };
 
 /// Stage 2 semantic reduction - port of _stage2.py
@@ -32,7 +32,7 @@ pub unsafe extern "C" fn AphroditeStage2(Content:*const c_char, Type:*const c_ch
 		let Content = Required(Content)?;
 		let Type = Optional(Type)?;
 
-		crate::Stage2::Compress::Fn::Fn(&Content, &Type)
+		crate::Content::Compress::Fn(&Content, &Type)
 			.map(Answer::Text)
 			.ok_or_else(|| anyhow::anyhow!("no reduction possible"))
 	})

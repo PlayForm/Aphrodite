@@ -1,6 +1,6 @@
 //! The `[templates]` section, deserialised into its typed model.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Parse the `[templates]` section (pre-Rust port) into typed structs.
@@ -10,7 +10,7 @@ impl Struct {
 	/// deserialised whole. A `[templates]` section that fails to deserialise
 	/// therefore also yields `None` - the hardcoded builders stay in force,
 	/// which is the same outcome as an absent section.
-	pub fn Template(&self) -> Option<crate::State::Template::Struct::Struct> {
+	pub fn Template(&self) -> Option<crate::Session::Template::Struct> {
 		self.Section("templates").and_then(|Table| Table.clone().try_into().ok())
 	}
 }

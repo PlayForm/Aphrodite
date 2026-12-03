@@ -1,6 +1,6 @@
 //! Boolean knobs.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Resolve bool: override → env → toml[section][key] → default.

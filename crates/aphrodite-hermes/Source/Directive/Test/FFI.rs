@@ -15,7 +15,7 @@ use super::{Expected, Temp};
 
 #[test]
 fn ffi_materialize_directives_roundtrip() {
-	let home = Temp::Fn::Fn("ffi");
+	let home = Temp::Fn("ffi");
 	let home_c = CString::new(home.to_str().unwrap()).unwrap();
 	let ptr = crate::ABI::MaterializeDirectives::aphrodite_hermes_materialize_directives(home_c.as_ptr());
 	assert!(!ptr.is_null());
@@ -25,7 +25,7 @@ fn ffi_materialize_directives_roundtrip() {
 	assert_eq!(v["status"], "ok");
 	assert_eq!(
 		v["written"].as_array().unwrap().len(),
-		Expected::Fn::Fn().len(),
+		Expected::Fn().len(),
 		"all embedded files must be written: {v}"
 	);
 	assert!(

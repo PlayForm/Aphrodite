@@ -5,7 +5,8 @@ use std::os::raw::c_char;
 use crate::{
 	Directive,
 	Guard::{
-		Fn::{cstr_to_string, guarded},
+		FromC::Fn as cstr_to_string,
+		Panic::Fn as guarded,
 		ToJSON,
 	},
 };
@@ -15,7 +16,7 @@ use crate::{
 ///
 /// The shipped directive set is embedded in the core `aphrodite` crate
 /// (`builtin_directives/*.md` via `include_str!`, exposed through
-/// `aphrodite::Directive::Builtin::Fn()`); this fn provisions it into
+/// `aphrodite::Context::Directive::Builtin::Fn()`); this fn provisions it into
 /// the user-data home so the plugin directory never holds runtime state.
 ///
 /// `home_dir` is the runtime home (the user-data folder, e.g.
@@ -29,7 +30,7 @@ use crate::{
 pub extern "C" fn aphrodite_hermes_materialize_directives(home_dir:*const c_char) -> *mut c_char {
 	let Home = unsafe { cstr_to_string(home_dir) };
 	guarded(std::panic::AssertUnwindSafe(move || {
-		let Payload = Directive::Into::Fn::Fn(&Home);
-		ToJSON::Fn::Fn(&Payload)
+		let Payload = Directive::Into::Fn(&Home);
+		ToJSON::Fn(&Payload)
 	}))
 }

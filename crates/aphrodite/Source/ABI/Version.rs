@@ -2,7 +2,7 @@
 
 use std::os::raw::c_char;
 
-use crate::ABI::Boundary::{Answer::Enum::Enum as Answer, Transfer::Fn::Fn as Transfer};
+use crate::ABI::Boundary::{Answer::Enum as Answer, Transfer::Fn as Transfer};
 
 /// Report the version of the linked engine as a bare C string.
 ///

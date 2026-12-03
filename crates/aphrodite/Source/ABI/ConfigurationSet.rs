@@ -3,9 +3,9 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, State::Fn::Fn as State},
-	Configuration::{Apply::Fn::Fn as Apply, Parse::Fn::Fn as Parse},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
+	Boundary::{Answer::Enum as Answer, State::Fn as State},
+	Configuration::{Apply::Fn as Apply, Parse::Fn as Parse},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
 };
 
 /// Set one configuration value and answer with `{"status":"ok"}`.

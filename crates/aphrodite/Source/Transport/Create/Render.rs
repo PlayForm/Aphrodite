@@ -1,0 +1,23 @@
+//! Render the create response.
+//!
+//! The wire shape is the contract: field names, the ratio, and the two sizes are
+//! exactly what `CCR::Create::Response` serialises, and this is the only place
+//! they are populated.
+
+use axum::response::{IntoResponse, Json, Response};
+
+use crate::Transport::{Create::Response::Struct as CreateResponse, Outcome::Create::Struct as CreateOutcome};
+
+/// The success response for a stored entry.
+pub(crate) fn Fn(Outcome:CreateOutcome) -> Response {
+	let CompressedSize = Outcome.CompressedSize;
+
+	Json(CreateResponse {
+		Ratio:Outcome.Ratio(),
+		OriginalSize:Outcome.OriginalSize,
+		CompressedSize,
+		MarkerSize:CompressedSize,
+		hash:Outcome.Hash,
+	})
+	.into_response()
+}

@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use aphrodite::{
-	Configuration::{CLI::Struct::Struct as CLI, Proxy::Compression::Struct::Struct as CompressionConfiguration},
-	Proxy,
-	Proxy::State::Struct::Struct as AppState,
+	Configuration::{CLI::Struct as CLI, Proxy::Compression::Struct as CompressionConfiguration},
+	Transport,
+	Transport::State::Struct as AppState,
 };
 
 /// Build the shared `AppState` for one listener.
@@ -15,6 +15,6 @@ use aphrodite::{
 /// Fails when the CCR store cannot be opened - a listener without its store would
 /// answer every request while silently dropping every marker, so this must abort
 /// startup rather than degrade.
-pub async fn Build(CLI:&CLI, Compression:Option<&CompressionConfiguration>) -> anyhow::Result<Arc<AppState>> {
-	Ok(Arc::new(Proxy::State::Build::Fn::Fn(CLI, Compression).await?))
+pub async fn Fn(CLI:&CLI, Compression:Option<&CompressionConfiguration>) -> anyhow::Result<Arc<AppState>> {
+	Ok(Arc::new(Transport::State::Build::Fn(CLI, Compression).await?))
 }

@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, State::Bare::Fn::Fn as Bare},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
+	Boundary::{Answer::Enum as Answer, State::Bare::Fn as Bare},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
 };
 
 /// Apply a directive `Action` named by `Name` and answer with the action's JSON
@@ -37,6 +37,6 @@ pub unsafe extern "C" fn AphroditeDirective(
 		let Action = Optional(Action)?;
 		let Name = Optional(Name)?;
 
-		Ok(Answer::JSON(crate::Directive::Action::Fn(s, &Action, &Name)))
+		Ok(Answer::JSON(crate::Context::Directive::Action::Fn(s, &Action, &Name)))
 	})
 }

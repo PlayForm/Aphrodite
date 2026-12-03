@@ -10,7 +10,7 @@ use std::fs;
 use anyhow::Context;
 
 use crate::{
-	Configuration::CLI::Setup::Struct::Struct as SetupArgs,
+	Configuration::CLI::Setup::Struct as SetupArgs,
 	Setup::{Run::Context::Struct as SetupContext, Write::Permissions::Fn as SecurePerms},
 };
 

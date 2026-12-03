@@ -4,16 +4,16 @@
 //! `aphrodite_stats`: the tracing warn is a no-op in the Hermes dylib, so this
 //! field is the only guaranteed-visible signal that defaults are in effect.
 
-use crate::Tool::Dispatch::Fn::Fn as dispatch;
+use crate::Tool::Execute::Dispatch::Fn as dispatch;
 
 #[test]
 fn test_stats_surfaces_config_error() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	let broken_path = "/tmp/aphrodite-cfg-broken-test.toml";
 
 	// Simulate a found-but-broken aphrodite.toml (what
 	// `Config::load().apply_compression()` records on the state).
-	crate::Session::With::Fn::with_shared(|s| s.Configuration.Error = Some(format!("{broken_path}: TOML parse error")));
+	crate::Session::With::Shared::Fn(|s| s.Configuration.Error = Some(format!("{broken_path}: TOML parse error")));
 
 	let r = dispatch("aphrodite_stats", "{}");
 	assert_eq!(r["config_error"].as_str().unwrap(), format!("{broken_path}: TOML parse error"));
@@ -24,7 +24,7 @@ fn test_stats_surfaces_config_error() {
 	);
 
 	// Restore the shared state so later tests are hermetic.
-	crate::Session::With::Fn::with_shared(|s| s.Configuration.Error = None);
+	crate::Session::With::Shared::Fn(|s| s.Configuration.Error = None);
 	let r2 = dispatch("aphrodite_stats", "{}");
 	assert!(
 		r2["config_error"].is_null(),

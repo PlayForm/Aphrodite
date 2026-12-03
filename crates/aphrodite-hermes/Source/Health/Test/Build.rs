@@ -1,7 +1,7 @@
 //! The build stamp: a version is always present, and the stamp says how far past
 //! a version it goes.
 
-use crate::Health::Build::{Fn, Identity, Struct};
+use crate::Health::Build::{Fn, Identity, Stamp::Struct};
 
 // ── The stamp is never empty (cargo always supplies the version) and it always
 // states which KIND of identity it is. The second half is the seed's point: a
@@ -9,7 +9,7 @@ use crate::Health::Build::{Fn, Identity, Struct};
 // images of the same version, so the payload has to say whether it can. ──
 #[test]
 fn probe_build_stamp_states_its_own_precision() {
-	let Stamp = Fn::Fn();
+	let Stamp = Fn();
 
 	assert!(!Stamp.Version.is_empty(), "the crate version is always stamped");
 
@@ -39,7 +39,7 @@ fn probe_build_stamp_states_its_own_precision() {
 // build. ──
 #[test]
 fn probe_identity_follows_the_revision() {
-	let Stamped = Struct::Struct {
+	let Stamped = Struct {
 		Version:"0.0.0",
 		Commit:Some("abc1234def56-dirty"),
 		Built:None,
@@ -47,14 +47,14 @@ fn probe_identity_follows_the_revision() {
 		Profile:None,
 	};
 
-	let Unstamped = Struct::Struct { Version:"0.0.0", Commit:None, Built:None, Target:None, Profile:None };
+	let Unstamped = Struct { Version:"0.0.0", Commit:None, Built:None, Target:None, Profile:None };
 
 	assert!(
-		matches!(Stamped.identity(), Identity::Enum::Enum::Commit),
+		matches!(Stamped.identity(), Identity::Enum::Commit),
 		"a stamped revision is a build identity"
 	);
 	assert!(
-		matches!(Unstamped.identity(), Identity::Enum::Enum::Version),
+		matches!(Unstamped.identity(), Identity::Enum::Version),
 		"an unstamped build must not claim a revision identity"
 	);
 }

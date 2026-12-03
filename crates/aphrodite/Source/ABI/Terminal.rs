@@ -2,7 +2,7 @@
 
 use std::os::raw::c_char;
 
-use crate::ABI::{Boundary::Answer::Enum::Enum as Answer, Guard::Content::Const::Maximum};
+use crate::ABI::{Boundary::Answer::Enum as Answer, Guard::Content::Maximum::Const as Maximum};
 
 stateful!(
 	/// Transform captured terminal output through the terminal hook and answer
@@ -20,8 +20,8 @@ stateful!(
 	/// `AphroditeFreeString`.
 	AphroditeTerminal,
 	|s, Content:*const c_char| {
-		crate::ABI::Guard::Reject::Fn::Fn(Content.len() > Maximum, || anyhow::anyhow!("content exceeds 16MB limit"))?;
+		crate::ABI::Guard::Reject::Fn(Content.len() > Maximum, || anyhow::anyhow!("content exceeds 16MB limit"))?;
 
-		Ok(Answer::JSON(crate::Hook::Terminal::Entry::Fn::Fn(s, &Content)))
+		Ok(Answer::JSON(crate::Hook::Terminal::Entry::Fn(s, &Content)))
 	}
 );

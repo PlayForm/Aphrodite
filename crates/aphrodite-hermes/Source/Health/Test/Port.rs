@@ -6,8 +6,9 @@
 //! every other thread in the harness, and the harness owns those threads.
 
 use crate::Health::Port::{
-	Fn::{Cache, Token},
+	Cache::Const as Cache,
 	Resolve,
+	Token::Const as Token,
 };
 
 // ── T9 (F11/F15): a malformed override must fall back to the default, not
@@ -16,7 +17,7 @@ use crate::Health::Port::{
 // lookup are exercised. ──
 #[test]
 fn probe_malformed_port_falls_back_to_the_default() {
-	let (ResolvedCache, ResolvedToken) = Resolve::Fn::Fn(|Var| {
+	let (ResolvedCache, ResolvedToken) = Resolve::Fn(|Var| {
 		match Var {
 			"APHRODITE_CACHE_PORT" => Some("not-a-port".to_string()),
 			_ => None,
@@ -32,7 +33,7 @@ fn probe_malformed_port_falls_back_to_the_default() {
 // probed forever. ──
 #[test]
 fn probe_port_zero_falls_back_to_the_default() {
-	let (ResolvedCache, _) = Resolve::Fn::Fn(|Var| {
+	let (ResolvedCache, _) = Resolve::Fn(|Var| {
 		match Var {
 			"APHRODITE_CACHE_PORT" => Some("0".to_string()),
 			_ => None,
@@ -45,7 +46,7 @@ fn probe_port_zero_falls_back_to_the_default() {
 // ── A valid override wins, so the two-instances-on-one-machine case works. ──
 #[test]
 fn probe_valid_override_wins() {
-	let (ResolvedCache, _) = Resolve::Fn::Fn(|Var| {
+	let (ResolvedCache, _) = Resolve::Fn(|Var| {
 		match Var {
 			"APHRODITE_CACHE_PORT" => Some("19797".to_string()),
 			_ => None,

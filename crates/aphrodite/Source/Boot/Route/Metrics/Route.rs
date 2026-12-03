@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::Proxy::State::Struct::Struct as AppState;
+use aphrodite::Transport::State::Struct as AppState;
 use axum::{Router, http::StatusCode, routing::get};
 
 use crate::Boot::Route::Metrics::Body;
@@ -14,7 +14,7 @@ use crate::Boot::Route::Metrics::Body;
 /// exposes the same counters as `/stats`, which is NOT exempt - the difference is
 /// that `/stats` also carries request history, and a scraper has no business
 /// reading that.
-pub fn Route(State:&Arc<AppState>) -> Router<Arc<AppState>> {
+pub fn Fn(State:&Arc<AppState>) -> Router<Arc<AppState>> {
 	Router::new().route(
 		"/metrics",
 		get({
@@ -25,7 +25,7 @@ pub fn Route(State:&Arc<AppState>) -> Router<Arc<AppState>> {
 					(
 						StatusCode::OK,
 						[(axum::http::header::CONTENT_TYPE, "text/plain; version=0.0.4")],
-						Body::Fn::Fn(&Stats),
+						Body::Fn(&Stats),
 					)
 				}
 			}

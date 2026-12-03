@@ -1,15 +1,15 @@
 //! `[compression]` chain-split thresholds - the adaptive split floor and
 //! ceiling.
 
-use super::super::super::Struct::Struct;
-use crate::State::Struct::AphroditeState;
+use super::super::super::Struct;
+use crate::Session::State::Struct as AphroditeState;
 
 /// Write the chain-split switch and the adaptive threshold bounds.
 ///
 /// The floor is forced to at least 2 (a split into one segment is not a
 /// split), and the ceiling is forced to at least the floor - otherwise the
 /// adaptation loop would run backwards and the threshold could never rise.
-pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
+pub(crate) fn Fn(Configuration:&Struct, State:&mut AphroditeState) {
 	// ── Fine-grained chain splitting ──
 	// Default OFF for release: the segment markers (`echo __APHRODITE_SEG__`)
 	// pollute captured stdout when commands are redirected to files, and

@@ -1,8 +1,8 @@
 //! `[directives]` - which directive set is loaded, and which of it starts
 //! active.
 
-use super::super::super::Struct::Struct;
-use crate::{ConfigurationLoader::Configuration::Apply::Section::Probe, State::Struct::AphroditeState};
+use super::super::super::Struct;
+use crate::{ConfigurationLoader::Configuration::Apply::Section::Probe, Session::State::Struct as AphroditeState};
 
 /// Discover a directives directory, load it, and seed the active set.
 ///
@@ -12,7 +12,7 @@ use crate::{ConfigurationLoader::Configuration::Apply::Section::Probe, State::St
 /// candidate directory exists at all are the builtins used - and that path
 /// warns with every probed location, because a setup that expected a custom
 /// set and silently got defaults is unfixable from the outside.
-pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
+pub(crate) fn Fn(Configuration:&Struct, State:&mut AphroditeState) {
 	// ── Directives ──
 	// 01-F4: load whenever a directives/ dir exists, not gated on `Active`
 	// being non-empty - the shipped template default is `active = []`, so
@@ -32,7 +32,7 @@ pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
 	// or when the on-disk directory is missing/unreadable - so a fresh
 	// install (or a missing `~/.hermes/aphrodite/directives`) gets
 	// shipped defaults without any filesystem setup and never errors.
-	let HomeAphrodite = crate::Home::Runtime::Fn::Fn();
+	let HomeAphrodite = crate::Home::Runtime::Fn();
 	// 2. binary-relative (portable install: shipped directives/ next to
 	//    the executable, e.g. the Hermes plugin dir).
 	let BinRelative = std::env::current_exe()
@@ -62,7 +62,7 @@ pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
 	let mut ProbedUnusable:Vec<String> = Vec::new();
 	let Selected = dirs
 		.iter()
-		.find_map(|Directory| Probe::Fn::Fn(Directory, &mut ProbedUnusable, State));
+		.find_map(|Directory| Probe::Fn(Directory, &mut ProbedUnusable, State));
 
 	// No usable directives/ directory found on disk - use baked-in defaults.
 	// This is the defensive path: a missing `~/.hermes/aphrodite/directives`
@@ -76,7 +76,7 @@ pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
 			Probed.join(", ")
 		);
 
-		State.Directive.Loaded = crate::Directive::Builtin::Fn();
+		State.Directive.Loaded = crate::Context::Directive::Builtin::Fn();
 	});
 	// Seed active directives: from TOML [directives] active list, filtered
 	// to those that actually loaded. If the TOML list resolves empty while

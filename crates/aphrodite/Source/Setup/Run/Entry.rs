@@ -9,7 +9,7 @@
 //! now readable before it runs.
 
 use crate::{
-	Configuration::CLI::Setup::Struct::Struct as SetupArgs,
+	Configuration::CLI::Setup::Struct as SetupArgs,
 	Setup::{Audit, Execute, Plan, Plan::Ownership, Verify::Hermes::Fn as VerifyHermes},
 };
 
@@ -36,14 +36,14 @@ use crate::{
 /// The prerequisite check runs between the plan and the execution on purpose: it is
 /// read-only, and a missing `hermes` CLI must be reported before anything is written.
 pub fn Fn(Args:&SetupArgs) -> anyhow::Result<()> {
-	let Plan = Plan::Fn::Fn(Args)?;
+	let Plan = Plan::Build::Fn(Args)?;
 
 	println!("aphrodite setup v{}", env!("CARGO_PKG_VERSION"));
 	println!("   self-hash: {}", Plan.Context.OwnHash);
 
 	VerifyHermes()?;
 
-	let Report = match Execute::Fn::Fn(&Plan, Args) {
+	let Report = match Execute::Fn(&Plan, Args) {
 		Ok(Report) => Report,
 		Err(Failure) => {
 			// Partial progress is a fact the operator needs: the artifacts those steps
@@ -71,16 +71,16 @@ pub fn Fn(Args:&SetupArgs) -> anyhow::Result<()> {
 	// upgrade can silently fall behind on: a release that adds a key writes it
 	// into the template, and this run leaves the file alone. Report the gap; do
 	// not close it.
-	Plan.Preserved.as_deref().map(Audit::Keys::Fn::Fn).transpose()?;
+	Plan.Preserved.as_deref().map(Audit::Keys::Fn).transpose()?;
 
 	match Plan.Ownership {
-		Ownership::Enum::Enum::Catalog | Ownership::Enum::Enum::Uninspectable { .. } => {
+		Ownership::Enum::Catalog | Ownership::Enum::Uninspectable { .. } => {
 			println!(
 				"  plugin dir (not written by setup): {} - loader NOT written by setup",
 				Plan.Context.PluginDirectory.display()
 			);
 		},
-		Ownership::Enum::Enum::Dev | Ownership::Enum::Enum::Stale => {
+		Ownership::Enum::Dev | Ownership::Enum::Stale => {
 			println!("  hooks registered (loader only): {}", Plan.Context.PluginDirectory.display());
 		},
 	}

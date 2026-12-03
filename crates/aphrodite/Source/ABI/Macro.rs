@@ -1,7 +1,7 @@
 //! The `stateful!` macro: the one shape every handle-taking export shares.
 //!
 //! `macro_rules!` is textually scoped, so this module is `#[macro_use]`-
-//! declared in `ABI/mod.rs` ahead of the leaves that expand it (`Compress`,
+//! declared in `ABI.rs` ahead of the leaves that expand it (`Compress`,
 //! `Transform`, `Terminal`). Moving the declaration below them in that file
 //! makes every call site fail with "cannot find macro `stateful` in this
 //! scope" - the expansion is positional, not crate-wide.
@@ -33,9 +33,9 @@ macro_rules! stateful {
 		$(#[$meta])*
 		#[unsafe(no_mangle)]
 		pub unsafe extern "C" fn $name(Handle:*const c_char, $($arg:*const c_char),*) -> *mut c_char {
-			$(let $arg = unsafe { $crate::ABI::Guard::Cstr::Fn::Fn($arg) };)*
-			$crate::ABI::Boundary::State::Fn::Fn(Handle, move |$s| {
-				$(let $arg = $crate::ABI::Guard::Cstr::Optional::Fn::Fn($arg)?;)*
+			$(let $arg = unsafe { $crate::ABI::Guard::Cstr::Fn($arg) };)*
+			$crate::ABI::Boundary::State::Fn(Handle, move |$s| {
+				$(let $arg = $crate::ABI::Guard::Cstr::Optional::Fn($arg)?;)*
 				$body
 			})
 		}

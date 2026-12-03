@@ -180,7 +180,7 @@ OPERATING RULES (token-efficiency):
 # templates, and the reverse key map. Absent = hardcoded builders/defaults.
 # Resolution order per preview: family[ctype] -> reverse[ctype] ->
 # family[_default] -> hardcoded builder. Source of truth:
-# crates/aphrodite/Source/Template/.
+# crates/aphrodite/Source/Context/Template/.
 # Preview variables (brace-wrapped in format strings): {type} {ln} {size}
 # {first} {err} {warn} {msg} {exit} {cmd} {files} {fn} {plus} {minus} {keys}
 # {items} {commit} {hash} {subject} {pid} {uptime} {fns} {structs} {impls}

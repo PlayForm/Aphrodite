@@ -13,7 +13,7 @@ use crate::ABI::{CallHook::aphrodite_hermes_call_hook, FreeString::aphrodite_her
 // returned zero turns in real Hermes usage even after that fix. ──
 #[test]
 fn test_call_hook_post_llm_call_archives_turn_for_aphrodite_diff() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	aphrodite_hermes_call_hook(
 		CString::new("session_start").unwrap().as_ptr(),
 		CString::new("{}").unwrap().as_ptr(),

@@ -16,7 +16,7 @@ use std::{
 
 use crate::{
 	ABI::{
-		Boundary::Run::Fn::Fn as Run,
+		Boundary::Run::Fn as Run,
 		Catalog::AphroditeCatalog,
 		Classify::AphroditeClassify,
 		Compress::AphroditeCompress,
@@ -25,8 +25,8 @@ use crate::{
 		Destroy::AphroditeDestroy,
 		Dispatch::AphroditeDispatch,
 		FreeString::AphroditeFreeString,
-		Guard::Content::Const::Maximum,
-		Handle::{Lookup::Guarded, Registry::Const::Handles},
+		Guard::Content::Maximum::Const as Maximum,
+		Handle::{Guard::Fn as Guarded, Registry::Handles::Static},
 		Initialise::AphroditeInit,
 		Reload::AphroditeReload,
 		Retrieve::AphroditeRetrieve,
@@ -34,7 +34,7 @@ use crate::{
 		SessionStart::AphroditeSessionStart,
 		Stats::AphroditeStats,
 	},
-	Preview::Builder::Entry::Fn as Build,
+	Content::Preview::Entry::Fn as Build,
 };
 
 // ── T9 (F10): the preview builder's "terminal" arm ────────────
@@ -46,7 +46,7 @@ use crate::{
 /// A terminal preview surfaces the exit-code line.
 #[test]
 fn Exit() {
-	let _Guard = crate::Preview::State::Guard::Fn();
+	let _Guard = crate::Content::State::Guard::Fn();
 	let Preview = Build("terminal", "running tests\nall good\nexit code: 1\n");
 	assert!(Preview.starts_with("[terminal:"));
 	assert!(
@@ -60,7 +60,7 @@ fn Exit() {
 /// The FIRST meaningful line is the honest default (skipping lone braces).
 #[test]
 fn Fallback() {
-	let _Guard = crate::Preview::State::Guard::Fn();
+	let _Guard = crate::Content::State::Guard::Fn();
 	let Preview = Build("terminal", "line one\nline two\nlast line here\n");
 	assert!(Preview.starts_with("[terminal:"));
 	assert!(

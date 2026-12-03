@@ -1,0 +1,68 @@
+//! The context-engine trigger and its `[engine-offload: ...]` section.
+//!
+//! While `state.context_engine_enabled` is set, `Offload::Archive::Fn` consults
+//! `Session::Engine::Fn` (the trigger's single call site) and
+//! the returned prompt is injected; disabled, or an engine that archived nothing,
+//! injects nothing at all. The Some-path injection semantics are exercised on
+//! `Offload::Section::Fn`, which is the piece that turns the engine's answer into
+//! text.
+
+use crate::{
+	Context::Flow::{
+		Engine::Offload::{Archive::Fn as Archive, Section::Fn as Wrap},
+		Turn::Fn as Assemble,
+	},
+	Session::State::Struct as AphroditeState,
+};
+
+#[test]
+fn Disabled() {
+	// Disabled: the gate short-circuits inside `Archive` BEFORE
+	// `Session::Engine::Fn` (its only call site), so the
+	// engine is never consulted and no section can appear.
+	let mut s = AphroditeState::default();
+	s.Configuration.ContextEngineEnabled = false;
+	s.Turn.Counter = 5;
+	s.Configuration.FlowBudgetChars = 4000;
+	let Context = Assemble(&mut s, None);
+	assert!(
+		!Context.contains("[engine-offload"),
+		"disabled engine must inject nothing: {Context}"
+	);
+	assert_eq!(Archive(&mut s), None, "gate must yield None while disabled");
+}
+
+#[test]
+fn Injected() {
+	// Engine returned a prompt => the wrapped section is what the model sees.
+	// The full build_turn_context path cannot produce Some yet: the
+	// `Session::engine_maybe_archive` stub returns None until Task 3 lands.
+	let Section = Wrap(Some("offloaded abc123 keep 5".to_string()));
+	assert_eq!(Section, "[engine-offload: offloaded abc123 keep 5]");
+	// An empty prompt degrades to no injection, never a bare section.
+	assert_eq!(Wrap(Some(String::new())), "");
+}
+
+#[test]
+fn Absent() {
+	// Engine enabled (default) + stub returning None => no injection.
+	let mut s = AphroditeState::default();
+	assert_eq!(Wrap(Archive(&mut s)), "");
+	assert_eq!(Wrap(None), "");
+}
+
+#[test]
+fn Default() {
+	// Default state: engine enabled (default) but the pre-landed
+	// `EngineMaybeArchive` stub returns None => no archive, no injection -
+	// byte-identical current behavior (and the context stays empty).
+	let mut s = AphroditeState::default();
+	s.Turn.Counter = 5;
+	s.Configuration.FlowBudgetChars = 4000;
+	let Context = Assemble(&mut s, None);
+	assert!(
+		!Context.contains("[engine-offload"),
+		"stub engine (None) must inject nothing: {Context}"
+	);
+	assert_eq!(Context, "", "default state must produce the same empty context as before");
+}

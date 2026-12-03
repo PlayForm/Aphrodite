@@ -1,8 +1,8 @@
 //! Session lifecycle: turn archiving and the poll-worker checkpoints.
 
 use crate::{
-	Hook::LLM::{Post::Fn::Fn as PostLLMCall, Pre::Fn::Fn as PreLLMCall},
-	State::{Marker::Entry::Struct::Struct as MarkerEntry, Struct::AphroditeState},
+	Hook::LLM::{Post::Fn as PostLLMCall, Pre::Fn as PreLLMCall},
+	Session::{Entry::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
 };
 
 // ── T13 (F11): post_llm_call must archive the turn's last marker into
@@ -67,7 +67,7 @@ fn Largest() {
 fn Nudge() {
 	let mut s = AphroditeState::default();
 	s.Turn.Counter = 3;
-	crate::PollWorker::Insert::Fn::Fn(&mut s, "task1".into(), "terminal".into(), "cargo build".into(), 1);
+	crate::Runtime::Poll::Insert::Fn(&mut s, "task1".into(), "terminal".into(), "cargo build".into(), 1);
 	let _ = PreLLMCall(&mut s);
 	// The nudge should have been pushed into ephemeral_directives.
 	assert!(!s.Directive.Ephemeral.is_empty(), "pre_llm_call should push poll-worker nudge");
@@ -82,7 +82,7 @@ fn Nudge() {
 fn Expire() {
 	let mut s = AphroditeState::default();
 	s.Turn.Counter = 20;
-	crate::PollWorker::Insert::Fn::Fn(
+	crate::Runtime::Poll::Insert::Fn(
 		&mut s,
 		"old-task".into(),
 		"terminal".into(),
@@ -94,9 +94,9 @@ fn Expire() {
 	// Should be marked stale.
 	assert_eq!(
 		s.PollWorker.Tasks[0].Status,
-		crate::PollWorker::Task::Status::Enum::Enum::Stale,
+		crate::Runtime::Poll::Task::Status::Enum::Stale,
 		"unpolled task should be expired as stale after {} turns",
-		crate::PollWorker::Task::Const::Age
+		crate::Runtime::Poll::Task::Age::Const
 	);
 }
 
@@ -105,7 +105,7 @@ fn Disabled() {
 	let mut s = AphroditeState::default();
 	s.PollWorker.Enable = false;
 	s.Turn.Counter = 3;
-	crate::PollWorker::Insert::Fn::Fn(&mut s, "task1".into(), "terminal".into(), "cargo build".into(), 1);
+	crate::Runtime::Poll::Insert::Fn(&mut s, "task1".into(), "terminal".into(), "cargo build".into(), 1);
 	let Before = s.Directive.Ephemeral.len();
 	let _ = PreLLMCall(&mut s);
 	assert_eq!(
@@ -120,13 +120,13 @@ fn Cleanup() {
 	let mut s = AphroditeState::default();
 	s.PollWorker.Enable = false;
 	s.Turn.Counter = 20;
-	crate::PollWorker::Insert::Fn::Fn(&mut s, "old-task".into(), "terminal".into(), "old-build".into(), 10);
+	crate::Runtime::Poll::Insert::Fn(&mut s, "old-task".into(), "terminal".into(), "old-build".into(), 10);
 	s.PollWorker.Tasks[0].LastPollTurn = 10;
 	let _ = PostLLMCall(&mut s);
 	// Expiry is a cleanup concern - should still run even when disabled.
 	assert_eq!(
 		s.PollWorker.Tasks[0].Status,
-		crate::PollWorker::Task::Status::Enum::Enum::Stale,
+		crate::Runtime::Poll::Task::Status::Enum::Stale,
 		"expire_stale_tasks must still run when disabled (cleanup)"
 	);
 }

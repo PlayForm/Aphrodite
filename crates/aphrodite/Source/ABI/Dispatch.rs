@@ -4,10 +4,10 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, Handle::Fn::Fn as HandleID, Run::Fn::Fn as Run},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
-	Handle::Lookup::Guarded,
-	Route::{Decode::Fn::Fn as Decode, Prepare::Fn::Fn as Prepare, Run::Fn::Fn as Execute},
+	Boundary::{Answer::Enum as Answer, Handle::Fn as HandleID, Run::Fn as Run},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
+	Handle::Guard::Fn as Guarded,
+	Route::{Decode::Fn as Decode, Prepare::Fn as Prepare, Run::Fn as Execute},
 };
 
 /// Universal hook dispatcher. Python calls this for every hook handler.

@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, State::Bare::Fn::Fn as Bare},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
+	Boundary::{Answer::Enum as Answer, State::Bare::Fn as Bare},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
 };
 
 /// Answer with up to twenty stored entries whose preview or type contains

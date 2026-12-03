@@ -2,7 +2,7 @@
 
 use tokio::{sync::watch::Receiver, task::JoinHandle};
 
-use crate::Boot::{Listen::Serve::Serve, State::Listener::Bound};
+use crate::Boot::{Listen::Serve::Fn as Serve, State::Listener::Struct as Bound};
 
 /// Spawn a serving task per listener and return their join handles.
 ///
@@ -12,7 +12,7 @@ use crate::Boot::{Listen::Serve::Serve, State::Listener::Bound};
 /// send `true`. A serve failure is logged by the task itself and does not
 /// propagate: one dead listener must not take the process down while its
 /// siblings are still answering.
-pub fn Spawn(Bound:Vec<Bound>, ShutdownRx:Receiver<bool>) -> Vec<JoinHandle<()>> {
+pub fn Fn(Bound:Vec<Bound>, ShutdownRx:Receiver<bool>) -> Vec<JoinHandle<()>> {
 	let Handles:Vec<JoinHandle<()>> = Bound
 		.into_iter()
 		.map(|b| {

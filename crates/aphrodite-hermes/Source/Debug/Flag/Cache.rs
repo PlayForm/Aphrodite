@@ -22,4 +22,4 @@ use crate::Debug::Flag::State;
 /// store): every session's flag check goes through it, so a wedged cache must
 /// cost one stat(), never a parked hook. A miss on the wedge path is safe - the
 /// file is read anyway, so the ANSWER never depends on the cache.
-pub(crate) static Map:OnceLock<Mutex<HashMap<String, (f64, State::Enum::Enum)>>> = OnceLock::new();
+pub(crate) static Static:OnceLock<Mutex<HashMap<String, (f64, State::Enum)>>> = OnceLock::new();

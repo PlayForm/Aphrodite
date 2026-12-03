@@ -6,7 +6,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use aphrodite::Proxy::State::Struct::Struct as AppState;
+use aphrodite::Transport::State::Struct as AppState;
 use axum::{
 	Router,
 	extract::ConnectInfo,
@@ -15,7 +15,7 @@ use axum::{
 	routing::get,
 };
 
-use super::Peer::Enum::Enum as Peer;
+use super::Peer::Enum as Peer;
 
 /// How long one probe's answer is reused.
 ///
@@ -31,7 +31,7 @@ const Ttl:Duration = Duration::from_secs(60);
 /// layer the restricted router already applies. The 60-second cache exists for
 /// the same reason - an uncached probe here is the same quota-burning cost class
 /// the sibling `/health` check already fixed.
-pub fn Route(State:&Arc<AppState>) -> Router<Arc<AppState>> {
+pub fn Fn(State:&Arc<AppState>) -> Router<Arc<AppState>> {
 	Router::new().route(
 		"/health/upstream",
 		get({

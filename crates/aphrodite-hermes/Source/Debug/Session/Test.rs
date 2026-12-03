@@ -4,7 +4,7 @@
 //! that is the right home anyway: it is a probe about `Session`'s own slot, not
 //! about the logging pass.
 
-use crate::Debug::Session::{Last, State::Current};
+use crate::Debug::Session::{Current::Static as Current, Last};
 
 // ── Wedged session slot: the in-process id is unavailable, so the reader must
 // fall through to the persisted file inside the bounded window. The file is
@@ -12,9 +12,9 @@ use crate::Debug::Session::{Last, State::Current};
 // assertion is about the FALLBACK, not about which test wrote last. ──
 #[test]
 fn probe_wedged_session_slot_falls_back_to_the_file() {
-	let _Guard = crate::Session::Guard::Fn::test_guard();
+	let _Guard = crate::Session::Guard::Fn();
 
-	let Persisted = crate::Debug::Runtime::Fn::Fn().join("session.current");
+	let Persisted = crate::Debug::Runtime::Fn().join("session.current");
 	let Previous = std::fs::read_to_string(&Persisted).ok();
 	std::fs::write(&Persisted, "probe-wedged-slot").expect("seed session.current");
 
@@ -22,7 +22,7 @@ fn probe_wedged_session_slot_falls_back_to_the_file() {
 	let _Wedged = Slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 
 	let Start = std::time::Instant::now();
-	let LastSeen = Last::Fn::Fn();
+	let LastSeen = Last::Fn();
 	let Elapsed = Start.elapsed().as_millis();
 
 	assert_eq!(LastSeen, "probe-wedged-slot", "a wedged slot must answer with the persisted id");

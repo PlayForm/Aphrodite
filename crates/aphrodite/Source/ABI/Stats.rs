@@ -3,7 +3,7 @@
 
 use std::os::raw::c_char;
 
-use crate::ABI::Boundary::{Answer::Enum::Enum as Answer, State::Bare::Fn::Fn as Bare};
+use crate::ABI::Boundary::{Answer::Enum as Answer, State::Bare::Fn as Bare};
 
 /// Answer with the session's counters and the configuration actually in
 /// effect.

@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use aphrodite::Proxy::{
-	CCR::{
-		Create::Handle::Fn::Fn as HandleCCRCreate,
-		Delete::Fn::Fn as HandleCCRDelete,
-		List::Fn::Fn as HandleCCRList,
-		Reload::Fn::Fn as HandleCCRReload,
+use aphrodite::{
+	Transport::State::Struct as AppState,
+	Transport::{
+		Delete::CCR::Fn as HandleCCRDelete,
+		Handle::Create::Fn as HandleCCRCreate,
+		List::CCR::Fn as HandleCCRList,
+		Reload::Configuration::Fn as HandleCCRReload,
 	},
-	State::Struct::Struct as AppState,
 };
 use axum::{
 	Router,
@@ -21,7 +21,7 @@ use axum::{
 /// All four mutate or expose stored session content, which is why they sit on the
 /// restricted router and are gated twice: the loopback + `Host` check, then the
 /// management bearer token when one is configured.
-pub fn Route() -> Router<Arc<AppState>> {
+pub fn Fn() -> Router<Arc<AppState>> {
 	Router::new()
 		.route("/ccr/create", post(HandleCCRCreate))
 		.route("/ccr/list", get(HandleCCRList))

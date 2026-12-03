@@ -34,15 +34,15 @@ fn Scratch(Tag:&str, Text:&str) -> std::path::PathBuf {
 // new one. `try_init` is what makes that true when a host got there first. ──
 #[test]
 fn probe_subscriber_install_is_idempotent() {
-	Fn::Fn();
-	let First = Fn::Fn();
+	Fn();
+	let First = Fn();
 
 	assert!(
-		Ownership::Fn::Fn().is_some(),
+		Ownership::Fn().is_some(),
 		"the install must record who owns the dispatcher, not merely perform it"
 	);
 	assert!(
-		std::ptr::eq(First, Fn::Fn()),
+		std::ptr::eq(First, Fn()),
 		"a second install must return the recorded decision, not compute a new one"
 	);
 }
@@ -53,9 +53,9 @@ fn probe_subscriber_install_is_idempotent() {
 // Neither may panic. ──
 #[test]
 fn probe_warn_survives_before_and_after_the_install() {
-	Warn::Fn::Fn("logging-pass probe: before any install");
-	Fn::Fn();
-	Warn::Fn::Fn("logging-pass probe: after the install");
+	Warn::Fn("logging-pass probe: before any install");
+	Fn();
+	Warn::Fn("logging-pass probe: after the install");
 }
 
 // ── The bridge's decision, asserted at the seam that makes it a decision: an
@@ -63,14 +63,14 @@ fn probe_warn_survives_before_and_after_the_install() {
 // event name and the caller's fields in the caller's order. ──
 #[test]
 fn probe_bridge_hands_the_record_to_its_sink() {
-	let mut State = crate::Configuration::Template::Fn::Fn().clone();
+	let mut State = crate::Configuration::Template::Fn().clone();
 	// A non-zero level wins over the flag file, so this probe reads no
 	// filesystem and depends on no session.
 	State.Configuration.DebugLevel = 1;
 
 	let Captured = std::cell::RefCell::new(Vec::new());
 
-	At::Fn::Fn(
+	At::Fn(
 		&State,
 		"probe-root",
 		"bridge_probe",
@@ -102,11 +102,11 @@ fn probe_bridge_hands_the_record_to_its_sink() {
 // never called, so the cost of a disabled debug channel is one level read. ──
 #[test]
 fn probe_bridge_stays_silent_at_level_zero() {
-	let mut State = crate::Configuration::Template::Fn::Fn().clone();
+	let mut State = crate::Configuration::Template::Fn().clone();
 	State.Configuration.DebugLevel = 0;
 
 	let mut Called = false;
-	At::Fn::Fn(&State, "probe-quiet-no-flag-file", "quiet", &[], |_, _, _| Called = true);
+	At::Fn(&State, "probe-quiet-no-flag-file", "quiet", &[], |_, _, _| Called = true);
 
 	assert!(!Called, "level 0 with no flag file for the session must not reach the sink");
 }
@@ -119,7 +119,7 @@ fn probe_flag_read_tolerates_a_fused_log_line() {
 	let Path = Scratch("fused", "on[2026-01-01T00:00:00.000000Z] [aphrodite-debug] lvl=1 event=x\n");
 
 	assert!(
-		matches!(Read::Fn::Fn(&Path), State::Enum::Enum::On),
+		matches!(Read::Fn(&Path), State::Enum::On),
 		"a flag fused with the first log line must still read as on"
 	);
 
@@ -134,7 +134,7 @@ fn probe_flag_read_distinguishes_off_from_absent() {
 	let Off = Scratch("off", "off\n");
 
 	assert!(
-		matches!(Read::Fn::Fn(&Off), State::Enum::Enum::Off),
+		matches!(Read::Fn(&Off), State::Enum::Off),
 		"an explicit off must read as off"
 	);
 
@@ -144,14 +144,14 @@ fn probe_flag_read_distinguishes_off_from_absent() {
 	let _ = std::fs::remove_file(&Absent);
 
 	assert!(
-		matches!(Read::Fn::Fn(&Absent), State::Enum::Enum::Absent),
+		matches!(Read::Fn(&Absent), State::Enum::Absent),
 		"a missing flag file must read as absent, never as an explicit off"
 	);
 }
 
-// ── Subagent `pre_llm_call` regression (the gateway wedge): `Record::Fn::Fn`
+// ── Subagent `pre_llm_call` regression (the gateway wedge): `Record::Fn`
 // with a NON-empty parent must COMPLETE. The pre-fix shape held the
-// `Chain::State::Parent` guard across a walk that re-locked the same
+// `Chain::Parent::Static` guard across a walk that re-locked the same
 // non-reentrant `std::sync::Mutex`, so every subagent turn parked its hook
 // thread forever - while holding the process-global lock - and the host
 // abandoned the worker. A hang IS the failure mode, so the worker thread plus
@@ -161,16 +161,16 @@ fn probe_flag_read_distinguishes_off_from_absent() {
 fn probe_record_session_with_parent_completes() {
 	// Serialised with the slot probes: `Record` rewrites `session.current`, and a
 	// probe that asserts against that file must not race the writer.
-	let _Guard = crate::Session::Guard::Fn::test_guard();
+	let _Guard = crate::Session::Guard::Fn();
 
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
 	std::thread::spawn(move || {
-		crate::Debug::Session::Record::Fn::Fn("probe-tree-root", "");
-		crate::Debug::Session::Record::Fn::Fn("probe-tree-child", "probe-tree-root");
-		crate::Debug::Session::Record::Fn::Fn("probe-tree-grandchild", "probe-tree-child");
+		crate::Debug::Session::Record::Fn("probe-tree-root", "");
+		crate::Debug::Session::Record::Fn("probe-tree-child", "probe-tree-root");
+		crate::Debug::Session::Record::Fn("probe-tree-grandchild", "probe-tree-child");
 
-		let _ = Sender.send(crate::Debug::Session::Last::Fn::Fn());
+		let _ = Sender.send(crate::Debug::Session::Last::Fn());
 	});
 
 	let LastSeen = Receiver.recv_timeout(std::time::Duration::from_secs(5)).expect(
@@ -188,14 +188,14 @@ fn probe_record_session_with_parent_completes() {
 // root" inside the bounded window, never block toward the hook timeout. ──
 #[test]
 fn probe_wedged_chain_lock_fails_open_to_its_own_root() {
-	let _Guard = crate::Session::Guard::Fn::test_guard();
+	let _Guard = crate::Session::Guard::Fn();
 
 	let Map =
-		crate::Debug::Chain::State::Parent.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+		crate::Debug::Chain::Parent::Static.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 	let _Wedged = Map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 
 	let Start = std::time::Instant::now();
-	let Chain = crate::Debug::Chain::Fn::Fn("probe-wedged-chain");
+	let Chain = crate::Debug::Chain::Fn("probe-wedged-chain");
 	let Elapsed = Start.elapsed().as_millis();
 
 	assert_eq!(

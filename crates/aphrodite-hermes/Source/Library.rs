@@ -19,7 +19,7 @@
 //!
 //! This file is the crate root and nothing else: crate docs, the three crate-wide
 //! lint gates, and the module list. There are no re-exports - a consumer names
-//! the leaf it means (`Session::With::Fn::with_session`), which is the whole point
+//! the leaf it means (`Session::With::Session::Fn`), which is the whole point
 //! of the one-item-per-file layout.
 //!
 //! Module map:
@@ -31,7 +31,7 @@
 //!   - `Health/` - the proxy port pair, its liveness probe, and the build stamp.
 //!   - `Guard/` - the panic guard, the one JSON renderer, and C-string
 //!     marshalling every export uses.
-//!   - `Tool/`, `Schema/`, `Directive/`, `Debug/` - tool dispatch, tool
+//!   - `Tool/`, `Directive/`, `Debug/` - tool dispatch, tool
 //!     schemas, directive provisioning, and the per-session debug flag.
 //!   - `Bin/` - the `cargo install` helper binary (a separate target, not a
 //!     module of this crate).
@@ -41,7 +41,7 @@
 // side effect of wiring up a CI clippy gate.
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 // House style: module directories and item names are PascalCase
-// (`Source/Schema/mod.rs`, `Struct`, `Fn`). The convention is the contract,
+// (`Source/Tool/Schema.rs`, `Struct`, `Fn`). The convention is the contract,
 // so the snake_case module lint is switched off crate-wide rather than
 // renamed away at every declaration.
 #![allow(non_snake_case)]
@@ -66,7 +66,6 @@ pub mod Directive;
 pub mod Guard;
 pub mod Health;
 pub mod Hook;
-pub mod Schema;
 pub mod Session;
 pub mod Tool;
 

@@ -7,7 +7,6 @@
 //! one screen.
 
 use crate::Boot::{
-	Banner::Announce,
 	Configuration::{self, Source},
 	Listen,
 };
@@ -23,44 +22,44 @@ use crate::Boot::{
 /// The configuration is loaded once and carried as one value. Nothing below the
 /// load asks "is there a file?" again: `Source` is either the document or the
 /// command line, and each consumer matches the arm it cares about.
-pub async fn Run() -> anyhow::Result<()> {
-	let Resolved = Configuration::Path::Fn::Fn();
-	let Loaded = Configuration::Load::Fn::Fn(&Resolved)?;
+pub async fn Fn() -> anyhow::Result<()> {
+	let Resolved = Configuration::Path::Fn();
+	let Loaded = Configuration::Load::Fn(&Resolved)?;
 
 	// The configured level: `--dev` is the one knob that names a verbosity
 	// ("verbose request/response logging"), so it is the configured `debug`.
 	// Everything else defers to `APHRODITE_LOG`, then `RUST_LOG`, then `info` -
-	// see `Logging::Level`. It is a command-line knob, so it has no meaning when
+	// see `Runtime::Logging::Level`. It is a command-line knob, so it has no meaning when
 	// the document is the configuration.
 	let ConfiguredLevel = match &Loaded.Source {
-		Source::Enum::Enum::Standalone(CLI) => CLI.Dev.then_some(tracing::Level::DEBUG),
-		Source::Enum::Enum::Multi(_) => None,
+		Source::Enum::Standalone(CLI) => CLI.Dev.then_some(tracing::Level::DEBUG),
+		Source::Enum::Multi(_) => None,
 	};
 
-	aphrodite::Logging::Fn::Fn(Loaded.LogCompact, ConfiguredLevel)?;
+	aphrodite::Runtime::Logging::Fn(Loaded.LogCompact, ConfiguredLevel)?;
 
-	let Compression = Configuration::Compression::Fn::Fn(&Loaded.Source);
-	let Proxies = Configuration::Proxies::Fn::Fn(Loaded.Source)?;
+	let Compression = Configuration::Compression::Fn(&Loaded.Source);
+	let Proxies = Configuration::Proxies::Fn(Loaded.Source)?;
 
-	Announce(Proxies.len());
+	Banner::Fn(Proxies.len());
 
 	// ── Shared shutdown watch channel ────────────────────────────────
 	// Initial value false; main() sets true on first Ctrl+C/SIGTERM,
 	// each serving task waits on the receiver for graceful_shutdown.
 	let (ShutdownTx, ShutdownRx) = tokio::sync::watch::channel(false);
 
-	let Bound = Listen::Bind::All::Fn::Fn(Proxies, Compression.as_ref()).await?;
+	let Bound = Listen::Bind::All::Fn(Proxies, Compression.as_ref()).await?;
 
 	// The watch is started before anything serves and stopped after the drain: its
 	// readiness is a value (`Watching`/`Inactive`), and stopping it is a step rather
 	// than a task left to process exit.
-	let Watcher = Listen::Watcher::Fn::Fn(&Resolved.Path, &Bound);
+	let Watcher = Listen::Watcher::Fn(&Resolved.Path, &Bound);
 
-	let Handles = Listen::Spawn::Spawn(Bound, ShutdownRx);
+	let Handles = Listen::Spawn::Fn(Bound, ShutdownRx);
 
-	Listen::Drain::Drain(ShutdownTx, Handles).await;
+	Listen::Drain::Fn(ShutdownTx, Handles).await;
 
-	Listen::Watcher::Stop::Fn::Fn(Watcher);
+	Listen::Watcher::Stop::Fn(Watcher);
 
 	Ok(())
 }

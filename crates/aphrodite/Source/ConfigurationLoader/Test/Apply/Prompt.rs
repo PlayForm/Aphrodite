@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 // ── Prompt knobs (pre-Rust port): retrieve_guidance / ccr_marker_hint /
 // catalog_intent_hints previously parsed with no consumer. ──
@@ -21,13 +21,13 @@ fn TestPromptKnobsResolveFromTomlAndDefault() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	cfg.Startup(&mut State);
 	assert_eq!(State.Configuration.RetrieveGuidance, "verbose");
 	assert!(State.Configuration.CatalogIntentHints);
 
 	// Absent everywhere => defaults (minimal / off).
-	let mut State2 = crate::State::Struct::AphroditeState::default();
+	let mut State2 = crate::Session::State::Struct::default();
 	Configuration::default().Startup(&mut State2);
 	assert_eq!(State2.Configuration.RetrieveGuidance, "minimal");
 	assert!(!State2.Configuration.CatalogIntentHints);
@@ -38,7 +38,7 @@ fn TestPromptKnobsResolveFromEnvironmentOverride() {
 	let mut cfg = Configuration::default();
 	cfg.Set("APHRODITE_RETRIEVE_GUIDANCE", "standard");
 	cfg.Set("APHRODITE_CATALOG_INTENT_HINTS", "1");
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	cfg.Startup(&mut State);
 	assert_eq!(State.Configuration.RetrieveGuidance, "standard");
 	assert!(State.Configuration.CatalogIntentHints);

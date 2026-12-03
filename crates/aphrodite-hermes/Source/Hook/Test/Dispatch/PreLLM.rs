@@ -4,7 +4,7 @@ use std::ffi::{CStr, CString};
 
 use crate::{
 	ABI::{CallHook::aphrodite_hermes_call_hook, FreeString::aphrodite_hermes_free_string},
-	Session::With::Fn::with_shared,
+	Session::With::Shared::Fn as with_shared,
 };
 
 // ── 01-F3: the bridge's `pre_llm_call` arm - the only one Hermes calls
@@ -16,7 +16,7 @@ use crate::{
 // path) already building that context correctly. ──
 #[test]
 fn test_call_hook_pre_llm_call_injects_active_directive_context() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	aphrodite_hermes_call_hook(
 		CString::new("session_start").unwrap().as_ptr(),
 		CString::new("{}").unwrap().as_ptr(),
@@ -24,7 +24,7 @@ fn test_call_hook_pre_llm_call_injects_active_directive_context() {
 	with_shared(|state| {
 		state.Directive.Loaded.insert(
 			"focus".into(),
-			aphrodite::Directive::Model::Struct { name:"focus".into(), Content:"stay concise, 1-2 tools/turn".into() },
+			aphrodite::Context::Directive::Model::Struct { name:"focus".into(), Content:"stay concise, 1-2 tools/turn".into() },
 		);
 		state.Directive.Active = vec!["focus".into()];
 	});
@@ -58,7 +58,7 @@ fn test_call_hook_pre_llm_call_injects_active_directive_context() {
 // path) unrepresentable. ──
 #[test]
 fn test_call_hook_pre_llm_includes_directives() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	aphrodite_hermes_call_hook(
 		CString::new("session_start").unwrap().as_ptr(),
 		CString::new("{}").unwrap().as_ptr(),
@@ -66,7 +66,7 @@ fn test_call_hook_pre_llm_includes_directives() {
 	with_shared(|state| {
 		state.Directive.Loaded.insert(
 			"focus".into(),
-			aphrodite::Directive::Model::Struct { name:"focus".into(), Content:"stay targeted, 1-2 tools".into() },
+			aphrodite::Context::Directive::Model::Struct { name:"focus".into(), Content:"stay targeted, 1-2 tools".into() },
 		);
 		state.Directive.Active = vec!["focus".into()];
 	});

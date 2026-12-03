@@ -1,6 +1,6 @@
 //! `Environment::Bool::Fn` - one truthiness rule for boolean env vars everywhere.
 
-use crate::Configuration::{Environment::Bool::Fn::Fn as Bool, Test::Guard::EnvironmentGuard};
+use crate::Configuration::{Environment::Bool::Fn as Bool, Test::Guard::EnvironmentGuard};
 
 // ── T10 (F12): one truthiness rule for boolean env vars everywhere. ──
 #[test]

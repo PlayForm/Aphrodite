@@ -31,7 +31,7 @@ fn LimitZeroReturnsFullDocumentOver10000LinesByteIdentical() {
 		"regression needs a document over the 10,000-line cap"
 	);
 
-	let (Got, Truncated) = aphrodite::Retrieve::Page::Fn::Fn(&Content, 0, 0).expect("paginate ok");
+	let (Got, Truncated) = aphrodite::Session::Retrieve::Page::Fn(&Content, 0, 0).expect("paginate ok");
 	assert_eq!(Got, Content, "limit:0 must return the exact original bytes");
 	assert!(!Truncated, "limit:0 never truncates");
 }
@@ -40,7 +40,7 @@ fn LimitZeroReturnsFullDocumentOver10000LinesByteIdentical() {
 fn FullDocumentRetrievalPreservesContentAddressingHash() {
 	// Round-trip contract: the returned body hashes to the marker's own hash.
 	let Content = WideDocument();
-	let (Got, _) = aphrodite::Retrieve::Page::Fn::Fn(&Content, 0, 0).expect("paginate ok");
+	let (Got, _) = aphrodite::Session::Retrieve::Page::Fn(&Content, 0, 0).expect("paginate ok");
 
 	let OriginalHash = headroom_core::ccr::compute_key(Content.as_bytes());
 	let RetrievedHash = headroom_core::ccr::compute_key(Got.as_bytes());
@@ -57,10 +57,10 @@ fn LargeDocumentRoundTripsThroughStoreAndExpand() {
 	let Content = WideDocument();
 	let hash = headroom_core::ccr::compute_key(Content.as_bytes());
 
-	let mut State = aphrodite::State::Struct::AphroditeState::default();
+	let mut State = aphrodite::Session::State::Struct::default();
 	State.Store.Put(hash.clone(), Content.clone());
 
-	let Expanded = aphrodite::Resolve::Expand::Fn(&mut State, &hash).expect("entry found");
+	let Expanded = aphrodite::Session::Resolve::Expand::Fn(&mut State, &hash).expect("entry found");
 	assert_eq!(Expanded, Content, "expand must return the exact original bytes");
 	assert_eq!(headroom_core::ccr::compute_key(Expanded.as_bytes()), hash);
 }
@@ -70,7 +70,7 @@ fn ExplicitLimitOverCapStillTruncates() {
 	// The 02-F5 safety cap still applies to explicit limits - only limit:0
 	// means the full document.
 	let Content = WideDocument();
-	let (Got, Truncated) = aphrodite::Retrieve::Page::Fn::Fn(&Content, 0, 999_999).expect("paginate ok");
+	let (Got, Truncated) = aphrodite::Session::Retrieve::Page::Fn(&Content, 0, 999_999).expect("paginate ok");
 	assert!(Truncated);
 	assert!(Got.starts_with("[lines 1-10000/"), "explicit limit must still window");
 	assert!(Got.len() < Content.len());

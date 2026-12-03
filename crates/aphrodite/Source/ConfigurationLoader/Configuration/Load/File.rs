@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use super::super::Struct::Struct;
-use crate::ConfigurationLoader::Warn::Fn::Fn as Warn;
+use super::super::Struct;
+use crate::ConfigurationLoader::Warn::Fn as Warn;
 
 impl Struct {
 	/// Load from an explicit TOML file path, bypassing `load()`'s search

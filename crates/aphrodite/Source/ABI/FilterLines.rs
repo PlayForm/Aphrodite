@@ -4,8 +4,8 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, Run::Fn::Fn as Run},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional, Required::Fn::Fn as Required},
+	Boundary::{Answer::Enum as Answer, Run::Fn as Run},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional, Required::Fn as Required},
 };
 
 /// Filter lines by query - port of _resolve.py _filter_lines
@@ -28,6 +28,6 @@ pub unsafe extern "C" fn AphroditeFilterLines(Content:*const c_char, Query:*cons
 		let Content = Required(Content)?;
 		let Query = Optional(Query)?;
 
-		Ok(Answer::Text(crate::Resolve::Filter::Fn(&Content, &Query)))
+		Ok(Answer::Text(crate::Session::Resolve::Filter::Fn(&Content, &Query)))
 	})
 }

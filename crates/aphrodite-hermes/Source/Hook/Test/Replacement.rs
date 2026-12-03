@@ -30,7 +30,7 @@ fn test_replacement_chain_split_joins_natural_markers() {
 			}
 		]
 	});
-	let out = crate::Hook::Replacement::Fn::Fn(&r, "test-session");
+	let out = crate::Hook::Replacement::Fn(&r, "test-session");
 	let s = out.as_str().expect("chain_split must yield a string");
 	// Natural markers, one per line.
 	assert!(s.starts_with("<<<CCR:aaaa|terminal|120>>>"));
@@ -54,7 +54,7 @@ fn test_replacement_non_chain_uses_single_marker() {
 		"preview": "[text:42B] hi",
 		"marker": "<<<CCR:cccc|text|42>>>\n[text:42B] hi"
 	});
-	let s = crate::Hook::Replacement::Fn::Fn(&r, "test-session");
+	let s = crate::Hook::Replacement::Fn(&r, "test-session");
 	assert_eq!(s.as_str().unwrap(), "<<<CCR:cccc|text|42>>>\n[text:42B] hi");
 }
 
@@ -73,7 +73,7 @@ fn test_replacement_auto_expanded_returns_expanded() {
 		"marker": "<<<CCR:dddd|terminal|11>>>",
 		"expanded": "hello world"
 	});
-	let s = crate::Hook::Replacement::Fn::Fn(&r, "test-session");
+	let s = crate::Hook::Replacement::Fn(&r, "test-session");
 	assert_eq!(
 		s.as_str().unwrap(),
 		"hello world",
@@ -96,6 +96,6 @@ fn test_replacement_auto_expanded_without_expanded_falls_back_to_marker() {
 		"preview": "[terminal:11B] hi",
 		"marker": "<<<CCR:dddd|terminal|11>>>"
 	});
-	let s = crate::Hook::Replacement::Fn::Fn(&r, "test-session");
+	let s = crate::Hook::Replacement::Fn(&r, "test-session");
 	assert_eq!(s.as_str().unwrap(), "<<<CCR:dddd|terminal|11>>>");
 }

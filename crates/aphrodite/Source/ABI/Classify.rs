@@ -5,10 +5,10 @@ use std::os::raw::c_char;
 use headroom_core::transforms;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, Run::Fn::Fn as Run},
+	Boundary::{Answer::Enum as Answer, Run::Fn as Run},
 	Guard::{
-		Content::Fn::Fn as Check,
-		Cstr::{Fn::Fn as Cstr, Required::Fn::Fn as Required},
+		Content::Fn as Check,
+		Cstr::{Fn as Cstr, Required::Fn as Required},
 	},
 };
 

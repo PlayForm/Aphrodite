@@ -1,8 +1,8 @@
 //! The conversation index: eviction at the cap, and read order.
 
 use crate::{
-	Session::{Archive::Fn::Fn as Archive, Index::Fn::Fn as Index},
-	State::Struct::AphroditeState,
+	Session::{Archive::Fn as Archive, Index::Fn as Index},
+	Session::State::Struct as AphroditeState,
 };
 
 #[test]

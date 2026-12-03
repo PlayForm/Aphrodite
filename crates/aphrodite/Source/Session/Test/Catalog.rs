@@ -1,12 +1,12 @@
 //! The delta catalog: new markers, new files, and the opt-in intent hints.
 
-use crate::{Session::Catalog::Fn::Fn as Catalog, State::Struct::AphroditeState};
+use crate::{Session::Catalog::Fn as Catalog, Session::State::Struct as AphroditeState};
 
 #[test]
 fn Markers() {
 	let mut s = AphroditeState::default();
 	assert!(Catalog(&mut s).is_empty());
-	s.Marker.Record(crate::State::Marker::Entry::Struct::Struct {
+	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
 		hash:"abc".into(),
 		CCRType:"text".into(),
 		Size:100,
@@ -41,7 +41,7 @@ fn Files() {
 #[test]
 fn HintsOff() {
 	let mut s = AphroditeState::default();
-	s.Marker.Record(crate::State::Marker::Entry::Struct::Struct {
+	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
 		hash:"aaaaaaaaaaaa111111111111".into(),
 		CCRType:"text".into(),
 		Size:100,
@@ -66,7 +66,7 @@ fn HintsOn() {
 	]
 	.into_iter()
 	.for_each(|h| {
-		s.Marker.Record(crate::State::Marker::Entry::Struct::Struct {
+		s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
 			hash:h.into(),
 			CCRType:"text".into(),
 			Size:100,

@@ -1,6 +1,6 @@
 //! Optional caps - knobs whose absence means "no limit".
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Resolve an optional usize: override → toml[section][key]; absent = None.

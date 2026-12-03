@@ -6,8 +6,8 @@ use std::ffi::{CStr, CString};
 use crate::{
 	ABI::{CallHook::aphrodite_hermes_call_hook, FreeString::aphrodite_hermes_free_string},
 	Session::{
-		Registry::{Const::Fallback, Get},
-		With::Fn::{with_session, with_shared},
+		Registry::{Fallback::Const as Fallback, Get},
+		With::{Session::Fn as with_session, Shared::Fn as with_shared},
 	},
 };
 
@@ -19,14 +19,14 @@ use crate::{
 // state made every session see everything. ──
 #[test]
 fn probe_per_session_state_isolation() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	// Reset the default (tool) session so its catalog count is
 	// deterministic (other tests leave markers behind).
-	with_shared(aphrodite::Session::Start::Fn::Fn);
+	with_shared(aphrodite::Session::Start::Fn);
 	// DIRECT read (bypasses with_shared): the reset must have cleared the
 	// real default state, not a throwaway fallback clone.
 	let post_reset = {
-		let s = Get::Fn::Fn(Fallback);
+		let s = Get::Fn(Fallback);
 		let g = s.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 		g.Marker.Recent.len()
 	};
@@ -71,6 +71,6 @@ fn probe_per_session_state_isolation() {
 		cat_def["total"],
 		0,
 		"default session must NOT see session A's compression: last_session={:?}",
-		crate::Debug::Session::Last::Fn::Fn()
+		crate::Debug::Session::Last::Fn()
 	);
 }

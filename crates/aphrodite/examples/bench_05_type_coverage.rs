@@ -275,8 +275,8 @@ fn Classify(Content:&str) -> (String, Option<&'static str>) {
 	// `DetectType` = headroom classifier; `DetectSemanticType` = the
 	// Aphrodite tool-output override that takes precedence in preview.rs.
 	(
-		aphrodite::Preview::Detect::Type::Fn(Content),
-		aphrodite::Preview::Detect::SemanticType::Fn(Content),
+		aphrodite::Content::Detect::Type::Fn(Content),
+		aphrodite::Content::Detect::SemanticType::Fn(Content),
 	)
 }
 

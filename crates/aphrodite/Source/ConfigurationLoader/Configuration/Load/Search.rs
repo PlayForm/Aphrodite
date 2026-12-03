@@ -2,8 +2,8 @@
 
 use std::{collections::HashMap, path::PathBuf};
 
-use super::super::Struct::Struct;
-use crate::ConfigurationLoader::Warn::Fn::Fn as Warn;
+use super::super::Struct;
+use crate::ConfigurationLoader::Warn::Fn as Warn;
 
 impl Struct {
 	/// Load from TOML file. Returns defaults on any failure.
@@ -15,7 +15,7 @@ impl Struct {
 	/// one further down the search. Only when the search ends on defaults is
 	/// the failure recorded on `ParseFailure`.
 	pub fn Load() -> Self {
-		let SearchPaths = [PathBuf::from("aphrodite.toml"), crate::Home::Configuration::Fn::Fn()];
+		let SearchPaths = [PathBuf::from("aphrodite.toml"), crate::Home::Configuration::Fn()];
 
 		let mut ParseFailure:Option<String> = None;
 		let Found = SearchPaths.iter().find_map(|path| {

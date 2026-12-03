@@ -1,11 +1,11 @@
-//! A panic inside a `guarded()` body must become error JSON, never an unwind
-//! across the `extern "C"` boundary.
+//! A panic inside a `Guard::Panic::Fn` body must become error JSON, never an
+//! unwind across the `extern "C"` boundary.
 
 use std::ffi::CStr;
 
-use crate::{ABI::FreeString::aphrodite_hermes_free_string, Guard::Fn::guarded};
+use crate::{ABI::FreeString::aphrodite_hermes_free_string, Guard::Panic::Fn as guarded};
 
-// ── T2 (F1): a panic anywhere inside a `guarded()` body must surface as
+// ── T2 (F1): a panic anywhere inside a `Guard::Panic::Fn` body must surface as
 // an error JSON, not unwind across the extern "C" boundary. ──
 #[test]
 fn test_guarded_converts_panic_to_error_json() {

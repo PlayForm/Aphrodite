@@ -11,7 +11,7 @@ use super::*;
 fn TestSemanticDetectorLeavesProseAlone() {
 	let _G = CapGuard();
 	let Prose = "The quick brown fox jumps over the lazy dog.\nAnother sentence of ordinary prose.";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(Prose), None);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(Prose), None);
 }
 
 // #1: pretty-printed JSON WITHOUT wrapper-envelope keys routes to the JSON
@@ -20,7 +20,7 @@ fn TestSemanticDetectorLeavesProseAlone() {
 fn TestPreviewPrettyJSONRoutesToJSONArm() {
 	let _G = CapGuard();
 	let c = "{\n  \"web\": [\n    { \"title\": \"x\" }\n  ]\n}";
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[json:"), "pretty JSON must route to the json arm, got {p}");
 	assert!(p.contains("web"), "top-level keys must be listed: {p}");
 }
@@ -32,8 +32,8 @@ fn TestPreviewPrettyJSONRoutesToJSONArm() {
 fn TestPreviewNestedJSONObjectRoutesToJSONArm() {
 	let _G = CapGuard();
 	let c = "{\"data\": {\"user\": {\"name\": \"Alice\", \"email\": \"a@b.c\"}}}";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("json"));
-	let p = crate::Preview::Builder::Entry::Fn("text", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("json"));
+	let p = crate::Content::Preview::Entry::Fn("text", c);
 	assert!(p.starts_with("[json:1keys 1L | data]"), "got {p}");
 }
 
@@ -46,8 +46,8 @@ fn TestTerminalHintWithCodeRoutesToCodeArm() {
 	let _G = CapGuard();
 	let c = "use std::collections::HashMap;\n\nfn main() {\n    let mut map = HashMap::new();\n    map.insert(\"a\", \
 	         1);\n    println!(\"{:?}\", map);\n}";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("code"));
-	let p = crate::Preview::Builder::Entry::Fn("terminal", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("code"));
+	let p = crate::Content::Preview::Entry::Fn("terminal", c);
 	assert!(
 		p.starts_with("[code:1fns"),
 		"code with terminal hint must get the code arm, got {p}"
@@ -64,8 +64,8 @@ fn TestTerminalHintWithCodeRoutesToCodeArm() {
 fn TestDetectDiffRawUpgradesToDiffArm() {
 	let _G = CapGuard();
 	let c = "--- a/foo.rs\n+++ b/foo.rs\n@@ -1,2 +1,3 @@\n-old line\n+new line\ncontext";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("diff"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("diff"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[diff:"), "raw diff must get the diff arm, got {p}");
 	assert!(p.contains("foo.rs"), "changed file must be named: {p}");
 }
@@ -75,8 +75,8 @@ fn TestDetectDiffRawUpgradesToDiffArm() {
 fn TestDetectYAMLUpgradesToYAMLArm() {
 	let _G = CapGuard();
 	let c = "name: webapp\nversion: 1.0.0\nport: 8080\ndebug: true";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("yaml"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("yaml"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[yaml:4 keys 4L | name, version, port, debug]"), "got {p}");
 }
 
@@ -85,8 +85,8 @@ fn TestDetectYAMLUpgradesToYAMLArm() {
 fn TestDetectMarkdownTableUpgradesToTableArm() {
 	let _G = CapGuard();
 	let c = "| Name | Age | City |\n|------|-----|------|\n| Alice | 30 | NYC |\n| Bob | 25 | LA |";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("table"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("table"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[table:3 cols 3 rows | Name, Age, City]"), "got {p}");
 }
 
@@ -96,8 +96,8 @@ fn TestDetectMarkdownTableUpgradesToTableArm() {
 fn TestDetectCSVUpgradesToCSVArm() {
 	let _G = CapGuard();
 	let c = "name,age,city\nalice,30,nyc\nbob,25,la\ncarol,28,sf";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("csv"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("csv"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[csv:4 rows 3 cols | name, age, city]"), "got {p}");
 }
 
@@ -105,8 +105,8 @@ fn TestDetectCSVUpgradesToCSVArm() {
 fn TestDetectXMLUpgradesToXMLArm() {
 	let _G = CapGuard();
 	let c = "<root>\n  <item>one</item>\n  <item>two</item>\n</root>";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("xml"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("xml"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[xml:3 elements 4L | <root>]"), "got {p}");
 }
 
@@ -114,8 +114,8 @@ fn TestDetectXMLUpgradesToXMLArm() {
 fn TestDetectMarkdownDocumentUpgradesToMarkdownArm() {
 	let _G = CapGuard();
 	let c = "# Release Notes\n\n## Features\n- new previews\n- honest counts\n\n## Fixes";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("markdown"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("markdown"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[md:"), "got {p}");
 	assert!(p.contains("h1×1 h2×2"), "heading tally expected: {p}");
 	assert!(p.contains("# Release Notes"), "first heading expected: {p}");
@@ -125,8 +125,8 @@ fn TestDetectMarkdownDocumentUpgradesToMarkdownArm() {
 fn TestDetectBuildLogUpgradesToBuildArm() {
 	let _G = CapGuard();
 	let c = "Compiling foo v0.1.0\nCompiling bar v0.1.1\nFinished dev [unoptimized] target(s) in 0.42s";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("build"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("build"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert_eq!(p, "[build:0E 0W 3L]");
 }
 
@@ -137,9 +137,9 @@ fn TestDetectBuildLogUpgradesToBuildArm() {
 fn TestToolResultHintStillUpgradesGitAndLs() {
 	let _G = CapGuard();
 	let Git = "M src/a.rs\n?? tmp/scratch\nA  src/new.rs";
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", Git);
+	let p = crate::Content::Preview::Entry::Fn("tool_result", Git);
 	assert!(p.starts_with("[git:"), "git status with tool_result hint: {p}");
-	let P2 = crate::Preview::Builder::Entry::Fn("tool_result", LsLong);
+	let P2 = crate::Content::Preview::Entry::Fn("tool_result", LsLong);
 	assert!(P2.starts_with("[ls:"), "ls listing with tool_result hint: {P2}");
 }
 
@@ -149,8 +149,8 @@ fn TestToolResultHintStillUpgradesGitAndLs() {
 fn TestBareTestLogWithoutSummaryGetsTestArm() {
 	let _G = CapGuard();
 	let c = "running 3 tests\ntest alpha ... ok\ntest beta ... ok";
-	assert_eq!(crate::Preview::Detect::SemanticType::Fn(c), Some("test"));
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", c);
+	assert_eq!(crate::Content::Detect::SemanticType::Fn(c), Some("test"));
+	let p = crate::Content::Preview::Entry::Fn("tool_result", c);
 	assert!(p.starts_with("[test:2 pass 0 fail 0 ignored]"), "got {p}");
 }
 
@@ -167,12 +167,12 @@ fn TestEnvelopeJSONObjectsAreNotHijackedToJSONArm() {
 	.into_iter()
 	.for_each(|c| {
 		assert_ne!(
-			crate::Preview::Detect::SemanticType::Fn(c),
+			crate::Content::Detect::SemanticType::Fn(c),
 			Some("json"),
 			"envelope must be excluded: {c}"
 		);
 	});
-	let p = crate::Preview::Builder::Entry::Fn("tool_result", "{\"success\": true}");
+	let p = crate::Content::Preview::Entry::Fn("tool_result", "{\"success\": true}");
 	assert!(p.starts_with("[tool_result:"), "envelope keeps its hinted arm: {p}");
 }
 
@@ -182,13 +182,13 @@ fn TestShellCommentsAreNotMisdetectedAsMarkdown() {
 	let _G = CapGuard();
 	let c = "#!/bin/sh\n# build the thing\n# then run it\necho done";
 	assert_eq!(
-		crate::Preview::Detect::SemanticType::Fn(c),
+		crate::Content::Detect::SemanticType::Fn(c),
 		Some("code"),
 		"shebang + code wins: {c}"
 	);
 	let C2 = "# just a comment\n# another comment\n# third comment";
 	assert_ne!(
-		crate::Preview::Detect::SemanticType::Fn(C2),
+		crate::Content::Detect::SemanticType::Fn(C2),
 		Some("markdown"),
 		"comment-only lines are not a doc"
 	);

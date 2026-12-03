@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use super::super::Guard::{Globals, Guarded};
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 // ── Pre-Rust port: `Global` publishes `[templates]` +
 // `[previews] model_family` into the process-global renderer so the
@@ -26,41 +26,41 @@ fn TestGlobalRegistersTemplatesAndFamily() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	cfg.Startup(&mut State);
 	cfg.Global();
 	assert_eq!(
-		crate::Template::Family::Get::Fn::Fn().as_deref(),
+		crate::Context::Template::Family::Get::Fn().as_deref(),
 		Some("code_first"),
 		"model_family must register from [previews]"
 	);
 	assert_eq!(
-		crate::Template::Render::Fn::Fn("diff", "a\nb\nc\n").as_deref(),
+		crate::Context::Template::Render::Fn("diff", "a\nb\nc\n").as_deref(),
 		Some("diff 3L"),
 		"registered [templates.preview.code_first.diff] must render"
 	);
 	// The same publication carries the marker grammar, which used to be registered by
 	// the `[templates]` section applier - a second, partial publication point.
-	assert!(crate::Marker::Format::Registration::With::Fn::Fn(|Registered| {
+	assert!(crate::Session::Marker::Format::Registration::With::Fn(|Registered| {
 		Registered.Hint.is_some()
 	}));
-	assert!(crate::Marker::Format::Registration::With::Fn::Fn(|Registered| {
+	assert!(crate::Session::Marker::Format::Registration::With::Fn(|Registered| {
 		matches!(
 			&Registered.Grammar,
-			crate::Marker::Format::Grammar::Enum::Enum::Template(Format) if Format == "{preview}"
+			crate::Session::Marker::Format::Grammar::Enum::Template(Format) if Format == "{preview}"
 		)
 	}));
 
 	// Restore globals for later tests: an empty document publishes the defaults.
 	Configuration::default().Global();
-	assert!(crate::Marker::Format::Registration::With::Fn::Fn(|Registered| {
-		matches!(&Registered.Grammar, crate::Marker::Format::Grammar::Enum::Enum::Canonical)
+	assert!(crate::Session::Marker::Format::Registration::With::Fn(|Registered| {
+		matches!(&Registered.Grammar, crate::Session::Marker::Format::Grammar::Enum::Canonical)
 	}));
 }
 
 #[test]
 fn TestSessionInjectPrefersTemplatesPromptsOverPrompts() {
-	let _G = crate::Marker::Format::Registration::Guard::Fn::Fn();
+	let _G = crate::Session::Marker::Format::Registration::Guard::Fn();
 	// [templates.prompts] session_inject (canonical pre-Rust location) wins
 	// over the legacy [prompts] session_inject.
 	let cfg = Configuration {
@@ -71,7 +71,7 @@ fn TestSessionInjectPrefersTemplatesPromptsOverPrompts() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	cfg.Startup(&mut State);
 	assert_eq!(State.Configuration.SessionInject, "templates text");
 
@@ -81,22 +81,22 @@ fn TestSessionInjectPrefersTemplatesPromptsOverPrompts() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State2 = crate::State::Struct::AphroditeState::default();
+	let mut State2 = crate::Session::State::Struct::default();
 	Cfg2.Startup(&mut State2);
 	assert_eq!(State2.Configuration.SessionInject, "legacy text");
 
 	// Neither => shipped constant.
-	let mut State3 = crate::State::Struct::AphroditeState::default();
+	let mut State3 = crate::Session::State::Struct::default();
 	Configuration::default().Startup(&mut State3);
-	assert_eq!(State3.Configuration.SessionInject, crate::Flow::Prompt::Const::Shipped);
+	assert_eq!(State3.Configuration.SessionInject, crate::Context::Flow::Prompt::Shipped::Const);
 }
 
 #[test]
 fn TestSessionInjectEnvironmentOverrideBeatsTemplatesPrompts() {
-	let _G = crate::Marker::Format::Registration::Guard::Fn::Fn();
+	let _G = crate::Session::Marker::Format::Registration::Guard::Fn();
 	let mut cfg = Configuration::default();
 	cfg.Set("APHRODITE_SESSION_INJECT", "env wins");
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	cfg.Startup(&mut State);
 	assert_eq!(State.Configuration.SessionInject, "env wins");
 }

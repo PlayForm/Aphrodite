@@ -2,7 +2,7 @@
 //! file produces instead.
 
 use super::Guard::Guarded;
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 #[test]
 fn TestReadValidAndMissing() {
@@ -52,7 +52,7 @@ fn TestParseFailureRecordedOnConfigurationAndState() {
 	);
 
 	// `AphroditeStats` self-diagnosis surface.
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	let Ce = State
 		.Configuration
@@ -88,7 +88,7 @@ fn TestReadMultibyteCommentParses() {
 		"a multibyte comment must not fail the parse: {:?}",
 		cfg.ParseFailure
 	);
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert_eq!(State.Configuration.TerminalThreshold, 16384);
 	assert!(State.Configuration.Error.is_none());

@@ -14,9 +14,9 @@ use crate::{
 // timeout (the pre-fix behavior that hung the gateway). ──
 #[test]
 fn probe_wedged_session_lock_degrades_fail_open() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	// Simulate the abandoned worker: hold this session's lock.
-	let state = Get::Fn::Fn("probe-wedged");
+	let state = Get::Fn("probe-wedged");
 	let _wedged_guard = state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 
 	// pre_tool_call for the wedged session -> null (no directive; the
@@ -77,14 +77,14 @@ fn probe_wedged_session_lock_degrades_fail_open() {
 // by this test's own `_wedged` guard. ──
 #[test]
 fn probe_wedged_registry_lock_degrades_to_a_throwaway() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 
 	let Store =
-		crate::Session::Registry::State::Store.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+		crate::Session::Registry::Store::Static.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 	let _wedged = Store.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 
 	let t0 = std::time::Instant::now();
-	let State = crate::Session::Registry::Get::Fn::Fn("probe-wedged-registry");
+	let State = crate::Session::Registry::Get::Fn("probe-wedged-registry");
 	let elapsed_ms = t0.elapsed().as_millis();
 
 	assert!(

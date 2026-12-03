@@ -1,6 +1,6 @@
 //! `Mode` - the one knob with a documented fallback instead of an error.
 
-use crate::Configuration::{Proxy::Mode::Enum::Enum as ProxyMode, Test::Toml};
+use crate::Configuration::{Proxy::Mode::Enum as ProxyMode, Test::Toml};
 
 #[test]
 fn TestResolveInvalidModeFallsBackToToken() {

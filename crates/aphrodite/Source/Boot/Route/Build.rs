@@ -3,13 +3,13 @@
 
 use std::sync::Arc;
 
-use aphrodite::Proxy::State::Struct::Struct as AppState;
+use aphrodite::Transport::State::Struct as AppState;
+use aphrodite::Transport::Guard::{
+	Bearer::Middleware::Fn as RequireMgmtToken, Loopback::Middleware::Fn as LoopbackOnly,
+};
 use axum::{Router, extract::DefaultBodyLimit, middleware};
 
-use crate::{
-	Boot::Route::{CCR, Chat, Health, Management, Relay, Retrieve},
-	Guard::{Bearer::Middleware::Fn as RequireMgmtToken, Loopback::Middleware::Fn as LoopbackOnly},
-};
+use crate::Boot::Route::{CCR, Chat, Health, Management, Relay, Retrieve};
 
 /// Build one listener's complete router.
 ///
@@ -26,13 +26,13 @@ use crate::{
 /// and read or tamper with stored session content. `LoopbackOnly`'s peer-IP
 /// check does not stop that, because the browser making the request genuinely is
 /// a loopback client.
-pub fn Build(State:Arc<AppState>) -> Router {
+pub fn Fn(State:Arc<AppState>) -> Router {
 	let Restricted:Router<Arc<AppState>> = Router::new()
-		.merge(Management::Route(&State))
-		.merge(CCR::Route())
-		.merge(Relay::Route())
-		.merge(Retrieve::Route())
-		.merge(Health::Upstream::Route(&State))
+		.merge(Management::Fn(&State))
+		.merge(CCR::Fn())
+		.merge(Relay::Fn())
+		.merge(Retrieve::Fn())
+		.merge(Health::Upstream::Fn(&State))
 		// 1 MB body limit on management routes only (F7) - the catch-all
 		// proxy route gets its own, much larger limit below: config
 		// advertises max_context up to 1,000,000 tokens, and a chat request
@@ -47,12 +47,12 @@ pub fn Build(State:Arc<AppState>) -> Router {
 		.layer(middleware::from_fn(RequireMgmtToken));
 
 	// Catch-all proxy route: its own, much larger body limit.
-	let CatchAll:Router<Arc<AppState>> = Chat::Route();
+	let CatchAll:Router<Arc<AppState>> = Chat::Fn();
 
 	let Restricted:Router<Arc<AppState>> = Restricted
 		.merge(CatchAll)
 		// Loopback enforcement layer on all non-/health routes
 		.layer(middleware::from_fn(LoopbackOnly));
 
-	Router::new().merge(Health::Public::Route()).merge(Restricted).with_state(State)
+	Router::new().merge(Health::Public::Fn()).merge(Restricted).with_state(State)
 }

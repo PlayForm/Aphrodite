@@ -1,7 +1,7 @@
 //! `Resolve` tests - the precedence chain, one knob family at a time.
 
 use super::Guard::CwdGuard;
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 #[test]
 fn TestDefaults() {

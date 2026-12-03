@@ -2,9 +2,9 @@
 
 use super::StoreNested;
 use crate::{
-	ChainSplit::Segment::Const::Marker,
-	Hook::Terminal::Entry::Fn::Fn as Transform,
-	State::Struct::AphroditeState,
+	Content::Segment::Marker::Const as Marker,
+	Hook::Terminal::Entry::Fn as Transform,
+	Session::State::Struct as AphroditeState,
 };
 
 #[test]
@@ -46,7 +46,7 @@ fn OverLimit() {
 	assert!(r.get("auto_expanded").is_none(), "over-limit must emit the marker as today");
 	assert!(r["marker"].as_str().unwrap().starts_with("<<<CCR:"));
 	let hash = r["hash"].as_str().unwrap();
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
 }
 
 #[test]
@@ -67,7 +67,7 @@ fn Identical() {
 		r["preview"].as_str().unwrap()
 	);
 	assert_eq!(r["marker"], ExpectMarker);
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
 }
 
 // ── Gate interplay: auto-expand within the limit wins over chain-split

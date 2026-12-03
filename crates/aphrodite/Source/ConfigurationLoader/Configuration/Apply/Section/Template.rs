@@ -1,7 +1,7 @@
 //! `[templates]` plus the first-turn session injection.
 
-use super::super::super::Struct::Struct;
-use crate::State::Struct::AphroditeState;
+use super::super::super::Struct;
+use crate::Session::State::Struct as AphroditeState;
 
 /// Write the loaded template model into state and resolve the session injection.
 ///
@@ -17,7 +17,7 @@ use crate::State::Struct::AphroditeState;
 /// session_inject` (legacy) → the compiled-in shipped text. An empty string
 /// disables the injection entirely, which is why it cannot be treated as
 /// "absent".
-pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
+pub(crate) fn Fn(Configuration:&Struct, State:&mut AphroditeState) {
 	// ── [templates] section (pre-Rust port): preview families, marker
 	// block, prompt templates, reverse key map ──
 	let Templates = Configuration.Template();
@@ -42,7 +42,7 @@ pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
 								"APHRODITE_SESSION_INJECT",
 								"prompts",
 								"session_inject",
-								crate::Flow::Prompt::Const::Shipped,
+								crate::Context::Flow::Prompt::Shipped::Const,
 							)
 						},
 					}

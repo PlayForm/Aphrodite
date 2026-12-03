@@ -1,7 +1,7 @@
 //! `[compression] debug_level` - the dev-only per-session logger.
 
-use super::super::super::Struct::Struct;
-use crate::State::Struct::AphroditeState;
+use super::super::super::Struct;
+use crate::Session::State::Struct as AphroditeState;
 
 /// Capture `APHRODITE_DEBUG` into `state.debug_level` and mirror it into the
 /// process-global level.
@@ -10,7 +10,7 @@ use crate::State::Struct::AphroditeState;
 /// gate on the global, so setting the field without the mirror leaves them
 /// logging at the wrong level. The value is clamped to 0..=2 - a level the
 /// logger cannot honour is worse than a clamped one.
-pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
+pub(crate) fn Fn(Configuration:&Struct, State:&mut AphroditeState) {
 	// ── DEV-ONLY debug logger (temporary development instrumentation) ──
 	// `APHRODITE_DEBUG=1|2` exported at Hermes launch turns the
 	// per-session debug file logger on from turn 0 (see `crate::debug`;
@@ -22,5 +22,5 @@ pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
 	// dev-only compute - never a release path.
 	State.Configuration.DebugLevel =
 		Configuration.Number("APHRODITE_DEBUG", "compression", "debug_level", 0).min(2) as u8;
-	crate::Debug::Level::Set::Fn::Fn(State.Configuration.DebugLevel);
+	crate::Runtime::Debug::Level::Set::Fn(State.Configuration.DebugLevel);
 }

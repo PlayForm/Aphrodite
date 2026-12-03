@@ -2,7 +2,7 @@
 
 use tokio::{sync::watch::Sender, task::JoinHandle};
 
-use crate::Boot::Listen::Shutdown::Signal;
+use crate::Boot::Listen::Shutdown::Fn as Signal;
 
 /// Wait for a shutdown signal, then drain every listener.
 ///
@@ -11,7 +11,7 @@ use crate::Boot::Listen::Shutdown::Signal;
 /// still running. `DrainFut` must never be re-awaited after the `select!` - it
 /// was polled there, and re-awaiting a pinned future that already completed is
 /// double-poll UB; the abort handles are what stop the stragglers.
-pub async fn Drain(ShutdownTx:Sender<bool>, Handles:Vec<JoinHandle<()>>) {
+pub async fn Fn(ShutdownTx:Sender<bool>, Handles:Vec<JoinHandle<()>>) {
 	// Wait for first shutdown signal - triggers graceful shutdown in all proxies
 	Signal().await;
 	let _ = ShutdownTx.send(true);

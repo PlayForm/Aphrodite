@@ -1,12 +1,12 @@
 //! Session start: every per-session field returns to its configured default.
 
-use crate::{Session::Start::Fn::Fn as Start, State::Struct::AphroditeState};
+use crate::{Session::Start::Fn as Start, Session::State::Struct as AphroditeState};
 
 #[test]
 fn Resets() {
 	let mut s = AphroditeState::default();
 	s.Turn.Counter = 42;
-	s.Marker.Record(crate::State::Marker::Entry::Struct::Struct {
+	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
 		hash:"abc".into(),
 		CCRType:"text".into(),
 		Size:100,
@@ -59,7 +59,7 @@ fn Background() {
 	// the poll worker's only handle on it - clearing it would strand a running
 	// command. The expiry pass bounds the set instead.
 	let mut s = AphroditeState::default();
-	crate::PollWorker::Insert::Fn::Fn(&mut s, "task1".into(), "terminal".into(), "cargo build".into(), 1);
+	crate::Runtime::Poll::Insert::Fn(&mut s, "task1".into(), "terminal".into(), "cargo build".into(), 1);
 
 	Start(&mut s);
 

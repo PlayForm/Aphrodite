@@ -6,7 +6,7 @@
 /// `select!` is a no-op there instead of a compile error. This deliberately does
 /// not handle a *second* signal - that belongs to the drain step, which uses it
 /// to force an abort.
-pub async fn Signal() {
+pub async fn Fn() {
 	let CtrlC = async {
 		let _ = tokio::signal::ctrl_c().await;
 	};

@@ -1,6 +1,6 @@
 //! Size knobs - the `usize` view of the integer chain.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Resolve usize: same as u64 but for sizes.

@@ -12,7 +12,7 @@
 /// the transform arms log the ACTUAL outcome, so a wrong prediction mislabels a
 /// log line and nothing else.
 ///
-/// Each variant names the log label it renders to (`Render::Fn::Fn`), because an
+/// Each variant names the log label it renders to (`Render::Fn`), because an
 /// operator greps those strings: they are pinned and do not follow a rename.
 pub(crate) enum Enum {
 	/// An essential tool (`skill_view`, `read_file`, ...): never compressed.

@@ -113,7 +113,7 @@ fn test_unwrap_hermes_result_table() {
 
 	cases.into_iter().for_each(|(label, input, expected)| {
 		let content = input.to_string();
-		let got = Unwrap::Fn::Fn(&content);
+		let got = Unwrap::Fn(&content);
 
 		match expected {
 			Some((c, t)) => {

@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::{
-	Guard::{Fn::guarded, ToJSON},
-	Schema,
+	Guard::{Panic::Fn as guarded, ToJSON},
+	Tool::Schema,
 };
 
 /// Return all tool schemas as a JSON array.
@@ -13,5 +13,5 @@ use crate::{
 /// JSON rather than as an empty string the caller cannot tell from "no tools".
 #[unsafe(no_mangle)]
 pub extern "C" fn aphrodite_hermes_get_schemas() -> *mut c_char {
-	guarded(|| ToJSON::Fn::Fn(&serde_json::json!(Schema::All::Fn::Fn())))
+	guarded(|| ToJSON::Fn(&serde_json::json!(Schema::All::Fn())))
 }

@@ -1,6 +1,6 @@
 //! Runtime overrides - the highest-precedence source.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Set a runtime override (equivalent to Python's _settings store).

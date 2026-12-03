@@ -3,9 +3,9 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, State::Fn::Fn as State},
-	Configuration::Reload::{Apply::Fn::Fn as Apply, Assess::Fn::Fn as Assess},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
+	Boundary::{Answer::Enum as Answer, State::Fn as State},
+	Configuration::Reload::{Apply::Fn as Apply, Assess::Fn as Assess},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
 };
 
 /// Re-read `[compression] context_engine` from `path` and apply it.
@@ -18,7 +18,7 @@ use crate::ABI::{
 /// host must not stop running over a config file it can simply ignore.
 ///
 /// The file is read and parsed BEFORE the session lock is taken (F9): this fn
-/// used to do the read inside `Guarded`'s closure, holding the *global*
+/// used to do the read inside `Handle::Guard`'s closure, holding the *global*
 /// handle-map mutex across disk I/O - on a slow/cold mount, one handle's
 /// reload blocked every other handle's every call, and it was a trap for a
 /// future closure that called back into another `aphrodite_*` fn (non-reentrant

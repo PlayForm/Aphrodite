@@ -1,6 +1,6 @@
 //! Array knobs - the only family with no environment form.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Resolve a TOML array of strings.

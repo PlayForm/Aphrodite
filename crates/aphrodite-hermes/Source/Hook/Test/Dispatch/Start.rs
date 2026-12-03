@@ -6,7 +6,7 @@ use crate::ABI::CallHook::aphrodite_hermes_call_hook;
 
 #[test]
 fn test_call_hook_session_start() {
-	let _g = crate::Session::Guard::Fn::test_guard();
+	let _g = crate::Session::Guard::Fn();
 	let hook = CString::new("session_start").unwrap();
 	let args = CString::new("{}").unwrap();
 	let result_ptr = aphrodite_hermes_call_hook(hook.as_ptr(), args.as_ptr());

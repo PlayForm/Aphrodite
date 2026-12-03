@@ -5,7 +5,7 @@ use std::os::raw::c_char;
 
 use headroom_core::transforms;
 
-use crate::ABI::{Boundary::Answer::Enum::Enum as Answer, Guard::Content::Const::Maximum};
+use crate::ABI::{Boundary::Answer::Enum as Answer, Guard::Content::Maximum::Const as Maximum};
 
 stateful!(
 	/// Compress `Content` into the session's inline store and answer with its
@@ -33,8 +33,8 @@ stateful!(
 	/// released with `AphroditeFreeString`.
 	AphroditeCompress,
 	|s, Content:*const c_char, Hint:*const c_char| {
-		crate::ABI::Guard::Reject::Fn::Fn(Content.is_empty(), || anyhow::anyhow!("empty"))?;
-		crate::ABI::Guard::Reject::Fn::Fn(Content.len() > Maximum, || anyhow::anyhow!("content exceeds 16MB limit"))?;
+		crate::ABI::Guard::Reject::Fn(Content.is_empty(), || anyhow::anyhow!("empty"))?;
+		crate::ABI::Guard::Reject::Fn(Content.len() > Maximum, || anyhow::anyhow!("content exceeds 16MB limit"))?;
 
 		// The hint is usable only when the caller supplied a label of its own: an
 		// empty hint and the literal "text" both defer to the detector. The
@@ -54,10 +54,10 @@ stateful!(
 
 		s.Store.Put(Hash.clone(), Content.to_string());
 
-		let Preview = crate::Preview::Builder::Entry::Fn(&Type, &Content);
-		let Marker = crate::Marker::Format::Entry::Fn(&Hash, &Type, Content.len(), &Preview, None, None, None);
+		let Preview = crate::Content::Preview::Entry::Fn(&Type, &Content);
+		let Marker = crate::Session::Marker::Format::Fn(&Hash, &Type, Content.len(), &Preview, None, None, None);
 
-		s.Marker.Record(crate::State::Marker::Entry::Struct::Struct {
+		s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
 			hash:Hash.clone(),
 			CCRType:Type.clone(),
 			Size:Content.len(),

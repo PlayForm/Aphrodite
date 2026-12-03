@@ -8,6 +8,6 @@ use std::collections::HashMap;
 /// This is the value every resolution chain terminates at, so it must stay
 /// genuinely empty: seeding it with defaults would silently change what
 /// "absent everywhere" resolves to.
-impl Default for super::Struct::Struct {
+impl Default for super::Struct {
 	fn default() -> Self { Self { raw:toml::Table::new(), Overrides:HashMap::new(), ParseFailure:None } }
 }

@@ -3,13 +3,13 @@
 use crate::{
 	Hook::{
 		Live::{
-			Chunk::{Const::Size, Policy::Struct::Struct as ChunkPolicy},
-			Key::{Chunk::Fn::Fn as ChunkKey, Meta::Fn::Fn as MetaKey},
+			Chunk::{Const as Size, Policy::Struct as ChunkPolicy},
+			Key::{Chunk::Fn as ChunkKey, Meta::Fn as MetaKey},
 		},
-		Terminal::Entry::Fn::Fn as Terminal,
-		ToolResult::Entry::Fn::Fn as Tool,
+		Terminal::Entry::Fn as Terminal,
+		ToolResult::Entry::Fn as Tool,
 	},
-	State::Struct::AphroditeState,
+	Session::State::Struct as AphroditeState,
 };
 
 /// The chunks a container stores for `Content`, under the shipped target policy.
@@ -49,7 +49,7 @@ fn Identical() {
 		!s.Store.Map.contains_key(&ChunkKey(hash, 0)),
 		"off must not store container chunks"
 	);
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
 }
 
 // Contract 2: enabled but below the compress threshold → unchanged
@@ -115,7 +115,7 @@ fn Progress() {
 	(0..Chunks.len()).for_each(|i| {
 		assert!(s.Store.Map.contains_key(&ChunkKey(hash, i)), "chunk {i} must be stored");
 	});
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content.clone()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content.clone()));
 	assert!(
 		s.Marker.Recent.iter().any(|m| m.hash == hash && m.CCRType == "live"),
 		"the live entry must be recorded in the catalog"
@@ -143,7 +143,7 @@ fn Instant() {
 			.unwrap()
 			.starts_with(&format!("<<<CCR:{}|live|{}>>>", hash, Content.len()))
 	);
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content));
 }
 
 // Contract 4: the default state keeps `LiveContainer` off - no config

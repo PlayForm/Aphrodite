@@ -8,13 +8,13 @@
 use std::path::PathBuf;
 
 use crate::Home::{
-	Configuration::Fn::Fn as ConfigurationPath,
-	Database::Fn::Fn as DatabasePath,
-	Directive::Fn::Fn as DirectivesDirectory,
-	Environment::Guard::Fn::Fn as EnvironmentGuard,
-	Hermes::Fn::Fn as HermesHome,
-	Plugin::Fn::Fn as PluginDirectory,
-	Runtime::{Fn::Fn as RuntimeHome, Opt::Fn::Fn as RuntimeOpt},
+	Configuration::Fn as ConfigurationPath,
+	Database::Fn as DatabasePath,
+	Directive::Fn as DirectivesDirectory,
+	Environment::Guard::Fn as EnvironmentGuard,
+	Hermes::Fn as HermesHome,
+	Plugin::Fn as PluginDirectory,
+	Runtime::{Fn as RuntimeHome, Opt::Fn as RuntimeOpt},
 };
 
 fn ClearAll() {

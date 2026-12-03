@@ -4,13 +4,13 @@
 //! actually ship in the uploaded tarball - it only validates the manifest
 //! (that a lib/bin target exists). The v1.3.8 release was un-installable
 //! because `exclude = ["*.md"]` stripped the builtin directive `.md` files,
-//! which `Source/Directive/Builtin.rs` embeds via `include_str!`. Local
+//! which `Source/Context/Directive/Builtin.rs` embeds via `include_str!`. Local
 //! `cargo build`/`cargo test` passed because the files exist in the checkout;
 //! only a build of the *packaged tarball* (what `cargo install` consumes)
 //! reveals the break.
 //!
 //! This test shells out to `cargo package --list` (the real tarball contents)
-//! and asserts every `include_str!` target in `Source/Directive/Builtin.rs` is
+//! and asserts every `include_str!` target in `Source/Context/Directive/Builtin.rs` is
 //! present. It runs in `cargo test`, so CI's `Test` job catches regressions
 //! before any publish. A `build.rs` cannot do this reliably: it runs against
 //! the checkout (files present) and is skipped under `cargo publish --no-verify`.
@@ -19,8 +19,8 @@ use std::{path::Path, process::Command};
 
 /// Extract the path argument from `include_str!("...")` occurrences wherever
 /// they appear on a line (they sit inside a tuple, e.g.
-/// `("focus", include_str!("../BuiltinDirective/focus.md"))`). The path is
-/// relative to the embedding file (`Source/Directive/`), so in the tarball the
+/// `("focus", include_str!("../../../BuiltinDirective/focus.md"))`). The path is
+/// relative to the embedding file (`Source/Context/Directive/`), so in the tarball the
 /// target appears as `Source/BuiltinDirective/focus.md`. We normalize the
 /// `../` and `Source/` forms to that tarball path.
 fn CollectIncludeStrPaths(Source:&str) -> Vec<String> {
@@ -55,13 +55,13 @@ fn PackagedTarballContainsAllBuiltinDirectives() {
 	let CrateDirectory = env!("CARGO_MANIFEST_DIR");
 
 	// 1. Read Builtin.rs (where the include_str! targets live) and find them.
-	let DirectivesPath = Path::new(CrateDirectory).join("Source/Directive/Embedded/Const.rs");
+	let DirectivesPath = Path::new(CrateDirectory).join("Source/Context/Directive/Embedded.rs");
 	let Source = std::fs::read_to_string(&DirectivesPath)
-		.expect("Source/Directive/Embedded/Const.rs must be readable in the checkout");
+		.expect("Source/Context/Directive/Embedded.rs must be readable in the checkout");
 	let Targets = CollectIncludeStrPaths(&Source);
 	assert!(
 		!Targets.is_empty(),
-		"expected at least one include_str! target in Source/Directive/Embedded/Const.rs"
+		"expected at least one include_str! target in Source/Context/Directive/Embedded.rs"
 	);
 
 	// 2. List the real packaged tarball contents.

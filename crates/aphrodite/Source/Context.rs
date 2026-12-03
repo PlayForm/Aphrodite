@@ -1,0 +1,12 @@
+//! Prompt and context composition.
+//!
+//! The directive vocabulary lives here: the loaded and active directive set, the caps applied to
+//! its bodies, the rendered context string and the runtime action vocabulary.
+
+pub mod Directive;
+pub mod Flow;
+/// Rhai scripting engine: user-defined micro-scripts that transform hook
+/// payloads. Feature-gated so the default cdylib build doesn't link rhai.
+#[cfg(feature = "scripting")]
+pub mod Script;
+pub mod Template;

@@ -6,7 +6,7 @@
 //! one prints `?` rather than an empty field.
 
 /// Log the build identity and how many proxy listeners are about to start.
-pub fn Announce(Listeners:usize) {
+pub fn Fn(Listeners:usize) {
 	tracing::info!(
 		"aphrodite v{} ({}{}) • {} • {}",
 		option_env!("APHRODITE_VERSION").unwrap_or("?"),

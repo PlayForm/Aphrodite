@@ -5,7 +5,7 @@ use std::ffi::CStr;
 
 use crate::{
 	ABI::FreeString::aphrodite_hermes_free_string,
-	Guard::Fn::{to_c_string, to_json_error},
+	Guard::{Error::Fn as to_json_error, ToC::Fn as to_c_string},
 };
 
 // ── F4 hardening: the FFI allocate/free pairing must be symmetric and

@@ -5,10 +5,10 @@ use std::os::raw::c_char;
 
 use crate::{
 	ABI::{
-		Boundary::{Answer::Enum::Enum as Answer, Run::Fn::Fn as Run},
-		Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
+		Boundary::{Answer::Enum as Answer, Run::Fn as Run},
+		Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
 	},
-	State::Struct::AphroditeState,
+	Session::State::Struct as AphroditeState,
 };
 
 /// Allocate a session and return its handle as a decimal C string.
@@ -30,10 +30,10 @@ use crate::{
 pub unsafe extern "C" fn AphroditeInit(Path:*const c_char) -> *mut c_char {
 	// Install the process-wide tracing subscriber before anything can log: the
 	// dylib is the plugin's only chance to own the stack, and a host that
-	// already installed one is handled inside `Logging::Fn` (it answers `Ok`
+	// already installed one is handled inside `Runtime::Logging::Fn` (it answers `Ok`
 	// and keeps the host's). A failure here must not fail the session - a
 	// process without a subscriber still compresses; it just says less.
-	let _ = crate::Logging::Fn::Fn(false, None);
+	let _ = crate::Runtime::Logging::Fn(false, None);
 	let Path = unsafe { Cstr(Path) };
 
 	Run(move || {
@@ -41,7 +41,7 @@ pub unsafe extern "C" fn AphroditeInit(Path:*const c_char) -> *mut c_char {
 
 		let mut State = AphroditeState::default();
 
-		// 01-F4/F9: delegate to `ConfigurationLoader::Configuration::Struct::Struct` instead of hand-parsing
+		// 01-F4/F9: delegate to `ConfigurationLoader::Configuration::Struct` instead of hand-parsing
 		// four `[compression]` keys here - this hand-rolled copy had already
 		// drifted from `Apply::Startup::Fn`'s own key names (e.g. `ToolThreshold`
 		// vs `tool_threshold_token`) and never honored env var overrides, unlike
@@ -52,14 +52,14 @@ pub unsafe extern "C" fn AphroditeInit(Path:*const c_char) -> *mut c_char {
 		// pair are published here. They are process-wide, so an init that skipped them
 		// left every render point on the previous document's values.
 		(!Path.is_empty()).then(|| {
-			let Configuration = crate::ConfigurationLoader::Configuration::Struct::Struct::Read(&Path);
+			let Configuration = crate::ConfigurationLoader::Configuration::Struct::Read(&Path);
 
 			Configuration.Startup(&mut State);
 			Configuration.Global();
 		});
 
 		Ok(Answer::Text(
-			crate::ABI::Handle::Registry::Const::Handles.Allocate(State).to_string(),
+			crate::ABI::Handle::Registry::Handles::Static.Allocate(State).to_string(),
 		))
 	})
 }

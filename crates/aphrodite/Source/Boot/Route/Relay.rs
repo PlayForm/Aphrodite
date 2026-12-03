@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use aphrodite::Proxy::{Relay::Handle::Fn::Fn as Handle, State::Struct::Struct as AppState};
+use aphrodite::{Transport::State::Struct as AppState, Transport::Relay::Handle::Fn as Handle};
 use axum::{Router, routing::post};
 
 /// `/tool/relay` - a tool call the plugin hands to a client and waits on.
 ///
 /// Restricted: a relay request causes an outbound callback, so an unauthenticated
 /// caller could make this proxy emit traffic on its behalf.
-pub fn Route() -> Router<Arc<AppState>> { Router::new().route("/tool/relay", post(Handle)) }
+pub fn Fn() -> Router<Arc<AppState>> { Router::new().route("/tool/relay", post(Handle)) }

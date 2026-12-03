@@ -20,7 +20,7 @@ fn probe_wait_reports_a_closed_channel() {
 	let Stop = AtomicBool::new(false);
 
 	assert!(
-		matches!(Wait::Fn::Fn(&Receiver, &Stop), Event::Enum::Enum::Closed),
+		matches!(Wait::Fn(&Receiver, &Stop), Event::Enum::Closed),
 		"a closed channel must end the watch, not block on it"
 	);
 }
@@ -35,7 +35,7 @@ fn probe_wait_reports_a_stop_request() {
 	Sender.send(()).unwrap();
 
 	assert!(
-		matches!(Wait::Fn::Fn(&Receiver, &Stop), Event::Enum::Enum::Stop),
+		matches!(Wait::Fn(&Receiver, &Stop), Event::Enum::Stop),
 		"a stop request must end the watch, not be consumed as a config tick"
 	);
 }
@@ -49,7 +49,7 @@ fn probe_wait_reports_a_tick() {
 	Sender.send(()).unwrap();
 
 	assert!(
-		matches!(Wait::Fn::Fn(&Receiver, &Stop), Event::Enum::Enum::Tick),
+		matches!(Wait::Fn(&Receiver, &Stop), Event::Enum::Tick),
 		"a pending event with no stop request is one tick"
 	);
 }

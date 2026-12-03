@@ -6,9 +6,9 @@
 //!
 //! This is the binary root and nothing else: `fn main` is the whole file. The
 //! proxy - its router, its guards, its shutdown path - lives under `Boot` and
-//! `Guard`. Keeping the entry point to one delegating call means the `[[bin]]
-//! path` in `Cargo.toml` never has to move again, however the boot pipeline is
-//! restructured.
+//! `Transport::Guard`. Keeping the entry point to one delegating call means the
+//! `[[bin]]` path` in `Cargo.toml` never has to move again, however the boot
+//! pipeline is restructured.
 
 #![allow(non_snake_case)]
 // Constants and statics are PascalCase house-wide; see `Library.rs`.
@@ -17,6 +17,5 @@
 #![allow(clippy::obfuscated_if_else)]
 
 mod Boot;
-mod Guard;
 
-fn main() -> anyhow::Result<()> { Boot::Fn::Fn() }
+fn main() -> anyhow::Result<()> { Boot::Fn() }

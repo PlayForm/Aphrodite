@@ -2,12 +2,10 @@
 
 use std::net::SocketAddr;
 
-use aphrodite::Configuration::Proxy::Mode::Enum::Enum as ProxyMode;
+use aphrodite::Configuration::Proxy::Mode::Enum as ProxyMode;
+use aphrodite::Transport::Guard::Token::Fn as MgmtToken;
 
-use crate::{
-	Boot::{Route, State::Listener::Bound},
-	Guard::Token::Fn::Fn as MgmtToken,
-};
+use crate::Boot::{Route, State::Listener::Struct as Bound};
 
 /// The one-time notice printed when the management routes carry no credential.
 ///
@@ -26,7 +24,7 @@ const MGMT_NOTICE:&str = "APHRODITE_MGMT_TOKEN not set - management routes (/sta
 /// propagated: a leaked tool-relay callback outlives the response that scheduled
 /// it, and reporting the serve error first would exit with those tasks still
 /// holding the store open.
-pub async fn Serve(Bound:Bound, mut ShutdownRx:tokio::sync::watch::Receiver<bool>) -> anyhow::Result<()> {
+pub async fn Fn(Bound:Bound, mut ShutdownRx:tokio::sync::watch::Receiver<bool>) -> anyhow::Result<()> {
 	let Bound { Name, CLI, Listener, State } = Bound;
 	let TaskTracker = State.TaskTracker.clone();
 
@@ -54,7 +52,7 @@ pub async fn Serve(Bound:Bound, mut ShutdownRx:tokio::sync::watch::Receiver<bool
 		.into_iter()
 		.for_each(|Notice| tracing::warn!(name = %Name, "{}", Notice));
 
-	let App = Route::Build::Build(State);
+	let App = Route::Build::Fn(State);
 
 	// F9: `Listener` was already bound in `run()` before any proxy task was
 	// spawned - see the call site for why.

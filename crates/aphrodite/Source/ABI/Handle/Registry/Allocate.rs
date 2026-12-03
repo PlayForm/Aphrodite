@@ -2,8 +2,8 @@
 
 use std::sync::Mutex;
 
-use super::Struct::Struct;
-use crate::State::Struct::AphroditeState;
+use super::Struct;
+use crate::Session::State::Struct as AphroditeState;
 
 impl Struct {
 	/// Allocate a fresh handle for `State` and insert it into the table.

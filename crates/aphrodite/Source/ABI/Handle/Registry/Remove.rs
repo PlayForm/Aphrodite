@@ -1,6 +1,6 @@
 //! Releasing a handle.
 
-use super::Struct::{Session, Struct};
+use super::{Session, Struct};
 
 impl Struct {
 	/// Drop the session named by `Identity` from the table.
@@ -11,5 +11,5 @@ impl Struct {
 	/// safely against state that is still alive; the state itself is freed when
 	/// the last `Arc` drops. A destroyed handle therefore never revives the
 	/// session, and never truncates a concurrent one.
-	pub(crate) fn Remove(&self, Identity:usize) -> Option<Session> { self.With(|Map| Map.remove(&Identity)) }
+	pub(crate) fn Remove(&self, Identity:usize) -> Option<Session::Type> { self.With(|Map| Map.remove(&Identity)) }
 }

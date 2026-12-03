@@ -10,7 +10,7 @@ use super::*;
 fn TestDetectTypeNeverPanicsOnInteriorNul() {
 	let _G = CapGuard();
 	let Content = "before\0after\0\0end";
-	let _ = crate::Preview::Detect::Type::Fn(Content); // must not panic
+	let _ = crate::Content::Detect::Type::Fn(Content); // must not panic
 }
 
 #[test]
@@ -33,7 +33,7 @@ fn TestBuildPreviewNeverPanicsOnInteriorNulAcrossTypeBranches() {
 	]
 	.into_iter()
 	.for_each(|ty| {
-		let _ = crate::Preview::Builder::Entry::Fn(ty, Content); // must not panic for any branch
+		let _ = crate::Content::Preview::Entry::Fn(ty, Content); // must not panic for any branch
 	});
 }
 
@@ -48,7 +48,7 @@ fn TestBuildPreviewCodeRustTruncatesSignatureOnCharBoundary() {
 	// before we got here), so the pass condition is simply completing
 	// without a panic and producing the expected preview shape.
 	let Content = format!("fn \u{4e2d}\u{6587}_{}() {{}}", "x".repeat(60));
-	let Out = crate::Preview::Builder::Entry::Fn("code_rust", &Content);
+	let Out = crate::Content::Preview::Entry::Fn("code_rust", &Content);
 	assert!(Out.starts_with("[code:"));
 }
 
@@ -72,7 +72,7 @@ fn TestBuildPreviewNeverPanicsOnMultibyteUtf8EveryType() {
 	]
 	.into_iter()
 	.for_each(|ty| {
-		let _ = crate::Preview::Builder::Entry::Fn(ty, &Content);
+		let _ = crate::Content::Preview::Entry::Fn(ty, &Content);
 	});
 }
 
@@ -100,7 +100,7 @@ fn TestBuildPreviewHandlesLiteralMarkerShapedContent() {
 	]
 	.into_iter()
 	.for_each(|ty| {
-		let Out = crate::Preview::Builder::Entry::Fn(ty, Content);
+		let Out = crate::Content::Preview::Entry::Fn(ty, Content);
 
 		assert!(!Out.is_empty());
 	});
@@ -110,7 +110,7 @@ fn TestBuildPreviewHandlesLiteralMarkerShapedContent() {
 fn TestDetectTypeNeverPanicsOnMultibyteUtf8() {
 	let _G = CapGuard();
 	let Content = "\u{1f600}".repeat(500);
-	let _ = crate::Preview::Detect::Type::Fn(&Content);
+	let _ = crate::Content::Detect::Type::Fn(&Content);
 }
 
 #[test]
@@ -119,8 +119,8 @@ fn TestNewArmsNeverPanicOnPathologicalInput() {
 	let Inputs = ["", "\0\0\0", Multibyte.as_str()];
 	["git", "gitlog", "ls", "test", "grep"].into_iter().for_each(|ty| {
 		Inputs.into_iter().for_each(|c| {
-			let _ = crate::Preview::Builder::Entry::Fn(ty, c);
-			let _ = crate::Preview::Detect::SemanticType::Fn(c);
+			let _ = crate::Content::Preview::Entry::Fn(ty, c);
+			let _ = crate::Content::Detect::SemanticType::Fn(c);
 		});
 	});
 }

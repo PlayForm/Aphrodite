@@ -5,7 +5,7 @@
 //! runs inside `PreLLMCall`, where a partial mutation would show the model a
 //! history that no archive explains.
 
-use crate::{Session::Engine::Fn::Fn as Engine, State::Struct::AphroditeState};
+use crate::{Session::Engine::Fn as Engine, Session::State::Struct as AphroditeState};
 
 // ── Context-engine archiving (pre-Rust port of _engine.py) ──
 
@@ -165,7 +165,7 @@ fn Payload() {
 	s.Configuration.EngineProtectLast = 5;
 	let Prompt = Engine(&mut s).expect("must archive");
 	// Extract the hash from the marker line and resolve it back.
-	let hash = crate::Marker::Parse::Extract::Fn(&Prompt)
+	let hash = crate::Session::Marker::Parse::Extract::Fn(&Prompt)
 		.into_iter()
 		.next()
 		.expect("marker hash must be extractable");

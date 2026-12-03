@@ -37,31 +37,14 @@
 #![allow(clippy::obfuscated_if_else)]
 
 pub mod ABI;
-pub mod Catalog;
-pub mod ChainSplit;
 pub mod ConfigurationLoader;
-/// DEV-ONLY env-gated debug logger (temporary development instrumentation,
-/// gated behind `APHRODITE_DEBUG` - never a release path).
-pub mod Debug;
-pub mod Directive;
+pub mod Content;
+pub mod Context;
 pub mod Home;
-pub mod Flow;
 pub mod Hook;
-/// The one `tracing` subscriber, installed once per process.
-pub mod Logging;
-pub mod Marker;
-pub mod PollWorker;
-pub mod Prefetch;
 pub mod Preview;
-pub mod Resolve;
+pub mod Runtime;
 pub mod Session;
-pub mod Stage2;
-pub mod State;
-pub mod StructExtract;
-/// Bounded mutex acquisition shared by the engine and the Hermes bridge: one
-/// deadline, one degrade contract, no second copy of the `try_lock` loop.
-pub mod Sync;
-pub mod Template;
 
 // Proxy modules (used by main.rs binary) - gated behind the `Proxy`
 // feature (report 01-T2) so the cdylib built by `aphrodite-hermes` with
@@ -73,19 +56,13 @@ pub mod Configuration;
 #[cfg(feature = "proxy")]
 pub mod Proxy;
 #[cfg(feature = "proxy")]
-pub mod Retrieve;
-#[cfg(feature = "proxy")]
 pub mod Setup;
+#[cfg(feature = "proxy")]
+pub mod Transport;
 
-// Rhai scripting engine (pre-Rust scripting.rs port): user-defined
-// micro-scripts that transform hook payloads. Feature-gated so the default
-// cdylib build doesn't link rhai.
-#[cfg(feature = "scripting")]
-pub mod Scripting;
-
-// ── Preview builder ──────────────────────────────────────────────────
+// ── Preview builder ──────────────────────────────────────────────────────────
 //
-// The builder lives at `crate::Preview` (report 01-T11). There is no
+// The builder lives at `crate::Content::Preview` (report 01-T11). There is no
 // compatibility alias: a consumer names the leaf path
-// (`crate::Preview::Builder::Entry::Fn`) directly, which is the same rule every
+// (`crate::Content::Preview::Entry::Fn`) directly, which is the same rule every
 // other module in this crate follows.

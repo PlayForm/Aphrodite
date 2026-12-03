@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use super::super::Guard::{CwdGuard, Guarded};
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 // ── T16 (F3): `Startup` must read the TOML key/env var that
 // actually ships (`ToolThresholdToken`/`APHRODITE_TOOL_THRESHOLD_TOKEN`)
@@ -15,7 +15,7 @@ use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
 fn TestStartupReadsToolThresholdTokenKey() {
 	let mut cfg = Configuration::default();
 	cfg.Set("APHRODITE_TOOL_THRESHOLD_TOKEN", "777");
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert_eq!(State.Configuration.ToolThreshold, 777);
 }
@@ -27,7 +27,7 @@ fn TestStartupFromTomlTable() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert_eq!(State.Configuration.ToolThreshold, 321);
 }
@@ -41,19 +41,19 @@ fn TestFlowBudgetFromToml() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert_eq!(State.Configuration.FlowBudgetChars, 1234);
 
 	// Env override wins over TOML.
 	let mut Cfg2 = Configuration::default();
 	Cfg2.Set("APHRODITE_FLOW_BUDGET_CHARS", "555");
-	let mut State2 = crate::State::Struct::AphroditeState::default();
+	let mut State2 = crate::Session::State::Struct::default();
 	Guarded(&Cfg2, &mut State2);
 	assert_eq!(State2.Configuration.FlowBudgetChars, 555);
 
 	// Absent everywhere => default 4000.
-	let mut State3 = crate::State::Struct::AphroditeState::default();
+	let mut State3 = crate::Session::State::Struct::default();
 	Guarded(&Configuration::default(), &mut State3);
 	assert_eq!(State3.Configuration.FlowBudgetChars, 4000);
 }
@@ -63,7 +63,7 @@ fn TestFlowBudgetFromToml() {
 #[test]
 fn TestPollWorkerEnabledDefaultTrue() {
 	let cfg = Configuration::default();
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert!(State.PollWorker.Enable, "poll_worker must default to true");
 }
@@ -72,7 +72,7 @@ fn TestPollWorkerEnabledDefaultTrue() {
 fn TestPollWorkerDisabledViaEnvironmentOverride() {
 	let mut cfg = Configuration::default();
 	cfg.Set("APHRODITE_POLL_WORKER", "false");
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert!(!State.PollWorker.Enable);
 }
@@ -84,7 +84,7 @@ fn TestPollWorkerDisabledViaToml() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert!(!State.PollWorker.Enable);
 }
@@ -100,14 +100,14 @@ fn TestAphroditeDebugEnvironmentSetsStateLevel() {
 	unsafe { std::env::remove_var(Key) };
 
 	// Absent => 0 (off - byte-identical behavior when unset).
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&Configuration::default(), &mut State);
 	assert_eq!(State.Configuration.DebugLevel, 0, "absent APHRODITE_DEBUG must leave debug off");
-	assert!(!crate::Debug::Level::Enabled::Fn::Fn(), "process-global level must mirror 0");
+	assert!(!crate::Runtime::Debug::Level::Enabled::Fn(), "process-global level must mirror 0");
 
 	[("1", 1u8), ("2", 2u8), ("3", 2u8)].into_iter().for_each(|(Value, Expected)| {
 		unsafe { std::env::set_var(Key, Value) };
-		let mut State = crate::State::Struct::AphroditeState::default();
+		let mut State = crate::Session::State::Struct::default();
 		Guarded(&Configuration::default(), &mut State);
 		assert_eq!(State.Configuration.DebugLevel, Expected, "APHRODITE_DEBUG={Value:?}");
 	});
@@ -120,7 +120,7 @@ fn TestAphroditeDebugEnvironmentSetsStateLevel() {
 		None => {},
 	}
 	// Leave the process-global logger off for the rest of the suite.
-	crate::Debug::Level::Set::Fn::Fn(0);
+	crate::Runtime::Debug::Level::Set::Fn(0);
 }
 
 // ── Opt-in config auto-reload key: `[compression] auto_reload`
@@ -134,19 +134,19 @@ fn TestAutoReloadResolution() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 	assert!(State.Configuration.AutoReload, "auto_reload must resolve from TOML");
 
 	// Default off.
-	let mut State2 = crate::State::Struct::AphroditeState::default();
+	let mut State2 = crate::Session::State::Struct::default();
 	Guarded(&Configuration::default(), &mut State2);
 	assert!(!State2.Configuration.AutoReload, "auto_reload must default to off");
 
 	// ── Env override wins.
 	let mut Cfg3 = Configuration::default();
 	Cfg3.Set("APHRODITE_AUTO_RELOAD", "1");
-	let mut State3 = crate::State::Struct::AphroditeState::default();
+	let mut State3 = crate::Session::State::Struct::default();
 	Guarded(&Cfg3, &mut State3);
 	assert!(State3.Configuration.AutoReload, "env override must enable auto_reload");
 }

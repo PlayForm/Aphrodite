@@ -1,13 +1,13 @@
 //! `[compression]` engine thresholds, plus the `[defaults]` upstream values.
 
-use super::super::super::Struct::Struct;
-use crate::State::Struct::AphroditeState;
+use super::super::super::Struct;
+use crate::Session::State::Struct as AphroditeState;
 
 /// Write the context-engine thresholds and the upstream model/URL defaults.
 ///
 /// Each knob is resolved independently, so a file that sets only
 /// `EngineMinimumMsgs` still gets every other default.
-pub(crate) fn Apply(Configuration:&Struct, State:&mut AphroditeState) {
+pub(crate) fn Fn(Configuration:&Struct, State:&mut AphroditeState) {
 	State.Configuration.ContextEngineEnabled =
 		Configuration.Bool("APHRODITE_CONTEXT_ENGINE", "compression", "context_engine", true);
 	State.Configuration.EngineThresholdPct =

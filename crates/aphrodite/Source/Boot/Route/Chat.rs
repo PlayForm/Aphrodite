@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Proxy, Proxy::State::Struct::Struct as AppState};
+use aphrodite::{Transport::State::Struct as AppState, Transport};
 use axum::{Router, extract::DefaultBodyLimit, routing::any};
 
 /// `/{*path}` - everything no management route claimed goes upstream.
@@ -12,8 +12,8 @@ use axum::{Router, extract::DefaultBodyLimit, routing::any};
 /// even 200k tokens is easily over 1 MB of JSON with tool schemas and history. A
 /// shared 1 MB cap rejected large agent conversations with 413 before
 /// `ProxyHandler` ever ran.
-pub fn Route() -> Router<Arc<AppState>> {
+pub fn Fn() -> Router<Arc<AppState>> {
 	Router::new()
-		.route("/{*path}", any(Proxy::Handle::Proxy::Fn::Fn))
+		.route("/{*path}", any(Transport::Handle::Proxy::Fn))
 		.layer(DefaultBodyLimit::max(64 * 1024 * 1024))
 }

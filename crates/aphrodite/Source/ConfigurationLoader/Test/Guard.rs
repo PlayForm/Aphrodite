@@ -1,6 +1,6 @@
 //! Serializers for the process-global state the test areas share.
 
-use crate::{ConfigurationLoader::Configuration::Struct::Struct as Configuration, State::Struct::AphroditeState};
+use crate::{ConfigurationLoader::Configuration::Struct as Configuration, Session::State::Struct as AphroditeState};
 
 /// Tests that mutate the process cwd / env serialize on this guard - the directive
 /// applier reads cwd + env vars, so two such tests running in parallel could observe
@@ -13,7 +13,7 @@ pub(super) static CwdGuard:std::sync::OnceLock<std::sync::Mutex<()>> = std::sync
 /// business - so the guard here is about the environment and the cwd the directive
 /// discovery reads, not about a global this function writes.
 pub(super) fn Guarded(cfg:&Configuration, State:&mut AphroditeState) {
-	let _G = crate::Marker::Format::Registration::Guard::Fn::Fn();
+	let _G = crate::Session::Marker::Format::Registration::Guard::Fn();
 
 	cfg.Startup(State);
 }
@@ -33,8 +33,8 @@ pub(super) fn Globals() -> (
 	std::sync::MutexGuard<'static, ()>,
 ) {
 	(
-		crate::Marker::Format::Registration::Guard::Fn::Fn(),
-		crate::Template::Guard::Fn::Fn(),
-		crate::Preview::State::Guard::Fn(),
+		crate::Session::Marker::Format::Registration::Guard::Fn(),
+		crate::Context::Template::Guard::Fn(),
+		crate::Content::State::Guard::Fn(),
 	)
 }

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Configuration::CLI::Struct::Struct as CLI, Proxy::State::Struct::Struct as AppState};
+use aphrodite::{Configuration::CLI::Struct as CLI, Transport::State::Struct as AppState};
 use tokio::net::TcpListener;
 
 /// One proxy listener: configured, bound and stateful, but not yet serving.
@@ -11,7 +11,7 @@ use tokio::net::TcpListener;
 /// ordering enforceable: a `Bound` can only exist after its port was taken and
 /// its `AppState` built, so a failure in either step aborts startup instead of
 /// leaving a listener silently dead while its sibling keeps answering.
-pub struct Bound {
+pub struct Struct {
 	/// The listener's configured name, or its listen address when unnamed.
 	pub Name:String,
 	/// The resolved per-listener configuration.

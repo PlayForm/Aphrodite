@@ -2,7 +2,7 @@
 
 use std::sync::Mutex;
 
-use super::Struct::Struct;
+use super::Struct;
 
 impl Struct {
 	/// The empty table, usable in a `static` initialiser.

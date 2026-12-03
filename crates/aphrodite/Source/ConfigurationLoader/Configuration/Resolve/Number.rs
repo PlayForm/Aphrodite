@@ -1,6 +1,6 @@
 //! Integer knobs.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Resolve u64: override → env → toml[section][key] → default.

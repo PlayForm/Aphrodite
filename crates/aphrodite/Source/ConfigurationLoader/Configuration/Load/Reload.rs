@@ -1,6 +1,6 @@
 //! Replacing a loaded configuration from disk.
 
-use super::super::Struct::Struct;
+use super::super::Struct;
 
 impl Struct {
 	/// Read the file again, replacing this value.

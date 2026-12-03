@@ -3,8 +3,8 @@
 use std::os::raw::c_char;
 
 use crate::ABI::{
-	Boundary::{Answer::Enum::Enum as Answer, State::Fn::Fn as State},
-	Guard::Cstr::{Fn::Fn as Cstr, Optional::Fn::Fn as Optional},
+	Boundary::{Answer::Enum as Answer, State::Fn as State},
+	Guard::Cstr::{Fn as Cstr, Optional::Fn as Optional},
 };
 
 /// Resolve hash with full recursive expansion - port of _resolve.py
@@ -29,7 +29,7 @@ pub unsafe extern "C" fn AphroditeResolve(Handle:*const c_char, Hash:*const c_ch
 	State(Handle, move |s| {
 		let Hash = Optional(Hash)?;
 
-		Ok(Answer::JSON(crate::Resolve::Expand::Fn(s, &Hash).map_or_else(
+		Ok(Answer::JSON(crate::Session::Resolve::Expand::Fn(s, &Hash).map_or_else(
 			|| serde_json::json!({"found":false}),
 			|Content| serde_json::json!({"found":true,"content":Content}),
 		)))

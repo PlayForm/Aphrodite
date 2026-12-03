@@ -2,7 +2,7 @@
 
 use std::os::raw::c_char;
 
-use crate::Guard::Fn::{guarded, to_c_string};
+use crate::Guard::{Panic::Fn as guarded, ToC::Fn as to_c_string};
 
 /// Return hook names as a JSON array.
 ///

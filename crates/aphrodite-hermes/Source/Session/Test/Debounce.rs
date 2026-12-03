@@ -17,7 +17,7 @@ fn probe_debounce_reports_a_closed_channel() {
 	drop(Sender);
 
 	assert!(
-		!Debounce::Fn::Fn(&Receiver),
+		!Debounce::Fn(&Receiver),
 		"a closed channel must end the watch, not block on it"
 	);
 }
@@ -30,7 +30,7 @@ fn probe_debounce_collapses_a_burst_into_one_tick() {
 	let (Sender, Receiver) = channel::<()>();
 	(0..5).for_each(|_| Sender.send(()).unwrap());
 
-	assert!(Debounce::Fn::Fn(&Receiver), "a pending event must yield a tick");
+	assert!(Debounce::Fn(&Receiver), "a pending event must yield a tick");
 	assert!(
 		Receiver.try_recv().is_err(),
 		"the burst must be drained by the tick that consumed it"

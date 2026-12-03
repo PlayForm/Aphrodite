@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Configuration::Proxy::Mode::Enum::Enum as ProxyMode, Proxy::State::Struct::Struct as AppState};
+use aphrodite::{Configuration::Proxy::Mode::Enum as ProxyMode, Transport::State::Struct as AppState};
 use axum::{Json, Router, http::StatusCode, response::IntoResponse, routing::get};
 
 use crate::Boot::Route::Metrics;
@@ -13,7 +13,7 @@ use crate::Boot::Route::Metrics;
 /// loopback + `Host` check and the management bearer token. `/metrics` is the one
 /// deliberate exemption from the bearer check, and it is documented at the gate
 /// itself rather than here.
-pub fn Route(State:&Arc<AppState>) -> Router<Arc<AppState>> {
+pub fn Fn(State:&Arc<AppState>) -> Router<Arc<AppState>> {
 	Router::new()
 		.route("/version", get(|| async { env!("CARGO_PKG_VERSION") }))
 		.route(
@@ -88,5 +88,5 @@ pub fn Route(State:&Arc<AppState>) -> Router<Arc<AppState>> {
 				}
 			}),
 		)
-		.merge(Metrics::Route::Route(State))
+		.merge(Metrics::Route::Fn(State))
 }

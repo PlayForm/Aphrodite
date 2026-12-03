@@ -10,7 +10,7 @@
 //! roughly one run in six. The message builder is the deterministic half of the
 //! contract; the emission is one line that cannot drift from it.
 
-use crate::ConfigurationLoader::{Configuration::Struct::Struct as Configuration, Warn::Message::Fn::Fn as Text};
+use crate::ConfigurationLoader::{Configuration::Struct as Configuration, Warn::Message::Fn as Text};
 
 // ── Fix 22 (inspection): a found-but-broken TOML file must announce itself
 // (path + parse error) instead of silently falling through to the next search

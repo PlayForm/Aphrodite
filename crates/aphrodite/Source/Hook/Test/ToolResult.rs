@@ -2,8 +2,8 @@
 
 use super::StoreNested;
 use crate::{
-	Hook::{Hash::Fn::Fn as ComputeHash, ToolResult::Entry::Fn::Fn as Transform},
-	State::Struct::AphroditeState,
+	Hook::{Hash::Fn as ComputeHash, ToolResult::Entry::Fn as Transform},
+	Session::State::Struct as AphroditeState,
 };
 
 #[test]
@@ -70,7 +70,7 @@ fn Success() {
 	// The round-trip is the actual promise here: the marker this hook hands
 	// back to the LLM must resolve, via aphrodite_retrieve, back to the
 	// exact original content - not merely produce a hash-shaped string.
-	let Resolved = crate::Resolve::Expand::Fn(&mut s, hash);
+	let Resolved = crate::Session::Resolve::Expand::Fn(&mut s, hash);
 	assert_eq!(Resolved, Some(Content.to_string()));
 }
 
@@ -100,8 +100,8 @@ fn Expand() {
 	// recursive expansion lands on the nested text itself.
 	let ContentHash = r["hash"].as_str().unwrap().to_string();
 	assert!(r["marker"].as_str().unwrap().starts_with("<<<CCR:"));
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, &ContentHash), Some(Nested.to_string()));
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, &NestedHash), Some(Nested.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, &ContentHash), Some(Nested.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, &NestedHash), Some(Nested.to_string()));
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn OverLimit() {
 	assert!(r["marker"].as_str().unwrap().starts_with("<<<CCR:"));
 	// The stored entry must still resolve to the exact original.
 	let hash = r["hash"].as_str().unwrap();
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
 }
 
 // Default (auto_expand = false): the payload must be byte-identical to
@@ -152,7 +152,7 @@ fn Identical() {
 		r["preview"].as_str().unwrap()
 	);
 	assert_eq!(r["marker"], ExpectMarker, "default path must render the exact marker grammar");
-	assert_eq!(crate::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
+	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, hash), Some(Content.to_string()));
 }
 
 #[test]

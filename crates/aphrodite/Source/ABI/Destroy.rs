@@ -2,7 +2,7 @@
 
 use std::os::raw::c_char;
 
-use crate::ABI::{Boundary::Handle::Fn::Fn as HandleID, Handle::Registry::Const::Handles};
+use crate::ABI::{Boundary::Handle::Fn as HandleID, Handle::Registry::Handles::Static};
 
 /// Drop the session named by `Handle` from the handle table.
 ///

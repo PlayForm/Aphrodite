@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use super::super::Guard::Globals;
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 // ── Issue #11 WS4: `[previews] preview_max_chars` must reach the
 // preview builder (the key was declared-but-unread dead config). ──
@@ -25,17 +25,17 @@ fn TestGlobalWiresPreviewMaximumChars() {
 		ParseFailure:None,
 	};
 	cfg.Global();
-	assert_eq!(crate::Preview::State::Get::Fn(), 77);
+	assert_eq!(crate::Content::State::Get::Fn(), 77);
 
 	// Env override wins over TOML.
 	let mut Cfg2 = Configuration::default();
 	Cfg2.Set("APHRODITE_PREVIEW_MAX_CHARS", "123");
 	Cfg2.Global();
-	assert_eq!(crate::Preview::State::Get::Fn(), 123);
+	assert_eq!(crate::Content::State::Get::Fn(), 123);
 
 	// Absent/0 -> unlimited (legacy behavior), and restore the global.
 	Configuration::default().Global();
-	assert_eq!(crate::Preview::State::Get::Fn(), 0);
+	assert_eq!(crate::Content::State::Get::Fn(), 0);
 	match EnvironmentBackup {
 		Some(v) => unsafe { std::env::set_var("APHRODITE_PREVIEW_MAX_CHARS", v) },
 		None => {},

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use super::super::Guard::{CwdGuard, Guarded};
-use crate::ConfigurationLoader::Configuration::Struct::Struct as Configuration;
+use crate::ConfigurationLoader::Configuration::Struct as Configuration;
 
 // ── 05-T2 (P1/G3): directives load whenever a `directives/` dir exists,
 // independent of whether `[directives] active` is empty - the pre-05
@@ -33,7 +33,7 @@ fn TestDirectivesLoadedEvenWhenActiveEmpty() {
 		Overrides:HashMap::new(),
 		ParseFailure:None,
 	};
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&cfg, &mut State);
 
 	std::env::set_current_dir(&Original).unwrap();
@@ -75,7 +75,7 @@ fn TestDirectivesEnvironmentOverrideWinsOverCwd() {
 	std::env::set_current_dir(&CwdDirectory).unwrap();
 	unsafe { std::env::set_var("APHRODITE_DIRECTIVES_DIR", &EnvironmentDirectory) };
 
-	let mut State = crate::State::Struct::AphroditeState::default();
+	let mut State = crate::Session::State::Struct::default();
 	Guarded(&Configuration::default(), &mut State);
 
 	unsafe { std::env::remove_var("APHRODITE_DIRECTIVES_DIR") };
