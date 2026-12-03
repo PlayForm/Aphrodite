@@ -104,7 +104,10 @@ inline block, re-addressing only the path references it names; a facade whose
 module gains a canonical file moves its doc onto that file, above the file's
 own module doc; and a unary kind directory drops the facade's one-line summary,
 because the leaf already carries a superset and keeping both leaves two
-paragraphs saying the same thing.
+paragraphs saying the same thing. When one `//!` block describes a pair of
+consts that must split into two files, the block stays on the first file and the
+second takes a one-line module doc lifted from its own item doc; do not invent a
+second paragraph and do not duplicate the shared one into both files.
 
 Merging a facade's declaration index with its single leaf into one definition
 file has one legal assembly order: every `//!` module doc first (the facade's
@@ -114,6 +117,14 @@ and declarations-before-imports-before-item is the shape the landed ARRT files
 use (`State.rs`, `Vars.rs`), so a reader meets the subtree before its body.
 Appending a declaration below an inner doc is safe; appending an inner doc
 below a declaration is not.
+
+When the merge is scripted, anchor the declaration insertion on the LAST `//!`
+line of the block, or on the blank line that follows it - never on the block's
+first line. A `str.replace` keyed on the first doc line splits a multi-line
+block and drops `pub mod Child;` between two `//!` paragraphs, which is E0753 at
+the first item below it. Assert the anchor matches exactly once and print each
+assembled file's byte length, so a half-split block shows up in the batch output
+instead of at the next compile.
 
 When the leaf's own `//!` is only a path-naming label (`//! Template::Get::Fn:
 the currently registered [templates] section.`), keep the facade's summary as
@@ -198,6 +209,18 @@ accumulator. A function, static or const alias is safe
 beside `use self::Templates::Static as Templates;`) because those items live in
 the value namespace while the module occupies the type namespace. E0255 is a
 TYPE-namespace rule; a module name may be reused by an item that is not a type.
+
+A collapsed const leaf is that same pair, emitted together: `X/Const.rs` holding
+one named const becomes `X/<Name>.rs` holding `Const`, so the parent file gains
+`pub mod <Name>;` and every body that used the old name imports
+`...::<Name>::Const as <OldName>`. Emit both halves in the same edit; the
+parent-only half is E0583, the site-only half is E0433. The same rule catches a
+leaf that gained children during a collapse - a merged `Nudge/Push.rs` must
+declare `pub mod Maximum;`, a merged `Retrieval/Guidance.rs` must declare
+`Standard` and `Verbose` - so before moving on, grep each new leaf's parent for
+`pub mod <Name>;` for every child directory you created. The authoritative
+crate-root resolver reports it as `missing=`, which is why that check runs at
+the crate root.
 Verify a borderline case with a standalone
 `rustc --edition 2021 -o /dev/null probe.rs` instead of guessing from memory,
 and when a sandboxed rustc cannot create its temp dir, point `TMPDIR` at a

@@ -101,6 +101,14 @@ independent item (including a private item); a module-only index has its own
 structural row and no item key. Keep a permanent mapping from baseline
 definition identity to proposed address through every intermediate phase.
 
+Read the corpus in one pass, not one file per turn. A `terminal` or
+`execute_code` call whose output exceeds the proxy's threshold comes back as a
+single retrieval marker, so reading 80 files one at a time costs 80 retrievals.
+Dump the whole subtree into one scratch file with a `//===FILE=== <relpath>`
+header per file, read that once (one marker, one retrieve, the entire family in
+context), and keep the dump as the pre-move baseline for the line-multiset proof
+below. `scripts/line-multiset-diff.py --dump` writes exactly that file.
+
 Use references/move-ledger.md. No two unrelated definitions may target the
 same case-folded path. A file with multiple independent definitions expands
 to multiple rows; do not conceal that in a net count. Repeated names are not
@@ -179,6 +187,15 @@ those same lines show as unexplained against HEAD. Attribute every `old - new`
 line to either your own declared rewrite or an earlier card's landed edit
 before calling the move lossless; a line that is neither is a stop.
 
+A card's definition-of-done line "`git status` shows your scope plus
+import-line edits only" is unachievable mid-wave: the tree already carries every
+other card's uncommitted work, so the status list is the whole wave and proves
+nothing about your card. Prove your own scope from your own delta instead - the
+target file inventory, the line multiset, and the assert-counted replacements
+you applied (each out-of-scope edit should be one exact string swap in a file
+you can name). Report the wave-wide dirty state as expected, never as evidence
+about your card.
+
 An ARRT context created by an earlier card is often still UNTRACKED. `git diff
 HEAD` then shows only the deletions and `git status --short` collapses the whole
 `Source/Content/` directory into a single `??` line, so a scope filter such as
@@ -245,9 +262,18 @@ not a broken graph. For the exact answer run
 `python3 <skill-dir>/scripts/check-mod-declarations.py <crate>/Source <subtree>`:
 it resolves each declaration against the logical module directory and tracks
 inline `mod Y { ... }` ancestors, so it reports only genuinely missing files and
-both-file/mod.rs collisions. Neither resolver substitutes for a compiler - run
-them, then report the cargo matrix as deferred, never as passed. Reconcile the
-count too:
+both-file/mod.rs collisions. Run it at the CRATE ROOT, not with a subtree
+argument: a named node file (`Context/Flow.rs`) sits BESIDE its directory, so a
+subtree filter never sees the declarations inside it and returns a small
+`checked` count that reads like a pass while the root file goes unchecked - a
+subtree run reported `checked=15` for a family whose root file declares ten
+modules, and the crate-root run that actually covered them reported
+`checked=1832`. Read the report lines that name your paths, whatever the
+subtree form would have printed. Neither resolver substitutes for a compiler -
+run them, then report the cargo matrix as deferred, never as passed. A resolver
+that dies on a `SyntaxError` is a broken skill script, not a clean gate: patch
+the script with `skill_manage` and re-run rather than reporting the check as
+skipped. Reconcile the count too:
 `git status --short | grep -c '^ D <your-subtree>'` must equal the definitions
 you moved plus the facades you deleted, because a shortfall is a file overwritten
 rather than relocated.
@@ -295,6 +321,10 @@ change per wave and follow the repo's publication boundaries.
   out-of-line `mod X;` against the logical module directory, carrying inline
   `mod Y { ... }` ancestors, so the E0583 question gets an exact answer instead
   of a judgement call about the other resolver's advisory noise.
+- [Line multiset diff](scripts/line-multiset-diff.py) - snapshot a tree before
+the move and diff its meaningful-line multiset against the new tree afterwards,
+so a wave that turned 46 files into 26 can still prove no body or string literal
+was lost; every `-` line must be a rewrite you can name.
 - [Migration card](templates/migration-card.md) - the body skeleton for one card
   of a carded wave: scope, target map, the no-commit/no-build prohibitions,
   reference repairs, ownership of shared roots, and a structural definition of
