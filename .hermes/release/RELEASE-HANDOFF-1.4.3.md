@@ -9,8 +9,8 @@ remaining step. Follow `aphrodite-branch-release-flow` skill.
 - Parent HEAD: `5effa73` - bench suite committed; 7 Rust files + 1 new file
   (chain_split.rs) are **UNCOMMITTED working-tree changes** (the chain-split
   feature). Version bump already committed in `5d8c09a`.
-- Submodule: `plugins/aphrodite` at `350e8c2` (test: perf probe) - clean,
-  on Development. plugin.yaml already `2.1.3`.
+- Submodule: `plugins/aphrodite` at `350e8c2` (test: perf probe) - clean, on
+  Development. plugin.yaml already `2.1.3`.
 - Versions everywhere: binary **1.4.3**, plugin **2.1.3**, BINARY_VERSION
   `1.4.3`.
 
@@ -40,37 +40,37 @@ ACTIVE in this session via hot-reload (dylib rebuilt 22:31, generations
 **KNOWN ISSUE to fix before/after release**: the segment marker
 `__APHRODITE_SEG__` lands in **redirected stdout** (e.g. `cmd > file`) -
 observed when my own chained commands wrote markers into files. Harmless for
-interactive output, but a real side effect for file-redirected chains.
-Consider stderr/side-stream markers or post-processing before shipping.
+interactive output, but a real side effect for file-redirected chains. Consider
+stderr/side-stream markers or post-processing before shipping.
 
 ## Gates (all green, verified this session)
 
-- clippy `-D warnings` ✅ · release build ✅ · cargo test 393 ✅ · plugin
-  pytest 22+3 ✅ · cargo deny advisories ✅ (rustls 0.23.45, lru 0.18.4)
+- clippy `-D warnings` ✅ · release build ✅ · cargo test 393 ✅ · plugin pytest
+  22+3 ✅ · cargo deny advisories ✅ (rustls 0.23.45, lru 0.18.4)
 - Fix-layer reverification: all 6 issues/PRs complete and correct ✅
 
 ## Release ceremony (per `aphrodite-branch-release-flow` skill)
 
 1. **Commit the chain-split feature** on Development (7 modified + 1 new).
 2. Prepare on Development (already done: bumps, notes, gates).
-3. Sync plugin first: S-Dev → S-Current (squash), commit
-   `release: sync v2.1.3`, tag `v2.1.3` on S-Current, push.
-4. Sync parent: clean tree → checkout Current → squash Development →
-   restore protected paths (.gitmodules, .github/workflows, plugins/aphrodite
-   gitlink) → float submodule to S-Current tip → verify → commit
-   `release: sync v1.4.3 from Development` → push → tag `Aphrodite/v1.4.3`
-   on Current → push tag.
-5. GitHub release from the tag (notes via --notes-file; notes already
-   drafted at `Maintain/release-notes-v1.4.3.md` - review it, it may need a
-   chain-split feature bullet added).
+3. Sync plugin first: S-Dev → S-Current (squash), commit `release: sync v2.1.3`,
+   tag `v2.1.3` on S-Current, push.
+4. Sync parent: clean tree → checkout Current → squash Development → restore
+   protected paths (.gitmodules, .github/workflows, plugins/aphrodite gitlink) →
+   float submodule to S-Current tip → verify → commit
+   `release: sync v1.4.3 from Development` → push → tag `Aphrodite/v1.4.3` on
+   Current → push tag.
+5. GitHub release from the tag (notes via --notes-file; notes already drafted at
+   `Maintain/release-notes-v1.4.3.md` - review it, it may need a chain-split
+   feature bullet added).
 6. Return working copy to Development (I10).
-7. Optionally: benchmark measurement of chain-split (compression-aware task
-   in corpus) before tagging, to include real numbers in notes.
+7. Optionally: benchmark measurement of chain-split (compression-aware task in
+   corpus) before tagging, to include real numbers in notes.
 
 ## Known observations worth reporting in the release
 
-- bench proxy run found `wide_5k_keys.json` round-trip NOT byte-identical
-  (`{` → `[` re-serialization by JSON minify) - first real finding from the
-  new bench suite.
-- `code_go.go` classifier blind spot (detected `build` due to `\bERROR\b`
-  log heuristic) - documented in bench/corpus README.
+- bench proxy run found `wide_5k_keys.json` round-trip NOT byte-identical (`{` →
+  `[` re-serialization by JSON minify) - first real finding from the new bench
+  suite.
+- `code_go.go` classifier blind spot (detected `build` due to `\bERROR\b` log
+  heuristic) - documented in bench/corpus README.

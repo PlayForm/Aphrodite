@@ -1,7 +1,7 @@
 # plugin/ - Plugin Loader, Layout, Directives & Failure Forensics
 
-The plugin as a pure loader: layout self-heal, binary-provided directives,
-and the forensics of the 2026-09-17 plugin failure that started the SIGSEGV
+The plugin as a pure loader: layout self-heal, binary-provided directives, and
+the forensics of the 2026-09-17 plugin failure that started the SIGSEGV
 hardening work. Root entry point: `../ARCHITECTURE.md`.
 
 | File                                                                     | One-line description                                                                                                                                         |
@@ -12,5 +12,5 @@ hardening work. Root entry point: `../ARCHITECTURE.md`.
 | [HERMES-UPDATE-ERROR-PLUGIN-SIDE.md](HERMES-UPDATE-ERROR-PLUGIN-SIDE.md) | Plugin-side root-cause investigation: startup/registration/version-handshake paths, 3x-load analysis, recovery checklist.                                    |
 | [DOCKET-HERMES-UPDATE-ERROR.md](DOCKET-HERMES-UPDATE-ERROR.md)           | Open docket for the two-layer failure (SIGSEGV trigger + self-disabled auto-fetch) with the fixes on the docket.                                             |
 
-The SIGSEGV fix + FFI hardening that came out of these forensics are recorded
-in `../ffi/DEVELOP.md`.
+The SIGSEGV fix + FFI hardening that came out of these forensics are recorded in
+`../ffi/DEVELOP.md`.

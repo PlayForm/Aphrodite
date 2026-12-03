@@ -1,11 +1,12 @@
 # REFACTOR-PLAN-1.5.0 - Preview/Detection Layer: Declarative Detector Pipeline
 
-**Scope:** `crates/aphrodite/src/preview.rs` (2117 lines) - the whole preview/detection
-layer - restructured for 1.5.0 into a declarative detector pipeline with a reverse-
-taxonomy file tree. Distills the IDEAS of the split.md rewrite (declarative detector
-pipeline, typed pre-computed input, `Option::or_else` dispatcher, regex elimination,
-reverse-taxonomy tree) and adapts them to the ACTUAL Aphrodite code. Original
-adaptation - nothing transcribed.
+**Scope:** `crates/aphrodite/src/preview.rs` (2117 lines) - the whole
+preview/detection layer - restructured for 1.5.0 into a declarative detector
+pipeline with a reverse- taxonomy file tree. Distills the IDEAS of the split.md
+rewrite (declarative detector pipeline, typed pre-computed input,
+`Option::or_else` dispatcher, regex elimination, reverse-taxonomy tree) and
+adapts them to the ACTUAL Aphrodite code. Original adaptation - nothing
+transcribed.
 
 **Status:** plan only. No code touched, nothing committed.
 
@@ -22,8 +23,9 @@ adaptation - nothing transcribed.
 | Reverse-taxonomy file tree (leaf = most specific)     | 1 file, 4 collapsed domains (detect / build / line-predicate / state)                                                                                                                                                                   | `preview/` module tree: `detectors/`, `builders/`, `line/`, `text/`, `state.rs` (§4)                                                                                                                        |
 | (uncovered by split.md) proxy parallel layer          | `proxy.rs::proxy_detect_content_type` (145 lines) + `proxy_build_preview` (135 lines) duplicate the pipeline                                                                                                                            | §7: collapse into one `resolve_effective_type` + `build_preview`; proxy heuristics move into the pipeline (lang.rs, log/search/terminal detectors)                                                          |
 
-Naming adaptation: the tree uses `detect` (not split.md's `is_X`) because the folder
-already answers "what kind" - `detectors/test.rs`, not `detectors/is_test.rs`.
+Naming adaptation: the tree uses `detect` (not split.md's `is_X`) because the
+folder already answers "what kind" - `detectors/test.rs`, not
+`detectors/is_test.rs`.
 
 ---
 
@@ -31,25 +33,30 @@ already answers "what kind" - `detectors/test.rs`, not `detectors/is_test.rs`.
 
 `preview.rs` today, by domain:
 
-- **Entry points (pub):** `detect_type` (headroom wrapper), `detect_semantic_type`,
-  `build_preview`, `set_preview_max_chars`, `preview_max_chars`, (pub(crate))
-  `preview_cap_test_guard`. `lib.rs:528-529` re-exports: `pub mod preview; pub use
-preview::{build_preview, detect_type};` - the facade must keep these exact names.
-- **Detect arms (if-chain):** json (envelope-guarded, runs FIRST), test, diff, code
-  (strong + vote), table, markdown, yaml, html, xml, csv, build, git, gitlog, grep, ls.
-- **Line predicates (16):** is_envelope_json_object, is_md_heading, is_md_structure,
-  is_yaml_key_line, git_status_code, is_grep_line, is_path_line, is_running_tests_line,
-  is_test_result_line, has_number_before, has_number_after, is_fn_style_sig,
-  is_type_decl, is_include_directive, is_code_strong_line, is_let_assign,
-  is_use_statement, is_from_import, is_code_vote_line.
-- **Line predicates (WS2 family):** is_error_line (+ERROR_LINE_RE), is_warning_line,
-  is_failure_line (+FAILED_COUNT_RE), is_lint_line (+LINT_RE).
+- **Entry points (pub):** `detect_type` (headroom wrapper),
+  `detect_semantic_type`, `build_preview`, `set_preview_max_chars`,
+  `preview_max_chars`, (pub(crate)) `preview_cap_test_guard`. `lib.rs:528-529`
+  re-exports:
+  `pub mod preview; pub use preview::{build_preview, detect_type};` - the facade
+  must keep these exact names.
+- **Detect arms (if-chain):** json (envelope-guarded, runs FIRST), test, diff,
+  code (strong + vote), table, markdown, yaml, html, xml, csv, build, git,
+  gitlog, grep, ls.
+- **Line predicates (16):** is_envelope_json_object, is_md_heading,
+  is_md_structure, is_yaml_key_line, git_status_code, is_grep_line,
+  is_path_line, is_running_tests_line, is_test_result_line, has_number_before,
+  has_number_after, is_fn_style_sig, is_type_decl, is_include_directive,
+  is_code_strong_line, is_let_assign, is_use_statement, is_from_import,
+  is_code_vote_line.
+- **Line predicates (WS2 family):** is_error_line (+ERROR_LINE_RE),
+  is_warning_line, is_failure_line (+FAILED_COUNT_RE), is_lint_line (+LINT_RE).
 - **State:** PREVIEW_MAX_CHARS AtomicU32 + accessors + test guard.
-- **Builders (15):** build_git_status_preview, build_gitlog_preview, build_ls_preview,
-  build_test_preview (+DUR_RE), build_grep_preview, build_json_preview,
-  build_search_preview (+SEARCH_RE), build_table_preview, build_markdown_preview,
-  build_yaml_preview, build_xml_preview, build_csv_preview, build_html_preview,
-  num_before, apply_preview_cap, first_meaningful_line, sample_long_line.
+- **Builders (15):** build_git_status_preview, build_gitlog_preview,
+  build_ls_preview, build_test_preview (+DUR_RE), build_grep_preview,
+  build_json_preview, build_search_preview (+SEARCH_RE), build_table_preview,
+  build_markdown_preview, build_yaml_preview, build_xml_preview,
+  build_csv_preview, build_html_preview, num_before, apply_preview_cap,
+  first_meaningful_line, sample_long_line.
 - **Tests:** one `mod tests` (28 tests) with battery pins - the frozen contract.
 
 Call sites that consume the layer (all must keep compiling):
@@ -65,8 +72,9 @@ Call sites that consume the layer (all must keep compiling):
 
 ## 3. (a) Target file tree
 
-`preview.rs` → `crates/aphrodite/src/preview/` (directory module; `lib.rs` untouched).
-Phase 1 uses `git mv preview.rs preview/mod.rs` to keep history/blame.
+`preview.rs` → `crates/aphrodite/src/preview/` (directory module; `lib.rs`
+untouched). Phase 1 uses `git mv preview.rs preview/mod.rs` to keep
+history/blame.
 
 ```
 crates/aphrodite/src/preview/
@@ -123,8 +131,8 @@ Line-predicate residency note: `is_grep_line`/`git_status_code`/`is_md_heading`/
 
 ## 4. (b) Typed input - pre-computed once
 
-`preview/input.rs` - zero-copy view built ONCE per blob; no detector or builder ever
-re-runs `content.lines().collect()`:
+`preview/input.rs` - zero-copy view built ONCE per blob; no detector or builder
+ever re-runs `content.lines().collect()`:
 
 ```rust
 /// Pre-computed view of a content blob, shared by every detector and every
@@ -167,16 +175,17 @@ Field → consumer mapping (current code that each field replaces):
 | `digit_lines`     | nothing today - reserved cheap gate for detectors/test.rs; NOT consumed in 1.5.0                                                                                 | -                                                           |
 
 Exact-threshold rules stay with the detectors (do NOT force every arm through
-`majority`): git = `count ≥ 2 && count*2 ≥ n`; grep = same; ls-path = `count ≥ 3 &&
-count*2 ≥ n`; yaml = `count ≥ 3`; build = `verbs+errs ≥ 2`; code = `any strong ||
-votes ≥ 2`; markdown = `heads ≥ 2 && (structure ≥ 1 || body ≥ 1)`.
+`majority`): git = `count ≥ 2 && count*2 ≥ n`; grep = same; ls-path =
+`count ≥ 3 && count*2 ≥ n`; yaml = `count ≥ 3`; build = `verbs+errs ≥ 2`; code =
+`any strong || votes ≥ 2`; markdown =
+`heads ≥ 2 && (structure ≥ 1 || body ≥ 1)`.
 
 ---
 
 ## 5. (c) The or_else dispatcher + ordering + hint-wins contract
 
-`preview/detect.rs` - the entire dispatch, order = current arm order (priority IS the
-chain position; short-circuit evaluation preserves exact semantics):
+`preview/detect.rs` - the entire dispatch, order = current arm order (priority
+IS the chain position; short-circuit evaluation preserves exact semantics):
 
 ```rust
 /// Order is the contract: identical to the current if-chain (json FIRST so a
@@ -209,8 +218,8 @@ Adding a shape = one chain line + one `detectors/<shape>.rs` file. Reordering a
 priority = moving one line.
 
 **Hint-wins contract** - currently inlined in `build_preview` (702-709) and
-duplicated in `hooks.rs` (185-189, 387-391) and `tools.rs` compress_into (252-272).
-1.5.0 extracts it to `preview/type.rs`:
+duplicated in `hooks.rs` (185-189, 387-391) and `tools.rs` compress_into
+(252-272). 1.5.0 extracts it to `preview/type.rs`:
 
 ```rust
 /// Single source of truth for type resolution:
@@ -236,9 +245,9 @@ if/else; the Hermes-envelope unwrap itself STAYS in the bridge (pinned by the
 
 ## 6. (d) Regex-elimination table
 
-All five statics die; `regex` stays in Cargo.toml because `marker.rs:162` HASH_RE
-(and its test regex at 246) remain - converting the marker parser is out of scope
-(§9). Detection and preview become 100% regex-free.
+All five statics die; `regex` stays in Cargo.toml because `marker.rs:162`
+HASH_RE (and its test regex at 246) remain - converting the marker parser is out
+of scope (§9). Detection and preview become 100% regex-free.
 
 | #   | Static (preview.rs)   | Pattern                                      | Consumer                           | Fixed replacement (starts_with / splitn / token scan)                                                                                                                                                                                                                                                                                       |
 | --- | --------------------- | -------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -249,18 +258,19 @@ All five statics die; `regex` stays in Cargo.toml because `marker.rs:162` HASH_R
 | 5   | SEARCH_RE (1282)      | `^[^\s:]+:\d+:`                              | build_search_preview (1291)        | `is_search_line(line)`: `splitn(3, ':')` → path non-empty no-space, middle non-empty all digits, third segment exists. This is `is_grep_line` minus the file-ish path check → share the splitn core in line/grep.rs                                                                                                                         |
 
 Swap discipline (Phase 4): one static per commit; the regex is kept in a
-`#[cfg(test)]` const as an ORACLE that cross-checks the new predicate against every
-battery fixture, then deleted. The two code regexes split.md assumes exist
-(CODE_STRONG_RE / CODE_VOTE_RE) are already gone in Aphrodite - `is_code_strong_line`
-/ `is_code_vote_line` are starts_with/structural today; no work needed there.
+`#[cfg(test)]` const as an ORACLE that cross-checks the new predicate against
+every battery fixture, then deleted. The two code regexes split.md assumes exist
+(CODE_STRONG_RE / CODE_VOTE_RE) are already gone in Aphrodite -
+`is_code_strong_line` / `is_code_vote_line` are starts_with/structural today; no
+work needed there.
 
 ---
 
 ## 7. (e) Merging the parallel arms into one pipeline
 
-Today three parallel classifiers + two preview builders exist. 1.5.0 collapses them
-onto: `detect_semantic_type` (pipeline) + `resolve_effective_type` (contract) +
-`build_preview` (single builder).
+Today three parallel classifiers + two preview builders exist. 1.5.0 collapses
+them onto: `detect_semantic_type` (pipeline) + `resolve_effective_type`
+(contract) + `build_preview` (single builder).
 
 **proxy.rs - `proxy_detect_content_type` (1336-1480) fate:**
 
@@ -278,33 +288,34 @@ onto: `detect_semantic_type` (pipeline) + `resolve_effective_type` (contract) +
 | `text` fallback                                     | 1479      | stays                                                                                                                                                                                                                                                                                                                                 |
 
 **proxy.rs - `proxy_build_preview` (1946-2081) fate: deleted.** Every arm is a
-strict subset of the core builder: code → core code arm (struct_extract structure
-map + first signature, richer than 2 raw sigs); error → `[error:NL NB | msg]`;
-diff → `[diff:NF +N/-N NL | files]`; json → `[json:Nkeys ...]`; build → honest E/W
-tallies; default → first-meaningful + head/tail sample. The parity pre-check
-(1954-1960) dies with the builder - ALL types route to core. LLM-visible marker
-text converges on core formats; proxy pin tests update in Phase 5 and the change is
-called out in the CHANGELOG.
+strict subset of the core builder: code → core code arm (struct_extract
+structure map + first signature, richer than 2 raw sigs); error →
+`[error:NL NB | msg]`; diff → `[diff:NF +N/-N NL | files]`; json →
+`[json:Nkeys ...]`; build → honest E/W tallies; default → first-meaningful +
+head/tail sample. The parity pre-check (1954-1960) dies with the builder - ALL
+types route to core. LLM-visible marker text converges on core formats; proxy
+pin tests update in Phase 5 and the change is called out in the CHANGELOG.
 
 **hooks.rs - two near-identical classify blocks (185-189 and 387-391) become one
-`resolve_effective_type` call.** The terminal exit-code override (379-381) stays a
-terminal-path rule (contract rule 4), NOT a universal detector. The chain-split
-per-segment path (314) is untouched - it already calls `build_preview`.
+`resolve_effective_type` call.** The terminal exit-code override (379-381) stays
+a terminal-path rule (contract rule 4), NOT a universal detector. The
+chain-split per-segment path (314) is untouched - it already calls
+`build_preview`.
 
 **tools.rs** - `compress_into` (252-272) delegates hint-vs-unwrap precedence to
-`resolve_effective_type`; `aphrodite_reclassify` (520-521) is already correct and
-stays. `lib.rs:287` classify path already calls `build_preview` - unchanged.
+`resolve_effective_type`; `aphrodite_reclassify` (520-521) is already correct
+and stays. `lib.rs:287` classify path already calls `build_preview` - unchanged.
 
-Result: one detection pipeline, one preview builder, one type-resolution contract,
-four thin call sites.
+Result: one detection pipeline, one preview builder, one type-resolution
+contract, four thin call sites.
 
 ---
 
 ## 8. (f) Migration order - tests green at every step
 
 Green criterion at each phase: `cargo test -p aphrodite` and
-`cargo test -p aphrodite-hermes` fully pass; battery (per `.hermes/notes/issue11/
-ISSUE-11-PREVIEW-BATTERY.md`) re-run at Phase 6.
+`cargo test -p aphrodite-hermes` fully pass; battery (per
+`.hermes/notes/issue11/ ISSUE-11-PREVIEW-BATTERY.md`) re-run at Phase 6.
 
 | Phase                      | Work                                                                                                                                                                                                                                                        | Green proof                           |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
@@ -341,11 +352,11 @@ ISSUE-11-PREVIEW-BATTERY.md`) re-run at Phase 6.
 
 ## 10. Out of scope (explicitly)
 
-- `marker.rs` HASH_RE parser conversion (separate 1.5.x candidate - it is a marker
-  parser, not detection).
+- `marker.rs` HASH_RE parser conversion (separate 1.5.x candidate - it is a
+  marker parser, not detection).
 - `struct_extract.rs` - already the code-structure source for the code arm.
 - `chain_split.rs` - segment_error_hint and segment splitting untouched.
 - `headroom` vendor classifier - the fork boundary stays (detection upgrades in
   Aphrodite's own layer only).
-- `proxy.rs` marker formatting (`format_ccr_output`/`smart_marker`) - consumers of
-  the preview string, not the pipeline.
+- `proxy.rs` marker formatting (`format_ccr_output`/`smart_marker`) - consumers
+  of the preview string, not the pipeline.

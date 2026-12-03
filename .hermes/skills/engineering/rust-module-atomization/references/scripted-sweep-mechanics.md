@@ -18,8 +18,8 @@ per file with the anchor it matched.
   leaves out of a subtree of N+M files must name all N+M inputs, facades
   included. A teardown that removes only the leaves and then asserts "no
   leftover files" stops MID-teardown - every new file written, every leaf gone,
-  the facades still standing - which is the one state that reads as success in
-  a directory listing and is not. Delete the facades in the same pass, and make
+  the facades still standing - which is the one state that reads as success in a
+  directory listing and is not. Delete the facades in the same pass, and make
   that leftover check a pre-write inventory assertion, not a post-write one.
   Build the input set from the PLAN - every legacy path - not from the files the
   pass happened to read: a unary facade whose one-line summary you deliberately
@@ -36,17 +36,17 @@ per file with the anchor it matched.
   and the tree reads as a half-applied move. Build the target set from the move
   table and skip it explicitly (`if rel in targets: continue`), or delete the
   legacy files BEFORE writing any target. Snapshot the legacy inventory first
-  and assert `removed == len(legacy)` so an over-match stops the pass instead
-  of shrinking the tree silently. The DIRECTORY form of the same over-match is
+  and assert `removed == len(legacy)` so an over-match stops the pass instead of
+  shrinking the tree silently. The DIRECTORY form of the same over-match is
   `shutil.rmtree(X)` where `X/` is both the legacy facade's directory and the
   parent of a target you just wrote (`Directive/Test/Expected.rs` under the
   `Directive/Test/` that is about to be removed): the file-level skip list does
   not apply because the delete names a directory, and 17 written targets vanish
   while the batch still prints one WROTE line each. Delete every legacy
   directory FIRST and write into the emptied tree, or write the children only
-  after the `rmtree` calls. Recover by re-running ONLY the target-assembly
-  stage from the pre-move dump - `git` cannot restore a file it never tracked,
-  and the dump is the only copy of the legacy bytes that still exists.
+  after the `rmtree` calls. Recover by re-running ONLY the target-assembly stage
+  from the pre-move dump - `git` cannot restore a file it never tracked, and the
+  dump is the only copy of the legacy bytes that still exists.
 - A "carry the unchanged files forward" step is the same over-match from the
   other side. Seeding every original path that is not consumed by a rename or an
   assembly re-creates each unary `mod.rs` facade at its own address, because a
@@ -58,13 +58,13 @@ per file with the anchor it matched.
   trusting the batch output, and if the facades did land, delete them and re-run
   the empty-directory prune - do not re-run the whole pass, whose originals are
   already gone.
-- Prune the emptied tree bottom-up and never sort the walk. `sorted(os.walk(d,
-topdown=False))` restores parent-before-child, so the first `rmdir` of a
-  parent hits a non-empty directory, raises, and aborts the teardown with files
-  already created and only part of the legacy tree removed. Iterate the walk
-  exactly as `topdown=False` yields it.
-- Print one line per file with its anchor, and each assembled file's byte length,
-  so a truncated assembly is visible in the batch output.
+- Prune the emptied tree bottom-up and never sort the walk.
+  `sorted(os.walk(d, topdown=False))` restores parent-before-child, so the first
+  `rmdir` of a parent hits a non-empty directory, raises, and aborts the
+  teardown with files already created and only part of the legacy tree removed.
+  Iterate the walk exactly as `topdown=False` yields it.
+- Print one line per file with its anchor, and each assembled file's byte
+  length, so a truncated assembly is visible in the batch output.
 - A `patch` or `write_file` call that errors while decoding its own response may
   still have applied the edit. Re-read the target before re-applying, or the
   retry inserts the replacement twice - a duplicate `use` line is E0252. The
@@ -127,14 +127,15 @@ Rewrite the statement as a tree, not as a string.
    pass before any write.
 4. Regroup the mapped leaves and re-emit. Group by the first three segments
    (`crate::Transport::Request`) and take the longest common module prefix
-   within each group, so `Cache::Lookup::{Enum::Enum as CacheLookup, Fn::Fn as
-LookupCache}` comes back as one group while `crate::Proxy::Metadata::...`
-   returns to its own statement.
+   within each group, so
+   `Cache::Lookup::{Enum::Enum as CacheLookup, Fn::Fn as LookupCache}` comes
+   back as one group while `crate::Proxy::Metadata::...` returns to its own
+   statement.
 
 5. Post-condition: grep the OLD ROOT SEGMENT, not the old leaf path, and read
    the exit status. A group that factors its shared prefix out of the members
-   (`use crate::Proxy::Cache::{Entry::Struct::Struct as CacheEntry, ...}`) has no
-   member whose text equals `Proxy::Cache::Entry::Struct::Struct`, so every
+   (`use crate::Proxy::Cache::{Entry::Struct::Struct as CacheEntry, ...}`) has
+   no member whose text equals `Proxy::Cache::Entry::Struct::Struct`, so every
    leaf-level string rule misses it while the root segment survives in the file.
    `grep -rn 'Proxy::(State|Storage|Cache|Metadata|Measurement)\b'` must exit 1;
    a hit in a file you just assembled is this shape, not a stale import, and is
@@ -142,22 +143,22 @@ LookupCache}` comes back as one group while `crate::Proxy::Metadata::...`
    of a clean sweep - the module resolvers report a surviving path only when it
    resolves through an inline module (`INLINE`), never as `FAIL`.
 
-Splitting the alias is where naive implementations break. `str.partition(' as ')`
-on a member finds the FIRST occurrence, which inside
-`Request::{Context::Struct::Struct as RequestContext, Route::Enum::Enum as
-RequestRoute}` is nested - the target becomes a truncated path and the member is
-emitted as garbage that still parses as a path, so it surfaces late. Split
-commas at depth 0 first, then strip a trailing ` as Alias` only when that
-separator sits at depth 0 of the member.
+Splitting the alias is where naive implementations break.
+`str.partition(' as ')` on a member finds the FIRST occurrence, which inside
+`Request::{Context::Struct::Struct as RequestContext, Route::Enum::Enum as RequestRoute}`
+is nested - the target becomes a truncated path and the member is emitted as
+garbage that still parses as a path, so it surfaces late. Split commas at depth
+0 first, then strip a trailing ` as Alias` only when that separator sits at
+depth 0 of the member.
 
 A merged file's own child declarations create the E0255 it inherits. Collapsing
 `FirstLine/Fn.rs` into `FirstLine.rs` gives the file a `pub mod Rule;` the leaf
-never had, while the leaf still carries `use ...::Rule::Type::Type as Rule;` -
-a type alias and a module share the type namespace. Delete the import and
-qualify the type at its one or two sites (`const Rules:[Rule::Type; 3]`); do not
-rename the alias, which leaves the import and the body disagreeing. Every merged
-file that gains children needs this read: list its new `pub mod` names, then
-check each `use ... as <Name>` in the same file against them.
+never had, while the leaf still carries `use ...::Rule::Type::Type as Rule;` - a
+type alias and a module share the type namespace. Delete the import and qualify
+the type at its one or two sites (`const Rules:[Rule::Type; 3]`); do not rename
+the alias, which leaves the import and the body disagreeing. Every merged file
+that gains children needs this read: list its new `pub mod` names, then check
+each `use ... as <Name>` in the same file against them.
 
 ## The terminal segment of a `use` member IS the binding
 
@@ -185,8 +186,8 @@ call-site path is `X::Struct` with the trailing old item name gone
 (`X::Struct::Accumulator` -> `X::Struct`). A `::Kind::Kind` regex misses it, and
 a blanket "drop the last segment" rule corrupts every path that ends in a real
 item name. Enumerate both shapes from the move table before sweeping -
-`(path, kind, kind)` for a kind directory, `(path, kind, old_item)` for a renamed
-item - and apply the longer suffixes first.
+`(path, kind, kind)` for a kind directory, `(path, kind, old_item)` for a
+renamed item - and apply the longer suffixes first.
 
 The renamed-item case needs an IMPOSED alias, not just a shorter path: the body
 still spells `Accumulator::NewWithin(..)`, so the `use` that binds the type must
@@ -205,9 +206,9 @@ but `Registry.rs` itself declares `pub mod Capacity;`, so the same import there
 is E0255. Keep a per-file suppress list keyed by the REWRITTEN suffix
 (`Runtime::Poll::Registry::Capacity::Struct`) and drop the entry BEFORE
 regrouping - editing the import afterwards means re-parsing a rendered group -
-then qualify the one type position that used the alias (`Bound:Capacity::Struct`).
-A suppressed member with no type position to qualify is a member you never
-needed to import.
+then qualify the one type position that used the alias
+(`Bound:Capacity::Struct`). A suppressed member with no type position to qualify
+is a member you never needed to import.
 
 ## Doc blocks when two files become one
 
@@ -225,8 +226,8 @@ Join doc BLOCKS, never doc lines. The obvious implementation - flatten each
 `split_doc` result into a list of `//!` lines, extend one shared list, then
 `"\n//!\n".join(lines)` - inserts a separator between EVERY line, producing a
 double-spaced doc block that is still legal Rust, still writes cleanly, and
-still prints the byte count you expected. Keep each source's block as ONE
-joined string and join the blocks. No anchor, count or compile gate sees the
+still prints the byte count you expected. Keep each source's block as ONE joined
+string and join the blocks. No anchor, count or compile gate sees the
 difference, so read the first twenty lines of a single assembled merge before
 the batch runs rather than after.
 
@@ -242,17 +243,15 @@ list emits each of them a second time - E0428 on a file that reads as a clean
 merge in the batch output, because the WROTE line and the byte count are both
 what you expected. Always run the same `split_doc` helper over the facade that
 you run over the leaf, and assert the facade variable starts with `//!` before
-joining it. The
-prefix case includes the near-verbatim one the first-line heuristic misses - a
-facade one-liner ending in `.` where the leaf continues with ` - ...`
-(`//! Re-applying a document to a live session.` above `//! Re-applying a
-document to a live session - every section it has authority over.`) - so test
-`leaf.startswith(facade.rstrip("."))` on the whitespace-stripped `//!` text,
-not string equality on the first line. In a tree
-whose facades are one-line summaries that the leaves already carry, the common
-answer is DROP - decide it by comparing the two flattened blocks, not by
-defaulting to "keep both", or every merged file ends up with two paragraphs
-saying the same thing.
+joining it. The prefix case includes the near-verbatim one the first-line
+heuristic misses - a facade one-liner ending in `.` where the leaf continues
+with ` - ...` (`//! Re-applying a document to a live session.` above
+`//! Re-applying a document to a live session - every section it has authority over.`) -
+so test `leaf.startswith(facade.rstrip("."))` on the whitespace-stripped `//!`
+text, not string equality on the first line. In a tree whose facades are
+one-line summaries that the leaves already carry, the common answer is DROP -
+decide it by comparing the two flattened blocks, not by defaulting to "keep
+both", or every merged file ends up with two paragraphs saying the same thing.
 
 A file that also gains child declarations puts a blank line between the doc
 block and the first `pub mod`, and another between the last declaration and the
@@ -296,18 +295,17 @@ is both legal and faithful.
 ## Order of replacements
 
 Apply the most specific path first and the bare form last: `crate::State::X` and
-`aphrodite::State::X` before a root-relative `State::X`, and a longer member path
-before the shorter one it contains. A shorter rule applied first consumes the
-prefix and leaves the longer form unrecognisable, which then silently skips the
-rewrite instead of failing loudly.
+`aphrodite::State::X` before a root-relative `State::X`, and a longer member
+path before the shorter one it contains. A shorter rule applied first consumes
+the prefix and leaves the longer form unrecognisable, which then silently skips
+the rewrite instead of failing loudly.
 
 ## Verify after the pass
 
 Re-run the grep that motivated the pass and require an empty result, and re-run
-`Maintain/SourceSchema` with `--audit declaration` at the CRATE ROOT: a
-scripted pass creates module declarations as fast as it creates files, and a
-declaration whose file never got written is E0583 that no anchor assertion
-catches.
+`Maintain/SourceSchema` with `--audit declaration` at the CRATE ROOT: a scripted
+pass creates module declarations as fast as it creates files, and a declaration
+whose file never got written is E0583 that no anchor assertion catches.
 
 A leftover `X/mod.rs` beside the new `X.rs` is the E0761 pair, and the
 `declaration` audit reports it: it compares each module's `mod X;` set against
@@ -339,12 +337,12 @@ reference no compiler ever reads.
 
 ## Declarations come from the facade, not from memory
 
-Build the merged file's child `mod` list by reading the facade's own `mod` lines,
-not by retyping the names. A retyped list drops the annotations attached to
-them: `#[cfg(test)] pub mod Guard;` becomes `pub mod Guard;` and the gate is gone
-with no anchor to fail on. When the list must be reordered (alphabetical in the
-landing tree), sort the lines you read rather than the names you remember, and
-carry each line's preceding attribute with it.
+Build the merged file's child `mod` list by reading the facade's own `mod`
+lines, not by retyping the names. A retyped list drops the annotations attached
+to them: `#[cfg(test)] pub mod Guard;` becomes `pub mod Guard;` and the gate is
+gone with no anchor to fail on. When the list must be reordered (alphabetical in
+the landing tree), sort the lines you read rather than the names you remember,
+and carry each line's preceding attribute with it.
 
 Subtract the child whose file you just merged in. The facade's list is the
 subtree's shape BEFORE the merge, so `Task/Status/Stored/mod.rs` still says
@@ -382,9 +380,9 @@ as a signal - it returns thousands of lines from families other cards have not
 migrated yet - so scope it to your subtree plus the call sites you enumerated,
 and read the count per file, never repo-wide.
 
-Enumerate the rewrite set by grepping the OLD fragments over the subtree, not
-by listing the `use` statements. A fully-qualified call expression carries the
-same collapsed tail and appears nowhere in a `use`:
+Enumerate the rewrite set by grepping the OLD fragments over the subtree, not by
+listing the `use` statements. A fully-qualified call expression carries the same
+collapsed tail and appears nowhere in a `use`:
 `crate::Hook::Passthrough::Fn::Fn(Reason.Text())` survives every import-oriented
 rule and fails at the call as E0433. After the pass, grep the subtree for the
 bare kind pair, classify each hit by owner, and repair every hit in your own
@@ -403,21 +401,21 @@ instead of silent.
 ## A doc anchor is ONE line, never a sentence
 
 A `//!` sentence wraps at the comment margin, so an anchor written as the full
-sentence (`"because `Schema/Test/` is this module's own unit-test tree"`) matches
-0 times while the same words are visibly in the file - the break sits between
-`own` and `//! unit-test tree`. Anchor the single line the replacement actually
-changes (`"`Schema/Test/`"` -> `"`Tool/Schema/Test/`"`) and assert its count.
-When the anchor does fail, the pass must still leave the tree in ONE state: do
-the relocations and the reference rewrites as separate stages (relocate, assert
-zero leftovers; then rewrite, stage-and-assert before writing), or a mid-pass
-assert stops with every file already moved and no import repaired. A resume
-script that starts at the failed step must assert the earlier steps landed
-rather than replaying them - `shutil.move` on a missing source raises, and
-re-running the move half is not idempotent. Label every assertion
+sentence (`"because `Schema/Test/` is this module's own unit-test tree"`)
+matches 0 times while the same words are visibly in the file - the break sits
+between `own` and `//! unit-test tree`. Anchor the single line the replacement
+actually changes (`"`Schema/Test/`"` -> `"`Tool/Schema/Test/`"`) and assert its
+count. When the anchor does fail, the pass must still leave the tree in ONE
+state: do the relocations and the reference rewrites as separate stages
+(relocate, assert zero leftovers; then rewrite, stage-and-assert before
+writing), or a mid-pass assert stops with every file already moved and no import
+repaired. A resume script that starts at the failed step must assert the earlier
+steps landed rather than replaying them - `shutil.move` on a missing source
+raises, and re-running the move half is not idempotent. Label every assertion
 (`rep(t, old, new, count=2, label='Port call')`) so the failure names the step,
 then read the tree and cut a CONTINUATION from that section: the sections above
-it already wrote their targets and deleted their legacy files, so re-running
-the head of the script raises on the first `read()` of a file it removed.
+it already wrote their targets and deleted their legacy files, so re-running the
+head of the script raises on the first `read()` of a file it removed.
 
 ## A `grep` for `Proxy::Family` misses brace-grouped outside references
 
@@ -453,10 +451,11 @@ emit one file per item:
   module's umbrella `//!` belongs to the parent root now, and a paragraph in it
   that described the split as blocked is false once the split lands, so drop it
   rather than re-addressing it;
-- give each file only the `std` imports its own body needs. `use std::{ffi::{CStr,
-CString}, os::raw::c_char};` becomes two separate statements across the
-  outputs, which the code multiset reports as `ffi::{CStr, CString}` gone and
-  `ffi::CStr` / `ffi::CString` added - an expected rewrite, not a lost line;
+- give each file only the `std` imports its own body needs.
+  `use std::{ffi::{CStr, CString}, os::raw::c_char};` becomes two separate
+  statements across the outputs, which the code multiset reports as
+  `ffi::{CStr, CString}` gone and `ffi::CStr` / `ffi::CString` added - an
+  expected rewrite, not a lost line;
 - an item that calls a sibling emits `use super::<Sibling>::Fn as <old_name>;`,
   so its body keeps the old identifier and the call sites that spell
   `Guard::Panic::Fn` read exactly like the ones that spell `guarded` through the

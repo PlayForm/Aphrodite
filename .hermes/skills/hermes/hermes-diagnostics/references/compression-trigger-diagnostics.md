@@ -6,23 +6,27 @@ without compacting).
 
 ## Evidence, in order
 
-1. Compaction telemetry: `grep -h "compression attempt telemetry" ~/.hermes/logs/agent.log`
+1. Compaction telemetry:
+   `grep -h "compression attempt telemetry" ~/.hermes/logs/agent.log`
     - one JSON line per attempt, the smoking gun:
     - `effective_threshold` - the trigger that won (tokens).
     - `main_context_limit` - the model window as Hermes knows it.
     - `effective_aux_context` - the aux compression model's window (equal to the
       main window when auto resolution picks the main model).
-    - `current_estimated_tokens`, `trigger_source`, `session_id`.
-      Per-session confirmation: `grep -h "threshold=" ~/.hermes/logs/agent.log`
+    - `current_estimated_tokens`, `trigger_source`, `session_id`. Per-session
+      confirmation: `grep -h "threshold=" ~/.hermes/logs/agent.log`
       ("Compression budget rearmed ... prompt=... < threshold=N" lines).
       Aphrodite-side check: `aphrodite_stats` reports session + proxy health
       counters for the CCR engine, and `aphrodite_rebuild` reports the loaded
       dylib version - rule out proxy issues before blaming core compaction.
-2. `~/.hermes/config.yaml` - `compression:` (`threshold` ratio, `threshold_tokens`
-   cap - often absent, see the merged-default gotcha below) and `model_overrides:`
-   per provider/model `context_window`.
-3. `~/.hermes/context_length_cache.yaml` - detected lengths per `model@endpoint`.
-4. `~/.hermes/state.db` - `sqlite3 ~/.hermes/state.db "SELECT id, model, input_tokens FROM sessions ORDER BY started_at DESC LIMIT 8"` ties sessions to models.
+2. `~/.hermes/config.yaml` - `compression:` (`threshold` ratio,
+   `threshold_tokens` cap - often absent, see the merged-default gotcha below)
+   and `model_overrides:` per provider/model `context_window`.
+3. `~/.hermes/context_length_cache.yaml` - detected lengths per
+   `model@endpoint`.
+4. `~/.hermes/state.db` -
+   `sqlite3 ~/.hermes/state.db "SELECT id, model, input_tokens FROM sessions ORDER BY started_at DESC LIMIT 8"`
+   ties sessions to models.
 5. Source of truth for the math (read before explaining):
    `~/.hermes/hermes-agent/agent/context_compressor.py` (`_derive_trigger`,
    `_effective_threshold_percent`, `_compute_threshold_tokens`,
@@ -60,8 +64,8 @@ mean ratio-only.
 
 Trade-off to state when recommending a raise: compaction at ~250K already took
 ~175-210 s per summary call (deepseek-flash on Cloudflare); a higher threshold
-is slower per compaction and risks riding into the provider's hard limit -
-that is why the cap exists.
+is slower per compaction and risks riding into the provider's hard limit - that
+is why the cap exists.
 
 ## Other paths that move the trigger
 
@@ -72,7 +76,7 @@ that is why the cap exists.
   `effective_aux_context` in the telemetry. Config: `auxiliary.compression`
   (`provider: auto`, `model: ''`, `free_only`).
 - Aphrodite is NOT the compactor: the CCR engine's `should_compress()` always
-  returns False (crates/aphrodite/templates/**init**.py) and `engine_threshold_pct`
-  has no consumer in the proxy (crates/aphrodite/src/proxy.rs comment). CCR only
-  shrinks tool output into markers; a token-threshold "compression" is Hermes
-  core compaction.
+  returns False (crates/aphrodite/templates/**init**.py) and
+  `engine_threshold_pct` has no consumer in the proxy
+  (crates/aphrodite/src/proxy.rs comment). CCR only shrinks tool output into
+  markers; a token-threshold "compression" is Hermes core compaction.

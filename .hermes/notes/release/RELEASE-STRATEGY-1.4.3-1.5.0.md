@@ -1,11 +1,11 @@
 # Dual-Track Release Strategy - v1.4.3 + v1.5.0
 
-**Status: DESIGN / PLANNING ONLY.** No commits, pushes, or tags were made.
-This document decides the selective-promotion boundary, tag/promote mechanics,
-and the git-graph shape for releasing **v1.4.3** and **v1.5.0** separately
-through `Current`, per the two-line model confirmed by the Perplexity feedback
-(snapshot transplants down, `-x` cherry-picks up, `promote/vX.Y.Z` = optional
-review scaffolding only). It extends `aphrodite-branch-release-flow` +
+**Status: DESIGN / PLANNING ONLY.** No commits, pushes, or tags were made. This
+document decides the selective-promotion boundary, tag/promote mechanics, and
+the git-graph shape for releasing **v1.4.3** and **v1.5.0** separately through
+`Current`, per the two-line model confirmed by the Perplexity feedback (snapshot
+transplants down, `-x` cherry-picks up, `promote/vX.Y.Z` = optional review
+scaffolding only). It extends `aphrodite-branch-release-flow` +
 `branch-flow-protocol`; every command below follows that ceremony unless a
 deviation is explicitly flagged in §10.
 
@@ -13,9 +13,11 @@ deviation is explicitly flagged in §10.
 
 **Property:** HEAD
 
-**Parent P (`PlayForm/Aphrodite`):** `4f14235` on Development (Source/Development in sync)
+**Parent P (`PlayForm/Aphrodite`):** `4f14235` on Development
+(Source/Development in sync)
 
-**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** `b6fecad` on Development (Source/Development in sync)
+**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** `b6fecad` on
+Development (Source/Development in sync)
 
 ---
 
@@ -23,7 +25,8 @@ deviation is explicitly flagged in §10.
 
 **Parent P (`PlayForm/Aphrodite`):** `0028705` (= Source/Current, Source/HEAD)
 
-**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** `5b62d68` (= Source/Current, Source/HEAD)
+**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** `5b62d68` (=
+Source/Current, Source/HEAD)
 
 ---
 
@@ -37,90 +40,109 @@ deviation is explicitly flagged in §10.
 
 **Property:** Tags
 
-**Parent P (`PlayForm/Aphrodite`):** `Aphrodite/v0.x ... Aphrodite/v1.4.2` - **no `Aphrodite/v1.4.3`, no `Aphrodite/v1.5.0`**
+**Parent P (`PlayForm/Aphrodite`):** `Aphrodite/v0.x ... Aphrodite/v1.4.2` -
+**no `Aphrodite/v1.4.3`, no `Aphrodite/v1.5.0`**
 
-**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** `v1.62.x, v2.0.x, v2.1.0 ... v2.1.2` - **no `v2.1.3`**
+**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):**
+`v1.62.x, v2.0.x, v2.1.0 ... v2.1.2` - **no `v2.1.3`**
 
 ---
 
 **Property:** Gitlink
 
-**Parent P (`PlayForm/Aphrodite`):** P→S = `b6fecad` (clean, no `+` in `git submodule status`)
+**Parent P (`PlayForm/Aphrodite`):** P→S = `b6fecad` (clean, no `+` in
+`git submodule status`)
 
-**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** S has no submodules
+**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** S has no
+submodules
 
 ---
 
 **Property:** Version state
 
-**Parent P (`PlayForm/Aphrodite`):** binary 1.4.3 (bump `5d8c09a`), plugin 2.1.3 (`plugin.yaml`, bumped in S `350e8c2`)
+**Parent P (`PlayForm/Aphrodite`):** binary 1.4.3 (bump `5d8c09a`), plugin 2.1.3
+(`plugin.yaml`, bumped in S `350e8c2`)
 
-**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** `plugin.yaml: 2.1.3`, min_hermes 0.16.0
+**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):**
+`plugin.yaml: 2.1.3`, min_hermes 0.16.0
 
 ---
 
 **Property:** Protected-state
 
-**Parent P (`PlayForm/Aphrodite`):** Current lacks `.hermes/`, `bench/`, `skills/` (Current-only cleanup `cda5d0a`, `c876fbe`); Current-only `.githooks/pre-commit` deletion + `.gitignore`/root `Cargo.toml` trims (`0028705`)
+**Parent P (`PlayForm/Aphrodite`):** Current lacks `.hermes/`, `bench/`,
+`skills/` (Current-only cleanup `cda5d0a`, `c876fbe`); Current-only
+`.githooks/pre-commit` deletion + `.gitignore`/root `Cargo.toml` trims
+(`0028705`)
 
-**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** Current has 1 extra commit `5b62d68` (hook-battery test removal)
+**Submodule S (`plugins/aphrodite`, `PlayForm/Aphrodite-Hermes`):** Current has
+1 extra commit `5b62d68` (hook-battery test removal)
 
-Tag collision check: `git tag | grep -E 'Aphrodite/v1\.4\.3|Aphrodite/v1\.5\.0'` and
-`git -C plugins/aphrodite tag | grep 'v2\.1\.3'` are both empty today → all three
-planned tags are free.
+Tag collision check: `git tag | grep -E 'Aphrodite/v1\.4\.3|Aphrodite/v1\.5\.0'`
+and `git -C plugins/aphrodite tag | grep 'v2\.1\.3'` are both empty today → all
+three planned tags are free.
 
-**Conflict prediction (1.4.3 squash, base `3100948` → cutoff):** Development made
-no post-base changes to `.githooks/pre-commit`, root `Cargo.toml`,
+**Conflict prediction (1.4.3 squash, base `3100948` → cutoff):** Development
+made no post-base changes to `.githooks/pre-commit`, root `Cargo.toml`,
 `Maintain/Format.sh`, `.vscode/*`, `.github/Update.md` → Current's deletions of
-those survive the transplant with no conflict. Dev changed `.gitignore`
-(+5/−1, commits `48abe46`/`4b06e79`) vs Current's 4-line trim in `0028705` →
-the only predicted line-level overlap; resolve per V2 (§9) keeping Current's
-content. Dev changed `.github/workflows/Check.yml`, `.gitmodules`, and 68
+those survive the transplant with no conflict. Dev changed `.gitignore` (+5/−1,
+commits `48abe46`/`4b06e79`) vs Current's 4-line trim in `0028705` → the only
+predicted line-level overlap; resolve per V2 (§9) keeping Current's content. Dev
+changed `.github/workflows/Check.yml`, `.gitmodules`, and 68
 `.hermes/`/`bench/`/`skills/` files → all reverted by the protected-path restore
 (§7, step 5).
 
 ## 2. Decision (a) - the selective-promotion boundary
 
 **1.4.3 ships ONLY the pure 1.4.2→1.4.3 prep (release pipeline, directives,
-hooks, plugin hardening, benchmark tooling, docs) - WITHOUT chain-split,
-WITHOUT Tier-1 teaching loop, WITHOUT Tier-3 error hints. All of those ship
-in 1.5.0.**
+hooks, plugin hardening, benchmark tooling, docs) - WITHOUT chain-split, WITHOUT
+Tier-1 teaching loop, WITHOUT Tier-3 error hints. All of those ship in 1.5.0.**
 
 The 1.4.3 prep freeze is the handoff state (`RELEASE-HANDOFF-1.4.3.md`): the
-prep commits up to and including **`73b3272`** (docs refactor) - the last
-commit BEFORE chain-split landed. Commits after that freeze split as follows -
-the boundary commit is **`73b3272`** (chain-split core `475917d` and
-everything after it belongs to 1.5.0):
+prep commits up to and including **`73b3272`** (docs refactor) - the last commit
+BEFORE chain-split landed. Commits after that freeze split as follows - the
+boundary commit is **`73b3272`** (chain-split core `475917d` and everything
+after it belongs to 1.5.0):
 
-**Track:** **1.4.3** (through cutoff `73b3272`)
-**P commits (oldest → newest):**
+**Track:** **1.4.3** (through cutoff `73b3272`) **P commits (oldest → newest):**
 
 ```text
 9288d9e ad010af 6d6287e 405817c 5056669 4408ea4 c1ad84a 208f8c8 46f1107 ccd8074 5d8c09a 8afe8e0 db12c86 48abe46 5effa73 6f531a5 fb63aa5 4b06e79 aa10794 73b3272
 ```
 
-**Content:** frozen prep (bump `5d8c09a`, notes `8afe8e0`, draft `db12c86`, gitignore `48abe46`, bench suite `5effa73`, handoff `6f531a5`, CCR notes `fb63aa5`, AGENTS.md `4b06e79`, scope `aa10794`, docs `73b3272`) - **NO chain-split** (verified: `git grep chain_split 73b3272 -- crates/` empty; no `chain_split.rs` at that tree)
+**Content:** frozen prep (bump `5d8c09a`, notes `8afe8e0`, draft `db12c86`,
+gitignore `48abe46`, bench suite `5effa73`, handoff `6f531a5`, CCR notes
+`fb63aa5`, AGENTS.md `4b06e79`, scope `aa10794`, docs `73b3272`) - **NO
+chain-split** (verified: `git grep chain_split 73b3272 -- crates/` empty; no
+`chain_split.rs` at that tree)
 
 ---
 
 **Track:** **1.5.0** (after cutoff, current tip)
 
-**P commits (oldest → newest):** `475917d d26dd89 8521b27 85771ee 50ff098 5e18dd3 da57c79 9f70cc0 f94c4fa` + gitlink bumps
+**P commits (oldest → newest):**
+`475917d d26dd89 8521b27 85771ee 50ff098 5e18dd3 da57c79 9f70cc0 f94c4fa` +
+gitlink bumps
 
-**Content:** **chain-split core `475917d`** (`chain_split.rs` + wiring, `chain_split = false` default), output-invisibility `d26dd89`, directive prose `8521b27`, continuation notes `5e18dd3`, **Tier-1 teaching loop `85771ee`**, **Tier-3 error hints `50ff098`**, retrieve round-trip fix `da57c79`, .gitignore commits
+**Content:** **chain-split core `475917d`** (`chain_split.rs` + wiring,
+`chain_split = false` default), output-invisibility `d26dd89`, directive prose
+`8521b27`, continuation notes `5e18dd3`, **Tier-1 teaching loop `85771ee`**,
+**Tier-3 error hints `50ff098`**, retrieve round-trip fix `da57c79`, .gitignore
+commits
 
-S-side has **no dual track**: all 6 post-v2.1.2 S commits (`1086c4a 350e8c2
-4238b38 15e03d8 90e7c9f b6fecad`) ship in plugin **v2.1.3** with 1.4.3. The
-tier work is P-side (`feat(aphrodite)`), so 1.5.0 reuses the same S-Current tip
-unless S changes (then plugin v2.1.4).
+S-side has **no dual track**: all 6 post-v2.1.2 S commits
+(`1086c4a 350e8c2 4238b38 15e03d8 90e7c9f b6fecad`) ship in plugin **v2.1.3**
+with 1.4.3. The tier work is P-side (`feat(aphrodite)`), so 1.5.0 reuses the
+same S-Current tip unless S changes (then plugin v2.1.4).
 
 Tree-delta proof of the boundary: `git diff --stat 8521b27 4f14235` = **2 files,
 +436/−2** - exactly the two tier commits. `git grep adapt_chain_split_threshold`
 and `git grep error_hint` on Current (`0028705`) both return nothing today.
 
 Carve-outs (in the 1.4.3 commit list but NOT in the Current tree): `bench/`
-(`5effa73` - DEV-INFRA per scope), `.hermes/` docs, `skills/` (`46f1107`/`ccd8074`),
-`.github/workflows` (`208f8c8`), `.gitmodules`, gitlink - all protected (§7 step 5).
+(`5effa73` - DEV-INFRA per scope), `.hermes/` docs, `skills/`
+(`46f1107`/`ccd8074`), `.github/workflows` (`208f8c8`), `.gitmodules`, gitlink -
+all protected (§7 step 5).
 
 ## 3. Decision (b) - promotion mechanism per release
 
@@ -151,17 +173,17 @@ commit is required before the 1.5.0 sync - I8, never reuse a claimed number).
 ## 5. Decision (d) - how the two tracks appear in git graphs
 
 - **Development** keeps the ENTIRE two-track history, linear and append-only
-  (I4): prep freeze → chain-split core → tiers → bookkeeping → future bumps.
-  No tags, no promote branches, no snapshot commits here.
+  (I4): prep freeze → chain-split core → tiers → bookkeeping → future bumps. No
+  tags, no promote branches, no snapshot commits here.
 - **Current** shows TWO SEQUENTIAL snapshot commits (one per release), each
   tagged, in release order. Each snapshot = one squashed tree transplant
-  (`release: sync vX.Y.Z from Development`); promote branches (if ever used)
-  are deleted after tagging, so they never linger in the graph.
+  (`release: sync vX.Y.Z from Development`); promote branches (if ever used) are
+  deleted after tagging, so they never linger in the graph.
 - **The submodule graph** shows ONE new sync commit (`release: sync v2.1.3`),
   tagged, on S-Current; both parent snapshots float the gitlink to that same
   commit.
-- The 1.4.3 snapshot's parent on Current is `0028705` (previous released
-  state); the 1.5.0 snapshot's parent is exactly the 1.4.3 snapshot commit -
+- The 1.4.3 snapshot's parent on Current is `0028705` (previous released state);
+  the 1.5.0 snapshot's parent is exactly the 1.4.3 snapshot commit -
   machine-checkable as `git rev-parse Aphrodite/v1.5.0^ == Aphrodite/v1.4.3`.
 
 ```
@@ -195,14 +217,14 @@ SUBMODULE  plugins/aphrodite (PlayForm/Aphrodite-Hermes)
 ```
 
 Note: the 1.4.3 snapshot commit B is created from `8521b27`'s tree - the tier
-commits `85771ee`/`50ff098` exist only on Development (and later on Current
-via A). No commit SHAs are duplicated across branches (no cherry-picks down,
-no merge commits; V2/V3 traps avoided by design).
+commits `85771ee`/`50ff098` exist only on Development (and later on Current via
+A). No commit SHAs are duplicated across branches (no cherry-picks down, no
+merge commits; V2/V3 traps avoided by design).
 
 ## 6. Two-track timeline
 
-1. **T-0 (now):** 1.4.3 fully prepared on Development (gates green, handoff/scope
-   docs committed). Current untouched. Nothing tagged.
+1. **T-0 (now):** 1.4.3 fully prepared on Development (gates green,
+   handoff/scope docs committed). Current untouched. Nothing tagged.
 2. **Track A - v1.4.3 + plugin v2.1.3:** S sync first (§7.1), then P sync at the
    cutoff `8521b27` (§7.2). Tags `v2.1.3` + `Aphrodite/v1.4.3` on Current only.
    Working copy returns to Development (I10).
@@ -331,7 +353,8 @@ git checkout Development
 
 **Predicate:** Both repos on a named branch; hooks float on detach
 
-**Check (on the released state):** `git symbolic-ref -q HEAD` succeeds in P and S
+**Check (on the released state):** `git symbolic-ref -q HEAD` succeeds in P and
+S
 
 ---
 
@@ -339,7 +362,8 @@ git checkout Development
 
 **Predicate:** No stale gitlinks
 
-**Check (on the released state):** `git submodule status` shows no `+`; `git status` no `M plugins/aphrodite`
+**Check (on the released state):** `git submodule status` shows no `+`;
+`git status` no `M plugins/aphrodite`
 
 ---
 
@@ -347,7 +371,9 @@ git checkout Development
 
 **Predicate:** Current tree == tagged released content
 
-**Check (on the released state):** `git diff 8521b27 Aphrodite/v1.4.3 -- . ':(exclude).hermes' ':(exclude)bench' ':(exclude)skills' ':(exclude).github' ':(exclude).gitmodules' ':(exclude)plugins/aphrodite'` empty (same for `Development→Aphrodite/v1.5.0`)
+**Check (on the released state):**
+`git diff 8521b27 Aphrodite/v1.4.3 -- . ':(exclude).hermes' ':(exclude)bench' ':(exclude)skills' ':(exclude).github' ':(exclude).gitmodules' ':(exclude)plugins/aphrodite'`
+empty (same for `Development→Aphrodite/v1.5.0`)
 
 ---
 
@@ -355,7 +381,8 @@ git checkout Development
 
 **Predicate:** Development static: append-only, no rebase/reset
 
-**Check (on the released state):** `git reflog` shows no reset/rebase since freeze
+**Check (on the released state):** `git reflog` shows no reset/rebase since
+freeze
 
 ---
 
@@ -363,7 +390,8 @@ git checkout Development
 
 **Predicate:** `.gitmodules` branch field matches branch
 
-**Check (on the released state):** `grep branch .gitmodules` → `Current` on Current, `Development` on Development
+**Check (on the released state):** `grep branch .gitmodules` → `Current` on
+Current, `Development` on Development
 
 ---
 
@@ -371,7 +399,8 @@ git checkout Development
 
 **Predicate:** Workflow triggers branch-specific
 
-**Check (on the released state):** `grep -r branches .github/workflows` → `[Current]` on Current, `[Development]` on Development
+**Check (on the released state):** `grep -r branches .github/workflows` →
+`[Current]` on Current, `[Development]` on Development
 
 ---
 
@@ -379,7 +408,8 @@ git checkout Development
 
 **Predicate:** Every upward pick carries `-x` + manifest entry
 
-**Check (on the released state):** n/a unless a Current hotfix occurred; then `.hermes/picks/` has the entry
+**Check (on the released state):** n/a unless a Current hotfix occurred; then
+`.hermes/picks/` has the entry
 
 ---
 
@@ -387,7 +417,9 @@ git checkout Development
 
 **Predicate:** Versions monotonic
 
-**Check (on the released state):** 1.4.3 → 1.5.0, plugin 2.1.3 once; `git log --format=%s                                                                                                                                                                      | grep bump` shows no reuse
+**Check (on the released state):** 1.4.3 → 1.5.0, plugin 2.1.3 once;
+`git log --format=%s                                                                                                                                                                      | grep bump`
+shows no reuse
 
 ---
 
@@ -395,7 +427,9 @@ git checkout Development
 
 **Predicate:** Protected paths clean after transplant
 
-**Check (on the released state):** `git diff HEAD -- .gitmodules .github/workflows .hermes bench skills` empty on Current
+**Check (on the released state):**
+`git diff HEAD -- .gitmodules .github/workflows .hermes bench skills` empty on
+Current
 
 ---
 
@@ -403,7 +437,8 @@ git checkout Development
 
 **Predicate:** Working copy on Development; Current touched only in ritual
 
-**Check (on the released state):** `git branch --show-current` == Development at session end (P and S)
+**Check (on the released state):** `git branch --show-current` == Development at
+session end (P and S)
 
 ---
 
@@ -411,14 +446,15 @@ git checkout Development
 
 **Predicate:** Selective boundary honored
 
-**Check (on the released state):** 1.4.3: `git grep adapt_chain_split_threshold Aphrodite/v1.4.3` and `git grep error_hint Aphrodite/v1.4.3` → nothing; 1.5.0: both present
+**Check (on the released state):** 1.4.3:
+`git grep adapt_chain_split_threshold Aphrodite/v1.4.3` and
+`git grep error_hint Aphrodite/v1.4.3` → nothing; 1.5.0: both present
 
 ---
 
 **#:** D2
 
-**Predicate:** chain-split opt-in OFF
-**Check (on the released state):**
+**Predicate:** chain-split opt-in OFF **Check (on the released state):**
 
 ```sh
 git show Aphrodite/v1.4.3:aphrodite.toml | grep 'chain_split = false'
@@ -430,22 +466,24 @@ git show Aphrodite/v1.4.3:aphrodite.toml | grep 'chain_split = false'
 
 **Predicate:** Tracks sequential + parented
 
-**Check (on the released state):** `git rev-parse Aphrodite/v1.5.0^` == `git rev-parse Aphrodite/v1.4.3`; `git rev-parse Aphrodite/v1.4.3^` == `git rev-parse 0028705`
+**Check (on the released state):** `git rev-parse Aphrodite/v1.5.0^` ==
+`git rev-parse Aphrodite/v1.4.3`; `git rev-parse Aphrodite/v1.4.3^` ==
+`git rev-parse 0028705`
 
 ## 10. Verification vs the skills - deliberate deviations (all intentional)
 
 1. **DEVIATION 1 (the core dual-track mechanic):** the 1.4.3 parent sync uses
    `git merge --squash 8521b27` (the cutoff SHA) instead of the skill's
    `git merge --squash Development`. Required by selective promotion: the tier
-   commits `85771ee`/`50ff098` must stay off Current until 1.5.0, and I4
-   forbids rewinding Development to the cutoff. Squash of a non-tip commit is
-   tree-based and valid; the 1.5.0 sync reverts to the standard tip squash.
+   commits `85771ee`/`50ff098` must stay off Current until 1.5.0, and I4 forbids
+   rewinding Development to the cutoff. Squash of a non-tip commit is tree-based
+   and valid; the 1.5.0 sync reverts to the standard tip squash.
 2. **DEVIATION 2 (protected-path set extended):** the restore line adds
-   `.hermes bench skills` to the skill's three paths, per the DEV-INFRA table
-   in `RELEASE-SCOPE-1.4.3.md` (already removed from Current by `cda5d0a`/
-   `c876fbe`; the squash would otherwise resurrect 68 files). `git checkout
-HEAD -- <path>` deletes staged additions when HEAD lacks the path, which is
-   exactly the needed behavior.
+   `.hermes bench skills` to the skill's three paths, per the DEV-INFRA table in
+   `RELEASE-SCOPE-1.4.3.md` (already removed from Current by `cda5d0a`/
+   `c876fbe`; the squash would otherwise resurrect 68 files).
+   `git checkout HEAD -- <path>` deletes staged additions when HEAD lacks the
+   path, which is exactly the needed behavior.
 3. **NOTE 3 (no second plugin tag):** 1.5.0 reuses S-Current's `v2.1.3` tip -
    the skill's "sync plugin first" runs only when the gitlink target changes
    (I8: bump where the change ships). Plugin v2.1.4 is the trigger rule if S
@@ -459,15 +497,15 @@ HEAD -- <path>` deletes staged additions when HEAD lacks the path, which is
    true"; verified `config_loader.rs:169` + `aphrodite.toml:55` say default
    FALSE → scope doc is authoritative; D2 enforces opt-in OFF in the release.
 6. **NOTE 6 (known issue rides along):** the `__APHRODITE_SEG__` redirected-
-   stdout marker pollution ships masked in 1.4.3 (feature OFF by default);
-   the side-stream fix remains a 1.5.0 follow-up (scope OUT table).
+   stdout marker pollution ships masked in 1.4.3 (feature OFF by default); the
+   side-stream fix remains a 1.5.0 follow-up (scope OUT table).
 7. **NOTE 7 (`d798c4f`):** empty-message, no-tree-effect commit in the 1.5.0
    track - harmless; optionally reworded via notes, never rewritten.
 
 Everything else - submodule-first ordering, clean-tree abort (V8), protected
-restore before gitlink float (V6), tag-on-Current-only (V5), no bump on
-Current except hotfix-claims (V7), return-to-Development (I10) - matches the
-skill ceremony exactly.
+restore before gitlink float (V6), tag-on-Current-only (V5), no bump on Current
+except hotfix-claims (V7), return-to-Development (I10) - matches the skill
+ceremony exactly.
 
 ## 11. Post-release verification (after BOTH tracks)
 

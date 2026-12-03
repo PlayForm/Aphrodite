@@ -2,45 +2,43 @@
 
 Use when the user asks for a custom look for Hermes itself - including the
 `hermes --profile dev-aphrodite` session. Author a Hermes **skin** - one YAML
-file that themes the CLI, the TUI, and the desktop GUI at once. The skin
-engine (`hermes_cli/skin_engine.py`) resolves the active skin and the gateway
-pushes it to every surface, so a file dropped in `<hermes-home>/skins/` is the
-theme analogue of a plugin: no code, all surfaces. This reference covers
-writing a good skin and activating it; it does not build GUI theme editors or
-ship built-in presets.
+file that themes the CLI, the TUI, and the desktop GUI at once. The skin engine
+(`hermes_cli/skin_engine.py`) resolves the active skin and the gateway pushes it
+to every surface, so a file dropped in `<hermes-home>/skins/` is the theme
+analogue of a plugin: no code, all surfaces. This reference covers writing a
+good skin and activating it; it does not build GUI theme editors or ship
+built-in presets.
 
 ## When to Use
 
 - The user asks for a custom look ("make me a synthwave theme", "dark forest
   vibes", "match my brand colors") for Hermes itself.
 - The user wants the CLI/TUI/desktop to share one coordinated palette.
-- The user wants to iterate live ("that coral is too loud, make it teal") -
-  edit the active skin's YAML and every surface repaints as your tool
-  finishes.
+- The user wants to iterate live ("that coral is too loud, make it teal") - edit
+  the active skin's YAML and every surface repaints as your tool finishes.
 
 ## Prerequisites
 
 - Write access to the Hermes home dir - `~/.hermes` by default, or
   `$HERMES_HOME` / the active profile's dir (under `dev-aphrodite` that is
-  `~/.hermes/profiles/dev-aphrodite/`). Skins live in
-  `<hermes-home>/skins/`.
+  `~/.hermes/profiles/dev-aphrodite/`). Skins live in `<hermes-home>/skins/`.
 - Native tools: `write_file` (create the YAML), `read_file` / `search_files`
   (inspect existing skins), `terminal` (activate via `hermes config set`).
 
 ## How to Run
 
 1. Pick a lowercase, hyphen-safe `name` (e.g. `synthwave`).
-2. Copy `templates/skin.yaml` and fill in the palette (keep every key -
-   missing keys inherit the `default` skin).
+2. Copy `templates/skin.yaml` and fill in the palette (keep every key - missing
+   keys inherit the `default` skin).
 3. `write_file` it to `<hermes-home>/skins/<name>.yaml`.
 4. Activate it (see Procedure). Confirm the change landed.
 
 ## Quick Reference - element → key
 
 Hex (`#rrggbb`). Theming is **semantic**: one key colors every element that
-plays that role, so match the element to its key. To recolor a specific
-element, set the key in its row (element-specific keys fall back to the
-shared one when unset).
+plays that role, so match the element to its key. To recolor a specific element,
+set the key in its row (element-specific keys fall back to the shared one when
+unset).
 
 | Visible element                             | Key to set                                                              | Falls back to            |
 | ------------------------------------------- | ----------------------------------------------------------------------- | ------------------------ |
@@ -61,15 +59,15 @@ shared one when unset).
 
 Note the sharing: `ui_accent` colors tool markers **and** headings/links/
 chevrons, so to recolor _only_ tool calls (the classic "change the gold `●`")
-set `ui_tool`. `branding` (`agent_name`, `prompt_symbol`, `welcome`,
-`goodbye`, `help_header`), `spinner`, and `tool_prefix` are optional flavor;
-full schema in `hermes_cli/skin_engine.py`.
+set `ui_tool`. `branding` (`agent_name`, `prompt_symbol`, `welcome`, `goodbye`,
+`help_header`), `spinner`, and `tool_prefix` are optional flavor; full schema in
+`hermes_cli/skin_engine.py`.
 
 ## Procedure
 
-1. **Design the palette.** Choose a `background` first, then an `ui_accent`
-   that clears WCAG AA against it (~4.5:1) so labels stay legible - the GUI
-   enforces contrast but a low-contrast accent still looks washed out. Keep
+1. **Design the palette.** Choose a `background` first, then an `ui_accent` that
+   clears WCAG AA against it (~4.5:1) so labels stay legible - the GUI enforces
+   contrast but a low-contrast accent still looks washed out. Keep
    `ui_ok`/`ui_warn`/`ui_error` recognizably green/amber/red.
 2. **Write the file** to `<hermes-home>/skins/<name>.yaml`. Every top-level
    `colors` key from the template should be present.
@@ -81,9 +79,8 @@ full schema in `hermes_cli/skin_engine.py`.
     The gateway's skin watcher notices the change and **repaints every surface
     live within ~a second** - CLI, TUI, and desktop - and the skin appears in
     Appearance / `Cmd-K` / `/skin`. You apply it; do NOT tell the user to run
-    `/skin` (they still can, but it's your job). The writer emits valid YAML -
-    a hand-edit can corrupt the file and break the live gateway (including
-    `/`).
+    `/skin` (they still can, but it's your job). The writer emits valid YAML - a
+    hand-edit can corrupt the file and break the live gateway (including `/`).
 4. **Confirm the new look landed** and tell the user how to revert: run
    `hermes config set display.skin default` (or they can `/skin default`).
 
@@ -91,19 +88,18 @@ full schema in `hermes_cli/skin_engine.py`.
 
 When the user wants to adjust the CURRENT look ("make the tool `●` cyan",
 "warmer background"), use the one deterministic command - it edits the ACTIVE
-skin's ONE key in place, so everything else (background included) is
-untouched:
+skin's ONE key in place, so everything else (background included) is untouched:
 
 ```
 hermes skin set <key> <hex>      # e.g. hermes skin set ui_tool "#00FFFF"
 ```
 
-It edits the active skin's file (a built-in is forked into an editable copy
-that keeps its full palette), the watcher repaints live, and nothing else
-moves. Do NOT hand-write a new skin from `default` for a tweak - that drops
-the current palette and resets the background. `hermes skin set background
-"#08201f"` changes only the background; `hermes skin use <name>` / `hermes
-skin list` switch and enumerate.
+It edits the active skin's file (a built-in is forked into an editable copy that
+keeps its full palette), the watcher repaints live, and nothing else moves. Do
+NOT hand-write a new skin from `default` for a tweak - that drops the current
+palette and resets the background. `hermes skin set background "#08201f"`
+changes only the background; `hermes skin use <name>` / `hermes skin list`
+switch and enumerate.
 
 ## Pitfalls
 
@@ -112,25 +108,25 @@ skin list` switch and enumerate.
   falling back to `~/.hermes`.
 - **Keep `#rrggbb` hex.** Shorthand `#rgb`, `rgb()`, and named colors are not
   guaranteed to parse on every surface.
-- **Set `background`.** Without it the GUI has to guess a base surface from
-  text luminance - usable, but you lose control of the app background.
+- **Set `background`.** Without it the GUI has to guess a base surface from text
+  luminance - usable, but you lose control of the app background.
 - **Name collisions**: a skin named like a desktop built-in (`mono`, `slate`,
-  `cyberpunk`, `nous`, `midnight`, `ember`) won't override that built-in on
-  the GUI. Pick a fresh name.
-- **Never hand-edit `config.yaml` to activate.** Use `hermes config set
-display.skin <name>` - a stray indent in a manual edit corrupts the file
-  and can break the live gateway (including `/`). One command, always valid.
+  `cyberpunk`, `nous`, `midnight`, `ember`) won't override that built-in on the
+  GUI. Pick a fresh name.
+- **Never hand-edit `config.yaml` to activate.** Use
+  `hermes config set display.skin <name>` - a stray indent in a manual edit
+  corrupts the file and can break the live gateway (including `/`). One command,
+  always valid.
 - **You apply it, not the user.** `hermes config set display.skin <name>` is
-  enough - the gateway's watcher repaints every surface within ~a second.
-  Don't defer to "type /skin yourself"; that's the old behavior.
-- **To change one color, edit the ACTIVE skin - never fork `default`.**
-  Forking `default` for a tweak drops the current palette: a skin with no
-  `background` resets the terminal to its own default (often black). Patch
-  the active skin's file in place so `background` and everything else
-  survive.
+  enough - the gateway's watcher repaints every surface within ~a second. Don't
+  defer to "type /skin yourself"; that's the old behavior.
+- **To change one color, edit the ACTIVE skin - never fork `default`.** Forking
+  `default` for a tweak drops the current palette: a skin with no `background`
+  resets the terminal to its own default (often black). Patch the active skin's
+  file in place so `background` and everything else survive.
 
-**Stop if** the user hand-edits `config.yaml` and the gateway stops
-repainting - a corrupted config can break `/` itself.
+**Stop if** the user hand-edits `config.yaml` and the gateway stops repainting -
+a corrupted config can break `/` itself.
 
 **Recovery** - permitted: re-run `hermes config set display.skin <name>` to
 rewrite the value cleanly. Prohibited: hand-fixing indentation inside

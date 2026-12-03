@@ -1,8 +1,8 @@
 # ffi/ - FFI Pipeline, Codegen & CI
 
 The FFI codegen pipeline (cbindgen -> ctypesgen -> finalize_bindings.py ->
-committed `_bindings.py`), its research inputs, the static contract checker,
-and the CI fixes that made it green. Root entry point: `../ARCHITECTURE.md`.
+committed `_bindings.py`), its research inputs, the static contract checker, and
+the CI fixes that made it green. Root entry point: `../ARCHITECTURE.md`.
 
 | File                                                         | One-line description                                                                                                                                       |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |

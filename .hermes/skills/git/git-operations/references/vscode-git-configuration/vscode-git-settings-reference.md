@@ -42,15 +42,23 @@ These settings control which files/folders VSCode's Git integration ignores:
 
 ## Troubleshooting Checklist
 
-- [ ] **Console spam `rev-parse --show-toplevel`**: Add nested git repo paths to `git.ignoredRepositories`
-- [ ] **Slow workspace opening**: Set `git.repositoryScanMaxDepth` to `3` or lower
-- [ ] **Too many submodule detections**: Set `git.detectSubmodulesLimit` to a reasonable number (e.g., `10`)
-- [ ] **Repositories not detected at all**: Ensure `git.autoRepositoryDetection` is `"subFolders"` or `true`, and increase `repositoryScanMaxDepth`
-- [ ] **Submodules still showing as separate repos**: Path may not match `ignoredRepositories` exactly; ensure absolute path is correct
+- [ ] **Console spam `rev-parse --show-toplevel`**: Add nested git repo paths to
+      `git.ignoredRepositories`
+- [ ] **Slow workspace opening**: Set `git.repositoryScanMaxDepth` to `3` or
+      lower
+- [ ] **Too many submodule detections**: Set `git.detectSubmodulesLimit` to a
+      reasonable number (e.g., `10`)
+- [ ] **Repositories not detected at all**: Ensure `git.autoRepositoryDetection`
+      is `"subFolders"` or `true`, and increase `repositoryScanMaxDepth`
+- [ ] **Submodules still showing as separate repos**: Path may not match
+      `ignoredRepositories` exactly; ensure absolute path is correct
 
 ## Notes
 
-- Settings can be configured at **User** level (applies to all workspaces) or **Workspace** level (`.vscode/settings.json` per project)
+- Settings can be configured at **User** level (applies to all workspaces) or
+  **Workspace** level (`.vscode/settings.json` per project)
 - Changes typically require VSCode restart to take effect
-- Use absolute paths in `git.ignoredRepositories` (e.g., `"<workspace>/deps"`, not `"deps"` or `"./deps"`)
-- Aphrodite-specific path list: `references/vscode-git-configuration/aphrodite-monorepo-paths.md`
+- Use absolute paths in `git.ignoredRepositories` (e.g., `"<workspace>/deps"`,
+  not `"deps"` or `"./deps"`)
+- Aphrodite-specific path list:
+  `references/vscode-git-configuration/aphrodite-monorepo-paths.md`

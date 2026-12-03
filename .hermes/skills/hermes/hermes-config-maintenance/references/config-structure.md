@@ -1,8 +1,8 @@
 # Hermes config.yaml - toolset-related block layout
 
-Top-level `~/.hermes/config.yaml` and each `~/.hermes/profiles/<name>/config.yaml`
-share the same schema. Relevant blocks for toolset cleanup around the
-Aphrodite plugin:
+Top-level `~/.hermes/config.yaml` and each
+`~/.hermes/profiles/<name>/config.yaml` share the same schema. Relevant blocks
+for toolset cleanup around the Aphrodite plugin:
 
 ## platform_toolsets
 
@@ -39,8 +39,8 @@ platform_toolsets:
 ## known_plugin_toolsets
 
 Stale auto-discovery cache populated by earlier runs. Not the warning source,
-but dead names here should be removed alongside `platform_toolsets`. Real entries
-(like `spotify`) stay.
+but dead names here should be removed alongside `platform_toolsets`. Real
+entries (like `spotify`) stay.
 
 ```yaml
 known_plugin_toolsets:
@@ -63,14 +63,14 @@ plugins:
 
 `platforms/a2a`, `aphrodite`, etc. here are **plugin** references, NOT toolsets.
 Editing these to "fix" toolset warnings is wrong. The CCR tools the plugin
-exposes (`aphrodite_retrieve`, `aphrodite_compress`, `aphrodite_stats`, ...)
-are runtime tools, not config toolset names - they never appear in
+exposes (`aphrodite_retrieve`, `aphrodite_compress`, `aphrodite_stats`, ...) are
+runtime tools, not config toolset names - they never appear in
 `platform_toolsets` allowlists.
 
 ## _config_version
 
-Integer at the bottom (e.g. `_config_version: 39`). Bumped by `hermes` on
-format migrations. Don't hand-edit.
+Integer at the bottom (e.g. `_config_version: 39`). Bumped by `hermes` on format
+migrations. Don't hand-edit.
 
 ## The Aphrodite plugin's own config
 
@@ -96,7 +96,8 @@ the flags write into the toml. Upstream config is env-driven:
 ## Where configs live
 
 - Default: `~/.hermes/config.yaml`
-- Profiles: `~/.hermes/profiles/<name>/config.yaml`
-  (e.g. `dev-aphrodite`, plus any others you create)
-- Dev profile plugin binding: `~/.hermes/profiles/dev-aphrodite/plugins/aphrodite`
-  is a symlink into the repo's `plugins/aphrodite` (source mode)
+- Profiles: `~/.hermes/profiles/<name>/config.yaml` (e.g. `dev-aphrodite`, plus
+  any others you create)
+- Dev profile plugin binding:
+  `~/.hermes/profiles/dev-aphrodite/plugins/aphrodite` is a symlink into the
+  repo's `plugins/aphrodite` (source mode)

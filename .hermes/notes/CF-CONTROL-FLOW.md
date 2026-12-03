@@ -1,10 +1,10 @@
 # CF - control flow and construction
 
-Every `if` statement in `crates/*/Source` became a decision expressed as a value,
-and every `for` loop became a chain over the collection it walked. What follows
-is the accounting the card asks for: the four counts per partition, the types
-that replaced the branches, the residue that survives with its reason, and the
-sites where a loop is the honest answer.
+Every `if` statement in `crates/*/Source` became a decision expressed as a
+value, and every `for` loop became a chain over the collection it walked. What
+follows is the accounting the card asks for: the four counts per partition, the
+types that replaced the branches, the residue that survives with its reason, and
+the sites where a loop is the honest answer.
 
 ## The counts
 
@@ -25,10 +25,10 @@ tree as it now stands.
 | hermes core |           5 |          1 |            0 |           0 |             2 |            0 |               0 |              0 |
 | **total**   |     **141** |     **24** |       **12** |       **1** |        **24** |        **0** |           **4** |          **0** |
 
-All four counts fell. The 24 remaining `if` hits are 16 match guards and 8
-prose strings; the single remaining `for` is the declared `.await` residue; the
-single remaining `filter(|_|` hit is a doc comment describing the regression that
-idiom caused. None of the 24 is a branch.
+All four counts fell. The 24 remaining `if` hits are 16 match guards and 8 prose
+strings; the single remaining `for` is the declared `.await` residue; the single
+remaining `filter(|_|` hit is a doc comment describing the regression that idiom
+caused. None of the 24 is a branch.
 
 ## The vocabulary this pass established
 
@@ -110,8 +110,8 @@ limit the style note permits by name.
 - `Setup/Plan/Ownership`, `Setup/Dylib/Checksum` (2), `Setup/Artifact/Stage`,
   `Setup/Verify/Hermes` - `Err(e) if e.kind() == NotFound` and
   `Ok(o) if o.status.success()`, each refining one arm of a `Result` match.
-- `hermes/Directive/Materialize/Write` (2) - byte-identical and
-  file-not-found, the two arms that decide a file's outcome.
+- `hermes/Directive/Materialize/Write` (2) - byte-identical and file-not-found,
+  the two arms that decide a file's outcome.
 - `PollWorker/Test/Update/{Attribution,Poll}` (3) and
   `ConfigurationLoader/Test/Apply/Template` - `matches!(.. if ..)` in test
   assertions, which is the guard form of `matches!`.
@@ -129,9 +129,10 @@ it: `Setup/Execute` folds a step list, `Resolve/Walk/Build` folds occurrence
 pairs, `Proxy/Cache/Canonical` walks keys and items, `Hook/Live/Object/Install`
 counts the chunks a policy yields, `ConfigurationLoader/..::Directive` searches
 candidate directories, `Retrieve/Live/Lookup` stops at the first missing chunk,
-and the two watchers gate an event through a named predicate. `Session/Watcher/Run`
-keeps a `while let` over a blocking wake - that is a loop over a channel, not
-over a collection, and its exit condition is now the `Option` the step returns.
+and the two watchers gate an event through a named predicate.
+`Session/Watcher/Run` keeps a `while let` over a blocking wake - that is a loop
+over a channel, not over a collection, and its exit condition is now the
+`Option` the step returns.
 
 ## Behaviour
 
@@ -142,9 +143,9 @@ Unchanged, with one named exception and one deletion:
   a hash under 8 bytes already failed the 6-character floor the next test
   applies. The gate is gone; the reachable answers are identical.
 - `Flow/TurnContext/Budget::DropToBudget` is now a search over the prefixes the
-  drop loop walked. The measurement only shrinks as the prefix does, so the first
-  fitting prefix is the one the loop stopped at, and "no prefix fits" is the
-  overflow outcome rather than a second test on the bytes.
+  drop loop walked. The measurement only shrinks as the prefix does, so the
+  first fitting prefix is the one the loop stopped at, and "no prefix fits" is
+  the overflow outcome rather than a second test on the bytes.
 - `Session/Watcher/Run` composes the wake and the keep-watching policy into one
   `Step`, so the loop obeys one condition instead of two. Same events, same
   applies, same exits.
@@ -161,8 +162,9 @@ risk, and are worth reading first if `ci-check` objects:
   deref.
 - `Proxy/Upstream/Body` - `anyhow::ensure!` with a trailing format argument.
 - `Boot/Listen/Watcher/Source` and `Session/Watcher/Source` -
-  `filter(Select::Fn::Fn)` and `.map(|_| Tx.try_send(..)).into_iter().for_each(drop)`
-  inside a `'static` notify closure.
+  `filter(Select::Fn::Fn)` and
+  `.map(|_| Tx.try_send(..)).into_iter().for_each(drop)` inside a `'static`
+  notify closure.
 - `Resolve/Recursive/Walk/Build` - `Replace` takes `&Occurrence<'_>` and the
   `try_fold` closure reborrows `&mut Traversal`.
 - `Boot/Route/Metrics` - const promotion of `&["requests", "total"]` inside

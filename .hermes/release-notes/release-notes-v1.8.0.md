@@ -38,8 +38,8 @@ is tracked separately.
 
 - **Feature (headroom sync, `aphrodite-headroom-core` 0.2.0)**: the fork merged
   upstream `main` (merge-base `c365c7ff` → `bb8d18a5`) and carries the fixes
-  that matter to a compression-only consumer - `smart_crusher` keeps
-  mixed-array dict rows and the exact drop count with `factor_out_constants`,
+  that matter to a compression-only consumer - `smart_crusher` keeps mixed-array
+  dict rows and the exact drop count with `factor_out_constants`,
   `search_compressor` keeps kept rows byte-for-byte and in input order, diff
   hunk headers are renumbered after context trimming, the tag protector keeps
   the enclosing tag open after a nested close, `kompress` runs the CPU and ONNX
@@ -48,23 +48,22 @@ is tracked separately.
   scheme is matched case-insensitively, and the Redis URL is redacted in logs.
 - **Feature (store retention)**: `[compression] store_max_entries` (default
   `100000`) and `store_max_bytes` (default `536870912`; payload bytes, i.e.
-  `SUM(LENGTH(original))`, not file size) evict the least-recently-accessed
-  rows past either cap, batched at 256 rows per statement. `0` = unlimited.
-  Env: `APHRODITE_STORE_MAX_ENTRIES` / `APHRODITE_STORE_MAX_BYTES`. Caps apply
-  when the store opens - an already-oversized DB is trimmed at open - and are
-  not hot-reloaded. An evicted hash degrades to a retrieval miss, exactly like
-  an expired one.
-- **Fix (store, retrieval cost)**: the expiry sweep no longer runs per `get`.
-  It shares the 60-second debounce `put` already had (the lookup predicate
-  still refuses expired rows, so correctness is unchanged) and is index-driven
-  via `ccr_entries_expiry` - an expression index on
-  `last_accessed + ttl_seconds` - plus `ccr_entries_created`; the sweep
-  predicate was rewritten as `created_at < cutoff` so SQLite's
-  OR-optimisation can drive both disjuncts from an index. Schema
-  `user_version` 2 → 3.
-- **Fix (telemetry, `/health`)**: `fill_pct` is
-  `100 - compression_ratio_ema/20` clamped to `[1, 99]` - compression headroom,
-  pinned near 90-99 by construction, not store occupancy. `/health` now returns
+  `SUM(LENGTH(original))`, not file size) evict the least-recently-accessed rows
+  past either cap, batched at 256 rows per statement. `0` = unlimited. Env:
+  `APHRODITE_STORE_MAX_ENTRIES` / `APHRODITE_STORE_MAX_BYTES`. Caps apply when
+  the store opens - an already-oversized DB is trimmed at open - and are not
+  hot-reloaded. An evicted hash degrades to a retrieval miss, exactly like an
+  expired one.
+- **Fix (store, retrieval cost)**: the expiry sweep no longer runs per `get`. It
+  shares the 60-second debounce `put` already had (the lookup predicate still
+  refuses expired rows, so correctness is unchanged) and is index-driven via
+  `ccr_entries_expiry` - an expression index on `last_accessed + ttl_seconds` -
+  plus `ccr_entries_created`; the sweep predicate was rewritten as
+  `created_at < cutoff` so SQLite's OR-optimisation can drive both disjuncts
+  from an index. Schema `user_version` 2 → 3.
+- **Fix (telemetry, `/health`)**: `fill_pct` is `100 - compression_ratio_ema/20`
+  clamped to `[1, 99]` - compression headroom, pinned near 90-99 by
+  construction, not store occupancy. `/health` now returns
   `fill_pct_kind: "compression_headroom"` and `store_entries` beside it, and
   `/stats/db` carries the real capacity picture (`total_entries`,
   `total_bytes_original`, `database_size_bytes`, `freelist_bytes`,
@@ -103,21 +102,22 @@ those; they ship when the proxy itself is consumed.
 - Build: `cargo build --release -p aphrodite -p aphrodite-hermes` ✅ 1m39s on
   `aarch64-apple-darwin`; the CI 4-target matrix is built by `Build.yml` on the
   tag and attaches all 12 assets.
-- Release chain: the tag drives `Build.yml` → `Publish.yml` with no manual
-  step. Two failures were cleared on the way. The first `Build` run could not
-  check out the plugin gitlink (`upload-pack: not our ref 0558bc47` - the child
-  commit was not yet on `PlayForm/Aphrodite-Hermes`). `Publish-Aphrodite` then
-  failed on `aphrodite-headroom-core = "^0.2.0"` because `Publish-Headroom-Core`
+- Release chain: the tag drives `Build.yml` → `Publish.yml` with no manual step.
+  Two failures were cleared on the way. The first `Build` run could not check
+  out the plugin gitlink (`upload-pack: not our ref 0558bc47` - the child commit
+  was not yet on `PlayForm/Aphrodite-Hermes`). `Publish-Aphrodite` then failed
+  on `aphrodite-headroom-core = "^0.2.0"` because `Publish-Headroom-Core`
   reported success in 18s while publishing nothing: its publish step was gated
   on `github.event_name == 'workflow_dispatch' && inputs.publish_crates`, which
   is never true on a `workflow_run`. The step now runs on
   `steps.check.outputs.published == 'false'` alone - the job is already gated on
   the release tag and on `Test` - and the tag was re-cut to carry the fix.
-- Check / lint / format on the release line (`Current`): `cargo check
---workspace --release` ✅ · `cargo clippy -p aphrodite -p aphrodite-hermes --
--D warnings` ✅ 0 errors · `cargo fmt --all -- --check` ✅ · `pyright 1.1.411`
-  on `plugins/aphrodite` ✅ 0 errors (1 pre-existing wildcard-import warning in
-  the generated `_bindings.py`).
+- Check / lint / format on the release line (`Current`):
+  `cargo check --workspace --release` ✅ ·
+  `cargo clippy -p aphrodite -p aphrodite-hermes -- -D warnings` ✅ 0 errors ·
+  `cargo fmt --all -- --check` ✅ · `pyright 1.1.411` on `plugins/aphrodite` ✅
+  0 errors (1 pre-existing wildcard-import warning in the generated
+  `_bindings.py`).
 - Tests: `cargo test -p aphrodite --lib` ✅ 500 passed / 0 failed / 1 ignored ·
   `cargo test -p aphrodite-headroom-core --lib` ✅ 996 passed / 0 failed / 1
   ignored · `cargo ci-test` on `Development` ✅ 1695 passed across 31 targets ·
@@ -137,8 +137,8 @@ those; they ship when the proxy itself is consumed.
   `0.2.0` free.
 - Version track: crates + `aphrodite-hermes` pin + `package.json` → `1.8.0`;
   `plugin.yaml` + `install_message` → `2.3.1`; fork crate + parent pin →
-  `0.2.0`; README badges v1.8.0 / v2.3.1. `BINARY_VERSION` moves to `1.8.0`
-  only after the release assets exist - it names a release, so it is set last.
+  `0.2.0`; README badges v1.8.0 / v2.3.1. `BINARY_VERSION` moves to `1.8.0` only
+  after the release assets exist - it names a release, so it is set last.
 - Known pre-existing reds, not introduced here: `pnpm run FormatCheck` flags two
   untouched files (`.githooks/post-checkout`, `.githooks/pre-commit` - the
   CRLF/eol trap for extensionless hooks); the plugin test
@@ -161,9 +161,11 @@ those; they ship when the proxy itself is consumed.
 
 ### Links
 
-- **Full Changelog**: https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.7.0...Aphrodite/v1.8.0
+- **Full Changelog**:
+  https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.7.0...Aphrodite/v1.8.0
 - **CHANGELOG.md**: [CHANGELOG.md](CHANGELOG.md)
-- **Store-growth report**: [#53](https://github.com/PlayForm/Aphrodite/issues/53)
+- **Store-growth report**:
+  [#53](https://github.com/PlayForm/Aphrodite/issues/53)
 - **Plugin**: https://github.com/PlayForm/Aphrodite-Hermes
 - **Headroom Fork**: https://github.com/PlayForm/Headroom
 - **crates.io**: https://crates.io/crates/aphrodite

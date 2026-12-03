@@ -1,8 +1,8 @@
 # Session Transcript Export (state.db)
 
-Recipe for dumping a session's FULL record to scratch when the user wants to
-see the actual conversation, what was injected into context, and what the
-Aphrodite plugin did - without the TUI renderer.
+Recipe for dumping a session's FULL record to scratch when the user wants to see
+the actual conversation, what was injected into context, and what the Aphrodite
+plugin did - without the TUI renderer.
 
 ## ID mapping (the trap)
 
@@ -42,52 +42,51 @@ sqlite3 ~/.hermes/state.db "SELECT '=== '||role||' ==='||char(10)||COALESCE(cont
 
 ## Inspecting what a session attempted (by ID)
 
-When the user hands you a full session ID (`YYYYMMDD_HHMMSS_hex`) and asks
-what it did, resolve it straight from state.db - do NOT `find` the
-filesystem for the ID (broad filesystem finds time out, and the ID appears
-nowhere as a filename).
+When the user hands you a full session ID (`YYYYMMDD_HHMMSS_hex`) and asks what
+it did, resolve it straight from state.db - do NOT `find` the filesystem for the
+ID (broad filesystem finds time out, and the ID appears nowhere as a filename).
 
 - `~/.hermes/sessions/sessions.json` is a LEGACY gateway-routing mirror (its
-  `_README` says the primary lives in state.db's `gateway_routing` table) -
-  it holds none of the recent sessions. `~/.hermes/cron/output/<job-id>/`
-  files use a different naming scheme (`2026-09-19_05-47-52.md`) - a cron
-  run is not a session.
-- Metadata: `SELECT id, source, title, model, started_at, ended_at,
-end_reason, message_count, tool_call_count, api_call_count, cwd FROM
-sessions WHERE id='<sid>';` - `started_at`/`ended_at` are UNIX epochs,
-  convert with `date -r <epoch>`.
+  `_README` says the primary lives in state.db's `gateway_routing` table) - it
+  holds none of the recent sessions. `~/.hermes/cron/output/<job-id>/` files use
+  a different naming scheme (`2026-09-19_05-47-52.md`) - a cron run is not a
+  session.
+- Metadata:
+  `SELECT id, source, title, model, started_at, ended_at, end_reason, message_count, tool_call_count, api_call_count, cwd FROM sessions WHERE id='<sid>';` -
+  `started_at`/`ended_at` are UNIX epochs, convert with `date -r <epoch>`.
 - Narrative replay (the "what did it attempt" view): project
-  `role, tool_name, substr(content,1,200), timestamp ... ORDER BY id` -
-  role + tool_name + content-preview reads like an activity log. Tool
-  results in `content` are often `<<<CCR:hash|type|size>>>` markers; resolve
-  them via `aphrodite_retrieve(hash)` to see what a tool actually returned.
-  Chunk long sessions with LIMIT/OFFSET.
+  `role, tool_name, substr(content,1,200), timestamp ... ORDER BY id` - role +
+  tool_name + content-preview reads like an activity log. Tool results in
+  `content` are often `<<<CCR:hash|type|size>>>` markers; resolve them via
+  `aphrodite_retrieve(hash)` to see what a tool actually returned. Chunk long
+  sessions with LIMIT/OFFSET.
 - `end_reason` tells you HOW it ended (`tui_shutdown`, etc.) - the "why it
   stopped" answer.
 - Cross-check its claims against the working tree afterwards
-  (`git status --short`, `ls` of claimed artifacts): a session's own report
-  is not evidence of what landed.
+  (`git status --short`, `ls` of claimed artifacts): a session's own report is
+  not evidence of what landed.
 
 ## What is NOT stored (inject the gap yourself)
 
-- **Reasoning/thinking blocks** are not persisted - the visible flow is all
-  you get.
-- **Turn-0 injections** (`session_inject` / the `[APHRODITE]` orientation
-  block injected by `pre_llm_call` on turn 0) are NOT in the stored system
-  prompt or the transcript. Extract the code default (`SHIPPED_SESSION_INJECT`
-  in `flow.rs`) or the config value and append it to the export, or the
-  "what got injected" picture is incomplete.
+- **Reasoning/thinking blocks** are not persisted - the visible flow is all you
+  get.
+- **Turn-0 injections** (`session_inject` / the `[APHRODITE]` orientation block
+  injected by `pre_llm_call` on turn 0) are NOT in the stored system prompt or
+  the transcript. Extract the code default (`SHIPPED_SESSION_INJECT` in
+  `flow.rs`) or the config value and append it to the export, or the "what got
+  injected" picture is incomplete.
 - A session that ran WITHOUT a config file uses code defaults - the stats it
   reports (thresholds) reveal which defaults were in effect; note this in the
   export header.
 
 ## Side evidence (user-side + plugin activity)
 
-- Session-scoped log: `grep -E "<agent_session_id>|ui_session=<short>" ~/.hermes/logs/agent.log`
+- Session-scoped log:
+  `grep -E "<agent_session_id>|ui_session=<short>" ~/.hermes/logs/agent.log`
     - every turn, API call (in/out/cache tokens), tool completion, error.
 - User-side shell actions: zsh history timestamps are `: <epoch>:<dur>;cmd` -
-  `awk -F: '$2 >= <start> && $2 <= <end>' ~/.zsh_history` for the window
-  (start = session `started_at`).
+  `awk -F: '$2 >= <start> && $2 <= <end>' ~/.zsh_history` for the window (start
+  = session `started_at`).
 - Export layout to scratch (`.hermes/tmp/`, never the repo tree):
   transcript.txt, system-prompt.txt, turn-0-inject.txt, session-metadata.txt,
   agent-log-session.txt, user-side-shell.log.

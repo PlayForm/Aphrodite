@@ -1,9 +1,8 @@
 # Post-migration repair
 
-The wave that runs when a relocation shipped and the tree does not compile.
-This is a repair programme, not another migration: nothing here moves a family
-on purpose, and the improvements the person actually asked for are gated behind
-it.
+The wave that runs when a relocation shipped and the tree does not compile. This
+is a repair programme, not another migration: nothing here moves a family on
+purpose, and the improvements the person actually asked for are gated behind it.
 
 ## Measure the failure yourself before writing a single card
 
@@ -15,11 +14,11 @@ cargo check -p --message-format=short < crate > --all-features 2>&1 \
 	| grep -E '^error|error\[' | sed 's|.*Source/||' | sort | uniq -c | sort -rn
 ```
 
-That histogram is the card decomposition. Print the total and the site count;
-a log that says "49 errors" may be 41 sites across 15 files, which is three
-cards and not fifteen. Never brief a card from a log you did not reproduce -
-the tree may have moved since, and the first card then "fixes" an error that is
-already gone.
+That histogram is the card decomposition. Print the total and the site count; a
+log that says "49 errors" may be 41 sites across 15 files, which is three cards
+and not fifteen. Never brief a card from a log you did not reproduce - the tree
+may have moved since, and the first card then "fixes" an error that is already
+gone.
 
 ## The four error kinds, and the order they are fixed in
 
@@ -70,9 +69,9 @@ include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/<Dir>/<name>.md"))
 ```
 
 Before touching them, prove the assets still exist and their bytes are unchanged
-(`git diff --stat <baseline> -- <asset dir>` prints nothing). If the bytes moved,
-the failure is content loss wearing a path bug's clothes and the card is a
-restoration, not a repoint.
+(`git diff --stat <baseline> -- <asset dir>` prints nothing). If the bytes
+moved, the failure is content loss wearing a path bug's clothes and the card is
+a restoration, not a repoint.
 
 ## Programme shape
 
@@ -80,9 +79,9 @@ One linear chain, highest priority first, so only the head is ever `ready`:
 
 1. **Repair cards**, one per error family, each owning a disjoint file list and
    gated on a _text probe_ of its own class
-   (`cargo check … | grep -cE 'E0255|E0428|E0432'` prints `0`). A repair card may
-   run the compiler as a diagnostic and must report the count for its own class
-   before and after; it must not chase errors outside its class.
+   (`cargo check … | grep -cE 'E0255|E0428|E0432'` prints `0`). A repair card
+   may run the compiler as a diagnostic and must report the count for its own
+   class before and after; it must not chase errors outside its class.
 2. **One build card**, gated on every repair card, that owns the full gate
    matrix - including the legs that have never run because the first gate failed
    first (`clippy`, `fmt --check`, the runtime FFI tests). Expect a large tail
@@ -139,8 +138,8 @@ module is a test-gate failure, not a clippy one.
 
 ### Harness defects a relocation surfaces
 
-Three classes account for almost every test failure on a freshly relocated
-tree, and none of them is a behaviour change:
+Three classes account for almost every test failure on a freshly relocated tree,
+and none of them is a behaviour change:
 
 - **A fixture path that names a deleted `mod.rs`.** A test embedding
   `concat!(env!("CARGO_MANIFEST_DIR"), "/Source/X/mod.rs")` points at a file the
@@ -225,8 +224,8 @@ cargo test --workspace --release --no-fail-fast > <out>/head-test.log 2>&1
 Report baseline -> HEAD for discovered, passed, failed and ignored counts. The
 baseline is not automatically green: a flaky test can pass one run and fail the
 next, so run a suspect target more than once. A HEAD pass count one below
-baseline with zero failures is usually a test HEAD `#[ignore]`s - name the
-delta and the reason instead of calling it a regression.
+baseline with zero failures is usually a test HEAD `#[ignore]`s - name the delta
+and the reason instead of calling it a regression.
 
 Add the wire-format round trip (render then parse, fixture bytes identical) and
 the generated-bindings check. A difference is a **finding**, not a test to
@@ -248,19 +247,21 @@ measurement.
 - **Never resolve a collision by renaming the module.** The module name is the
   address; renaming it moves every consumer to buy one alias.
 - **A duplicate `pub mod` is invisible to every resolver.** File-existence
-  checks accept both lines. Only the compiler or a per-file `uniq -d` catches it.
+  checks accept both lines. Only the compiler or a per-file `uniq -d` catches
+  it.
 - **`grep` returning nothing is the PASS condition for a stale-path sweep,** so
   read exit `1` as clean, `0` as a hit, `2` as a real error. Never invert them.
 - **Do not fold improvements into repair cards.** The repair wave's whole value
   is that its verdict is unambiguous; a card that also restructures cannot be
   verified by a count.
 - **An external audit is a hypothesis per row.** Confirm each named site in the
-  source before briefing it, and adjudicate its _proposals_ against the taxonomy's
-  own diagnostic - an audit can praise the anti-pattern and propose transposing
-  the one family that is already correct.
-- **A `git grep` pathspec with `*` does not cross `/`.** `-- 'crates/*/Source/ABI'`
-  matches no file and reports a symbol count of zero; pass each crate path
-  explicitly (`-- crates/a/Source/ABI crates/b/Source/ABI`). Compare symbol SETS
+  source before briefing it, and adjudicate its _proposals_ against the
+  taxonomy's own diagnostic - an audit can praise the anti-pattern and propose
+  transposing the one family that is already correct.
+- **A `git grep` pathspec with `*` does not cross `/`.**
+  `-- 'crates/*/Source/ABI'` matches no file and reports a symbol count of zero;
+  pass each crate path explicitly
+  (`-- crates/a/Source/ABI crates/b/Source/ABI`). Compare symbol SETS
   (`grep -o 'fn <prefix>_[A-Za-z_]*' | sort -u`), not diff lines: a body that a
   formatter pulled onto one line is not an identifier change, and a line-level
   diff will show it as one.

@@ -2,18 +2,21 @@
 
 ## Background
 
-`hermes update` prints a `Fleet version check:` block (hermes_cli/update_receipt.py →
-`collect_fleet_versions()` + `print_fleet_version_matrix()`). One row per profile that has a
-`gateway_state.json` or a live control socket. The `? <profile> (pid N) - version unknown
-(gateway predates version stamping; restart to enable)` row means the profile record claims a
-running gateway but has no `code_sha`/`code_version` stamp.
+`hermes update` prints a `Fleet version check:` block
+(hermes_cli/update_receipt.py → `collect_fleet_versions()` +
+`print_fleet_version_matrix()`). One row per profile that has a
+`gateway_state.json` or a live control socket. The
+`? <profile> (pid N) - version unknown (gateway predates version stamping; restart to enable)`
+row means the profile record claims a running gateway but has no
+`code_sha`/`code_version` stamp.
 
 ## The PID-reuse trap (most common cause of phantom rows)
 
-A `gateway_state.json` recorded a gateway PID that later DIED. An unrelated process reused that
-PID (observed in the field: a security/antivirus helper process). `_pid_exists()` uses
-`os.kill(pid, 0)`, which succeeds against the reused PID → probe thinks the gateway is alive →
-emits the `?` row. Reality: no hermes gateway is running.
+A `gateway_state.json` recorded a gateway PID that later DIED. An unrelated
+process reused that PID (observed in the field: a security/antivirus helper
+process). `_pid_exists()` uses `os.kill(pid, 0)`, which succeeds against the
+reused PID → probe thinks the gateway is alive → emits the `?` row. Reality: no
+hermes gateway is running.
 
 ## Diagnosis commands
 
@@ -25,7 +28,8 @@ launchctl list | grep -i hermes           # macOS: NO hermes service installed �
 ps -p <pid_from_row> -o pid,command       # command was NOT hermes (security helper) → confirms PID reuse
 ```
 
-Decisive phantom signals: not running + no service + PID belongs to a non-hermes process.
+Decisive phantom signals: not running + no service + PID belongs to a non-hermes
+process.
 
 ## Enumerate affected state files
 
@@ -38,8 +42,8 @@ find ~/.hermes -name gateway_state.json -maxdepth 3
 # ~/.hermes/profiles/dev-aphrodite/gateway_state.json           (pid dead, not reused → skipped)
 ```
 
-Note: profiles whose dead PIDs were never reused produce NO row - that's why only the
-reused-PID profiles (default, `<worker-profile>`) appeared.
+Note: profiles whose dead PIDs were never reused produce NO row - that's why
+only the reused-PID profiles (default, `<worker-profile>`) appeared.
 
 ## Cleared (after) state-file shape
 
@@ -57,7 +61,8 @@ default (`~/.hermes/gateway_state.json`) and `<worker-profile>`:
 }
 ```
 
-`<worker-profile>` also kept its `"hermes_home": "$HOME/.hermes/profiles/<worker-profile>"` key.
+`<worker-profile>` also kept its
+`"hermes_home": "$HOME/.hermes/profiles/<worker-profile>"` key.
 
 ## Verification (exact repro)
 
@@ -68,6 +73,6 @@ print("rows:", len(fleet))          # 0 after clear
 ur.print_fleet_version_matrix(fleet)
 ```
 
-`hermes gateway status` then shows "not running" with "Last shutdown reason: manual-clear-stale".
-Backups of the originals were written to `~/.hermes/tmp/hgw-backup/` (repo scratch convention -
-never `/tmp`).
+`hermes gateway status` then shows "not running" with "Last shutdown reason:
+manual-clear-stale". Backups of the originals were written to
+`~/.hermes/tmp/hgw-backup/` (repo scratch convention - never `/tmp`).

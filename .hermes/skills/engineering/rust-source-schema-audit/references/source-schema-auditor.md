@@ -1,13 +1,12 @@
 # The `syn` auditor for the four structural invariants
 
-`Maintain/SourceSchema` is the instrument for the mechanical half of this
-audit. It parses every `Source/` root with `syn` and answers the structural
-questions the compiler answers badly or not at all. It replaced the four
-advisory Python checkers that shipped with the migration; those are deleted,
-not deprecated - they tested a declared file's existence, guessed reachability
-from ancestor file names, inspected only `use crate::` paths, and compared line
-multisets. Do not reintroduce them: if an old instruction names one, answer
-with this tool.
+`Maintain/SourceSchema` is the instrument for the mechanical half of this audit.
+It parses every `Source/` root with `syn` and answers the structural questions
+the compiler answers badly or not at all. It replaced the four advisory Python
+checkers that shipped with the migration; those are deleted, not deprecated -
+they tested a declared file's existence, guessed reachability from ancestor file
+names, inspected only `use crate::` paths, and compared line multisets. Do not
+reintroduce them: if an old instruction names one, answer with this tool.
 
 ## Command
 
@@ -86,9 +85,9 @@ declaring parent is reported as an orphan instead of as the failure under test.
   identity with `git show <commit>:<path> | shasum` against `shasum <fixture>`.
 - Keep a `clean/` fixture that must report zero. Without it the suite proves
   only that the tool complains.
-- Assert the count _and_ the detail text, and assert the deliberate
-  non-reports (below) - a count alone cannot tell a namespace-aware audit from
-  one that flags every alias.
+- Assert the count _and_ the detail text, and assert the deliberate non-reports
+  (below) - a count alone cannot tell a namespace-aware audit from one that
+  flags every alias.
 
 ## A non-finding worth knowing
 

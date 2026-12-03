@@ -1,9 +1,10 @@
 # Rust semantic contract sketches
 
-These are type-level orientation sketches, not compiled production Rust or a proposed
-physical file tree. After the renaming pass, resolve each semantic relation through the
-canonical ARRT taxonomy; use one independent definition per semantic file, kind-named
-exports and operation-before-subject conventions from the active skills.
+These are type-level orientation sketches, not compiled production Rust or a
+proposed physical file tree. After the renaming pass, resolve each semantic
+relation through the canonical ARRT taxonomy; use one independent definition per
+semantic file, kind-named exports and operation-before-subject conventions from
+the active skills.
 
 ## 1. Separate authority, effect, result and view
 
@@ -39,9 +40,9 @@ enum Plan<'a> {
 }
 ```
 
-Identifiers, Projection and ReferencePlan are placeholders for semantic owners, not
-existing types. In production borrow data where possible; avoid JSON parse/serialize
-and large clones on pass-through.
+Identifiers, Projection and ReferencePlan are placeholders for semantic owners,
+not existing types. In production borrow data where possible; avoid JSON
+parse/serialize and large clones on pass-through.
 
 ## 2. Pure policy selection
 
@@ -71,10 +72,11 @@ fn select<'a>(o: &'a Observation<'a>, facts: &Facts) -> Plan<'a> {
 }
 ```
 
-Initial conservative gate; extend actionable failure + reference only after typed
-normalizers and durability gates. A receipt must not imply unverified task success.
-A pure select function does not mutate State or write storage. Separate Plan from Apply
-and preserve existing Hook tool/terminal policy contracts rather than duplicate.
+Initial conservative gate; extend actionable failure + reference only after
+typed normalizers and durability gates. A receipt must not imply unverified task
+success. A pure select function does not mutate State or write storage. Separate
+Plan from Apply and preserve existing Hook tool/terminal policy contracts rather
+than duplicate.
 
 ## 3. Recoverable reference issuance
 
@@ -98,10 +100,11 @@ fn publish(
 }
 ```
 
-If any stage fails, keep native result. Do not rerun underlying tool. StoreEvidence must
-be capability-bound and not constructible from arbitrary model JSON. Content hash is not
-authorization. Existing proxy checked store is a starting point, existing inline LRU is
-not a lifetime guarantee. Handle live child references and retention graph atomically.
+If any stage fails, keep native result. Do not rerun underlying tool.
+StoreEvidence must be capability-bound and not constructible from arbitrary
+model JSON. Content hash is not authorization. Existing proxy checked store is a
+starting point, existing inline LRU is not a lifetime guarantee. Handle live
+child references and retention graph atomically.
 
 ## 4. Typed terminal normalization
 
@@ -129,10 +132,11 @@ fn classify(result: &TerminalResult<'_>, command: &CommandFacts) -> Outcome {
 }
 ```
 
-CommandFacts and CommandKind come from verified parsing, not arbitrary substring match.
-No generic "ok": true inference. Distinguish no-match from successful requested match.
-Preserve existing native exit meanings, pipeline status, warnings, interruption markers,
-verification evidence, spill and cwd. Unknown command is Full even on exit 0.
+CommandFacts and CommandKind come from verified parsing, not arbitrary substring
+match. No generic "ok": true inference. Distinguish no-match from successful
+requested match. Preserve existing native exit meanings, pipeline status,
+warnings, interruption markers, verification evidence, spill and cwd. Unknown
+command is Full even on exit 0.
 
 ## 5. Ledger relationship model
 
@@ -147,17 +151,18 @@ Delivery 1 - N Residency
 Call N ----- N Dependency
 ```
 
-Content stores exact sanitized bytes and digest. Call records original/effective args
-(subject to redaction), implementation version and identity. Result records native
-outcome/effect/coverage. Delivery records audience, selected representation and token
-estimate. Reference binds authority and lifetime. Residency belongs to request/cache
-generation. Dependency records resource/revision or prior result. Do not store duplicate
-bodies in every relation. Use existing state domains and CCR backend when feasible.
+Content stores exact sanitized bytes and digest. Call records original/effective
+args (subject to redaction), implementation version and identity. Result records
+native outcome/effect/coverage. Delivery records audience, selected
+representation and token estimate. Reference binds authority and lifetime.
+Residency belongs to request/cache generation. Dependency records
+resource/revision or prior result. Do not store duplicate bodies in every
+relation. Use existing state domains and CCR backend when feasible.
 
 ## 6. Semantic naming orientation
 
-Candidate relations (not paths): Audience, Coverage, Outcome, Effect, Delivery, Plan,
-Projection, Receipt, Scope, StoreEvidence, Reference, Residency, Dependency, ReuseKey,
-Resolve, Validate, Select, Apply, Render. Resolve actual declaration placement after
-migration. Never introduce named exports duplicating the full directory path or force a
-new hierarchy while ARRT is being migrated.
+Candidate relations (not paths): Audience, Coverage, Outcome, Effect, Delivery,
+Plan, Projection, Receipt, Scope, StoreEvidence, Reference, Residency,
+Dependency, ReuseKey, Resolve, Validate, Select, Apply, Render. Resolve actual
+declaration placement after migration. Never introduce named exports duplicating
+the full directory path or force a new hierarchy while ARRT is being migrated.

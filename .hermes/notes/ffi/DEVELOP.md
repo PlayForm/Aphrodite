@@ -9,9 +9,9 @@ not, and the full verification matrix.
 
 Files changed (this pass):
 
-- `crates/aphrodite-hermes/codegen/finalize_bindings.py` (rewritten core:
-  regex union, argtypes rewrite, dead-code strip, `__all__`, AST validator,
-  fork shape-gate, comments)
+- `crates/aphrodite-hermes/codegen/finalize_bindings.py` (rewritten core: regex
+  union, argtypes rewrite, dead-code strip, `__all__`, AST validator, fork
+  shape-gate, comments)
 - `crates/aphrodite-hermes/build.rs` (ctypesgen variant probe + cargo:warning;
   relays finalize's `CTYPESGEN_FORK_WARNING:` marker)
 - `crates/aphrodite-hermes/codegen/test_finalize_bindings.py` (NEW - 23
@@ -46,39 +46,38 @@ The reports assumed `c_char_p` argtypes "accept bytes/str/None exactly like
 FALSE for `free_string`: the plugin's `_call_json` passes it the raw pointer
 **int** produced by the c_void_p restype of the call
 (`plugins/aphrodite/__init__.py`::`_call_json` ->
-`dylib.aphrodite_hermes_free_string(ptr)`). ctypesgen's `String` helper
-accepted ints (the leniency the plugin relied on); plain `c_char_p` raises
+`dylib.aphrodite_hermes_free_string(ptr)`). ctypesgen's `String` helper accepted
+ints (the leniency the plugin relied on); plain `c_char_p` raises
 `TypeError: 'int' object cannot be interpreted as ctypes.c_char_p`.
 
-The repro caught this immediately (register() crashed). Fix:
-`postprocess()` rewrites `aphrodite_hermes_free_string.argtypes = [c_char_p]`
--> `[c_void_p]`, mirroring the plugin's own `_manual_ffi_setup` (which has
-declared `[ctypes.c_void_p]` all along - line 477). All other arg-carrying
-entry points receive bytes (`_call_json` JSON payloads) or nothing, so
-`c_char_p` is correct for them. Test: `test_free_string_argtypes_c_void_p`.
+The repro caught this immediately (register() crashed). Fix: `postprocess()`
+rewrites `aphrodite_hermes_free_string.argtypes = [c_char_p]` -> `[c_void_p]`,
+mirroring the plugin's own `_manual_ffi_setup` (which has declared
+`[ctypes.c_void_p]` all along - line 477). All other arg-carrying entry points
+receive bytes (`_call_json` JSON payloads) or nothing, so `c_char_p` is correct
+for them. Test: `test_free_string_argtypes_c_void_p`.
 
 ## 3. Implemented from RESEARCH-FORK-INTEGRATION.md
 
-The fork (`pypdfium2-team/ctypesgen`, `pypdfium2` branch) is a redesign, not
-a backport candidate (§1.5 verdict): top-level `NAME = _libs[L][N]`
-declarations, no `for _lib in _libs.values():` loop, no if/else restype
-block, no errcheck lines, no preamble classes, `_get_library` loader. One
-finalize_bindings.py cannot serve both shapes, so the integration is
-DETECTION + GRACEFUL SKIP:
+The fork (`pypdfium2-team/ctypesgen`, `pypdfium2` branch) is a redesign, not a
+backport candidate (§1.5 verdict): top-level `NAME = _libs[L][N]` declarations,
+no `for _lib in _libs.values():` loop, no if/else restype block, no errcheck
+lines, no preamble classes, `_get_library` loader. One finalize_bindings.py
+cannot serve both shapes, so the integration is DETECTION + GRACEFUL SKIP:
 
-- `classify_shape(raw)` returns `upstream-loop` (the `for _lib in
-_libs.values():` shape - the only rewritable form), `fork-flat`
+- `classify_shape(raw)` returns `upstream-loop` (the
+  `for _lib in _libs.values():` shape - the only rewritable form), `fork-flat`
   (`NAME = _libs[...][...]` subscript), or `unknown`.
 - Non-upstream shape: finalize prints `CTYPESGEN_FORK_WARNING: ...` to stderr
   and exits 2 - the committed artifact stays in effect. build.rs scans
-  finalize's output for the marker and re-emits it as a `cargo:warning`, so
-  the fork is identifiable in build logs.
+  finalize's output for the marker and re-emits it as a `cargo:warning`, so the
+  fork is identifiable in build logs.
 - build.rs `probe_ctypesgen()` now returns the `--version` string;
-  `report_ctypesgen_variant()` emits a `cargo:warning` when the version does
-  not look like upstream ctypesgen (semver-ish prefix; the fork identifies
-  itself by name). Upstream -> silent. The installed toolchain
-  (`ctypesgen --version` -> `2.7.4-27202-gb3625f73d3`, upstream layout,
-  emits the loop form) produces no warning.
+  `report_ctypesgen_variant()` emits a `cargo:warning` when the version does not
+  look like upstream ctypesgen (semver-ish prefix; the fork identifies itself by
+  name). Upstream -> silent. The installed toolchain (`ctypesgen --version` ->
+  `2.7.4-27202-gb3625f73d3`, upstream layout, emits the loop form) produces no
+  warning.
 - The restype rewrite patterns are the UNION of every known upstream form
   (if/else block + all single-line pointer restypes); the shape gate decides
   whether the union applies at all.
@@ -89,28 +88,28 @@ Tests: `test_classify_upstream/fork_flat/unknown`,
 Report items reviewed and NOT actioned (documented, future work):
 
 - Fork switch (`--generator {upstream|fork}`): the installed tool and the
-  committed artifact are upstream; switching would need a second rewrite set
-  and re-verification against real fork output. Kept as detection+skip.
-- `proxy_health` dead-export quarantine, hook-kwargs expressiveness,
-  Rust teardown export, `codegen/fixtures/expected.h` baseline, rust-bindgen
-  stress fixtures (§5/§6 of the fork report): out of scope for this pass
+  committed artifact are upstream; switching would need a second rewrite set and
+  re-verification against real fork output. Kept as detection+skip.
+- `proxy_health` dead-export quarantine, hook-kwargs expressiveness, Rust
+  teardown export, `codegen/fixtures/expected.h` baseline, rust-bindgen stress
+  fixtures (§5/§6 of the fork report): out of scope for this pass
   (plugin/Rust-side decisions; the task pins the touched surface).
 
 ## 4. Item-by-item task mapping
 
 1. Regex coverage: `c_char_p` single-line branch CONFIRMED at source level
    (upstream ctypdescs.py `CtypesFunction`, const branch) and covered;
-   `WideString` added; `_IF_ELSE_RESTYPE_RE` + `_RESTYPE_SINGLE_RE` were
-   already consolidated before this pass (LEAN-FINALIZE) and the single-line
-   alt is extended. Tests per form.
+   `WideString` added; `_IF_ELSE_RESTYPE_RE` + `_RESTYPE_SINGLE_RE` were already
+   consolidated before this pass (LEAN-FINALIZE) and the single-line alt is
+   extended. Tests per form.
 2. Fork detection: version probe in build.rs (cargo:warning on non-upstream)
-    - output-shape gate in finalize (`CTYPESGEN_FORK_WARNING` marker relayed
-      as cargo:warning). Unknown fork -> warn + skip; the union of patterns is
-      what the gate guards.
+    - output-shape gate in finalize (`CTYPESGEN_FORK_WARNING` marker relayed as
+      cargo:warning). Unknown fork -> warn + skip; the union of patterns is what
+      the gate guards.
 3. Dead-code strip: UserString/MutableString/String/ReturnString/UNCHECKED/
-   `_variadic_function`/`ord_if_char`/`_int_types`/`c_ptrdiff_t` loop +
-   entire loader section gone from the artifact (981 -> 133 lines). Verified:
-   artifact imports, binds against the real dylib, and the repro survives.
+   `_variadic_function`/`ord_if_char`/`_int_types`/`c_ptrdiff_t` loop + entire
+   loader section gone from the artifact (981 -> 133 lines). Verified: artifact
+   imports, binds against the real dylib, and the repro survives.
 4. `__all__ = ["bind_to"]`: present in the artifact; verified via real
    star-import (only `bind_to` re-exported).
 5. AST-based validate: `validate()` no longer executes anything - `ast.parse`
@@ -132,10 +131,10 @@ Report items reviewed and NOT actioned (documented, future work):
    comment and the binder header. Behavior unchanged.
 8. Other low-risk fixes: argtypes `String` -> `c_char_p` (satisfies the
    "dispatch/call_hook argtypes c_char_p x2" contract textually), the
-   free_string `c_void_p` runtime fix (§2), stale `char const *` comment
-   (R7), `POINTER(c_ubyte)` single-line restype explicitly left as-is (it is
-   pointer-width; the checker would flag it if a void* return ever lands -
-   noted in the `_ERRCHECK_RE` comment as the CtypesPointerCast case).
+   free_string `c_void_p` runtime fix (§2), stale `char const *` comment (R7),
+   `POINTER(c_ubyte)` single-line restype explicitly left as-is (it is
+   pointer-width; the checker would flag it if a void* return ever lands - noted
+   in the `_ERRCHECK_RE` comment as the CtypesPointerCast case).
 
 ## 5. Verification matrix (all after final state)
 
@@ -171,25 +170,25 @@ dispatch_tool/call_hook [c_char_p, c_char_p] + c_void_p; free_string [c_void_p],
 no UserString/load_library/String/ReturnString/c_ptrdiff_t (grep 0); __all__ = ["bind_to"]; no hardcoded dylib path; no machine paths (docstring canonical, header comments normalized)
 ```
 
-Artifact size: 31,716 B / 981 lines (committed before this pass) ->
-5,586 B / 133 lines. Generator: 17,075 B / 409 lines -> ~24.5 KB / ~490
-lines (the machinery lives in the generator, not the shipped artifact).
+Artifact size: 31,716 B / 981 lines (committed before this pass) -> 5,586 B /
+133 lines. Generator: 17,075 B / 409 lines -> ~24.5 KB / ~490 lines (the
+machinery lives in the generator, not the shipped artifact).
 
 ## 6. Known limitations / future work
 
-- Single-library `if _libs["X"].has(...)` shapes (upstream fork's older
-  printer) are classified "unknown"/"fork-flat" and SKIP gracefully (warn +
-  exit 2). The installed 2.7.4 always emits the loop form, so this is
-  unreachable today; if a ctypesgen emitting the single-lib form ever runs,
-  the build warns and keeps the committed artifact instead of mangling.
-- Variadic exports cannot pass the AST validator (no restype/argtypes
-  assignment lines) - loud contract violation, by design.
+- Single-library `if _libs["X"].has(...)` shapes (upstream fork's older printer)
+  are classified "unknown"/"fork-flat" and SKIP gracefully (warn + exit 2). The
+  installed 2.7.4 always emits the loop form, so this is unreachable today; if a
+  ctypesgen emitting the single-lib form ever runs, the build warns and keeps
+  the committed artifact instead of mangling.
+- Variadic exports cannot pass the AST validator (no restype/argtypes assignment
+  lines) - loud contract violation, by design.
 - A future `void *` return would emit `restype = POINTER(c_ubyte)` (not
   rewritten; pointer-width, validator-accepted) and the checker would flag it
     - the CtypesPointerCast comment in finalize_bindings.py explains the
       decision; extend the single-line alternation when that ABI lands.
-- Fork switch / `--generator` flag, `proxy_health` quarantine, fixtures,
-  Rust teardown export: see RESEARCH-FORK-INTEGRATION.md rollup.
+- Fork switch / `--generator` flag, `proxy_health` quarantine, fixtures, Rust
+  teardown export: see RESEARCH-FORK-INTEGRATION.md rollup.
 
 Anonymization note: this file and every deliverable from this pass contain no
 local absolute paths - all references are relative ("the repo",

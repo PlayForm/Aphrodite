@@ -1,6 +1,9 @@
 ---
 name: aphrodite-v0.8.6-patterns
-description: "Use when reading historical context only. DO NOT EXECUTE. Historical v0.8.5→v0.8.6 cycle context; patterns canonicalized in aphrodite-operations and aphrodite-development-lessons. Archival snapshot only."
+description:
+    "Use when reading historical context only. DO NOT EXECUTE. Historical
+    v0.8.5→v0.8.6 cycle context; patterns canonicalized in aphrodite-operations
+    and aphrodite-development-lessons. Archival snapshot only."
 status: archived
 do_not_execute: true
 successor: none - historical snapshot
@@ -8,7 +11,12 @@ historical_cutoff: 2026-09-18
 version: 1.2.0
 platforms: [macos]
 tags: [aphrodite, historical, archive]
-related_skills: [aphrodite-operations, aphrodite-development-lessons, aphrodite-upgrade-breakpoints]
+related_skills:
+    [
+        aphrodite-operations,
+        aphrodite-development-lessons,
+        aphrodite-upgrade-breakpoints,
+    ]
 ---
 
 # Aphrodite v0.8.6 Patterns (Historical Snapshot)
@@ -21,10 +29,11 @@ related_skills: [aphrodite-operations, aphrodite-development-lessons, aphrodite-
 > `.hermes/notes/ops/ARCHIVE-2026-09-18/`. Do NOT extend this skill; this
 > archive may be updated only to correct archival metadata.
 
-Techniques and pitfalls from the v0.8.6 development cycle. These patterns are now
-canonicalized in:
+Techniques and pitfalls from the v0.8.6 development cycle. These patterns are
+now canonicalized in:
 
-- **aphrodite-operations** - repo path resolution, dep pinning, prefetch workflow
+- **aphrodite-operations** - repo path resolution, dep pinning, prefetch
+  workflow
 - **aphrodite-upgrade-breakpoints** - --version flag, standalone plugin repo
 - **aphrodite-development-lessons** - session setup, dual-store pattern
 

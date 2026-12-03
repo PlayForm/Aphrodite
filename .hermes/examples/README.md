@@ -1,10 +1,16 @@
 # Aphrodite Example Catalog - Coverage Matrix (Authoritative)
 
-Maintained by AGENT B (cataloger). Source of truth for schema coverage: `crates/aphrodite/templates/aphrodite.toml` + `docs/config/env-vars.md`.
-Every row = one captured variant. `UNCAPTURED <reason>` = capture failed twice, do not re-request.
-Exchange protocol: requests flow via `.hermes/tmp/example-exchange/notes.md` (B → A `REQUEST <id>`, A → B `DONE <id>: <file>`).
+Maintained by AGENT B (cataloger). Source of truth for schema coverage:
+`crates/aphrodite/templates/aphrodite.toml` + `docs/config/env-vars.md`. Every
+row = one captured variant. `UNCAPTURED <reason>` = capture failed twice, do not
+re-request. Exchange protocol: requests flow via
+`.hermes/tmp/example-exchange/notes.md` (B → A `REQUEST <id>`, A → B
+`DONE <id>: <file>`).
 
-Last updated: 2026-09-19 (mission 1.4.6 - **reconciled by BATCH 4 against the 69 example files on disk**). Rows whose file exists on disk are marked CAPTURED; rows pointing at files that don't exist were fixed to the real file or left UNCAPTURED.
+Last updated: 2026-09-19 (mission 1.4.6 - **reconciled by BATCH 4 against the 69
+example files on disk**). Rows whose file exists on disk are marked CAPTURED;
+rows pointing at files that don't exist were fixed to the real file or left
+UNCAPTURED.
 
 ---
 
@@ -188,17 +194,30 @@ Family-specific RENDERED preview strings for the core content types.
 | env-vars                    | 11        | 8        | 3          |
 | **TOTAL**                   | **104**   | **81**   | **23**     |
 
-Captured includes joint rows (a single file covering 2+ matrix rows - model_family ls rows, ccr_marker_hint folds, session_inject default, proxy defaults, [templates.prompts] 5-in-1). Files on disk: **69** (54 from batches 1-3 + 15 from BATCH 4).
+Captured includes joint rows (a single file covering 2+ matrix rows -
+model_family ls rows, ccr_marker_hint folds, session_inject default, proxy
+defaults, [templates.prompts] 5-in-1). Files on disk: **69** (54 from batches
+1-3 + 15 from BATCH 4).
 
 ## Gaps (UNCAPTURED, do not re-request)
 
-- proxies: tool_relay false (not hot-reloadable - restart required; values documented in cache-default.md)
-- defaults: ccr_ttl_seconds 60 TOML variant (env form captured as E06); api_url / model env-only (not in BATCH 4 scope)
-- compression: engine_protect_first 0; engine_protect_last 0; engine_min_msgs 2; tool_threshold_cache 512; auto_expand_limit 0; context_engine false
-- templates preview: compact {build_output,terminal,json}; code_first {build_output,terminal}; balance {diff,build_output,terminal,json} (9)
-- templates marker: hint on (unwired per M11 - the hint string is never relayed, no observable variant)
+- proxies: tool_relay false (not hot-reloadable - restart required; values
+  documented in cache-default.md)
+- defaults: ccr_ttl_seconds 60 TOML variant (env form captured as E06); api_url
+  / model env-only (not in BATCH 4 scope)
+- compression: engine_protect_first 0; engine_protect_last 0; engine_min_msgs 2;
+  tool_threshold_cache 512; auto_expand_limit 0; context_engine false
+- templates preview: compact {build_output,terminal,json}; code_first
+  {build_output,terminal}; balance {diff,build_output,terminal,json} (9)
+- templates marker: hint on (unwired per M11 - the hint string is never relayed,
+  no observable variant)
 - env-vars: CCR_DB_PATH alternate; NOTIFY_URL/KEY set; API_URL/MODEL set (3)
 
 ## Quality spot-check log
 
-- BATCH 4 (final): every new capture verified against its stream-json session transcript (sess-*.jsonl in `.hermes/tmp/example-exchange/`): marker strings quoted byte-for-byte (e357cd16...|ls|5896, 940fbe94...|ls|5889, 997cb298...|ls|576, b1b5c7c7...|diff|987, 2607dcd7...|json|1728, fafc789b...|build_error|801); session IDs recorded; scratch changes removed (git status clean; grep EXAMPLE-CAPTURE in runtime config == 0).
+- BATCH 4 (final): every new capture verified against its stream-json session
+  transcript (sess-*.jsonl in `.hermes/tmp/example-exchange/`): marker strings
+  quoted byte-for-byte (e357cd16...|ls|5896, 940fbe94...|ls|5889,
+  997cb298...|ls|576, b1b5c7c7...|diff|987, 2607dcd7...|json|1728,
+  fafc789b...|build_error|801); session IDs recorded; scratch changes removed
+  (git status clean; grep EXAMPLE-CAPTURE in runtime config == 0).

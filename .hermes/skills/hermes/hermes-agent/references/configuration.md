@@ -1,7 +1,7 @@
 # Configuration, Toolsets & Voice
 
-Edit with `hermes config edit` or `hermes config set section.key value`.
-Full reference: https://hermes-agent.nousresearch.com/docs/user-guide/configuration
+Edit with `hermes config edit` or `hermes config set section.key value`. Full
+reference: https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 
 ### Config Sections (most-used keys)
 
@@ -28,15 +28,17 @@ Full reference: https://hermes-agent.nousresearch.com/docs/user-guide/configurat
 - `terminal.env_passthrough` must include `APHRODITE_API_KEY` (plus `PATH`,
   `HOME`) or the CCR proxy subprocesses start without their key:
   `hermes config set terminal.env_passthrough '["APHRODITE_API_KEY","PATH","HOME"]' --profile dev-aphrodite`
-- The proxy's own settings (compression thresholds, hooks, runtime layout)
-  live in `~/.hermes/aphrodite/aphrodite.toml`, not in config.yaml's
-  `compression` section. Verify with `aphrodite_stats` / `aphrodite_rebuild`.
+- The proxy's own settings (compression thresholds, hooks, runtime layout) live
+  in `~/.hermes/aphrodite/aphrodite.toml`, not in config.yaml's `compression`
+  section. Verify with `aphrodite_stats` / `aphrodite_rebuild`.
 - Config changes for the dev instance are scoped with `--profile dev-aphrodite`.
 
 ### Toolsets
 
-Enable/disable via `hermes tools` (interactive) or `hermes tools enable/disable NAME`.
-Full enumeration: `TOOLSETS` dict in `toolsets.py` (`_HERMES_CORE_TOOLS` is the default bundle most platforms inherit).
+Enable/disable via `hermes tools` (interactive) or
+`hermes tools enable/disable NAME`. Full enumeration: `TOOLSETS` dict in
+`toolsets.py` (`_HERMES_CORE_TOOLS` is the default bundle most platforms
+inherit).
 
 | Toolset                                                                                         | What it provides                                             |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -66,7 +68,8 @@ Full enumeration: `TOOLSETS` dict in `toolsets.py` (`_HERMES_CORE_TOOLS` is the 
 | `safe`                                                                                          | Minimal low-risk toolset for locked-down sessions            |
 | `spotify`, `homeassistant`, `discord`, `discord_admin`, `feishu_doc`, `feishu_drive`, `yuanbao` | Service integrations (gated on their credentials)            |
 
-Tool changes take effect on `/reset` (new session) - never mid-conversation, to preserve prompt caching.
+Tool changes take effect on `/reset` (new session) - never mid-conversation, to
+preserve prompt caching.
 
 ## Voice
 
@@ -82,7 +85,9 @@ stt:
         model: base # tiny, base, small, medium, large-v3
 ```
 
-Auto-detect priority: local faster-whisper (`pip install faster-whisper`) → Groq (`GROQ_API_KEY`, free tier) → OpenAI (`VOICE_TOOLS_OPENAI_KEY`) → Mistral Voxtral (`MISTRAL_API_KEY`).
+Auto-detect priority: local faster-whisper (`pip install faster-whisper`) → Groq
+(`GROQ_API_KEY`, free tier) → OpenAI (`VOICE_TOOLS_OPENAI_KEY`) → Mistral
+Voxtral (`MISTRAL_API_KEY`).
 
 ### TTS (Text → Voice)
 
@@ -96,4 +101,5 @@ Auto-detect priority: local faster-whisper (`pip install faster-whisper`) → Gr
 | Gemini                             | `GOOGLE_API_KEY`         | Free tier |
 | NeuTTS / Piper / KittenTTS (local) | None                     | Free      |
 
-Voice commands: `/voice on` (voice-to-voice), `/voice tts` (always voice), `/voice off`.
+Voice commands: `/voice on` (voice-to-voice), `/voice tts` (always voice),
+`/voice off`.

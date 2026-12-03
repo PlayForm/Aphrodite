@@ -3,8 +3,8 @@
 Machine-checkable declaration of what ships in this release vs what stays on
 Development. The release ceremony (per `aphrodite-branch-release-flow`) must
 verify this manifest before tagging: every item marked **IN** is present on
-Development, every item marked **OUT** is excluded from the sync (protected
-path or explicitly deferred), and nothing unlisted crosses.
+Development, every item marked **OUT** is excluded from the sync (protected path
+or explicitly deferred), and nothing unlisted crosses.
 
 ## IN - ships in 1.4.3 (all verified, gates green)
 

@@ -1,6 +1,8 @@
 ---
 name: github-repo-management
-description: "Use when cloning, creating, or forking GitHub repos; manage remotes, releases, secrets, CI for the PlayForm org and public repos."
+description:
+    "Use when cloning, creating, or forking GitHub repos; manage remotes,
+    releases, secrets, CI for the PlayForm org and public repos."
 version: 1.4.0
 author: Hermes Agent
 license: MIT
@@ -27,13 +29,18 @@ depends_on:
     - github-auth
 supersedes: []
 verification:
-    source_of_truth: Live GitHub API responses (`gh api` / `curl https://api.github.com`) and `git ls-remote` output; this file is not ground truth.
+    source_of_truth:
+        Live GitHub API responses (`gh api` / `curl https://api.github.com`) and
+        `git ls-remote` output; this file is not ground truth.
     mutation_level: high
 ---
 
 # GitHub Repository Management
 
-Create, clone, fork, configure, and manage GitHub repositories. Each section shows the `gh` command first. The `git` + `curl` fallback for each operation lives in `references/curl-fallbacks.md`; the full REST endpoint list lives in `references/github-api-cheatsheet.md`.
+Create, clone, fork, configure, and manage GitHub repositories. Each section
+shows the `gh` command first. The `git` + `curl` fallback for each operation
+lives in `references/curl-fallbacks.md`; the full REST endpoint list lives in
+`references/github-api-cheatsheet.md`.
 
 ## When to Use
 
@@ -41,7 +48,14 @@ Create, clone, fork, configure, and manage GitHub repositories. Each section sho
 - User needs repo settings, branch protection, secrets, releases, or CI runs
 - User needs a `gh`-vs-`curl` fallback pattern for a repo-level GitHub API call
 
-Aphrodite context: the PlayForm org repos (`PlayForm/Aphrodite`) default to the `Development` branch; `gh repo view PlayForm/Aphrodite` shows the default branch. Use `Development` wherever examples below say `main`, and protect `Development` (and `Current`) rather than `main` when configuring branch protection. The Aphrodite repo's canonical remote is named `Source` (`ssh git@github.com/PlayForm/Aphrodite.git`) and holds three submodules (`plugins/aphrodite`, `vendor/headroom`, `vendor/rtk`). Where examples read `origin`, substitute the actual remote name (`Source` or the clone remote).
+Aphrodite context: the PlayForm org repos (`PlayForm/Aphrodite`) default to the
+`Development` branch; `gh repo view PlayForm/Aphrodite` shows the default
+branch. Use `Development` wherever examples below say `main`, and protect
+`Development` (and `Current`) rather than `main` when configuring branch
+protection. The Aphrodite repo's canonical remote is named `Source`
+(`ssh git@github.com/PlayForm/Aphrodite.git`) and holds three submodules
+(`plugins/aphrodite`, `vendor/headroom`, `vendor/rtk`). Where examples read
+`origin`, substitute the actual remote name (`Source` or the clone remote).
 
 ## Prerequisites
 
@@ -49,7 +63,10 @@ Aphrodite context: the PlayForm org repos (`PlayForm/Aphrodite`) default to the 
 
 ### Setup
 
-The setup script picks the transport. `AUTH` becomes `gh` only when the `gh` binary is present and `gh auth status` succeeds; otherwise `AUTH` becomes `git` and the script reads `GITHUB_TOKEN` from `~/.hermes/.env`, then from `~/.git-credentials`.
+The setup script picks the transport. `AUTH` becomes `gh` only when the `gh`
+binary is present and `gh auth status` succeeds; otherwise `AUTH` becomes `git`
+and the script reads `GITHUB_TOKEN` from `~/.hermes/.env`, then from
+`~/.git-credentials`.
 
 ```bash
 if command -v gh &> /dev/null && gh auth status &> /dev/null; then
@@ -82,7 +99,8 @@ OWNER=$(echo "$OWNER_REPO" | cut -d/ -f1)
 REPO=$(echo "$OWNER_REPO" | cut -d/ -f2)
 ```
 
-Alternatively, source the shared auth helper from `github-auth`, which sets `$GITHUB_TOKEN`, `$GH_OWNER`, and `$GH_REPO`:
+Alternatively, source the shared auth helper from `github-auth`, which sets
+`$GITHUB_TOKEN`, `$GH_OWNER`, and `$GH_REPO`:
 
 `source "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/gh-env.sh"`
 
@@ -135,7 +153,8 @@ cd /path/to/existing/project
 gh repo create my-project --source . --public --push
 ```
 
-The `git` + `curl` fallback for user, org, and template creation is in `references/curl-fallbacks.md`.
+The `git` + `curl` fallback for user, org, and template creation is in
+`references/curl-fallbacks.md`.
 
 ### From a Template
 
@@ -203,7 +222,8 @@ The curl PATCH and topics flows are in `references/curl-fallbacks.md`.
 
 There is no `gh` subcommand for branch protection; the API is the only path.
 
-Never PUT branch protection without reading the current protection first, because the PUT replaces the whole config.
+Never PUT branch protection without reading the current protection first,
+because the PUT replaces the whole config.
 
 ```bash
 # View current protection
@@ -228,7 +248,9 @@ curl -s -X PUT \
   }'
 ```
 
-For the Aphrodite repos, protect `Development` (and `Current` where a release line is protected); `Build.yml` provides the required check context (`gh workflow list` shows the workflow name).
+For the Aphrodite repos, protect `Development` (and `Current` where a release
+line is protected); `Build.yml` provides the required check context
+(`gh workflow list` shows the workflow name).
 
 ## 7. Secrets Management (GitHub Actions)
 
@@ -241,7 +263,10 @@ gh secret list
 gh secret delete API_KEY
 ```
 
-Never set secrets through the REST path when `gh` is available, because the REST route requires PyNaCl encryption of the value and is easy to get wrong. If setting secrets is needed and `gh` is not available, install `gh` for just that operation. The encrypt-and-PUT curl flow is in `references/curl-fallbacks.md`.
+Never set secrets through the REST path when `gh` is available, because the REST
+route requires PyNaCl encryption of the value and is easy to get wrong. If
+setting secrets is needed and `gh` is not available, install `gh` for just that
+operation. The encrypt-and-PUT curl flow is in `references/curl-fallbacks.md`.
 
 ## 8. Releases
 
@@ -255,7 +280,13 @@ gh release list
 gh release download v1.0.0 --dir ./downloads
 ```
 
-Aphrodite-specific releases (crate versions, the plugin binary, the `BINARY_VERSION` pairing, publish steps) are owned by `aphrodite-release-workflow`. Never use these generic `gh release` commands to override the release ceremony for the Aphrodite crates, because the ceremony enforces the crate/version pairing. Use the generic commands only for other repos or ad-hoc operations. The curl create/list/asset-upload flows are in `references/curl-fallbacks.md`.
+Aphrodite-specific releases (crate versions, the plugin binary, the
+`BINARY_VERSION` pairing, publish steps) are owned by
+`aphrodite-release-workflow`. Never use these generic `gh release` commands to
+override the release ceremony for the Aphrodite crates, because the ceremony
+enforces the crate/version pairing. Use the generic commands only for other
+repos or ad-hoc operations. The curl create/list/asset-upload flows are in
+`references/curl-fallbacks.md`.
 
 ## 9. GitHub Actions Workflows
 
@@ -287,30 +318,73 @@ The curl create/list flows are in `references/curl-fallbacks.md`.
 
 ## Detaching Forks (making a fork standalone + private)
 
-GitHub has no API to un-fork a repo. A public fork cannot be made private directly; the PATCH fails with "Public forks can't be made private". The only automated path is delete+recreate:
+GitHub has no API to un-fork a repo. A public fork cannot be made private
+directly; the PATCH fails with "Public forks can't be made private". The only
+automated path is delete+recreate:
 
-1. Export metadata first, before deleting: `gh api --paginate repos/{o}/{r}/pulls?state=all` plus the issues and comments JSON. This export is the only copy of the PR titles and bodies once the fork is gone.
-2. Mirror clone for a full backup, including `refs/pull/*`: `git clone --mirror URL`. Keep the mirror until step 6 passes.
-3. Delete the fork: `gh api -X DELETE repos/{o}/{r}`. This requires the `delete_repo` OAuth scope; without it the call returns 403. Add the scope with `gh auth refresh -h github.com -s delete_repo`. The device flow needs the user to enter the one-time code, and the flow does not start polling until Enter is pressed.
-4. Recreate the same name as private: `gh api -X POST orgs/{o}/repos -f name=... -f private=true -f description=... -f has_issues=... -f has_wiki=...`. Never include `has_projects`, because orgs with the Projects feature disabled reject the field even as false. Repo creation is secondary-rate-limited; space creations out (90s+) and retry with backoff.
-5. Push all refs: `git --git-dir=mirror push URL '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'`. Pushing branches that contain `.github/workflows/*` requires the `workflow` OAuth scope; without it the push fails with "refusing to allow an OAuth App to create or update workflow". Never use `push --mirror`, because GitHub rejects `refs/pull/*`.
-6. Verify refs: compare `git ls-remote` (filter out `^{}` peeled tag lines) against the mirror's `for-each-ref --format='%(refname) %(objectname)'`. The diff must be empty.
-7. Restore the default branch if it is not main/master (PATCH `default_branch`). Recreate PRs from the export; same-repo PRs need their head branches pushed. Merged or closed PRs with deleted branches are unrecreatable, and their diff lives only in history.
+1. Export metadata first, before deleting:
+   `gh api --paginate repos/{o}/{r}/pulls?state=all` plus the issues and
+   comments JSON. This export is the only copy of the PR titles and bodies once
+   the fork is gone.
+2. Mirror clone for a full backup, including `refs/pull/*`:
+   `git clone --mirror URL`. Keep the mirror until step 6 passes.
+3. Delete the fork: `gh api -X DELETE repos/{o}/{r}`. This requires the
+   `delete_repo` OAuth scope; without it the call returns 403. Add the scope
+   with `gh auth refresh -h github.com -s delete_repo`. The device flow needs
+   the user to enter the one-time code, and the flow does not start polling
+   until Enter is pressed.
+4. Recreate the same name as private:
+   `gh api -X POST orgs/{o}/repos -f name=... -f private=true -f description=... -f has_issues=... -f has_wiki=...`.
+   Never include `has_projects`, because orgs with the Projects feature disabled
+   reject the field even as false. Repo creation is secondary-rate-limited;
+   space creations out (90s+) and retry with backoff.
+5. Push all refs:
+   `git --git-dir=mirror push URL '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'`.
+   Pushing branches that contain `.github/workflows/*` requires the `workflow`
+   OAuth scope; without it the push fails with "refusing to allow an OAuth App
+   to create or update workflow". Never use `push --mirror`, because GitHub
+   rejects `refs/pull/*`.
+6. Verify refs: compare `git ls-remote` (filter out `^{}` peeled tag lines)
+   against the mirror's `for-each-ref --format='%(refname) %(objectname)'`. The
+   diff must be empty.
+7. Restore the default branch if it is not main/master (PATCH `default_branch`).
+   Recreate PRs from the export; same-repo PRs need their head branches pushed.
+   Merged or closed PRs with deleted branches are unrecreatable, and their diff
+   lives only in history.
 
-Gotchas: never re-run a detach script that re-exports after deletion, because it overwrites the good export with a 404 body; export once, pre-delete. Archived orgs cannot be unarchived via API, and repos in them stay public. GitHub's Dependabot security-updates may auto-recreate equivalent dependency PRs on the fresh repos.
+Gotchas: never re-run a detach script that re-exports after deletion, because it
+overwrites the good export with a 404 body; export once, pre-delete. Archived
+orgs cannot be unarchived via API, and repos in them stay public. GitHub's
+Dependabot security-updates may auto-recreate equivalent dependency PRs on the
+fresh repos.
 
 ## Stop if / Recovery
 
-Stop if the fork has not been exported (`gh api --paginate repos/{o}/{r}/pulls?state=all`) and mirror-cloned (`git clone --mirror URL`) before a delete; if a detach script would re-export after deletion; if you are about to `push --mirror`; or if the current branch protection has not been read (`curl -s -H "Authorization: token ***" https://api.github.com/repos/$OWNER/$REPO/branches/Development/protection`).
+Stop if the fork has not been exported
+(`gh api --paginate repos/{o}/{r}/pulls?state=all`) and mirror-cloned
+(`git clone --mirror URL`) before a delete; if a detach script would re-export
+after deletion; if you are about to `push --mirror`; or if the current branch
+protection has not been read
+(`curl -s -H "Authorization: token ***" https://api.github.com/repos/$OWNER/$REPO/branches/Development/protection`).
 
-Recovery: the only legal next act is to run the missing read first - export and mirror before any delete, GET protection before any PUT, and `'+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'` in place of `push --mirror`. If a 404 body already overwrote the export, the mirror is the only remaining backup.
+Recovery: the only legal next act is to run the missing read first - export and
+mirror before any delete, GET protection before any PUT, and
+`'+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'` in place of
+`push --mirror`. If a 404 body already overwrote the export, the mirror is the
+only remaining backup.
 
 ## Pitfalls
 
-- Never set a secret through the REST path when `gh` is available, because the REST route requires PyNaCl encryption of the value and is easy to get wrong.
-- Never clone full history for inspection, because `--depth 1` shallow clones are faster for large repos and full history is rarely needed.
-- Never PUT branch protection without reading the current protection first (`curl -s -H "Authorization: token ***" https://api.github.com/repos/$OWNER/$REPO/branches/Development/protection`), because the PUT replaces the whole config.
-- Never paste a real token into a command, because it leaks into shell history and logs. Keep the redacted `Authorization: token ***` placeholder in every curl example.
+- Never set a secret through the REST path when `gh` is available, because the
+  REST route requires PyNaCl encryption of the value and is easy to get wrong.
+- Never clone full history for inspection, because `--depth 1` shallow clones
+  are faster for large repos and full history is rarely needed.
+- Never PUT branch protection without reading the current protection first
+  (`curl -s -H "Authorization: token ***" https://api.github.com/repos/$OWNER/$REPO/branches/Development/protection`),
+  because the PUT replaces the whole config.
+- Never paste a real token into a command, because it leaks into shell history
+  and logs. Keep the redacted `Authorization: token ***` placeholder in every
+  curl example.
 
 ## Claim-to-test table
 

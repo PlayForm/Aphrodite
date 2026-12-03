@@ -2,9 +2,9 @@
 
 **Scope:** research distillation of the split.md rewrite (regex-crate landscape,
 declarative detector pipeline, reverse-taxonomy file tree) into the Aphrodite
-detection layer's context. Original adaptation - nothing transcribed; the
-source document stays out of the repo. Companion plan:
-`ops/REFACTOR-PLAN-1.5.0.md` (the concrete 1.5.0 tree + per-swap steps).
+detection layer's context. Original adaptation - nothing transcribed; the source
+document stays out of the repo. Companion plan: `ops/REFACTOR-PLAN-1.5.0.md`
+(the concrete 1.5.0 tree + per-swap steps).
 
 **Status:** research record. No code touched, nothing committed.
 
@@ -39,10 +39,10 @@ cover every one of them, so the most advanced engine is the one never invoked.
   verification beats a `LazyLock` that could panic on first use) - and it
   becomes moot once detection stops using regexes entirely.
 - `aho-corasick` is worth knowing about, not adopting: already a transitive
-  dependency of `regex`, it can compile the four test markers into a
-  single-pass automaton replacing six `.contains()` scans. Optional - for
-  KB-sized blobs the architectural clarity of the pipeline matters more than
-  the micro-optimization.
+  dependency of `regex`, it can compile the four test markers into a single-pass
+  automaton replacing six `.contains()` scans. Optional - for KB-sized blobs the
+  architectural clarity of the pipeline matters more than the
+  micro-optimization.
 
 ### Why no library does this
 
@@ -96,10 +96,10 @@ the principle.
 
 ### Rule 2 - one pure function per shape
 
-Each `if` block becomes a single-responsibility `fn detect(&Input) -> bool`.
-One function per shape, never one mega-function. The single exception is the
-html/xml detector, which returns `Option<&'static str>` because it dispatches
-to two different labels.
+Each `if` block becomes a single-responsibility `fn detect(&Input) -> bool`. One
+function per shape, never one mega-function. The single exception is the
+html/xml detector, which returns `Option<&'static str>` because it dispatches to
+two different labels.
 
 ```rust
 fn detect_json(&Input) -> bool    { /* strict parse, envelope-guarded */ }
@@ -110,8 +110,8 @@ fn detect_xml(&Input) -> Option<&'static str>  { /* "html" | "xml" | None */ }
 
 ### Rule 3 - the dispatcher is a chain, priority is position
 
-`None.or_else(...)` short-circuits exactly like the original early-return
-chain, so priority order maps 1:1 onto chain position:
+`None.or_else(...)` short-circuits exactly like the original early-return chain,
+so priority order maps 1:1 onto chain position:
 
 ```rust
 pub fn detect_semantic_type(content: &str) -> Option<&'static str> {
@@ -125,18 +125,18 @@ pub fn detect_semantic_type(content: &str) -> Option<&'static str> {
 }
 ```
 
-Adding a shape is a one-line addition; reordering priorities is a one-line
-move. Order is the contract - json stays first so a JSON payload can never be
-hijacked by a marker substring inside its string values.
+Adding a shape is a one-line addition; reordering priorities is a one-line move.
+Order is the contract - json stays first so a JSON payload can never be hijacked
+by a marker substring inside its string values.
 
 ### String ops over regex, and the one justified regex
 
 The test detector's four `LazyLock<Regex>` statics exist only because the old
-code ran regexes over the whole `content` string. Against `Input`, every
-pattern becomes a `starts_with` / `contains` / `bytes()` check: raw
-contains-checks for `test result:`, `=== RUN `, `--- FAIL:` / `--- PASS:`
-first (fastest, no line iteration), then line predicates for pytest `N passed`,
-jest `Tests:`, and cargo `running N tests` / `test ... ok` shapes.
+code ran regexes over the whole `content` string. Against `Input`, every pattern
+becomes a `starts_with` / `contains` / `bytes()` check: raw contains-checks for
+`test result:`, `=== RUN `, `--- FAIL:` / `--- PASS:` first (fastest, no line
+iteration), then line predicates for pytest `N passed`, jest `Tests:`, and cargo
+`running N tests` / `test ... ok` shapes.
 
 The strong-code marker is likewise a pure prefix chain - `fn `, `pub struct `,
 `impl `, `def `, `class `, `func `, `package `, `#!`, `#include` - zero regex,
@@ -181,27 +181,27 @@ Two consequences fall out:
 
 - PascalCase filenames and module names; `#![allow(non_snake_case)]` once, at
   the crate root only.
-- Every public function is named `Fn` inside its file - the module path _is_
-  the name.
+- Every public function is named `Fn` inside its file - the module path _is_ the
+  name.
 - A `.rs` file and a same-named folder always coexist when a function has
   sub-functions; `mod.rs` contains only `pub mod` declarations.
 - No inline helpers: every helper, however small, gets its own file.
 - Domain boundaries are explicit: Detect (shape classifiers), Preview (output
-  formatters), Line (per-line primitive predicates, shared by both), Text
-  (&str utilities), State (atomics + compiled patterns).
+  formatters), Line (per-line primitive predicates, shared by both), Text (&str
+  utilities), State (atomics + compiled patterns).
 
 ## 4. Workflow guidance - what survives as practice
 
-The source's operational core distills to four rules, each scoped to one
-domain per session:
+The source's operational core distills to four rules, each scoped to one domain
+per session:
 
 1. **Split only, never refactor.** No logic renames, no signature changes, no
    behavior drift - files move and re-export, nothing else.
 2. **One domain per session, starting with Preview.** It has no dependencies on
    the other domains: builders call helpers via `super::` until later sessions,
    so session 1 compiles and tests before the detectors are touched at all.
-3. **Never touch code outside the scoped domain** - the boundary list is part
-   of the prompt.
+3. **Never touch code outside the scoped domain** - the boundary list is part of
+   the prompt.
 4. **Output one file per fenced block, path-labeled**, each file independently
    compilable, sub-modules called as `Entry::X::Fn(...)`.
 
@@ -211,8 +211,8 @@ The source's exact file-tree suggestion, adapted to the current Aphrodite
 `preview.rs` (2117 lines: detection + builders + line predicates + the cap
 statics). The PlayForm shape: `Source/` is the crate root, `Library.rs` is
 `lib.rs` holding only `mod` declarations, `Fn/` holds every function one
-PascalCase file each, `Struct/` holds every struct/static, and a `.rs` file
-with a same-named folder coexist whenever a function has sub-functions.
+PascalCase file each, `Struct/` holds every struct/static, and a `.rs` file with
+a same-named folder coexist whenever a function has sub-functions.
 
 ```
 crates/aphrodite/src/
@@ -331,51 +331,49 @@ pub fn Fn(content: &str) -> Option<&'static str> {
 ### Key conventions (verbatim rules to give a refactor agent)
 
 - PascalCase filenames and module names - `IsTest.rs`, not `is_test.rs`.
-- Every public function is named `Fn` inside its file - the module path _is_
-  the name (`preview::Detect::Entry::IsTest::Fn`).
-- `#![allow(non_snake_case)]` at the crate root - required because Rust warns
-  on PascalCase fn/module names by default.
+- Every public function is named `Fn` inside its file - the module path _is_ the
+  name (`preview::Detect::Entry::IsTest::Fn`).
+- `#![allow(non_snake_case)]` at the crate root - required because Rust warns on
+  PascalCase fn/module names by default.
 - Statics/globals live in `State/` (or `Struct/`) - never inline in function
   files.
 - A `.rs` file and same-named folder always coexist when a function has
   sub-functions: `Detect.rs` declares the fn and `pub mod` entries; `Detect/`
   holds the sub-files.
-- No inline helpers - every helper, however small, gets its own file in
-  `Fn/` (or the domain-specific `Line/`/`Text/`).
+- No inline helpers - every helper, however small, gets its own file in `Fn/`
+  (or the domain-specific `Line/`/`Text/`).
 
 ### The exact scope boundary to state in a prompt
 
-"Split only, never refactor: no logic renames, no signature changes, no
-behavior drift. One domain per session, starting with Preview. Never touch
-code outside the scoped domain. Output one file per fenced block,
-path-labeled, each file independently compilable, sub-modules called as
-`Entry::X::Fn(...)`."
+"Split only, never refactor: no logic renames, no signature changes, no behavior
+drift. One domain per session, starting with Preview. Never touch code outside
+the scoped domain. Output one file per fenced block, path-labeled, each file
+independently compilable, sub-modules called as `Entry::X::Fn(...)`."
 
 ### The exact output format to request
 
-One fenced block per file, each opening fence labeled with the full target
-path (`preview/Detect/IsJson.rs`), the file body complete and compilable in
-isolation, nothing else in the block. Verify each phase with the repo's
-test suite before the next session starts.
+One fenced block per file, each opening fence labeled with the full target path
+(`preview/Detect/IsJson.rs`), the file body complete and compilable in
+isolation, nothing else in the block. Verify each phase with the repo's test
+suite before the next session starts.
 
 ### Session order to use
 
-1. `preview/State/` + `preview/Text/` (no dependencies - the cap + string
-   utils move first, tests green).
+1. `preview/State/` + `preview/Text/` (no dependencies - the cap + string utils
+   move first, tests green).
 2. `preview/Line/` (per-line predicates - depend only on &str).
 3. `preview/Detect/` (the pipeline + Input + Is* shapes).
 4. `preview/Preview/` (the builders, largest surface).
-5. `lib.rs` re-export swap + dead-file removal.
-   Each session ends with `cargo test -p aphrodite` green before the next
-   begins.
+5. `lib.rs` re-export swap + dead-file removal. Each session ends with
+   `cargo test -p aphrodite` green before the next begins.
 
 ## 6. Distilled vs omitted
 
 Distilled into this record: the per-dimension crate conclusions and the
 Aphrodite verdict (no new dependencies), the no-library-exists reasoning, the
 three-rule declarative pipeline, the string-ops-over-regex principle with the
-one justified regex, the reverse-taxonomy principle and its conventions, and
-the session-sequencing practice.
+one justified regex, the reverse-taxonomy principle and its conventions, and the
+session-sequencing practice.
 
 Omitted on purpose: the source's verbatim prompt templates (their substance is
 the four workflow rules above), the full 40+ file tree listings (superseded by

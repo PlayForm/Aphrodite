@@ -2,17 +2,20 @@
 
 See [TAXONOMY.md](TAXONOMY.md) for the code grammar.
 
-**Scope:** Maintain/** (all 51 tracked files), .github/workflows/** (7), .githooks/** (6),
-.gitmodules, .gitattributes, .gitignore, vendor/** (2 gitlinks), profiles/ (deleted),
-Maintain/install.{sh,ps1,bat} (deleted).
-**Basis:** .hermes/classification/TAXONOMY.md v0.2 + .hermes/notes/release/RELEASE-METHODOLOGY.md
-(Part 0-8). **Branch observed:** Development. **Verified:** 2026-09-26 (re-iterated against the v1.6.4/2.2.4 cut, workflow_run chaining, child-tip tagging, branch-protected degrade; original pass 2026-09-17).
-**Count:** 69 tracked files + 4 absence classifications = **73 entries**.
+**Scope:** Maintain/** (all 51 tracked files), .github/workflows/** (7),
+.githooks/** (6), .gitmodules, .gitattributes, .gitignore, vendor/** (2
+gitlinks), profiles/ (deleted), Maintain/install.{sh,ps1,bat} (deleted).
+**Basis:** .hermes/classification/TAXONOMY.md v0.2 +
+.hermes/notes/release/RELEASE-METHODOLOGY.md (Part 0-8). **Branch observed:**
+Development. **Verified:** 2026-09-26 (re-iterated against the v1.6.4/2.2.4 cut,
+workflow_run chaining, child-tip tagging, branch-protected degrade; original
+pass 2026-09-17). **Count:** 69 tracked files + 4 absence classifications = **73
+entries**.
 
-Every row is a _halted process_: opening the file resumes it. Ceremony behavior uses
-the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+float/+guard,
-∅, @R, and commutative-diagram notation. New codes proposed in this pass are marked
-`[AMEND]` and logged in §4.
+Every row is a _halted process_: opening the file resumes it. Ceremony behavior
+uses the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D,
++tag/+bump/+float/+guard, ∅, @R, and commutative-diagram notation. New codes
+proposed in this pass are marked `[AMEND]` and logged in §4.
 
 ---
 
@@ -23,14 +26,15 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 > **REMOVED 2026-09-17:** the entire `.githooks/` set (pre-commit, post-commit,
 > post-checkout, post-merge, lib/*) was DELETED - `git rm -r .githooks`,
 > `core.hooksPath` unset in parent + submodule (back to default `.git/hooks`),
-> `package.json` `prepare` script stripped, `.gitattributes` `.githooks/*`
-> lines removed. The hooks were the **resurrection vector for the phantom
+> `package.json` `prepare` script stripped, `.gitattributes` `.githooks/*` lines
+> removed. The hooks were the **resurrection vector for the phantom
 > self-referential gitlink**: the auto-bump (`post-commit`/`post-checkout`)
-> re-staged a 160000 entry named after the submodule inside the submodule
-> (no `.gitmodules` mapping → `fatal: no submodule mapping found`) after every
+> re-staged a 160000 entry named after the submodule inside the submodule (no
+> `.gitmodules` mapping → `fatal: no submodule mapping found`) after every
 > manual clear. All rows below are now `✝` (absent); the descriptions are kept
 > as the historical record. Submodule pin management is now manual (ceremony
-> Actions 10/7/11) + the auto-committer; verify `git submodule status` by hand (I2).
+> Actions 10/7/11) + the auto-committer; verify `git submodule status` by hand
+> (I2).
 
 | Path                                      | HPC code                   | Phase                                                  | Ceremony behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Halted-process resume note                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------------------- | -------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +52,17 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 | `.github/workflows/Dependabot.yml`        | `G5-06 +guard`             | Both (shared)                                          | Dependency auto-flow: on dependabot PRs, auto-approve, then auto-merge ONLY `version-update:semver-patch` after required checks pass (minor/major approved but human-merged).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Opening it resumes the dependency gate: `dependabot[bot]` PRs get reviewed and merged without ceremony involvement; this is the feed into Development's dependency bumps (v1.4.3 "deps bumped to latest").                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `.github/workflows/GitHub.yml`            | `G5-07`                    | Both (shared)                                          | Issue/PR auto-assign to `NikolaRHristov` on open.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Opening it resumes triage routing; ceremony-neutral, no transplant interaction.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
-| `.github/workflows/ffi-check.yml` | `G5-08 ∅` | Both (Development-variant trigger identity) | Identity: triggers ONLY on push/PR to **Development** (paths-scoped: crates/aphrodite-hermes/**, plugins/**, Maintain/check_ffi_contract.py + its test) - the static FFI contract gate (inline setup block + generated-bindings check + checker self-tests). On Current the trigger targets Development, so the gate is inert there - same branch-variant pattern as Check.yml (G5-02). Restored per-branch at every transplant (A10/A7). | Opening it (as a Development push/PR lands) resumes the FFI drift gate: `Maintain/check_ffi_contract.py` asserts the dylib C-ABI surface / committed generated bindings match; self-tests run the checker against itself. Development-only by trigger shape. |
+| `.github/workflows/ffi-check.yml` | `G5-08 ∅` | Both (Development-variant
+trigger identity) | Identity: triggers ONLY on push/PR to **Development**
+(paths-scoped: crates/aphrodite-hermes/**, plugins/**,
+Maintain/check_ffi_contract.py + its test) - the static FFI contract gate
+(inline setup block + generated-bindings check + checker self-tests). On Current
+the trigger targets Development, so the gate is inert there - same
+branch-variant pattern as Check.yml (G5-02). Restored per-branch at every
+transplant (A10/A7). | Opening it (as a Development push/PR lands) resumes the
+FFI drift gate: `Maintain/check_ffi_contract.py` asserts the dylib C-ABI surface
+/ committed generated bindings match; self-tests run the checker against itself.
+Development-only by trigger shape. |
 
 ### 1.2 Git-meta ceremony role (shared, layer 4)
 
@@ -127,7 +141,8 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 | `Maintain/check_ffi_contract.py`                   | `SD4-14` | Development-ONLY | Static FFI contract checker: asserts the committed generated bindings (`plugins/aphrodite/_bindings.py`) + schema surface match the dylib C ABI; consumed by ffi-check.yml (G5-08) on every Development push/PR touching `crates/aphrodite-hermes/**` / `plugins/**`. | Opening it resumes the FFI drift gate; never reaches Current (its trigger is Development-only).                                                      |
 | `Maintain/tests/test_check_ffi_contract.py`        | `TD4-17` | Development-ONLY | Self-tests for check_ffi_contract.py (last step of ffi-check.yml).                                                                                                                                                                                                    | Opening it resumes the checker's own regression battery; Development-only.                                                                           |
 
-**Dynamic-hook reference implementations (layer-2 FFI surface, physically housed in Maintain):**
+**Dynamic-hook reference implementations (layer-2 FFI surface, physically housed
+in Maintain):**
 
 | Path                                                 | HPC code    | Phase | Ceremony behavior                                                                                                                                                    | Halted-process resume note                                                                                                                     |
 | ---------------------------------------------------- | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -137,7 +152,8 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 | `Maintain/dynamic_hooks/rust/src/lib.rs`             | `PB4-04 →C` | Both  | Rust cdylib exposing the STABLE C ABI (`aphrodite_hooks`, `call_hook`, `aphrodite_free_string`) - the hook surface template; its 6 tests run in Check.yml Test job.  | Opening it resumes the dylib hook surface: new hooks are added INSIDE `call_hook`, signatures never change.                                    |
 | `Maintain/dynamic_hooks/rust/Cargo.toml`             | `MB4-01 →C` | Both  | Standalone crate manifest (`aphrodite-dynamic`, cdylib, edition 2021) - deliberately NOT a root workspace member.                                                    | Opening it resumes the standalone build (`cargo test --manifest-path ...` in CI).                                                              |
 
-**Executable-documentation examples (frozen bug narratives - Development-only):**
+**Executable-documentation examples (frozen bug narratives -
+Development-only):**
 
 | Path                                             | HPC code | Phase            | Ceremony behavior                                                                                                                                                                                                                           | Halted-process resume note                                                                                  |
 | ------------------------------------------------ | -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -168,20 +184,123 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 | `Maintain/install.bat` | `SD4-97 ✝ [AMEND]` | (was Development)          | DELETED 846c490 (28 lines). Same rule (legacy batch variant).                                                                                                                                                                                                                                                                                                                                                                                             | Same.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `profiles/`            | `CD6-99 ✝ [AMEND]` | (was Development, layer 6) | DELETED in two commits: 27be4b7 (2026-06-17: aphrodite-barebone, aphrodite-compress-aggressive - SOUL.md, config.yaml, bundled binaries, skills, memories) and 6390270 (2026-09-17: profiles/example/config.yaml). Ceremony rule: **profiles were per-branch Hermes dev scaffolding - never ship; now pruned entirely.**                                                                                                                                  | Opening their absence resumes the rule "dev scaffolding stays on Development" hardened into "dev scaffolding is being eliminated": the profiles concept (Hermes agent config + bundled proxy binaries) is superseded by the plugin's explicit-setup model (download.sh / aphrodite setup into the runtime home, layout_check report-only on the Hermes-owned plugin dir). Stale references remain (Format.sh `-not -path "*/profiles/*"`, .gitignore "Profiles" section, docs) - cleanup candidates, NOT resurrections. |
 
-`references/` (root): **no root-level references/ dir exists in the tracked tree** (verified via `git ls-files`). The nearest references are `.hermes/notes/` + `.hermes/release/` (layer 6, owned by the meta pass). Nothing to classify; absence noted for completeness.
+`references/` (root): **no root-level references/ dir exists in the tracked
+tree** (verified via `git ls-files`). The nearest references are
+`.hermes/notes/` + `.hermes/release/` (layer 6, owned by the meta pass). Nothing
+to classify; absence noted for completeness.
 
 ---
 
 ## 2. Notable ceremony interactions
 
-1. **The tag trigger chain (the commutative heart of the Tag):** manual r1 (bumps `+bump` versions, writes `plugins/aphrodite/BINARY_VERSION` LAST) → Phase A transplant (A1 plugin squash → A2 parent squash → A10 identity restore → A11 gitlink float → A13 commit/tag/gh release) → tag `refs/tags/Aphrodite/v*` fires `Build.yml` (creates the release once, 12 assets, Finalize asserts) → Build.yml Finalize pushes the child SHA256SUMS commit to child Current via the PAT and **tags the plugin `vX.Y.Z` from the child tip** → `Publish.yml` chains off the successful Build run (`workflow_run`, tag-shaped head_branch): crates.io (`aphrodite` → `aphrodite-hermes`; the headroom-core publish step is unreachable dead code) → Bump-Plugin-Gitlink floats the parent gitlink onto the child tip (degrades with a warning when Current is branch-protected). Consumers on the user side: `download.sh`/`setup.rs` resolve the binary by `BINARY_VERSION` → `releases/download/Aphrodite%2Fv{V}` - **they only work if Build.yml produced identically-named assets** (`aphrodite-{target}`, `libaphrodite_hermes-{target}`, `SHA256SUMS-{target}` for all 4 targets). BINARY_VERSION is bumped LAST (MC3-01 +tag, rule 2) precisely so the pointer never precedes the assets. Note the tag ORDER inversion vs the auto-release.sh era: the PARENT tag now precedes the PLUGIN tag (the parent tag fires the chain that creates the child tag at the child tip).
-   `D:{auto-release.sh}` → bumps `+bump` versions + writes `plugins/aphrodite/BINARY_VERSION` + tags plugin `vX.Y.Z` (submodule) + tags parent `Aphrodite/vX.Y.Z` → Phase A transplant (A1 plugin squash → A2 parent squash → A10 identity restore → A11 gitlink float → A13 commit/tag/gh release) → tag `refs/tags/Aphrodite/v*` fires `Build.yml` (creates release once, 12 assets, Finalize asserts) AND `Publish.yml` (crates.io, see discrepancy below). Consumers on the user side: `download.sh`/`setup.rs` resolve the binary by `BINARY_VERSION` → `releases/download/Aphrodite%2Fv{V}` - **they only work if Build.yml produced identically-named assets** (`aphrodite-{target}`, `libaphrodite_hermes-{target}`, `SHA256SUMS-{target}` for all 4 targets). BINARY_VERSION is bumped LAST (MC3-01 +tag, rule 2) precisely so the pointer never precedes the assets.
-2. **Artifact contract (Build.yml ↔ download.sh/setup.rs):** staging renames to platform-suffixed names with `fail_on_unmatched_files: true`; Windows checksums use pwsh (the MSYS `findstr` path-mangling incident); Finalize runs `gh release view` and fails loudly if any of the 12 assets is missing - release notes can never claim an incomplete platform set (the "no Windows release" race-killer). Finalize also consolidates the per-target checksums into the in-tree `plugins/aphrodite/SHA256SUMS.txt` (committed inside the child and pushed to child Current via the fine-grained PAT `PLAYFORM_RELEASE_PAT` - GITHUB_TOKEN cannot push the child, the 1.6.3 403; missing secret = loud fail) and **tags the plugin release from that child tip**; Publish.yml's Bump-Plugin-Gitlink then floats the parent's gitlink onto it (branch-protected Current → degrade to a manual admin push) - the list `download.sh` validates every fetch against (refuse on mismatch). The v1.4.3 notes' "What Ships" table is the human mirror of this contract.
-3. **Identity restoration at EVERY transplant (the ∅ discipline):** Phase A Action 10 restores `HEAD -- .gitmodules .github/workflows plugins/aphrodite .hermes bench`; Phase B Action 7 restores `.gitmodules .github/workflows plugins/aphrodite vendor/headroom`. I9 verifies `git diff HEAD -- .gitmodules .github/workflows .hermes bench` is EMPTY after staging. The G5-* ∅ set (branch-variant triggers + per-branch branch fields) is what makes the two lines genuinely "two products": Development's Check.yml runs the Test job, Current's doesn't; Development's plugin gitlink floats to Development tip, Current's to Current tip. **The hooks (SB5-01..06) WERE the mechanical enforcers of this until their removal 2026-09-17 (✝); identity consistency is now ceremony discipline (Actions 10/7, the I9 empty-diff, the B4 audit) plus the auto-committer's gitlink bumps.**
-4. **Release-notes ritual @R staging (moved as of v1.6.3):** notes are authored per `.hermes/release/RELEASE-TEMPLATE.md` (`DD6-11`, DEV pass) and the finalized note stages at `.hermes/release-notes/release-notes-vX.Y.Z.md` (Dev-side, layer-6 home, functionally layer 4 - NEVER crosses; rows owned by the DEV-knowledge pass), consumed ONCE by `gh release create --notes-file` (Action 13, never inline backticks) from the ceremony checkout. The pre-v1.6.3 pattern (finalized note in `Maintain/release-notes-vX.Y.Z.md` = D@R4-01..05, →C +tag, picked back up in Phase B as "finalized release notes") is the historical record; B3's release-notes transfer is a no-op for v1.6.3+ because nothing crossed. `release-notes.sh` (SB4-03) still generates the compare header scoped to `Aphrodite/v*`. The notes must be authored AFTER Build.yml Finalize confirms the matrix (the race-killer) - the doc and the workflow are mutually asserting.
-5. **Auto-committer handling (three distinct processes):** (a) CI-side `Auto.yml` - daily heartbeat commits `.github/Update.md` and pushes **Current** (accepted I10 exception; path is `paths-ignore`d in Check.yml and `export-ignore`d in .gitattributes); (b) the SANCTIONED local hooks - post-commit/post-checkout auto-commit gitlink bumps, post-merge auto-commits pin floats (pathspec-scoped, never sweeping other staged work); (c) the UNSANCTIONED local sweeper (Part 6) - can stage a **phantom self-referential gitlink** (160000 entry named after the submodule pointing at its own HEAD, no dir on disk; symptom `A plugins/aphrodite`/`AD vendor/headroom`) - never fight it: `git rm --cached <path>` inside the submodule, verify `git ls-files -s` shows no 160000, and verify with `git log` (it may commit mid-review staged sets).
-6. **Publish.yml trigger shape vs methodology (flagged):** Part 4 + the methodology trigger table still describe the pre-677a7b3 shape ("Publish.yml fires on a plain tag push; `workflow_dispatch` + `publish_crates` manual opt-in"). Current CI is **workflow_run chaining**: Publish starts only after a SUCCESSFUL Build run for the same tag, and `workflow_dispatch`/`publish_crates` no longer exist as trigger/input - so the headroom-core publish step (`workflow_dispatch && publish_crates`) is **unreachable dead code** (headroom-core must already be live on crates.io), while `aphrodite`/`aphrodite-hermes` publish on every successful tag chain. The old "looser than the doc" discrepancy is resolved in shape (publish can no longer race or precede the build); the residual is the dead step + the stale methodology (reconciliation pending: methodology Part 4/trigger table, or the workflow).
-7. **The plugin moves first (bottom-up) everywhere - sync order and gitlink float, not tag order:** A1 plugin sync before A2 parent; B1 plugin sync-back before B2; the parent gitlink float (A11 / Publish.yml Bump-Plugin-Gitlink) always lands on the child tip; Build.yml Finalize commits INSIDE the child (SHA256SUMS.txt) before the parent gitlink is floated. **The plugin TAG is now created by Build.yml Finalize from the child tip AFTER the parent tag fires the chain** - the old "plugin tag first, then parent tag" rule from the auto-release.sh era is superseded (see §3). `submodule first, always` (rule 1) still holds for every sync and pin operation.
+1. **The tag trigger chain (the commutative heart of the Tag):** manual r1
+   (bumps `+bump` versions, writes `plugins/aphrodite/BINARY_VERSION` LAST) →
+   Phase A transplant (A1 plugin squash → A2 parent squash → A10 identity
+   restore → A11 gitlink float → A13 commit/tag/gh release) → tag
+   `refs/tags/Aphrodite/v*` fires `Build.yml` (creates the release once, 12
+   assets, Finalize asserts) → Build.yml Finalize pushes the child SHA256SUMS
+   commit to child Current via the PAT and **tags the plugin `vX.Y.Z` from the
+   child tip** → `Publish.yml` chains off the successful Build run
+   (`workflow_run`, tag-shaped head_branch): crates.io (`aphrodite` →
+   `aphrodite-hermes`; the headroom-core publish step is unreachable dead code)
+   → Bump-Plugin-Gitlink floats the parent gitlink onto the child tip (degrades
+   with a warning when Current is branch-protected). Consumers on the user side:
+   `download.sh`/`setup.rs` resolve the binary by `BINARY_VERSION` →
+   `releases/download/Aphrodite%2Fv{V}` - **they only work if Build.yml produced
+   identically-named assets** (`aphrodite-{target}`,
+   `libaphrodite_hermes-{target}`, `SHA256SUMS-{target}` for all 4 targets).
+   BINARY_VERSION is bumped LAST (MC3-01 +tag, rule 2) precisely so the pointer
+   never precedes the assets. Note the tag ORDER inversion vs the
+   auto-release.sh era: the PARENT tag now precedes the PLUGIN tag (the parent
+   tag fires the chain that creates the child tag at the child tip).
+   `D:{auto-release.sh}` → bumps `+bump` versions + writes
+   `plugins/aphrodite/BINARY_VERSION` + tags plugin `vX.Y.Z` (submodule) + tags
+   parent `Aphrodite/vX.Y.Z` → Phase A transplant (A1 plugin squash → A2 parent
+   squash → A10 identity restore → A11 gitlink float → A13 commit/tag/gh
+   release) → tag `refs/tags/Aphrodite/v*` fires `Build.yml` (creates release
+   once, 12 assets, Finalize asserts) AND `Publish.yml` (crates.io, see
+   discrepancy below). Consumers on the user side: `download.sh`/`setup.rs`
+   resolve the binary by `BINARY_VERSION` →
+   `releases/download/Aphrodite%2Fv{V}` - **they only work if Build.yml produced
+   identically-named assets** (`aphrodite-{target}`,
+   `libaphrodite_hermes-{target}`, `SHA256SUMS-{target}` for all 4 targets).
+   BINARY_VERSION is bumped LAST (MC3-01 +tag, rule 2) precisely so the pointer
+   never precedes the assets.
+2. **Artifact contract (Build.yml ↔ download.sh/setup.rs):** staging renames to
+   platform-suffixed names with `fail_on_unmatched_files: true`; Windows
+   checksums use pwsh (the MSYS `findstr` path-mangling incident); Finalize runs
+   `gh release view` and fails loudly if any of the 12 assets is missing -
+   release notes can never claim an incomplete platform set (the "no Windows
+   release" race-killer). Finalize also consolidates the per-target checksums
+   into the in-tree `plugins/aphrodite/SHA256SUMS.txt` (committed inside the
+   child and pushed to child Current via the fine-grained PAT
+   `PLAYFORM_RELEASE_PAT` - GITHUB_TOKEN cannot push the child, the 1.6.3 403;
+   missing secret = loud fail) and **tags the plugin release from that child
+   tip**; Publish.yml's Bump-Plugin-Gitlink then floats the parent's gitlink
+   onto it (branch-protected Current → degrade to a manual admin push) - the
+   list `download.sh` validates every fetch against (refuse on mismatch). The
+   v1.4.3 notes' "What Ships" table is the human mirror of this contract.
+3. **Identity restoration at EVERY transplant (the ∅ discipline):** Phase A
+   Action 10 restores
+   `HEAD -- .gitmodules .github/workflows plugins/aphrodite .hermes bench`;
+   Phase B Action 7 restores
+   `.gitmodules .github/workflows plugins/aphrodite vendor/headroom`. I9
+   verifies `git diff HEAD -- .gitmodules .github/workflows .hermes bench` is
+   EMPTY after staging. The G5-* ∅ set (branch-variant triggers + per-branch
+   branch fields) is what makes the two lines genuinely "two products":
+   Development's Check.yml runs the Test job, Current's doesn't; Development's
+   plugin gitlink floats to Development tip, Current's to Current tip. **The
+   hooks (SB5-01..06) WERE the mechanical enforcers of this until their removal
+   2026-09-17 (✝); identity consistency is now ceremony discipline (Actions
+   10/7, the I9 empty-diff, the B4 audit) plus the auto-committer's gitlink
+   bumps.**
+4. **Release-notes ritual @R staging (moved as of v1.6.3):** notes are authored
+   per `.hermes/release/RELEASE-TEMPLATE.md` (`DD6-11`, DEV pass) and the
+   finalized note stages at `.hermes/release-notes/release-notes-vX.Y.Z.md`
+   (Dev-side, layer-6 home, functionally layer 4 - NEVER crosses; rows owned by
+   the DEV-knowledge pass), consumed ONCE by `gh release create --notes-file`
+   (Action 13, never inline backticks) from the ceremony checkout. The
+   pre-v1.6.3 pattern (finalized note in `Maintain/release-notes-vX.Y.Z.md` =
+   D@R4-01..05, →C +tag, picked back up in Phase B as "finalized release notes")
+   is the historical record; B3's release-notes transfer is a no-op for v1.6.3+
+   because nothing crossed. `release-notes.sh` (SB4-03) still generates the
+   compare header scoped to `Aphrodite/v*`. The notes must be authored AFTER
+   Build.yml Finalize confirms the matrix (the race-killer) - the doc and the
+   workflow are mutually asserting.
+5. **Auto-committer handling (three distinct processes):** (a) CI-side
+   `Auto.yml` - daily heartbeat commits `.github/Update.md` and pushes
+   **Current** (accepted I10 exception; path is `paths-ignore`d in Check.yml and
+   `export-ignore`d in .gitattributes); (b) the SANCTIONED local hooks -
+   post-commit/post-checkout auto-commit gitlink bumps, post-merge auto-commits
+   pin floats (pathspec-scoped, never sweeping other staged work); (c) the
+   UNSANCTIONED local sweeper (Part 6) - can stage a **phantom self-referential
+   gitlink** (160000 entry named after the submodule pointing at its own HEAD,
+   no dir on disk; symptom `A plugins/aphrodite`/`AD vendor/headroom`) - never
+   fight it: `git rm --cached <path>` inside the submodule, verify
+   `git ls-files -s` shows no 160000, and verify with `git log` (it may commit
+   mid-review staged sets).
+6. **Publish.yml trigger shape vs methodology (flagged):** Part 4 + the
+   methodology trigger table still describe the pre-677a7b3 shape ("Publish.yml
+   fires on a plain tag push; `workflow_dispatch` + `publish_crates` manual
+   opt-in"). Current CI is **workflow_run chaining**: Publish starts only after
+   a SUCCESSFUL Build run for the same tag, and
+   `workflow_dispatch`/`publish_crates` no longer exist as trigger/input - so
+   the headroom-core publish step (`workflow_dispatch && publish_crates`) is
+   **unreachable dead code** (headroom-core must already be live on crates.io),
+   while `aphrodite`/`aphrodite-hermes` publish on every successful tag chain.
+   The old "looser than the doc" discrepancy is resolved in shape (publish can
+   no longer race or precede the build); the residual is the dead step + the
+   stale methodology (reconciliation pending: methodology Part 4/trigger table,
+   or the workflow).
+7. **The plugin moves first (bottom-up) everywhere - sync order and gitlink
+   float, not tag order:** A1 plugin sync before A2 parent; B1 plugin sync-back
+   before B2; the parent gitlink float (A11 / Publish.yml Bump-Plugin-Gitlink)
+   always lands on the child tip; Build.yml Finalize commits INSIDE the child
+   (SHA256SUMS.txt) before the parent gitlink is floated. **The plugin TAG is
+   now created by Build.yml Finalize from the child tip AFTER the parent tag
+   fires the chain** - the old "plugin tag first, then parent tag" rule from the
+   auto-release.sh era is superseded (see §3). `submodule first, always`
+   (rule 1) still holds for every sync and pin operation.
 
 ---
 
@@ -189,20 +308,86 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 
 (for the advanced methodology)
 
-- **Hooks were the identity machinery; the ∅ rules are now enforced by ceremony discipline.** SB5-01..06 were REMOVED 2026-09-17 (✝) - the behind-tip refusal, detached-HEAD force, and auto-bump/floats no longer exist; identity consistency rests on Actions 10/7, the I9 empty-diff, the B4 audit (I11), and the auto-committer's gitlink bumps. What's left to human discipline is the transplant staging (A4/A9/A10 selective picks) and the tags.
-- **The vendor pin is NOT line-variant; the plugin gitlink IS.** `.gitmodules` on Development: plugin `branch = Development`, vendors `branch = Current` - so "branch field per-branch" (G5-01 ∅) refines to "the plugin's branch field is per-branch; vendor fields are line-fixed to Current". Vendors float to Current tip on both lines, which is why Phase B Action 7 restores `vendor/headroom` (its pin is Current-line-owned) while the plugin gitlink is re-floated per line.
-- **Two enforcement layers for "dev scaffolding never ships":** transplant-level (A10 restores `.hermes bench` out of Current) AND artifact-level (.gitattributes `export-ignore` for `.hermes`/`.github` in source zips; .dockerignore/.npmignore for container/npm surfaces). .gitignore's `!.hermes/` re-include keeps the dev archive tracked on Development - the track-vs-ship split is deliberate and orthogonal.
-- **The artifact contract is a three-way assertion:** Build.yml Finalize (assets present) ↔ release-notes "What Ships" table (claims only verified assets) ↔ download.sh/setup.rs (BINARY_VERSION → URL → asset names). Break one and users get 404s or wrong-platform binaries (TD4-05 is the frozen narrative of exactly this failure class).
-- **Stale references to deleted processes:** Format.sh exclusion rules, .gitignore's empty "Profiles" section, and likely docs still mention `profiles/` and `Maintain/install.*` - cleanup candidates (docs-consistency-oneshot.sh is the tool for it). Their absence is a rule, but the mentions are drift.
-- **Adjacent files observed (NOT in this scope, verify ownership with the other passes):** `.github/dependabot.yml` (root-level dependabot config), `.github/FUNDING.yml`, `.github/Update.md` (Auto.yml write target), `.gitguardian.yaml` (ggshield config consumed by pre-commit), `.github/workflows/` only - Dependabot.yml/GitHub.yml classified above as shared; `.editorconfig` (shfmt source).
-- **The deleted auto-release.sh tension (SD4-01 ✝) is moot:** the bump sequence is now a manual r1 checklist; the CI-side tag/push mechanics live in Build.yml/Publish.yml (tag-push-only triggers since bb3e592, workflow_run-chained publish).
-- **workflow_run chaining is the new publish guard (G5-04 +guard):** Publish.yml's trigger moved from `on: push tags` to `on: workflow_run [Build] completed` (677a7b3); every job re-checks `conclusion == 'success'` + the `Aphrodite/v*` head_branch shape, and checkouts pin the triggering tag (`ref: head_branch`). Publish can never race or precede the build, and Bump-Plugin-Gitlink can never run before Finalize's child SHA256SUMS push. `workflow_dispatch` was removed from BOTH Build and Publish (bb3e592) - releases are tag-push-only.
-- **The child push credential path is a fine-grained PAT (677a7b3):** `PLAYFORM_RELEASE_PAT` (Release-environment secret, `contents:write` on the child repo ONLY). GITHUB_TOKEN is parent-scoped and cannot push the child (the 1.6.3 403); the parent token's extraheader is unset globally before the PAT push (belt-and-braces); a missing secret fails loudly - never push an unauth'd URL.
-- **Child-tip plugin tagging (b5ff1ac):** Build.yml Finalize derives the plugin tag from `plugin.yaml`'s version (v2.2.x), pushes it from the freshly-pushed child tip; annotated but UNSIGNED (no GPG key in the runner - re-sign manually if the signed-tag convention must hold); idempotent skip-if-exists (covers the 1.6.4/2.2.3 re-run cycles that skipped tagging).
-- **Branch-protected degrade (e502f36):** Bump-Plugin-Gitlink pushes `HEAD:${BRANCH}` (default Current); GH006/protected-branch → loud `::warning::` + exit 0 - the gitlink bump becomes a manual admin push while the crates publish already succeeded. Current's branch protection is why the parent gitlink bump may lag the tag on Current.
-- **ffi-check.yml (G5-08 ∅) added to the workflow set:** Development-only static FFI contract gate (paths-scoped on crates/aphrodite-hermes/** + plugins/** + Maintain/check_ffi_contract.py); inert on Current by trigger shape.
-- **Release-notes staging moved off Maintain (v1.6.3+):** finalized notes now live Dev-side at `.hermes/release-notes/release-notes-vX.Y.Z.md` and NEVER cross (consumed by `gh release create --notes-file` from the ceremony checkout); the Maintain/ copies (D@R4-01..05) are the historical crossing pattern through v1.6.2.
-- **Skills-rewrite cross-check (docs(skills) ec0b13c...99aff4a, 2026-09-25/26):** the release skills still carry pre-677a7b3 trigger claims - `aphrodite-release-flow` claim row "Tag push publishes aphrodite + aphrodite-hermes" (its grep for `startsWith(github.ref` in Publish.yml now matches nothing), `aphrodite-release-workflow` Gate R7 C-002 resolution ("a plain tag push DOES reach cargo publish" + the `publish_crates` manual input - both gone), `automatic-release-pipeline` prerequisites ("Publish.yml workflow_dispatch publish_crates=true"). Gate R7's read-the-actual-file discipline is the designed guard; the skill bodies need a reconciliation pass.
+- **Hooks were the identity machinery; the ∅ rules are now enforced by ceremony
+  discipline.** SB5-01..06 were REMOVED 2026-09-17 (✝) - the behind-tip refusal,
+  detached-HEAD force, and auto-bump/floats no longer exist; identity
+  consistency rests on Actions 10/7, the I9 empty-diff, the B4 audit (I11), and
+  the auto-committer's gitlink bumps. What's left to human discipline is the
+  transplant staging (A4/A9/A10 selective picks) and the tags.
+- **The vendor pin is NOT line-variant; the plugin gitlink IS.** `.gitmodules`
+  on Development: plugin `branch = Development`, vendors `branch = Current` - so
+  "branch field per-branch" (G5-01 ∅) refines to "the plugin's branch field is
+  per-branch; vendor fields are line-fixed to Current". Vendors float to Current
+  tip on both lines, which is why Phase B Action 7 restores `vendor/headroom`
+  (its pin is Current-line-owned) while the plugin gitlink is re-floated per
+  line.
+- **Two enforcement layers for "dev scaffolding never ships":** transplant-level
+  (A10 restores `.hermes bench` out of Current) AND artifact-level
+  (.gitattributes `export-ignore` for `.hermes`/`.github` in source zips;
+  .dockerignore/.npmignore for container/npm surfaces). .gitignore's `!.hermes/`
+  re-include keeps the dev archive tracked on Development - the track-vs-ship
+  split is deliberate and orthogonal.
+- **The artifact contract is a three-way assertion:** Build.yml Finalize (assets
+  present) ↔ release-notes "What Ships" table (claims only verified assets) ↔
+  download.sh/setup.rs (BINARY_VERSION → URL → asset names). Break one and users
+  get 404s or wrong-platform binaries (TD4-05 is the frozen narrative of exactly
+  this failure class).
+- **Stale references to deleted processes:** Format.sh exclusion rules,
+  .gitignore's empty "Profiles" section, and likely docs still mention
+  `profiles/` and `Maintain/install.*` - cleanup candidates
+  (docs-consistency-oneshot.sh is the tool for it). Their absence is a rule, but
+  the mentions are drift.
+- **Adjacent files observed (NOT in this scope, verify ownership with the other
+  passes):** `.github/dependabot.yml` (root-level dependabot config),
+  `.github/FUNDING.yml`, `.github/Update.md` (Auto.yml write target),
+  `.gitguardian.yaml` (ggshield config consumed by pre-commit),
+  `.github/workflows/` only - Dependabot.yml/GitHub.yml classified above as
+  shared; `.editorconfig` (shfmt source).
+- **The deleted auto-release.sh tension (SD4-01 ✝) is moot:** the bump sequence
+  is now a manual r1 checklist; the CI-side tag/push mechanics live in
+  Build.yml/Publish.yml (tag-push-only triggers since bb3e592,
+  workflow_run-chained publish).
+- **workflow_run chaining is the new publish guard (G5-04 +guard):**
+  Publish.yml's trigger moved from `on: push tags` to
+  `on: workflow_run [Build] completed` (677a7b3); every job re-checks
+  `conclusion == 'success'` + the `Aphrodite/v*` head_branch shape, and
+  checkouts pin the triggering tag (`ref: head_branch`). Publish can never race
+  or precede the build, and Bump-Plugin-Gitlink can never run before Finalize's
+  child SHA256SUMS push. `workflow_dispatch` was removed from BOTH Build and
+  Publish (bb3e592) - releases are tag-push-only.
+- **The child push credential path is a fine-grained PAT (677a7b3):**
+  `PLAYFORM_RELEASE_PAT` (Release-environment secret, `contents:write` on the
+  child repo ONLY). GITHUB_TOKEN is parent-scoped and cannot push the child (the
+  1.6.3 403); the parent token's extraheader is unset globally before the PAT
+  push (belt-and-braces); a missing secret fails loudly - never push an unauth'd
+  URL.
+- **Child-tip plugin tagging (b5ff1ac):** Build.yml Finalize derives the plugin
+  tag from `plugin.yaml`'s version (v2.2.x), pushes it from the freshly-pushed
+  child tip; annotated but UNSIGNED (no GPG key in the runner - re-sign manually
+  if the signed-tag convention must hold); idempotent skip-if-exists (covers the
+  1.6.4/2.2.3 re-run cycles that skipped tagging).
+- **Branch-protected degrade (e502f36):** Bump-Plugin-Gitlink pushes
+  `HEAD:${BRANCH}` (default Current); GH006/protected-branch → loud
+  `::warning::` + exit 0 - the gitlink bump becomes a manual admin push while
+  the crates publish already succeeded. Current's branch protection is why the
+  parent gitlink bump may lag the tag on Current.
+- **ffi-check.yml (G5-08 ∅) added to the workflow set:** Development-only static
+  FFI contract gate (paths-scoped on crates/aphrodite-hermes/** + plugins/** +
+  Maintain/check_ffi_contract.py); inert on Current by trigger shape.
+- **Release-notes staging moved off Maintain (v1.6.3+):** finalized notes now
+  live Dev-side at `.hermes/release-notes/release-notes-vX.Y.Z.md` and NEVER
+  cross (consumed by `gh release create --notes-file` from the ceremony
+  checkout); the Maintain/ copies (D@R4-01..05) are the historical crossing
+  pattern through v1.6.2.
+- **Skills-rewrite cross-check (docs(skills) ec0b13c...99aff4a,
+  2026-09-25/26):** the release skills still carry pre-677a7b3 trigger claims -
+  `aphrodite-release-flow` claim row "Tag push publishes aphrodite +
+  aphrodite-hermes" (its grep for `startsWith(github.ref` in Publish.yml now
+  matches nothing), `aphrodite-release-workflow` Gate R7 C-002 resolution ("a
+  plain tag push DOES reach cargo publish" + the `publish_crates` manual input -
+  both gone), `automatic-release-pipeline` prerequisites ("Publish.yml
+  workflow_dispatch publish_crates=true"). Gate R7's read-the-actual-file
+  discipline is the designed guard; the skill bodies need a reconciliation pass.
 - **Commutative diagram (who feeds whom at ceremony time):**
     ```
     D:{r1 manual bump list} ──bumps──▶ D:{Cargo.toml ×2, hermes dep pin, package.json, README badge}   D:{BINARY_VERSION in plugin tree}
@@ -235,8 +420,12 @@ the taxonomy grammar `{K}{P}{L}-{N}[annotations]` with →C/→D, +tag/+bump/+fl
 
 ## 5. Verification
 
-- **Tracked files classified: 69** (51 Maintain + 7 workflows + 6 hooks + .gitmodules/.gitattributes/.gitignore + 2 vendor gitlinks).
-- **Absence classifications: 4** (Maintain/install.sh, install.ps1, install.bat, profiles/).
+- **Tracked files classified: 69** (51 Maintain + 7 workflows + 6 hooks +
+  .gitmodules/.gitattributes/.gitignore + 2 vendor gitlinks).
+- **Absence classifications: 4** (Maintain/install.sh, install.ps1, install.bat,
+  profiles/).
 - **Total entries: 73.**
-- Codes used: G5-01..08, GB4-01/02, SB5-01..06, V7-01/02, SD4-01..14, SB4-01..04, DB4-01..03, CB4-01..03, CD4-01, D@R4-01..05, PB4-01..04, MB4-01, TD4-01..17, DD4-01, plus ✝ absence codes SD4-97..99 / CD6-99.
+- Codes used: G5-01..08, GB4-01/02, SB5-01..06, V7-01/02, SD4-01..14,
+  SB4-01..04, DB4-01..03, CB4-01..03, CD4-01, D@R4-01..05, PB4-01..04, MB4-01,
+  TD4-01..17, DD4-01, plus ✝ absence codes SD4-97..99 / CD6-99.
 - `prettier --check` passes.

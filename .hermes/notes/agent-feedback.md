@@ -1,6 +1,9 @@
 # Aphrodite Agent Feedback & Best Practices
 
-> **Date:** 2026-07-31 • **Scope:** Generalized feedback for agents using the Aphrodite CCR compression engine with Hermes. Adapted from session feedback collected across multiple projects (Aphrodite, STE-Code) and stripped of all user-specific paths, environment variables, or environment-specific values.
+> **Date:** 2026-07-31 • **Scope:** Generalized feedback for agents using the
+> Aphrodite CCR compression engine with Hermes. Adapted from session feedback
+> collected across multiple projects (Aphrodite, STE-Code) and stripped of all
+> user-specific paths, environment variables, or environment-specific values.
 
 ---
 
@@ -13,22 +16,23 @@
 ```
 
 - `hash` - BLAKE3 hash (SQLite primary key), 40 hex chars
-- `type` - content type: `code`, `log`, `diff`, `error`, `json`, `build_output`, `text`
+- `type` - content type: `code`, `log`, `diff`, `error`, `json`, `build_output`,
+  `text`
 - `size` - byte size of the original uncompressed content
 
 ### The rules (non-negotiable):
 
 1. **Every `<<<CCR:hash|type|size>>>` marker IS the compressed content.**
-   Retrieve it immediately with `aphrodite_retrieve(hash=...)`. Do not defer,
-   do not batch other tool calls first, do not try to "infer" what the content
+   Retrieve it immediately with `aphrodite_retrieve(hash=...)`. Do not defer, do
+   not batch other tool calls first, do not try to "infer" what the content
    might be.
 
 2. **Never re-read a file** with `read_file` when you already have a live CCR
    marker for it. The marker IS the content. Re-reading wastes an API call and
    tokens.
 
-3. **Never treat markers as opaque.** The hash inside `<<<CCR:...>>>` is the
-   key to the full original content via `aphrodite_retrieve(hash=...)`.
+3. **Never treat markers as opaque.** The hash inside `<<<CCR:...>>>` is the key
+   to the full original content via `aphrodite_retrieve(hash=...)`.
 
 4. **If `aphrodite_retrieve` fails** (`found=false`): fall back to the original
    tool (`read_file`, `terminal`) for that specific hash. Do NOT skip retrieval
@@ -40,9 +44,9 @@
 6. **Multiple markers in a batch:** retrieve them ALL in the same turn before
    any other action. Batch the `aphrodite_retrieve` calls together.
 
-7. **Nested markers:** after calling `aphrodite_retrieve`, the result itself
-   may contain nested CCR markers. Retrieve those too - recursively, up to 5
-   levels deep. `resolve::expand` handles this automatically.
+7. **Nested markers:** after calling `aphrodite_retrieve`, the result itself may
+   contain nested CCR markers. Retrieve those too - recursively, up to 5 levels
+   deep. `resolve::expand` handles this automatically.
 
 ### Consequences of ignoring CCR:
 
@@ -109,7 +113,8 @@ Before relying on CCR tools in a session:
 
 With `auto_expand = true` (the default in shipped configs):
 
-- **Tool outputs** are auto-expanded inline - you see the full content, no markers
+- **Tool outputs** are auto-expanded inline - you see the full content, no
+  markers
 - **Raw terminal/proxy output** may still produce CCR markers - retrieve with
   `aphrodite_retrieve(hash)`
 
@@ -136,8 +141,8 @@ about loading files you need **NOW**.
 - **After an edit:** run the relevant test AND prefetch the test output file.
 - **When approaching a new directory:** prefetch its key files (config, main
   entry point, README).
-- **Use `aphrodite_prefetch` for any batch of 3+ files.** A single prefetch
-  call is cheaper than 3 sequential reads.
+- **Use `aphrodite_prefetch` for any batch of 3+ files.** A single prefetch call
+  is cheaper than 3 sequential reads.
 - **If you prefetch a file and get a CCR marker back, retrieve that marker
   IMMEDIATELY** - don't wait for "next turn."
 
@@ -149,8 +154,8 @@ about loading files you need **NOW**.
 
 - `process(action='wait')` blocks the conversation for up to 60-300 seconds,
   freezing it and preventing mid-turn user messages.
-- `process(action='poll')` is non-blocking and returns immediately with
-  current status.
+- `process(action='poll')` is non-blocking and returns immediately with current
+  status.
 
 **Best practice:**
 
@@ -158,8 +163,8 @@ about loading files you need **NOW**.
 - Check status with `process(action='poll', session_id=...)`
 - Use `notify_on_complete=true` to get automatic completion notification,
   reducing the need for active polling
-- Terminal commands with `sleep` loops in `timeout` mode also block. Use
-  short `sleep` loops inside `background=true` processes instead
+- Terminal commands with `sleep` loops in `timeout` mode also block. Use short
+  `sleep` loops inside `background=true` processes instead
 
 ---
 
@@ -167,18 +172,17 @@ about loading files you need **NOW**.
 
 **Maximum 2-way concurrent LLM API calls.**
 
-- 5-way parallel batches cause severe API contention - workers take 2-3x
-  longer and fail frequently (timeouts, empty outputs, 502s)
+- 5-way parallel batches cause severe API contention - workers take 2-3x longer
+  and fail frequently (timeouts, empty outputs, 502s)
 - 2-way parallel maintains normal worker completion times (~55-90s each)
-- Use sequential chains for multi-batch runs: launch multiple chain
-  processes, each processing batches sequentially. E.g., Chain A:
-  batches 11→12→13→14, Chain B: batches 15→16→17→18
-- When multiple workers hit the same LLM API concurrently, rate limiting
-  kicks in. Sequential worker execution within a batch is optimal for
-  single-batch runs; 2-chain parallelism for multi-batch
-- Low CPU = API throttling: if processes show <5s CPU time over 2+ minutes
-  of wall time, the API is rate-limiting. Kill and restart with less
-  concurrency
+- Use sequential chains for multi-batch runs: launch multiple chain processes,
+  each processing batches sequentially. E.g., Chain A: batches 11→12→13→14,
+  Chain B: batches 15→16→17→18
+- When multiple workers hit the same LLM API concurrently, rate limiting kicks
+  in. Sequential worker execution within a batch is optimal for single-batch
+  runs; 2-chain parallelism for multi-batch
+- Low CPU = API throttling: if processes show <5s CPU time over 2+ minutes of
+  wall time, the API is rate-limiting. Kill and restart with less concurrency
 
 ---
 
@@ -194,8 +198,8 @@ about loading files you need **NOW**.
 
 - Use the `patch` tool for targeted find-and-replace edits
 - Use `write_file` for complete file rewrites
-- For bulk operations, use a proper Node.js/Python script saved to a
-  dedicated maintenance directory
+- For bulk operations, use a proper Node.js/Python script saved to a dedicated
+  maintenance directory
 
 **When `patch` fails 3 times on the same region:** stop patching and use
 `write_file` with the full corrected content. Fuzzy matching can duplicate
@@ -207,12 +211,12 @@ content, corrupt indentation, and insert fragments at wrong locations.
 
 **Gitignore negation is required** for generated output files:
 
-- If `.gitignore` contains a directory pattern (e.g., `output/`), files
-  inside that directory cannot be `git add`-ed, even with explicit paths
-- Add a negation rule (`!output/`) to `.gitignore` first, then use
-  `git add -A` to stage all files including previously-ignored ones
-- **Manual commit as fallback:** when a script's internal `git commit` fails
-  due to `.gitignore`, run `git add -A path/to/files && git commit -m "..."`
+- If `.gitignore` contains a directory pattern (e.g., `output/`), files inside
+  that directory cannot be `git add`-ed, even with explicit paths
+- Add a negation rule (`!output/`) to `.gitignore` first, then use `git add -A`
+  to stage all files including previously-ignored ones
+- **Manual commit as fallback:** when a script's internal `git commit` fails due
+  to `.gitignore`, run `git add -A path/to/files && git commit -m "..."`
   manually - the script's `git add` + `git commit` calls fail silently on
   ignored files
 
@@ -287,9 +291,9 @@ focus:
 
 ## 11. First-Turn Session Injection
 
-On the **first turn only** (`turn_counter == 0`), the engine injects a
-one-shot orientation block that explains how the compression system works.
-This is built from the `[prompts] session_inject` key in `aphrodite.toml`:
+On the **first turn only** (`turn_counter == 0`), the engine injects a one-shot
+orientation block that explains how the compression system works. This is built
+from the `[prompts] session_inject` key in `aphrodite.toml`:
 
 ```toml
 [prompts]
@@ -310,8 +314,8 @@ session_inject = """
 
 - `{VERSION}` is replaced with the compiled-in `CARGO_PKG_VERSION`
 - Set to `""` to disable entirely
-- When the key is absent, a compiled-in default (`SHIPPED_SESSION_INJECT`)
-  is used so even a minimal config gets orientation
+- When the key is absent, a compiled-in default (`SHIPPED_SESSION_INJECT`) is
+  used so even a minimal config gets orientation
 - The block has the **highest survival priority** in the per-turn context
   assembler - it always reaches the model on turn 0, then vanishes forever
 
@@ -364,16 +368,20 @@ phrases (e.g., "here is", "in summary", "let me check") in the last N lines of
 output are valid checks. Rely on the retry mechanism (up to 3 attempts) rather
 than weakening the gate.
 
-**Triple blank lines in raw extraction output are acceptable** at the
-extraction stage - they will be addressed during refinement.
+**Triple blank lines in raw extraction output are acceptable** at the extraction
+stage - they will be addressed during refinement.
 
 ---
 
 ## Related Resources
 
-- **Built-in directives:** `crates/aphrodite/src/builtin_directives/` (baked into binary via `include_str!`)
+- **Built-in directives:** `crates/aphrodite/src/builtin_directives/` (baked
+  into binary via `include_str!`)
 - **Plugin hooks:** `docs/plugin/hooks.md` - the `pre_llm_call` lifecycle
-- **Directive reference:** `docs/plugin/directives.md` - full directive system documentation
-- **CCR lifecycle:** `docs/ccr/lifecycle.md` - compression, caching, retrieval, expiry
+- **Directive reference:** `docs/plugin/directives.md` - full directive system
+  documentation
+- **CCR lifecycle:** `docs/ccr/lifecycle.md` - compression, caching, retrieval,
+  expiry
 - **Tool reference:** `docs/tool-relay/tools.md` - full 13-tool reference
-- **Config schema:** `docs/config/aphrodite-toml.md` - the `[prompts]` and `[directives]` sections
+- **Config schema:** `docs/config/aphrodite-toml.md` - the `[prompts]` and
+  `[directives]` sections

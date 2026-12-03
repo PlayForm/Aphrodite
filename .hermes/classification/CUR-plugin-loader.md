@@ -3,14 +3,20 @@
 See [TAXONOMY.md](TAXONOMY.md) for the code grammar.
 
 **Pass:** CUR (Current-side pass) · **Scope owner:** plugin/loader processes
-**Repo:** Aphrodite monorepo (Development) → `plugins/aphrodite` is a SUBMODULE → PlayForm/Aphrodite-Hermes
-**Taxonomy:** `.hermes/classification/TAXONOMY.md` v0.2 · **Ceremony spec:** `.hermes/notes/release/RELEASE-METHODOLOGY.md`
-**Date:** 2026-09-26 (re-iteration) · **Submodule state:** branch `Development`, clean tree, HEAD `895892a` (v2.2.4; `git describe` = v2.1.3-59-g895892a - the v2.2.x tags live on `Source/Current`, tag `v2.2.4` = `0caf55f`), parent gitlink floated to `895892a` (a639138), NO `binaries/` in the tracked tree
+**Repo:** Aphrodite monorepo (Development) → `plugins/aphrodite` is a SUBMODULE
+→ PlayForm/Aphrodite-Hermes **Taxonomy:** `.hermes/classification/TAXONOMY.md`
+v0.2 · **Ceremony spec:** `.hermes/notes/release/RELEASE-METHODOLOGY.md`
+**Date:** 2026-09-26 (re-iteration) · **Submodule state:** branch `Development`,
+clean tree, HEAD `895892a` (v2.2.4; `git describe` = v2.1.3-59-g895892a - the
+v2.2.x tags live on `Source/Current`, tag `v2.2.4` = `0caf55f`), parent gitlink
+floated to `895892a` (a639138), NO `binaries/` in the tracked tree
 
-Every file below is a **halted process** - opening it resumes it. The plugin submodule is the
-_loader/downloader_ face of Aphrodite: 16 tracked files, zero CI, zero workflows, pure Python shim +
-manifest + downloaders + a report-only layout checker. The submodule is a gitlink that **floats** (+float) inside
-the parent; its tree syncs **FIRST** in both ceremony directions (Phase A1 / Phase B1), bottom-up.
+Every file below is a **halted process** - opening it resumes it. The plugin
+submodule is the _loader/downloader_ face of Aphrodite: 16 tracked files, zero
+CI, zero workflows, pure Python shim + manifest + downloaders + a report-only
+layout checker. The submodule is a gitlink that **floats** (+float) inside the
+parent; its tree syncs **FIRST** in both ceremony directions (Phase A1 / Phase
+B1), bottom-up.
 
 ---
 
@@ -48,73 +54,102 @@ the parent; its tree syncs **FIRST** in both ceremony directions (Phase A1 / Pha
 
 ## 2. Notable ceremony interactions
 
-1. **BINARY_VERSION last-bump rule** (`MC3-01 +tag+guard`): the manifest is a LIVE distribution pointer -
-   both downloaders build `releases/download/Aphrodite%2Fv{V}` from it and `_check_version` handshakes it
-   against the loaded dylib. Bumping it before the release assets exist breaks every download, so it is
-   bumped LAST in any ceremony (after all code/config fixes, immediately before the tag). It also pairs
-   **two independent release lines**: binary `Aphrodite/v1.6.4` vs plugin `v2.2.4` - the plugin's cadence
-   and the binary's cadence are decoupled by design and this one file couples them.
-2. **Submodule-first ordering (bottom-up)**: `plugins/aphrodite` syncs BEFORE the parent in BOTH directions -
-   Phase A1 (plugin snapshot + commit + push) precedes A2 (parent), Phase B1 precedes B2. The parent gitlink
-   must reference the plugin's tip, so the plugin is always the first process resumed and the last settled.
-3. **Plugin gitlink float** (`+float`): the parent's 160000 gitlink entry for the submodule is floated to the
-   released plugin tip at Action 11 (currently `895892a` on Development; floated via `a639138`, preceded by `6102c1c` via `a9f22f1`). The gitlink is
-   branch-owned identity (restored per branch at Action 10/7) - the submodule's own tree is shared content;
-   the pointer that floats is parent-side and owned by the release-infra/identity partner.
-4. **plugin.yaml version rides the release** (`MB3-01 +bump +tag`): plugin tag `v2.2.4` exists (`0caf55f` on S-Current); the manifest
-   version is bumped on Development pre-A0, carried in the A1 squash snapshot, and the plugin is tagged FIRST
-   (`v2.2.4` on S-Current, then `Aphrodite/v1.6.4` on P-Current). The plugin has NO CI of its own - the tag
-   is its release marker.
-5. **Template drift guard** (`+guard`, verified live): `crates/aphrodite/templates/__init__.py` is
-   **byte-identical** to this `__init__.py` (wc -c verified, 54470 B both sides, 2026-09-26). The embed moved with the
-   setup.rs → `setup/` dir-module atomization: `crates/aphrodite/Source/Setup/Write/PluginShim.rs` `include_str!("../../templates/__init__.py")`
-   and the drift-guard test lives at `crates/aphrodite/Source/Setup/Test/PluginShim.rs` (`test_hermes_plugin_shim_template_matches_live`);
-   the templates dir also holds `aphrodite.toml` (`CONFIG_TEMPLATE`, write.rs:9).
-   Ceremony rule: format the PLUGIN first, then `cp` to the template - the plugin copy is the source of truth;
-   `ruff.toml`/`rustfmt.toml` ignore the templates dir for the same reason. The template is the crate's
-   embedded copy of the loader (TAXONOMY `MB1-05 +guard`).
-6. **skills/directives NOT shipped** (deliberate absence rules): skills live dev-side in `.hermes/skills/`
-   (Development-only, never on Current); directives moved into the binary's `builtin_directives` and are
-   materialized to the user-data home at startup. Both keep the plugin a pure loader - nothing in the
-   submodule carries agent-behavior content across the boundary.
-7. **Layout check is the runtime mirror of the ceremony**: `layout_check.py` + `layout_schema.json`
-   enforce "plugin dir = pure loader" on the user side by **reporting** deviations (forbidden: `binaries/`, `aphrodite.toml`, `ccr.db`
-   in the plugin dir; forbidden: plugin-source files in the runtime home) - report-only, never moves anything - the same separation the release
-   ceremony enforces on the git side. A dev checkout is detected and left alone (developers manage the
-   checkout), which is exactly the Development-vs-Current split made operational.
-8. **Downloader guard around the last-bump pointer**: both downloaders run a strict semver regex
-   (`^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$`) that rejects a malformed BINARY_VERSION (e.g. a stray
-   `1|1.3.9` line-number artifact) before a bad release URL can be built - the plugin's own defense-in-depth
-   around rule #1. `__init__._ensure_binaries` pins `BINARY_DIR` explicitly so an ambient env var can't
-   redirect the fetch back into the plugin tree.
-9. **Tests ∅ in both directions**: the 3 tracked test files never cross (TD3-01/03/05; seq gaps 02/04 are the
-   hot-reload/reaper tests deleted 2026-09-22) - Phase A excludes them from Current
-   (test-free line), Phase B keeps them on Development (unstage `D tests/...`). Development is the only
-   place the plugin's loader process is verified (1 stdlib-unittest + 2 pytest probes).
+1. **BINARY_VERSION last-bump rule** (`MC3-01 +tag+guard`): the manifest is a
+   LIVE distribution pointer - both downloaders build
+   `releases/download/Aphrodite%2Fv{V}` from it and `_check_version` handshakes
+   it against the loaded dylib. Bumping it before the release assets exist
+   breaks every download, so it is bumped LAST in any ceremony (after all
+   code/config fixes, immediately before the tag). It also pairs **two
+   independent release lines**: binary `Aphrodite/v1.6.4` vs plugin `v2.2.4` -
+   the plugin's cadence and the binary's cadence are decoupled by design and
+   this one file couples them.
+2. **Submodule-first ordering (bottom-up)**: `plugins/aphrodite` syncs BEFORE
+   the parent in BOTH directions - Phase A1 (plugin snapshot + commit + push)
+   precedes A2 (parent), Phase B1 precedes B2. The parent gitlink must reference
+   the plugin's tip, so the plugin is always the first process resumed and the
+   last settled.
+3. **Plugin gitlink float** (`+float`): the parent's 160000 gitlink entry for
+   the submodule is floated to the released plugin tip at Action 11 (currently
+   `895892a` on Development; floated via `a639138`, preceded by `6102c1c` via
+   `a9f22f1`). The gitlink is branch-owned identity (restored per branch at
+   Action 10/7) - the submodule's own tree is shared content; the pointer that
+   floats is parent-side and owned by the release-infra/identity partner.
+4. **plugin.yaml version rides the release** (`MB3-01 +bump +tag`): plugin tag
+   `v2.2.4` exists (`0caf55f` on S-Current); the manifest version is bumped on
+   Development pre-A0, carried in the A1 squash snapshot, and the plugin is
+   tagged FIRST (`v2.2.4` on S-Current, then `Aphrodite/v1.6.4` on P-Current).
+   The plugin has NO CI of its own - the tag is its release marker.
+5. **Template drift guard** (`+guard`, verified live):
+   `crates/aphrodite/templates/__init__.py` is **byte-identical** to this
+   `__init__.py` (wc -c verified, 54470 B both sides, 2026-09-26). The embed
+   moved with the setup.rs → `setup/` dir-module atomization:
+   `crates/aphrodite/Source/Setup/Write/PluginShim.rs`
+   `include_str!("../../templates/__init__.py")` and the drift-guard test lives
+   at `crates/aphrodite/Source/Setup/Test/PluginShim.rs`
+   (`test_hermes_plugin_shim_template_matches_live`); the templates dir also
+   holds `aphrodite.toml` (`CONFIG_TEMPLATE`, write.rs:9). Ceremony rule: format
+   the PLUGIN first, then `cp` to the template - the plugin copy is the source
+   of truth; `ruff.toml`/`rustfmt.toml` ignore the templates dir for the same
+   reason. The template is the crate's embedded copy of the loader (TAXONOMY
+   `MB1-05 +guard`).
+6. **skills/directives NOT shipped** (deliberate absence rules): skills live
+   dev-side in `.hermes/skills/` (Development-only, never on Current);
+   directives moved into the binary's `builtin_directives` and are materialized
+   to the user-data home at startup. Both keep the plugin a pure loader -
+   nothing in the submodule carries agent-behavior content across the boundary.
+7. **Layout check is the runtime mirror of the ceremony**: `layout_check.py` +
+   `layout_schema.json` enforce "plugin dir = pure loader" on the user side by
+   **reporting** deviations (forbidden: `binaries/`, `aphrodite.toml`, `ccr.db`
+   in the plugin dir; forbidden: plugin-source files in the runtime home) -
+   report-only, never moves anything - the same separation the release ceremony
+   enforces on the git side. A dev checkout is detected and left alone
+   (developers manage the checkout), which is exactly the Development-vs-Current
+   split made operational.
+8. **Downloader guard around the last-bump pointer**: both downloaders run a
+   strict semver regex (`^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$`) that
+   rejects a malformed BINARY_VERSION (e.g. a stray `1|1.3.9` line-number
+   artifact) before a bad release URL can be built - the plugin's own
+   defense-in-depth around rule #1. `__init__._ensure_binaries` pins
+   `BINARY_DIR` explicitly so an ambient env var can't redirect the fetch back
+   into the plugin tree.
+9. **Tests ∅ in both directions**: the 3 tracked test files never cross
+   (TD3-01/03/05; seq gaps 02/04 are the hot-reload/reaper tests deleted
+   2026-09-22) - Phase A excludes them from Current (test-free line), Phase B
+   keeps them on Development (unstage `D tests/...`). Development is the only
+   place the plugin's loader process is verified (1 stdlib-unittest + 2 pytest
+   probes).
 
 ---
 
 ## 3. Cross-cutting observations
 
-- **16 tracked files, zero CI**: the submodule ships no workflows - its only "CI" is the parent's
-  Development-side gates plus the stdlib-unittest test that runs without pytest. The plugin's release
-  marker is the tag `vX.Y.Z` itself (RELEASE-METHODOLOGY PART 4).
-- **The halted-process framing is literal here**: `__init__.py` is explicitly designed to be resumed
-  multiple times per process (one `exec_module` per Hermes home) with process-global state in a
-  `sys.modules` holder module - opening the file N times resumes one loader, not N.
-- **Two version lines, one coupling file**: `plugin.yaml` (2.2.4, plugin cadence) and `BINARY_VERSION`
-  (1.6.4, binary cadence) are deliberately decoupled; BINARY_VERSION is the only thing that pairs them,
-  which is exactly why it receives the special last-bump +guard ceremony attention.
-- **Pure-loader invariant is triple-enforced**: `.gitignore` (git level), `layout_schema.json` +
-  `layout_check.py` (runtime level), and the release methodology's ship/never-ship table (ceremony level)
-  all enforce "the plugin tree holds no runtime artifacts and no agent-behavior content".
-- **README badge OUT of sync**: badge `v2.2.2` vs manifest `2.2.4` (895892a bumped BINARY_VERSION +
-  plugin.yaml only) - a live Phase B "README badge bumps" candidate.
-- **Submodule HEAD 13 commits past the 2026-09-22 snapshot**: `aa0508b` → `895892a` on Development, clean
-  tree; `git describe` = v2.1.3-59-g895892a (the v2.2.x tags live on `Source/Current`, not on Development's
-  line). Delta since the last pass: runtime-home unification + import hygiene (`a7a5151`/`8ad2d20`/`6102c1c`),
-  Hermes-owned layout docs (`fcd2aef`/`ce44fdf`), tools-list refactor (`db3aca1`), version bumps
-  2.2.2→2.2.3→2.2.4 (plugin) / 1.6.3→1.6.4 (binary), released as plugin `v2.2.4` (tag `0caf55f` on S-Current).
+- **16 tracked files, zero CI**: the submodule ships no workflows - its only
+  "CI" is the parent's Development-side gates plus the stdlib-unittest test that
+  runs without pytest. The plugin's release marker is the tag `vX.Y.Z` itself
+  (RELEASE-METHODOLOGY PART 4).
+- **The halted-process framing is literal here**: `__init__.py` is explicitly
+  designed to be resumed multiple times per process (one `exec_module` per
+  Hermes home) with process-global state in a `sys.modules` holder module -
+  opening the file N times resumes one loader, not N.
+- **Two version lines, one coupling file**: `plugin.yaml` (2.2.4, plugin
+  cadence) and `BINARY_VERSION` (1.6.4, binary cadence) are deliberately
+  decoupled; BINARY_VERSION is the only thing that pairs them, which is exactly
+  why it receives the special last-bump +guard ceremony attention.
+- **Pure-loader invariant is triple-enforced**: `.gitignore` (git level),
+  `layout_schema.json` + `layout_check.py` (runtime level), and the release
+  methodology's ship/never-ship table (ceremony level) all enforce "the plugin
+  tree holds no runtime artifacts and no agent-behavior content".
+- **README badge OUT of sync**: badge `v2.2.2` vs manifest `2.2.4` (895892a
+  bumped BINARY_VERSION + plugin.yaml only) - a live Phase B "README badge
+  bumps" candidate.
+- **Submodule HEAD 13 commits past the 2026-09-22 snapshot**: `aa0508b` →
+  `895892a` on Development, clean tree; `git describe` = v2.1.3-59-g895892a (the
+  v2.2.x tags live on `Source/Current`, not on Development's line). Delta since
+  the last pass: runtime-home unification + import hygiene
+  (`a7a5151`/`8ad2d20`/`6102c1c`), Hermes-owned layout docs
+  (`fcd2aef`/`ce44fdf`), tools-list refactor (`db3aca1`), version bumps
+  2.2.2→2.2.3→2.2.4 (plugin) / 1.6.3→1.6.4 (binary), released as plugin `v2.2.4`
+  (tag `0caf55f` on S-Current).
 
 ---
 
@@ -138,4 +173,7 @@ the parent; its tree syncs **FIRST** in both ceremony directions (Phase A1 / Pha
 
 ## 5. Verification
 
-16 tracked files classified in this pass (not-tracked / artifact rows excluded from the count); `prettier --check` passes. Re-verified 2026-09-26: versions 2.2.4/1.6.4, template byte-identity 54470 B, gitlink `895892a`, runtime-home env export deferred to register() (import side-effect-free).
+16 tracked files classified in this pass (not-tracked / artifact rows excluded
+from the count); `prettier --check` passes. Re-verified 2026-09-26: versions
+2.2.4/1.6.4, template byte-identity 54470 B, gitlink `895892a`, runtime-home env
+export deferred to register() (import side-effect-free).

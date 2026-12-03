@@ -74,5 +74,5 @@ Spawn librarian (hermes -z) when ALL of:
 - post_llm_call hooks must return in < 10s; attach long tasks via nohup/detach
 - pre_llm_call can return {"context": "..."} to inject into user message
 - post_tool_call with matcher gates fire only for matching tool names
-- Never test hooks inside the Aphrodite repo working tree - post_tool_call
-  hooks rewrite files in-place; test only under ~/.hermes/tmp/
+- Never test hooks inside the Aphrodite repo working tree - post_tool_call hooks
+  rewrite files in-place; test only under ~/.hermes/tmp/

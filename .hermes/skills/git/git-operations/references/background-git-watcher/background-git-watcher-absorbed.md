@@ -48,12 +48,21 @@ process(action="poll", session_id="...")
 
 ## Pitfalls
 
-- **Empty STAGED_FILES_COUNT:** Guard with `STAGED_FILES_COUNT=${STAGED_FILES_COUNT:-0}`
+- **Empty STAGED_FILES_COUNT:** Guard with
+  `STAGED_FILES_COUNT=${STAGED_FILES_COUNT:-0}`
 - **`local` outside functions:** `local` only valid inside bash functions
-- **`local` in subshell pipelines:** `while read ... done < <(find_repos)` with process substitution
-- **pre_tool_call hooks on write_file:** Disable hook in config.yaml if it corrupts shebangs
-- **Terminal buffering:** Use `exec > >(tee -a "$HOME/.hermes/tmp/watcher-commit.log") 2>&1` at top of script
-- **Auto-committer race:** an external auto-committer may hold the index; commit with `|| true` fallbacks so the watcher converges on the next cycle
-- **Submodule gitlinks:** committing inside a submodule does not bump the parent gitlink - the parent must commit the pointer update (or rely on the `.githooks` post-commit bump)
+- **`local` in subshell pipelines:** `while read ... done < <(find_repos)` with
+  process substitution
+- **pre_tool_call hooks on write_file:** Disable hook in config.yaml if it
+  corrupts shebangs
+- **Terminal buffering:** Use
+  `exec > >(tee -a "$HOME/.hermes/tmp/watcher-commit.log") 2>&1` at top of
+  script
+- **Auto-committer race:** an external auto-committer may hold the index; commit
+  with `|| true` fallbacks so the watcher converges on the next cycle
+- **Submodule gitlinks:** committing inside a submodule does not bump the parent
+  gitlink - the parent must commit the pointer update (or rely on the
+  `.githooks` post-commit bump)
 
-See `references/background-git-watcher/` for recursive multi-repo scanning details.
+See `references/background-git-watcher/` for recursive multi-repo scanning
+details.

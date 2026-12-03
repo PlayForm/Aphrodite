@@ -65,9 +65,12 @@ compressed. `sse_stream_errors` surfaces in `/stats` and `/metrics`
 
 ## Key call sites
 
-- `body_wants_stream` (request-side detection) - `crates/aphrodite/src/proxy.rs:781`
-- `stream_client` construction (no total timeout) - `crates/aphrodite/src/proxy.rs:668`
+- `body_wants_stream` (request-side detection) -
+  `crates/aphrodite/src/proxy.rs:781`
+- `stream_client` construction (no total timeout) -
+  `crates/aphrodite/src/proxy.rs:668`
 - client selection in handler - `crates/aphrodite/src/proxy.rs:1032`
 - `is_sse` (response-side detection) - `crates/aphrodite/src/proxy.rs:918`
-- SSE stream branch (`bytes_stream().inspect`, byte/error counting) - `crates/aphrodite/src/proxy.rs:1124`
+- SSE stream branch (`bytes_stream().inspect`, byte/error counting) -
+  `crates/aphrodite/src/proxy.rs:1124`
 - `sse_stream_errors` in `/metrics` - `crates/aphrodite/src/main.rs:550`

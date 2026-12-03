@@ -35,11 +35,12 @@ history, configure LFS appropriately, and force-push a clean state to remote.
 
 ## Submodule Cleanup
 
-After history rewrite on a submodule (e.g. `plugins/aphrodite`, `vendor/headroom`,
-`vendor/rtk`), update the parent's gitlink (recorded in `git ls-tree`) and push
-both repos. In the Aphrodite monorepo the `.githooks/post-commit` hook
-auto-bumps mode-160000 gitlinks, so verify the pointer after the parent commit.
-Collaborators must re-clone or run `git submodule update --init --force`.
+After history rewrite on a submodule (e.g. `plugins/aphrodite`,
+`vendor/headroom`, `vendor/rtk`), update the parent's gitlink (recorded in
+`git ls-tree`) and push both repos. In the Aphrodite monorepo the
+`.githooks/post-commit` hook auto-bumps mode-160000 gitlinks, so verify the
+pointer after the parent commit. Collaborators must re-clone or run
+`git submodule update --init --force`.
 
 ## LFS Quota Fix
 
@@ -51,5 +52,5 @@ If GitHub blocks push due to exceeded LFS budget:
 
 ## Related References
 
-See `references/git-cleanup/` for session-specific cleanup logs.
-See `scripts/git-cleanup/verify-clean.py` for automated repository verification.
+See `references/git-cleanup/` for session-specific cleanup logs. See
+`scripts/git-cleanup/verify-clean.py` for automated repository verification.

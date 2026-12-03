@@ -2,10 +2,12 @@
 
 ## 1. Native execute_code: bounded source inspection
 
-This is a real Hermes-style code cell using inspected allowed tools. It has not been run
-against Hermes; paths are illustrative. In current Hermes the sandbox allowlist includes
-read_file/search_files/terminal/write_file/patch/web_search/web_extract, intersected with
-the session grant. Use only granted operations. Do not import arbitrary plugin tools.
+This is a real Hermes-style code cell using inspected allowed tools. It has not
+been run against Hermes; paths are illustrative. In current Hermes the sandbox
+allowlist includes
+read_file/search_files/terminal/write_file/patch/web_search/web_extract,
+intersected with the session grant. Use only granted operations. Do not import
+arbitrary plugin tools.
 
 ```python
 from hermes_tools import read_file
@@ -27,9 +29,10 @@ for path in paths:
         print("partial; next_offset =", result.get("next_offset"))
 ```
 
-This simplistic filter is not a Rust parser and misses multiline/cfg/macro definitions.
-It does not establish full-file coverage or safely authorize edits. For real source
-relations use parser/compiler-derived index; for needed source, return the actual page.
+This simplistic filter is not a Rust parser and misses multiline/cfg/macro
+definitions. It does not establish full-file coverage or safely authorize edits.
+For real source relations use parser/compiler-derived index; for needed source,
+return the actual page.
 
 ## 2. Native execute_code: compiler JSON diagnostics
 
@@ -78,10 +81,10 @@ else:
     print("diagnostics seen:", len(locations), "unparsed lines:", unparsed)
 ```
 
-Not a complete compiler parser. Native tool truncation or shell stderr may omit events;
-preserve this uncertainty. A source location is untrusted data; rely on native file
-authorization, not the example prefix check. Do not re-run the build solely to recover
-a spill. No mutation occurs in this example.
+Not a complete compiler parser. Native tool truncation or shell stderr may omit
+events; preserve this uncertainty. A source location is untrusted data; rely on
+native file authorization, not the example prefix check. Do not re-run the build
+solely to recover a spill. No mutation occurs in this example.
 
 ## 3. Persistent kernel
 
@@ -102,9 +105,10 @@ else:
     print(page.get("content", ""))
 ```
 
-Kernel persistence is not guaranteed after interruption, timeout or remote fallback.
-CCR durable refs could bridge kernel lifetime, but retrieval tools are not currently in
-the sandbox allowlist; adding them requires an explicit scoped grant and runtime change.
+Kernel persistence is not guaranteed after interruption, timeout or remote
+fallback. CCR durable refs could bridge kernel lifetime, but retrieval tools are
+not currently in the sandbox allowlist; adding them requires an explicit scoped
+grant and runtime change.
 
 ## 4. Proposed declarative execution graph
 
@@ -116,7 +120,12 @@ the sandbox allowlist; adding them requires an explicit scoped grant and runtime
 			"tool": "terminal",
 			"args": { "command": "cargo check --message-format=json" }
 		},
-		{ "id": "diag", "op": "project", "from": "build", "fields": ["diagnostics.locations"] },
+		{
+			"id": "diag",
+			"op": "project",
+			"from": "build",
+			"fields": ["diagnostics.locations"]
+		},
 		{ "id": "paths", "op": "distinct", "from": "diag", "fields": ["path"] },
 		{ "id": "sample", "op": "limit", "from": "paths", "count": 10 }
 	],
@@ -124,12 +133,13 @@ the sandbox allowlist; adding them requires an explicit scoped grant and runtime
 }
 ```
 
-Graph is a proposal, not current API. No dynamic eval, no shell interpolation from
-untrusted data, no authority expansion. Use typed selectors and validated reference
-resolution. Terminal still passes native guardrails. If the first step fails, the graph
-can extract diagnostics, but cannot infer or apply a fix. Explicit terminal status and
-partial coverage must survive the projection. Bound fanout, work, bytes, tokens, depth
-and cursor. Cycle detection and deterministic ordering required.
+Graph is a proposal, not current API. No dynamic eval, no shell interpolation
+from untrusted data, no authority expansion. Use typed selectors and validated
+reference resolution. Terminal still passes native guardrails. If the first step
+fails, the graph can extract diagnostics, but cannot infer or apply a fix.
+Explicit terminal status and partial coverage must survive the projection. Bound
+fanout, work, bytes, tokens, depth and cursor. Cycle detection and deterministic
+ordering required.
 
 ## 5. Reference joins
 
@@ -147,8 +157,9 @@ and cursor. Cycle detection and deterministic ordering required.
 }
 ```
 
-Join only within same trusted authority and compatible revision. If revision mismatches,
-return stale/partial rather than silently join stale evidence. No arbitrary SQL.
+Join only within same trusted authority and compatible revision. If revision
+mismatches, return stale/partial rather than silently join stale evidence. No
+arbitrary SQL.
 
 ## 6. Source relation orientation after ARRT
 
@@ -163,6 +174,7 @@ search(domain=symbol, query=UsedBy(ToolResult))
  -> indexed incoming edges + cfg/features + revision
 ```
 
-UsedBy syntax is illustrative, not supported. Index actual module/export/import and
-compiler facts; don't infer dependency from filename. Namespace tree can supply
-orientation before reading implementation. Never rename files according to this example.
+UsedBy syntax is illustrative, not supported. Index actual module/export/import
+and compiler facts; don't infer dependency from filename. Namespace tree can
+supply orientation before reading implementation. Never rename files according
+to this example.

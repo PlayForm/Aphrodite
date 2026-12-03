@@ -22,13 +22,15 @@ There is no `_core/` and no `_hooks/` in the repo package.
 
 ## Installed loader: `~/.hermes/plugins/aphrodite/`
 
-The installed loader holds ONLY `plugin.yaml` + `__init__.py` (hooks-only layout).
+The installed loader holds ONLY `plugin.yaml` + `__init__.py` (hooks-only
+layout).
 
 ## Runtime home: `~/.hermes/aphrodite/`
 
 Layout (per `verification.source_of_truth` in SKILL.md):
 
-- `binaries/` - `aphrodite` + `libaphrodite_hermes.dylib`, optional `libaphrodite.dylib`
+- `binaries/` - `aphrodite` + `libaphrodite_hermes.dylib`, optional
+  `libaphrodite.dylib`
 - `aphrodite.toml`
 - `BINARY_VERSION` pin (current: 1.6.2)
 - `ccr.db`

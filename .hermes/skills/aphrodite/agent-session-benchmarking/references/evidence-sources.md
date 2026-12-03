@@ -1,7 +1,7 @@
 # Evidence sources for real-session compression benchmarking
 
-When a session compresses tool outputs, different sinks record different
-amounts of truth. Know which one you are reading.
+When a session compresses tool outputs, different sinks record different amounts
+of truth. Know which one you are reading.
 
 | Source                                                 | What it records                                                  | Verdict for marker counting                      |
 | ------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------ |
@@ -28,8 +28,8 @@ real = re.compile(r"<<<CCR:([0-9a-f]{24,})\|([a-z_]+)\|(\d+)>>>")
 ```
 
 Filter OUT template/example strings: `<<<CCR:hash|type|size>>>`,
-`<<<CCR:{hash}|{ct}|{size}>>>`, `<<<CCR:{hash}|text|123456>>>` (these appear
-in injected directives and the model's own reasoning).
+`<<<CCR:{hash}|{ct}|{size}>>>`, `<<<CCR:{hash}|text|123456>>>` (these appear in
+injected directives and the model's own reasoning).
 
 ## Known db paths (macOS)
 

@@ -1,6 +1,8 @@
 ---
 name: github-auth
-description: "Use when GitHub authentication is missing or broken. HTTPS tokens, SSH keys, or gh CLI login for PlayForm org and public repo work."
+description:
+    "Use when GitHub authentication is missing or broken. HTTPS tokens, SSH
+    keys, or gh CLI login for PlayForm org and public repo work."
 version: 1.3.0
 author: Hermes Agent
 license: MIT
@@ -11,7 +13,8 @@ date: 2026-09-25
 metadata:
     hermes:
         tags: [github, authentication, setup, login, token, ssh]
-        related_skills: [github-pr-workflow, github-issues, github-repo-management]
+        related_skills:
+            [github-pr-workflow, github-issues, github-repo-management]
 status: active
 scope:
     repositories:
@@ -29,10 +32,10 @@ supersedes: []
 
 # GitHub Authentication
 
-Set up authentication for working with GitHub repos, PRs, issues, and CI on
-the PlayForm org and public repos. Two paths: `git` with HTTPS tokens or SSH
-keys (always available, no sudo), and `gh` CLI (richer API access - the
-standard for Aphrodite workflows).
+Set up authentication for working with GitHub repos, PRs, issues, and CI on the
+PlayForm org and public repos. Two paths: `git` with HTTPS tokens or SSH keys
+(always available, no sudo), and `gh` CLI (richer API access - the standard for
+Aphrodite workflows).
 
 ## When to Use
 
@@ -57,9 +60,9 @@ below.
 ## Method 1: HTTPS Personal Access Token (git only)
 
 1. Create a classic token at https://github.com/settings/tokens with scopes
-   `repo` (full repo access), `workflow` (Actions), and `read:org` (org
-   repos), plus an expiry. Repo work needs `repo` + `workflow`; org-wide
-   sweeps (batch PR merges, fork farms) additionally need `read:org`.
+   `repo` (full repo access), `workflow` (Actions), and `read:org` (org repos),
+   plus an expiry. Repo work needs `repo` + `workflow`; org-wide sweeps (batch
+   PR merges, fork farms) additionally need `read:org`.
 2. Configure git to store it:
 
 ```bash
@@ -103,8 +106,8 @@ gh auth setup-git                           # wire git credentials through gh
 gh auth status                              # verify
 ```
 
-`gh auth refresh -h github.com -s delete_repo` adds scopes (device flow)
-when a later operation needs repo deletion (see `github-repo-management`).
+`gh auth refresh -h github.com -s delete_repo` adds scopes (device flow) when a
+later operation needs repo deletion (see `github-repo-management`).
 
 ## API Access Without gh
 
@@ -121,9 +124,9 @@ grep "github.com" ~/.git-credentials | head -1 | sed 's|https://[^:]*:\([^@]*\)@
 
 ## Shared Environment Script
 
-All GitHub skills source the canonical detection script instead of
-duplicating setup. It sets `GH_AUTH_METHOD` (gh/curl/none), `GITHUB_TOKEN`,
-`GH_USER`, `GH_OWNER`, `GH_REPO`:
+All GitHub skills source the canonical detection script instead of duplicating
+setup. It sets `GH_AUTH_METHOD` (gh/curl/none), `GITHUB_TOKEN`, `GH_USER`,
+`GH_OWNER`, `GH_REPO`:
 
 ```bash
 source "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/gh-env.sh"
@@ -146,11 +149,11 @@ explicitly, so the helper's `origin` lookup resolves.
   re-authenticate.
 - When SSH port 22 is blocked, route through 443: add `Host github.com` with
   `Hostname ssh.github.com` and `Port 443` to `~/.ssh/config`.
-- Keep the credential helper set to `store` or `cache` - otherwise
-  credentials never persist.
+- Keep the credential helper set to `store` or `cache` - otherwise credentials
+  never persist.
 - For multiple GitHub accounts use per-host SSH keys in `~/.ssh/config` or
   per-repo credential URLs.
 - A token that is defined but not exported (or commented out in its env file)
-  fails later with no obvious cause - after any setup, verify the live
-  session with `gh auth status` or a real `git ls-remote` call; never assume
-  the config file's presence means the session works.
+  fails later with no obvious cause - after any setup, verify the live session
+  with `gh auth status` or a real `git ls-remote` call; never assume the config
+  file's presence means the session works.

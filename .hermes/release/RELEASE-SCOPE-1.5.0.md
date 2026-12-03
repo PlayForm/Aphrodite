@@ -3,8 +3,8 @@
 Machine-checkable declaration of what ships in this release vs what stays on
 Development. The release ceremony (per `aphrodite-release-flow`) must verify
 this manifest before tagging: every item marked **IN** is present on
-Development, every item marked **OUT** is excluded from the sync (protected
-path or explicitly deferred), and nothing unlisted crosses.
+Development, every item marked **OUT** is excluded from the sync (protected path
+or explicitly deferred), and nothing unlisted crosses.
 
 ## IN - ships in 1.5.0 (all verified, gates green)
 
@@ -44,9 +44,9 @@ path or explicitly deferred), and nothing unlisted crosses.
 1. **`package.json`** must move 1.4.6 → 1.5.0 together with the crates (the
    version-ledger drift case; the four binary-track values move in one
    ceremony).
-2. **Gate R7 trigger audit** at the exact tag commit - a plain
-   `Aphrodite/v*` tag push reaches `cargo publish` for `aphrodite` and
-   `aphrodite-hermes`; the release owner accepts every side effect.
+2. **Gate R7 trigger audit** at the exact tag commit - a plain `Aphrodite/v*`
+   tag push reaches `cargo publish` for `aphrodite` and `aphrodite-hermes`; the
+   release owner accepts every side effect.
 3. **`BINARY_VERSION` is already 1.5.0** - the plugin's
    `_check_version_published` will warn (points at a release with no assets
    yet); that warning is resolved by creating the release, NOT by changing

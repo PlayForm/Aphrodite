@@ -1,7 +1,7 @@
 ## Aphrodite Hermes Plugin v2.3.1 💋
 
-CCR compression plugin for Hermes Agent - thin Python loader over the Rust
-dylib (all compression logic lives in the binary built by the parent
+CCR compression plugin for Hermes Agent - thin Python loader over the Rust dylib
+(all compression logic lives in the binary built by the parent
 [PlayForm/Aphrodite](https://github.com/PlayForm/Aphrodite) release).
 
 ### What's included
@@ -33,14 +33,13 @@ either cap, batched at 256 rows per statement. `0` = unlimited. Env:
 `APHRODITE_STORE_MAX_ENTRIES` / `APHRODITE_STORE_MAX_BYTES`. Caps apply when the
 store opens - an already-oversized DB is trimmed at open - and are not
 hot-reloaded. An evicted hash degrades to a retrieval miss, exactly like an
-expired one. See
-[#53](https://github.com/PlayForm/Aphrodite/issues/53).
+expired one. See [#53](https://github.com/PlayForm/Aphrodite/issues/53).
 
 ### Features (shipped via the Rust engine)
 
 TOML-driven templates, auto-expand, default-on context engine (middle-turn
-archiving + engine_offload), live containers, prompt knobs, recursion/body
-caps, optional Rhai scripting - full detail in the parent release notes:
+archiving + engine_offload), live containers, prompt knobs, recursion/body caps,
+optional Rhai scripting - full detail in the parent release notes:
 https://github.com/PlayForm/Aphrodite/releases/tag/Aphrodite/v1.8.0
 
 ### Repository layout

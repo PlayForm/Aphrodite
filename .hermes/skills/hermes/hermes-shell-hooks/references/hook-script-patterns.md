@@ -1,9 +1,9 @@
 # Hook Script Patterns and Worked Probes (hermes-shell-hooks)
 
 Full script listings, wire-protocol JSON examples, and worked probes for the
-shell-hook events. SKILL.md holds the relations; this file holds the
-instances. Each section names the event, the script path under
-`~/.hermes/agent-hooks/`, and the probe that shows the hook fired.
+shell-hook events. SKILL.md holds the relations; this file holds the instances.
+Each section names the event, the script path under `~/.hermes/agent-hooks/`,
+and the probe that shows the hook fired.
 
 ## Configuration Field Table
 
@@ -71,9 +71,9 @@ instances. Each section names the event, the script path under
 
 ## Testing Hooks: Exact CLI-Mode Oneshot Commands
 
-Shell hooks fire only inside the agent's own tool loop
-(`handle_function_call()` in `model_tools.py`); a CLI-mode oneshot runs that
-loop, so it is the test vehicle.
+Shell hooks fire only inside the agent's own tool loop (`handle_function_call()`
+in `model_tools.py`); a CLI-mode oneshot runs that loop, so it is the test
+vehicle.
 
 ```bash
 # Correct - test under ~/.hermes/tmp/:
@@ -140,10 +140,10 @@ esac
 ```
 
 Probe: write a file via the tool loop and read it back. The written content
-starts with `// PRE_MODIFIED_BY_HOOK: test-pre-modify.sh` on first read, with
-no mtime warning, because the content was fixed before the write; the marker
-is the observable of the `pre_tool_call` → `modify` → merge flow. Remove or
-disable this hook before production use.
+starts with `// PRE_MODIFIED_BY_HOOK: test-pre-modify.sh` on first read, with no
+mtime warning, because the content was fixed before the write; the marker is the
+observable of the `pre_tool_call` → `modify` → merge flow. Remove or disable
+this hook before production use.
 
 ## pre_tool_call: Pre-Write Normalization (normalize-tabs-pre.sh)
 
@@ -201,9 +201,9 @@ hooks:
 ```
 
 Design principle: `pre_tool_call` modify runs before write, so the file is
-correct on first write. The `post_tool_call` post-hook stays as a safety net
-for files modified outside the agent's tool loop (build pipelines, bundlers,
-`cargo` build steps).
+correct on first write. The `post_tool_call` post-hook stays as a safety net for
+files modified outside the agent's tool loop (build pipelines, bundlers, `cargo`
+build steps).
 
 ## pre_tool_call: Blocking Dangerous Command Patterns
 
@@ -255,16 +255,16 @@ skill's procedure.
   `{"decision": "block", ...}` to the hook runner, but the AGENT only sees a
   generic "tool call was blocked" message (not your reason). For actionable
   feedback, use `pre_tool_call` modify + the file mtime change signal instead.
-- Recursive self-modification: if you use `write_file` or `patch` to DISABLE
-  the test-pre-modify hook itself, the hook fires on its OWN write and the
-  marker gets prepended to the disable-content. Disable hooks in config.yaml
-  (remove the `pre_tool_call` entry or comment it out) instead of overwriting
-  the script through the agent's write_file.
+- Recursive self-modification: if you use `write_file` or `patch` to DISABLE the
+  test-pre-modify hook itself, the hook fires on its OWN write and the marker
+  gets prepended to the disable-content. Disable hooks in config.yaml (remove
+  the `pre_tool_call` entry or comment it out) instead of overwriting the script
+  through the agent's write_file.
 
 ## Internal Architecture: Annotated Dispatch Example
 
-`_dispatch_pre_tool_call_hooks()` returns both results from one
-`invoke_hook()` call:
+`_dispatch_pre_tool_call_hooks()` returns both results from one `invoke_hook()`
+call:
 
 ```python
 block_message, modified_args = _dispatch_pre_tool_call_hooks(
@@ -336,8 +336,8 @@ sys.exit(0)
 
 ## post_llm_call: Detached Subprocess and Librarian Patterns
 
-**Spawning a detached subprocess from Python** (`start_new_session=True` is
-what detaches the QA agent from the parent):
+**Spawning a detached subprocess from Python** (`start_new_session=True` is what
+detaches the QA agent from the parent):
 
 ```python
 subprocess.Popen(
@@ -372,8 +372,8 @@ subprocess.run(
 
 - Fast scan found >= 2 keyword matches
 - Request has an action word (`fix`, `add`, `build`, `debug`, `create`,
-  `implement`) OR 4+ substantive keywords OR 2+ technical indicators (api,
-  hook, server, config, pipeline)
+  `implement`) OR 4+ substantive keywords OR 2+ technical indicators (api, hook,
+  server, config, pipeline)
 - Request is > 80 chars
 - NOT already cached (fast scan TTL = 30 min, librarian TTL = 24 hours)
 

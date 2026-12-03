@@ -1,15 +1,15 @@
 # Direct Dylib Micro-Benchmark (µs/op)
 
-Times a compress round-trip through `libaphrodite_hermes.dylib` WITHOUT a
-full Hermes session. Session/hook overhead swamps sub-ms measurements; this
-harness isolates the engine's own latency.
+Times a compress round-trip through `libaphrodite_hermes.dylib` WITHOUT a full
+Hermes session. Session/hook overhead swamps sub-ms measurements; this harness
+isolates the engine's own latency.
 
 ## Why the plugin's own load path (never raw ctypes)
 
-The dylib needs its init sequence before dispatch: FFI argtypes/restype
-setup and `aphrodite_hermes_materialize_directives`. A hand-rolled ctypes
-harness that loads the dylib and calls `aphrodite_hermes_dispatch_tool`
-directly SIGSEGVs on the first call - the setup steps are not optional.
+The dylib needs its init sequence before dispatch: FFI argtypes/restype setup
+and `aphrodite_hermes_materialize_directives`. A hand-rolled ctypes harness that
+loads the dylib and calls `aphrodite_hermes_dispatch_tool` directly SIGSEGVs on
+the first call - the setup steps are not optional.
 
 ## Harness
 
@@ -50,11 +50,11 @@ print(f"iterations: {N}\ntotal_ms: {total_ms:.2f}\navg_us_per_op: {total_ms * 10
 
 1. Build the profile you want to measure: `cargo build` (debug) or
    `cargo build --release`.
-2. Point the harness at `target/<profile>/libaphrodite_hermes.dylib` - the
-   env override is per-process, so the installed dylib and the live session
-   are untouched.
-3. Run the same iteration count for both profiles; 300 ops on a ~5KB
-   payload is stable within ~10%.
+2. Point the harness at `target/<profile>/libaphrodite_hermes.dylib` - the env
+   override is per-process, so the installed dylib and the live session are
+   untouched.
+3. Run the same iteration count for both profiles; 300 ops on a ~5KB payload is
+   stable within ~10%.
 
 ## Measured numbers (1.5.0, macOS arm64, 5.2KB payload, 300 ops)
 
@@ -64,17 +64,17 @@ print(f"iterations: {N}\ntotal_ms: {total_ms:.2f}\navg_us_per_op: {total_ms * 10
 | dylib size       | 4.4 MB      | 12.2 MB       | 2.8×       |
 | binary size      | 12.8 MB     | 41 MB         | 3.2×       |
 
-Output is byte-identical across profiles: same content → same CCR hash →
-same marker. Debug is a debugging aid (panics carry line numbers, overflow
-checks enabled), not a production install.
+Output is byte-identical across profiles: same content → same CCR hash → same
+marker. Debug is a debugging aid (panics carry line numbers, overflow checks
+enabled), not a production install.
 
 ## Hot-reload state wipe (why you never swap the installed dylib)
 
-The plugin hot-reloads its dylib on mtime change. A reload resets ALL
-session CCR state - every existing `<<<CCR:...>>>` marker in the transcript
-stops resolving via `aphrodite_retrieve` (the plugin logs this warning at
-the reload point in `__init__.py`). Copying a benchmark build over
-`~/.hermes/aphrodite/binaries/` mid-session therefore destroys the
-session's markers. Always benchmark through the env override in a separate
-process; only install a different profile deliberately, at session
-boundary, with a backup of the previous build.
+The plugin hot-reloads its dylib on mtime change. A reload resets ALL session
+CCR state - every existing `<<<CCR:...>>>` marker in the transcript stops
+resolving via `aphrodite_retrieve` (the plugin logs this warning at the reload
+point in `__init__.py`). Copying a benchmark build over
+`~/.hermes/aphrodite/binaries/` mid-session therefore destroys the session's
+markers. Always benchmark through the env override in a separate process; only
+install a different profile deliberately, at session boundary, with a backup of
+the previous build.

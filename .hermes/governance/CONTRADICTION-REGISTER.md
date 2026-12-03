@@ -1,10 +1,10 @@
 # Aphrodite Governance - CONTRADICTION-REGISTER.md
 
-Living contradiction register. Every removed, superseded, or conditional rule
-in the Aphrodite skill system is logged here with its decision and canonical
-owner. **This register is living**: agents in the 2026-09-18 rewrite wave add
-rows as they find conflicts (C-005 onward); nobody deletes or rewrites a
-seeded row - a changed decision appends a new row that supersedes it.
+Living contradiction register. Every removed, superseded, or conditional rule in
+the Aphrodite skill system is logged here with its decision and canonical owner.
+**This register is living**: agents in the 2026-09-18 rewrite wave add rows as
+they find conflicts (C-005 onward); nobody deletes or rewrites a seeded row - a
+changed decision appends a new row that supersedes it.
 
 Resolving a contradiction is not "append another exception": update the
 canonical instruction, mark the obsolete one retired, and record both in this
@@ -54,21 +54,21 @@ register.
 - A rule that appears in only one skill and is not in tension is not a
   contradiction; do not log it.
 - When two live skills state the same rule, that is a duplication violation
-  (BOUNDARIES.md ownership precedence), not a contradiction - fix the copy,
-  then optionally note the fix here.
-- Every archived skill (ARCHIVE-INDEX.md) that conflicts with a live skill
-  must be traceable to a row here.
+  (BOUNDARIES.md ownership precedence), not a contradiction - fix the copy, then
+  optionally note the fix here.
+- Every archived skill (ARCHIVE-INDEX.md) that conflicts with a live skill must
+  be traceable to a row here.
 - New rows added by concurrent rewrite agents: append, never renumber. If a
   seeded row's decision changes, append a new row whose "Documents involved"
   includes the old row's ID.
-- The register itself is governance metadata; it is updated in the same
-  change that resolves the contradiction.
+- The register itself is governance metadata; it is updated in the same change
+  that resolves the contradiction.
 
 ## Open room for concurrent agents
 
-Rows C-005 through C-018 were logged by the 2026-09-20 rewrite wave (see
-table above). Any future conflict found during development appends C-019+
-following the schema below.
+Rows C-005 through C-018 were logged by the 2026-09-20 rewrite wave (see table
+above). Any future conflict found during development appends C-019+ following
+the schema below.
 
 ## Source taxonomy decision (2026-12-03)
 

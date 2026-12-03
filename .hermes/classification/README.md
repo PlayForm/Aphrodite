@@ -2,9 +2,9 @@
 
 The classification system for the Aphrodite dual-line release flow: every file
 in the monorepo is a _halted process_ - opening it resumes it. These documents
-classify each file/process by its home phase (Development vs Current), its
-kind, its layer, and what the release ceremony (Phase A push-down / Phase B
-sync-back) does to it.
+classify each file/process by its home phase (Development vs Current), its kind,
+its layer, and what the release ceremony (Phase A push-down / Phase B sync-back)
+does to it.
 
 ## Documents
 

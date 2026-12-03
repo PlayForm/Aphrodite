@@ -25,8 +25,8 @@ and the 13 CCR tools:
 - aphrodite_stats
 - aphrodite_test
 
-Every runtime artifact (binaries, dylib, `aphrodite.toml`, `ccr.db`, logs)
-lives under `~/.hermes/aphrodite/`.
+Every runtime artifact (binaries, dylib, `aphrodite.toml`, `ccr.db`, logs) lives
+under `~/.hermes/aphrodite/`.
 
 Proxy listeners: token proxy `:9798`, cache proxy `:9797`. Port values are
 config properties in `[ports]`; read them from the running proxy or the live

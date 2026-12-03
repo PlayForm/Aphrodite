@@ -6,9 +6,9 @@ backgrounding policy, or debugging segment markers in output.
 ## Environment note
 
 `/Volumes/CORSAIR/Developer/macOS/Application/PlayForm/Aphrodite` and
-`~/Developer/Application/PlayForm/Aphrodite` are the SAME directory (same
-inode, shared HEAD on `Development`), so an install run from either path
-installs the same tree. The release checkout is a different directory:
+`~/Developer/Application/PlayForm/Aphrodite` are the SAME directory (same inode,
+shared HEAD on `Development`), so an install run from either path installs the
+same tree. The release checkout is a different directory:
 `~/Developer/Application/PlayForm/Aphrodite-Release`.
 
 ## The switches
@@ -42,7 +42,10 @@ belt-and-braces.
 One `modify` carries both rewrites; testing backgrounding first would silently
 disable splitting.
 
-- chain rewrite (required form): `a && b && c` -> `a && { echo __APHRODITE_SEG__ 1>&2; b; } && { echo __APHRODITE_SEG__ 1>&2; c; }`. The current `Marked::Command` joins segments with `;`, which drops the short-circuit - treat that as a defect, not the contract.
+- chain rewrite (required form): `a && b && c` ->
+  `a && { echo __APHRODITE_SEG__ 1>&2; b; } && { echo __APHRODITE_SEG__ 1>&2; c; }`.
+  The current `Marked::Command` joins segments with `;`, which drops the
+  short-circuit - treat that as a defect, not the contract.
 - background: `background=true`, `notify_on_complete=true`
 
 Rules:
@@ -53,8 +56,8 @@ Rules:
   `&& { echo MARK 1>&2; ...; }` so a marker exists only when its segment
   actually ran - and a missing marker is itself the stop signal.
 - The background predicate reads the **original** command. Its label is
-  model-facing, and the rewritten command carries the mechanism's own
-  vocabulary (`__APHRODITE_SEG__`).
+  model-facing, and the rewritten command carries the mechanism's own vocabulary
+  (`__APHRODITE_SEG__`).
 - The tool-result path needs its own `Split` plan gated on `ChainSplit`. A
   backgrounded command's output comes back as a `process` poll result, not as
   terminal output, so without that arm the segment markers reach the model raw.

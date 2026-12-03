@@ -1,7 +1,8 @@
 # Kanban tool-call behaviour - observed study
 
 Date: 2026-12-03. Status: **observation only**. No runtime change is proposed as
-authorized here; the tuning section is a recommendation set, not a plan of record.
+authorized here; the tuning section is a recommendation set, not a plan of
+record.
 
 ## Question
 
@@ -26,9 +27,9 @@ results (1.90 MB)**.
 Method: assistant messages carry OpenAI-shaped `tool_calls` JSON; tool results
 are `role='tool'` messages. A command's _segments_ are its `&&` / `||` / `;`
 parts. A command is _verification-shaped_ when every segment is a known
-build/test phase (`cargo`, `npm`, `pnpm`, `make`, `docker`, `git push`, `go
-test`, `pytest`, `uv `, `npx`, ...) or a `cd`/`echo` prologue. Exit codes are
-read from the tool result JSON (`"exit_code": N`).
+build/test phase (`cargo`, `npm`, `pnpm`, `make`, `docker`, `git push`,
+`go test`, `pytest`, `uv `, `npx`, ...) or a `cd`/`echo` prologue. Exit codes
+are read from the tool result JSON (`"exit_code": N`).
 
 ## Headline numbers
 
@@ -56,16 +57,15 @@ read from the tool result JSON (`"exit_code": N`).
 
 ## What the model actually did
 
-**Tool mix.** `tool_call` 278, `read_file` 273, `terminal` 241,
-`execute_code` 113, `patch` 91, `write_file` 61, `kanban_show` 13,
-`kanban_complete` 9, `search_files` 6, `kanban_comment` 5, `tool_describe` 2,
-`tool_search` 1, `skill_manage` 1, `memory` 1, `skill_view` 1.
+**Tool mix.** `tool_call` 278, `read_file` 273, `terminal` 241, `execute_code`
+113, `patch` 91, `write_file` 61, `kanban_show` 13, `kanban_complete` 9,
+`search_files` 6, `kanban_comment` 5, `tool_describe` 2, `tool_search` 1,
+`skill_manage` 1, `memory` 1, `skill_view` 1.
 
 Two facts stand out. The deferred catalog (`tool_call` + `tool_describe` +
 `tool_search` = 279) is the **dominant interface** - tool virtualization is
-already how this model works. And `execute_code` is used heavily for
-multi-step Python: the model already has, and uses, a procedural execution
-channel.
+already how this model works. And `execute_code` is used heavily for multi-step
+Python: the model already has, and uses, a procedural execution channel.
 
 **Terminal anatomy.** The canonical call is
 
@@ -73,20 +73,20 @@ channel.
 cd /Volumes/CORSAIR/.../Aphrodite && { echo "=== section ==="; grep ... | sort | uniq -c; echo "=== next ==="; ... }
 ```
 
-A `cd` prologue (92%), a chain (93%), often an exit echo (47%), and a
-`workdir` argument never (0%). The chains are mostly **data pipelines**, not
-verification sequences: the first token after the `cd` is `cargo` 37 times,
-`grep` 35, `echo` 33, `git` 18, `sleep` 14, `bash` 11, a scratch-variable
-assignment 10, `ls` 9, `for` 7, `cat` 6, `find` 6, `sed` 5, `python3` 5.
+A `cd` prologue (92%), a chain (93%), often an exit echo (47%), and a `workdir`
+argument never (0%). The chains are mostly **data pipelines**, not verification
+sequences: the first token after the `cd` is `cargo` 37 times, `grep` 35, `echo`
+33, `git` 18, `sleep` 14, `bash` 11, a scratch-variable assignment 10, `ls` 9,
+`for` 7, `cat` 6, `find` 6, `sed` 5, `python3` 5.
 
 **Segments.** 2:20, 3:52, 4:45, 5:34, 6:14, 7:15, 8:7, 9+:54. Median 5; 165 of
 241 are at or below the 6-segment cap. The long chains are real, but they are
 pipelines whose intermediate data must flow from one segment to the next.
 
-**Multi-line scripts.** 2 of 241 commands use newlines as separators
-(`cd X` on its own line, then `FILES=...`). Both ran with exit 0. They matter
-only because a `cd` prologue can end in a newline, not just `&&` or `;`; the
-hoist must accept all three separators.
+**Multi-line scripts.** 2 of 241 commands use newlines as separators (`cd X` on
+its own line, then `FILES=...`). Both ran with exit 0. They matter only because
+a `cd` prologue can end in a newline, not just `&&` or `;`; the hoist must
+accept all three separators.
 
 **Failures are rare.** 146 clean exits, one `1`, one `2`, one `124` (the
 foreground timeout). The model is not thrashing; it is querying.
@@ -95,10 +95,11 @@ foreground timeout). The model is not thrashing; it is querying.
 `cargo check`/`test` verifications - exactly the verification-shaped set. The
 model backgrounds the slow phases itself.
 
-**The one real anti-pattern.** 15 commands contain `sleep 40..100; tail -N
-<log>` - all in R3, after a backgrounded build. The model backgrounds, then
-blocks in a sleep to wait for the log, instead of polling the handle. That is
-the behaviour `notify_on_complete` is supposed to replace.
+**The one real anti-pattern.** 15 commands contain
+`sleep 40..100; tail -N <log>` - all in R3, after a backgrounded build. The
+model backgrounds, then blocks in a sleep to wait for the log, instead of
+polling the handle. That is the behaviour `notify_on_complete` is supposed to
+replace.
 
 ## Evaluation of the four proposals
 
@@ -139,9 +140,9 @@ the behaviour `notify_on_complete` is supposed to replace.
 Re-run `collect.py` after each transform and compare four numbers per completed
 card: terminal calls, poll cycles, ceremony bytes per command, and repeated
 commands. The transforms are correct if ceremony bytes fall while calls stay
-flat. If poll cycles appear on query commands, backgrounding is over-applied.
-If the same command is re-run, the rewrite is invisible to the model and needs
-a receipt.
+flat. If poll cycles appear on query commands, backgrounding is over-applied. If
+the same command is re-run, the rewrite is invisible to the model and needs a
+receipt.
 
 ## Reproduction - exact steps
 
@@ -170,10 +171,10 @@ What the script does, in order:
 4. Computes the tool mix, terminal anatomy, segment distribution, first-token
    distribution, exit codes, command classes (background / sleep / verification
    shaped), `execute_code` sizes, result sizes, and per-card wall clock.
-5. Prints the tables shown above. The script's definitions of _segment_,
-   _exit ceremony_ and _verification-shaped_ are the three heuristics the
-   conclusions rest on; they are at the top of the file and should be changed
-   deliberately, not casually.
+5. Prints the tables shown above. The script's definitions of _segment_, _exit
+   ceremony_ and _verification-shaped_ are the three heuristics the conclusions
+   rest on; they are at the top of the file and should be changed deliberately,
+   not casually.
 
 Snapshot note: the numbers above were taken while A5 was running, so A5's rows
 are a lower bound; the script prints live numbers that move as the card

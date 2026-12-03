@@ -6,8 +6,9 @@ same checkout.
 
 ## Where the running app lives
 
-A packaged build runs from `apps/desktop/release/<platform>-<arch>/<Product>.app`
-(`Hermes.app`), not from `/Applications`. The process line names it:
+A packaged build runs from
+`apps/desktop/release/<platform>-<arch>/<Product>.app` (`Hermes.app`), not from
+`/Applications`. The process line names it:
 
 ```sh
 ps -Ao pid,command | grep '<Product>.app/Contents/MacOS'
@@ -20,9 +21,10 @@ Inside the bundle:
 | `Contents/Resources/app.asar`                | main-process bundle, package.json, assets (a few MB)                |
 | `Contents/Resources/app.asar.unpacked/dist/` | the renderer AND the electron main/preload bundles (hundreds of MB) |
 
-The electron-builder config sets `asar.unpack: ['**/*.node', '**/prebuilds/**',
-'dist/**']`, so `dist` is never inside the archive - it is a real directory on
-disk. That is the seam a renderer change uses.
+The electron-builder config sets
+`asar.unpack: ['**/*.node', '**/prebuilds/**', 'dist/**']`, so `dist` is never
+inside the archive - it is a real directory on disk. That is the seam a renderer
+change uses.
 
 ## Reload a renderer change without repackaging
 
@@ -41,8 +43,8 @@ rsync -a --delete apps/desktop/dist/ \
 # 4. Restart the app; it loads the new files from disk
 ```
 
-The swap is safe while the app runs: the files are read at startup, and the
-next launch sees the new tree. Verify the swap with the same `grep` against the
+The swap is safe while the app runs: the files are read at startup, and the next
+launch sees the new tree. Verify the swap with the same `grep` against the
 unpacked `dist/assets`, not only against the source build.
 
 ## Full packaging, and when not to use it
@@ -65,8 +67,8 @@ the path for a shippable app/DMG, not for loading a change:
 ## Backend changes
 
 The kanban dashboard and other plugin APIs are Python modules in the checkout
-(`plugins/<name>/dashboard/plugin_api.py`). The gateway loads them at startup;
-a restart of the app (or of the gateway serving `hermes webapp`) picks them up -
+(`plugins/<name>/dashboard/plugin_api.py`). The gateway loads them at startup; a
+restart of the app (or of the gateway serving `hermes webapp`) picks them up -
 no renderer rebuild needed. A dashboard API loaded from a standalone module path
 has no package context: a sibling helper must be loaded by path (importlib
 `spec_from_file_location`), not with a relative import.

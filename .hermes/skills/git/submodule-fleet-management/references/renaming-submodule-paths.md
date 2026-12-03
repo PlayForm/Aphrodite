@@ -1,8 +1,8 @@
 # Renaming submodule paths fleet-wide
 
 Answers: how to move N pinned submodules to new paths (PascalCase to upstream
-spelling, a reorganisation, a new root) without breaking the index, the
-gitdirs, or every path dependency that names them.
+spelling, a reorganisation, a new root) without breaking the index, the gitdirs,
+or every path dependency that names them.
 
 ## Four things move together
 
@@ -26,9 +26,9 @@ Move all four, then `git submodule sync` **and** `git submodule init`.
    command fails, and it must be repaired, not worked around.
 2. **Derive the target from the URL**, not from the old name:
    `https://github.com/<owner>/<repo>.git` -> `Module/<owner>/<repo>`, keeping
-   the URL's own spelling (some orgs are `RustCrypto`, `KillTheMule`,
-   `GREsau`; GitHub paths are case-insensitive but the canonical spelling is in
-   the URL). Build the whole mapping and print it before touching anything.
+   the URL's own spelling (some orgs are `RustCrypto`, `KillTheMule`, `GREsau`;
+   GitHub paths are case-insensitive but the canonical spelling is in the URL).
+   Build the whole mapping and print it before touching anything.
 3. **Resolve collisions explicitly.** Two entries can point at one upstream repo
    (a monorepo pinned twice, two versions of one crate). Disambiguate the leaf
    with the thing that distinguishes the pin - the crate name or the version -
@@ -80,10 +80,10 @@ Move all four, then `git submodule sync` **and** `git submodule init`.
 
 ## Case-insensitive filesystems silently no-op a case-only rename
 
-On APFS and on default macOS volumes, `os.rename("Module/Dtolnay",
-"Module/dtolnay")` and `mv` both succeed while the directory keeps its old
-spelling, and `os.path.isdir(new)` returns **True** because the filesystem
-resolves it. Every existence check lies.
+On APFS and on default macOS volumes,
+`os.rename("Module/Dtolnay", "Module/dtolnay")` and `mv` both succeed while the
+directory keeps its old spelling, and `os.path.isdir(new)` returns **True**
+because the filesystem resolves it. Every existence check lies.
 
 - Rename through a temp name: `src -> src__tmp -> dst`.
 - Detect the real spelling from the parent's `os.listdir` (or `ls | grep -x`),
@@ -95,12 +95,13 @@ resolves it. Every existence check lies.
 ## Nested submodules carry their own pointer
 
 A submodule can contain submodules of its own. Their `.git` files hold a path
-through the old parent (`gitdir: ../../../../../.git/modules/Module/Old/Parent/
-modules/x/y`), so a parent rename breaks them even though the gitdir moved with
-the parent. Fix every `.git` FILE under the fleet whose content names an old
-path: substitute the mapping, confirm the resolved target exists, rewrite, and
-set that gitdir's `core.worktree`. `git status` failing with `not a git
-repository: <path>` inside a submodule is this symptom.
+through the old parent
+(`gitdir: ../../../../../.git/modules/Module/Old/Parent/ modules/x/y`), so a
+parent rename breaks them even though the gitdir moved with the parent. Fix
+every `.git` FILE under the fleet whose content names an old path: substitute
+the mapping, confirm the resolved target exists, rewrite, and set that gitdir's
+`core.worktree`. `git status` failing with `not a git repository: <path>` inside
+a submodule is this symptom.
 
 ## Verify
 
@@ -121,15 +122,16 @@ from the raw output or from `--porcelain`.
 
 - **A stale roster file fails silently, and it fails as "nothing to do".** A
   group list that still holds old paths makes the driver select zero modules and
-  exit 0, which reads like success. Validate roster entries against `.gitmodules`
-  (see step 7) as part of the rename, not when someone next runs `Init`.
+  exit 0, which reads like success. Validate roster entries against
+  `.gitmodules` (see step 7) as part of the rename, not when someone next runs
+  `Init`.
 - **Do not "repair" a half-renamed `.gitmodules` by editing it again.** When the
-  name is new but the gitlink is old, every submodule command dies with `no
-submodule mapping`; the repair is moving the gitlink to the new path.
-- **Never assume the fleet was consistently named before you arrived.** One entry
-  already converted and 60 not is the normal state of an interrupted attempt.
-  Inventory first, and treat "the tool says there is no mapping" as a fact about
-  the index, not a reason to hand-edit config.
+  name is new but the gitlink is old, every submodule command dies with
+  `no submodule mapping`; the repair is moving the gitlink to the new path.
+- **Never assume the fleet was consistently named before you arrived.** One
+  entry already converted and 60 not is the normal state of an interrupted
+  attempt. Inventory first, and treat "the tool says there is no mapping" as a
+  fact about the index, not a reason to hand-edit config.
 - **`git submodule sync` is not `init`.** Sync updates entries that exist; init
   creates them. A rename needs both, in that order.
 - **Do not re-clone to rename.** Moving `.git/modules/<old>` preserves every

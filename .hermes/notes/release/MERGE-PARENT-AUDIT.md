@@ -1,12 +1,13 @@
 # MERGE-PARENT-AUDIT.md - Independent auditor report: Phase B parent sync-back (empty pick set + B2 gitlink bump)
 
-**Date:** 2026-09-18
-**Repo:** Aphrodite (parent), branch `Development`
-**Auditor role:** read-only; no commits, no cherry-picks, no pushes issued by this lane.
-**Audited record:** `MERGE-PARENT-EXEC.md` (partner's execution record) + live git state, verified independently.
+**Date:** 2026-09-18 **Repo:** Aphrodite (parent), branch `Development`
+**Auditor role:** read-only; no commits, no cherry-picks, no pushes issued by
+this lane. **Audited record:** `MERGE-PARENT-EXEC.md` (partner's execution
+record) + live git state, verified independently.
 
-**Prime directive check:** NOTHING LOST. Verified below - checksums identical, zero deletions came
-over, protected paths unchanged, no phantom gitlink, HEAD advanced only by the declared commits.
+**Prime directive check:** NOTHING LOST. Verified below - checksums identical,
+zero deletions came over, protected paths unchanged, no phantom gitlink, HEAD
+advanced only by the declared commits.
 
 ## 1. Pre-state capture (independent, taken while the partner was still executing)
 
@@ -54,52 +55,74 @@ over, protected paths unchanged, no phantom gitlink, HEAD advanced only by the d
 
 ## 4. Independent content spot-verification of the picks
 
-The parent lane's PICK table is **empty** - every Current-only candidate was content-inspected and
-either already exists in Development or is a superseded/snapshot/delete-something commit. The
-auditor independently re-verified the three substantive "already present" claims plus the gitlink
-bump (this is the content the sync-back was supposed to carry - it must exist in Development, real
-and coherent, or the claim is a lie):
+The parent lane's PICK table is **empty** - every Current-only candidate was
+content-inspected and either already exists in Development or is a
+superseded/snapshot/delete-something commit. The auditor independently
+re-verified the three substantive "already present" claims plus the gitlink bump
+(this is the content the sync-back was supposed to carry - it must exist in
+Development, real and coherent, or the claim is a lie):
 
 ### 4.1 `ee25ec2` fix(setup): core libaphrodite dylib best-effort - ALREADY IN DEVELOPMENT
 
-- Partner cites `2768ac8` (refactor(install): move skills dev-side, drop bundled skills, make plugin
-  symlink manual) as the Development carrier. Auditor confirms: `git log --oneline -S "BEST-EFFORT" -- crates/aphrodite/src/setup.rs` returns `2768ac8`; `git show 2768ac8:crates/aphrodite/src/setup.rs` contains the best-effort comment, the per-dylib `required` flag (`for &(name, required) in dylib_names`), and the warn-and-continue path (`if required` guard).
-- Working tree at HEAD matches: `setup.rs` lines 254-259 (BEST-EFFORT comment), 277 (`required` flag), 337 (`if required`) - identical semantics to `ee25ec2`'s diff.
-- **Compiles:** `cargo check -p aphrodite` (auditor's own run) -> `Finished dev profile`, exit 0.
-  (Partner's warm run also exit 0.)
-- **No regression:** change is additive (optionality), default behavior for the hard-required
-  `libaphrodite_hermes` unchanged.
+- Partner cites `2768ac8` (refactor(install): move skills dev-side, drop bundled
+  skills, make plugin symlink manual) as the Development carrier. Auditor
+  confirms:
+  `git log --oneline -S "BEST-EFFORT" -- crates/aphrodite/src/setup.rs` returns
+  `2768ac8`; `git show 2768ac8:crates/aphrodite/src/setup.rs` contains the
+  best-effort comment, the per-dylib `required` flag
+  (`for &(name, required) in dylib_names`), and the warn-and-continue path
+  (`if required` guard).
+- Working tree at HEAD matches: `setup.rs` lines 254-259 (BEST-EFFORT comment),
+  277 (`required` flag), 337 (`if required`) - identical semantics to
+  `ee25ec2`'s diff.
+- **Compiles:** `cargo check -p aphrodite` (auditor's own run) ->
+  `Finished dev profile`, exit 0. (Partner's warm run also exit 0.)
+- **No regression:** change is additive (optionality), default behavior for the
+  hard-required `libaphrodite_hermes` unchanged.
 
 ### 4.2 `932a86d` chore(config): refresh templates + drop provider-specific defaults - ALREADY IN DEVELOPMENT
 
-- Partner cites `b028328` (identical message). Auditor confirms the commit exists with that exact
-  subject, and the working tree at HEAD carries the change:
-    - `config.rs` `api_url`/`model` CLI defaults are `""` (lines 70/74) - DeepSeek defaults gone.
-    - `resolve()` API-key fallback chain = `proxy.api_key` -> `defaults.api_key` -> `APHRODITE_API_KEY` only; no `DEEPSEEK_API_KEY`/`HEADROOM_DEEPSEEK_KEY` probe (the only remaining references are `remove_var` calls in a test, lines 653-654).
-    - Template keys config_loader reads all present: `poll_worker`, `chain_split`, `previews`,
-      `engine_threshold_pct` found in both `crates/aphrodite/templates/aphrodite.toml` and
-      `aphrodite.toml.example` (4 hits each); `config_loader.rs` reads `chain_split_*`,
+- Partner cites `b028328` (identical message). Auditor confirms the commit
+  exists with that exact subject, and the working tree at HEAD carries the
+  change:
+    - `config.rs` `api_url`/`model` CLI defaults are `""` (lines 70/74) -
+      DeepSeek defaults gone.
+    - `resolve()` API-key fallback chain = `proxy.api_key` -> `defaults.api_key`
+      -> `APHRODITE_API_KEY` only; no `DEEPSEEK_API_KEY`/`HEADROOM_DEEPSEEK_KEY`
+      probe (the only remaining references are `remove_var` calls in a test,
+      lines 653-654).
+    - Template keys config_loader reads all present: `poll_worker`,
+      `chain_split`, `previews`, `engine_threshold_pct` found in both
+      `crates/aphrodite/templates/aphrodite.toml` and `aphrodite.toml.example`
+      (4 hits each); `config_loader.rs` reads `chain_split_*`,
       `engine_threshold_pct`, `poll_worker` - **no key dropped**.
-    - Development has since gone further (`c636c74` removed the S2 navigation feature, `fe374d3`
-      wired `preview_max_chars`) - picking `932a86d` now would regress those, so SKIP is correct.
+    - Development has since gone further (`c636c74` removed the S2 navigation
+      feature, `fe374d3` wired `preview_max_chars`) - picking `932a86d` now
+      would regress those, so SKIP is correct.
 
 ### 4.3 `c50a962` / `785b96c` fix(docs): README absolute `tree/Development` URLs - ALREADY IN DEVELOPMENT
 
-- Partner cites `be50538` (identical message to `c50a962`). Auditor confirms `be50538` exists.
-- Working tree at HEAD: `crates/aphrodite/README.md` 4 x `tree/Development`, `crates/aphrodite-hermes/README.md` 5 x `tree/Development`, root `README.md` 6 x `tree/Development`; **zero** relative `../../docs` links remain in either crate README (`grep -c` = 0). URLs point at `tree/Development` as required.
+- Partner cites `be50538` (identical message to `c50a962`). Auditor confirms
+  `be50538` exists.
+- Working tree at HEAD: `crates/aphrodite/README.md` 4 x `tree/Development`,
+  `crates/aphrodite-hermes/README.md` 5 x `tree/Development`, root `README.md` 6
+  x `tree/Development`; **zero** relative `../../docs` links remain in either
+  crate README (`grep -c` = 0). URLs point at `tree/Development` as required.
 
 ### 4.4 Gitlink bump (the only parent-lane write)
 
-- `a613948` diff = exactly `MERGE-SUBMODULE-AUDIT.md` (+77), `MERGE-SUBMODULE-EXEC.md` (+47),
-  `plugins/aphrodite` (`160000 d4b426b -> 098134e`). No hidden content; name-status confirms no
+- `a613948` diff = exactly `MERGE-SUBMODULE-AUDIT.md` (+77),
+  `MERGE-SUBMODULE-EXEC.md` (+47), `plugins/aphrodite`
+  (`160000 d4b426b -> 098134e`). No hidden content; name-status confirms no
   other path touched.
 
 ### 4.5 No invalid content anywhere in the range
 
 - Conflict-marker grep over the full range diff: 0 hits.
-- Phantom gitlink: 0 hits in the submodule tree and exactly the 3 legitimate `160000` entries in the
-  parent HEAD tree.
-- No deleted Development files: the range diff contains no deletions of any tracked path.
+- Phantom gitlink: 0 hits in the submodule tree and exactly the 3 legitimate
+  `160000` entries in the parent HEAD tree.
+- No deleted Development files: the range diff contains no deletions of any
+  tracked path.
 
 ## 5. Gates
 
@@ -110,13 +133,15 @@ and coherent, or the claim is a lie):
 
 ## 6. Findings and residual notes
 
-- **No loss, no regression, no conflict, no phantom.** The partner's empty-pick decision is
-  independently corroborated: every candidate either already exists in Development (4.1-4.3, with
-  Development-only supersession for the config commit), is a gitlink-only bump Development floats
-  itself, or fails content inspection (deletes `.hermes`/`Maintain`/tests/bench or touches
-  protected workflows).
-- Residual (carried from MERGE-PARENT-EXEC.md, not a pick): embedded shim-template drift -
-  `crates/aphrodite/templates/__init__.py` is 9 logging-style hunks behind the live `098134e`
-  plugin. Functional impact none; correct fix is a Development-lane template sync, not a Current
-  cherry-pick. Out of scope for this audit; tracked as follow-up.
+- **No loss, no regression, no conflict, no phantom.** The partner's empty-pick
+  decision is independently corroborated: every candidate either already exists
+  in Development (4.1-4.3, with Development-only supersession for the config
+  commit), is a gitlink-only bump Development floats itself, or fails content
+  inspection (deletes `.hermes`/`Maintain`/tests/bench or touches protected
+  workflows).
+- Residual (carried from MERGE-PARENT-EXEC.md, not a pick): embedded
+  shim-template drift - `crates/aphrodite/templates/__init__.py` is 9
+  logging-style hunks behind the live `098134e` plugin. Functional impact none;
+  correct fix is a Development-lane template sync, not a Current cherry-pick.
+  Out of scope for this audit; tracked as follow-up.
 - Anonymized: zero local absolute paths in this report (repo-relative only).

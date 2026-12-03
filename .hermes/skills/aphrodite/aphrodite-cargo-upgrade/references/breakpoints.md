@@ -82,8 +82,8 @@ TgMsg::Text(t) => AxMsg::Text(t.as_str().to_string().into()),
 **Live state**: `vendor/headroom/crates/headroom-proxy/Cargo.toml` pins
 `tokio-tungstenite = "0.24"` in both `[dependencies]` and `[dev-dependencies]`
 
-- a live crate-local pin, recorded as such. Only 0.24's `Vec<u8>`/`String`
-  arms are currently compiled.
+- a live crate-local pin, recorded as such. Only 0.24's `Vec<u8>`/`String` arms
+  are currently compiled.
 
 ## PyO3 0.24 → 0.29: allow_threads removed
 
@@ -112,11 +112,11 @@ let hex = format!("{:x}", digest);
 let hex: String = digest.iter().map(|b| format!("{:02x}", b)).collect();
 ```
 
-**Live state**: SPLIT graph, verified: `vendor/headroom/crates/headroom-core`
-is on `sha2 = "0.11"` (hex migration applied); `headroom-proxy` and
-`vendor/rtk` are still on `sha2 = "0.10"`. Byte parity with Python
-`hashlib.sha256` (marker/hash formatting) is the acceptance test - see
-`_hash_field_name` in smart_crusher.
+**Live state**: SPLIT graph, verified: `vendor/headroom/crates/headroom-core` is
+on `sha2 = "0.11"` (hex migration applied); `headroom-proxy` and `vendor/rtk`
+are still on `sha2 = "0.10"`. Byte parity with Python `hashlib.sha256`
+(marker/hash formatting) is the acceptance test - see `_hash_field_name` in
+smart_crusher.
 
 ## Workspace vs crate pinning
 
@@ -127,11 +127,11 @@ When a workspace-level dep upgrade breaks one crate, pin at crate level:
 tokio-tungstenite = { version = "0.24", ... }
 ```
 
-Cargo resolves crate-local versions independently of the workspace default.
-A local pin MUST be recorded in the compatibility-pin ledger: it can hide a
-split dependency graph (`cargo tree -p <crate>` shows one version, the rest of
-the workspace another) and increases the behavioral-test surface (both
-versions' runtime paths).
+Cargo resolves crate-local versions independently of the workspace default. A
+local pin MUST be recorded in the compatibility-pin ledger: it can hide a split
+dependency graph (`cargo tree -p <crate>` shows one version, the rest of the
+workspace another) and increases the behavioral-test surface (both versions'
+runtime paths).
 
 ## toml_edit Document → DocumentMut (ExpandVersions.rs helper)
 

@@ -1,6 +1,9 @@
 # curl + git Fallbacks
 
-The `git` + `curl` fallback for every operation in `SKILL.md`. All requests need `-H "Authorization: token ***"`. Never paste a real token into a command, because it leaks into shell history and logs. The endpoint-only tables live in `references/github-api-cheatsheet.md`.
+The `git` + `curl` fallback for every operation in `SKILL.md`. All requests need
+`-H "Authorization: token ***"`. Never paste a real token into a command,
+because it leaks into shell history and logs. The endpoint-only tables live in
+`references/github-api-cheatsheet.md`.
 
 ## Creating Repositories (curl)
 
@@ -123,7 +126,8 @@ curl -s -X PUT \
 
 ## Secrets (curl)
 
-Secrets require encryption with the repo's public key. This path is easy to get wrong; prefer `gh secret set`.
+Secrets require encryption with the repo's public key. This path is easy to get
+wrong; prefer `gh secret set`.
 
 ```bash
 # Get the repo's public key for encrypting secrets

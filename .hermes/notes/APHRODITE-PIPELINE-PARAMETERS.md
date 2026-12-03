@@ -1,9 +1,10 @@
 # Aphrodite pipeline parameters - the tunable surface
 
-Aphrodite is a pipeline: ingest → classify → compress → store → retrieve → render. Every stage today
-carries hardcoded decisions - the marker-group tables, the thresholds, the caps, the sampling widths.
-This document specifies how those decisions become a **first-class, editable, benchmarkable
-parameter surface** instead of constants scattered through the source.
+Aphrodite is a pipeline: ingest → classify → compress → store → retrieve →
+render. Every stage today carries hardcoded decisions - the marker-group tables,
+the thresholds, the caps, the sampling widths. This document specifies how those
+decisions become a **first-class, editable, benchmarkable parameter surface**
+instead of constants scattered through the source.
 
 The loop it exists to enable:
 
@@ -11,25 +12,29 @@ The loop it exists to enable:
 edit parameters → run the benchmark → read the score → keep or revert
 ```
 
-Nothing in this document is implemented yet. It is the specification the implementation card follows.
+Nothing in this document is implemented yet. It is the specification the
+implementation card follows.
 
 ## 1. What this owns
 
-- The classification of every business-logic decision: tunable, fixed protocol, or internal.
+- The classification of every business-logic decision: tunable, fixed protocol,
+  or internal.
 - The three-layer resolution model and its precedence.
-- The on-disk format and location of the shipped defaults, and the generated human catalogue.
+- The on-disk format and location of the shipped defaults, and the generated
+  human catalogue.
 - The typed access layer that replaces string keys at call sites.
 - The benchmark harness that makes a parameter change measurable.
-- Generated case sets - how a parameter space becomes many cases without a Cartesian explosion.
+- Generated case sets - how a parameter space becomes many cases without a
+  Cartesian explosion.
 - The migration phases.
 
-It does **not** own: the style rules (`RUST-STYLE-FUNCTIONAL.md`), the naming rules
-(`HOUSE-STYLE-REFACTOR.md`), or the release ceremony.
+It does **not** own: the style rules (`RUST-STYLE-FUNCTIONAL.md`), the naming
+rules (`HOUSE-STYLE-REFACTOR.md`), or the release ceremony.
 
 ## 2. The classification - not everything may become a parameter
 
-The single most important rule here, because the alternative is a configurable binary that cannot
-read its own stored data.
+The single most important rule here, because the alternative is a configurable
+binary that cannot read its own stored data.
 
 | Class        | Meaning                                                                     | Examples                                                                                                             | Configurable? |
 | ------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- |
@@ -37,19 +42,22 @@ read its own stored data.
 | **Protocol** | Bytes that cross a boundary another process or a stored payload depends on. | the marker grammar `<<<CCR ` / `>>>`, `SegMarker`, ABI symbol names, the cache-key field list, JSON keys on the wire | **no**        |
 | **Internal** | Implementation detail with no observable policy meaning.                    | FNV offset/prime, atomic counter widths, `OnceLock` statics, test fixtures                                           | **no**        |
 
-The test for **Tunable**: _if two deployments could legitimately want different values, and no
-stored or in-flight data breaks when it changes, it is tunable._
+The test for **Tunable**: _if two deployments could legitimately want different
+values, and no stored or in-flight data breaks when it changes, it is tunable._
 
-The test for **Protocol**: _if changing it invalidates data already written, or breaks a client
-already compiled against it, it is protocol - and it stays a constant with a comment saying why._
+The test for **Protocol**: _if changing it invalidates data already written, or
+breaks a client already compiled against it, it is protocol - and it stays a
+constant with a comment saying why._
 
-`SegMarker` (`__APHRODITE_SEG__`) is the sharpest example: it looks like a tunable string and is not.
-Chain-split output containing it is already stored; changing the value makes old segments
-unrecognisable. Same for the marker prefix - retrieval of every existing entry depends on it.
+`SegMarker` (`__APHRODITE_SEG__`) is the sharpest example: it looks like a
+tunable string and is not. Chain-split output containing it is already stored;
+changing the value makes old segments unrecognisable. Same for the marker
+prefix - retrieval of every existing entry depends on it.
 
 ## 3. The resolution model
 
-Four layers, highest precedence last, each **optional** and each defaulting to _inherit_:
+Four layers, highest precedence last, each **optional** and each defaulting to
+_inherit_:
 
 ```
 1. compiled default      crates/aphrodite/templates/parameters.toml, include_str!'d
@@ -60,40 +68,45 @@ Four layers, highest precedence last, each **optional** and each defaulting to _
 
 Rules that make this safe:
 
-- **Absent means inherit, never zero.** A missing key takes the layer below it. `0` and "unset" are
-  different values and the type says so: a limit is `Option<NonZeroUsize>`, not `usize` where `0`
-  secretly means unlimited.
-- **The binary ships its defaults.** Layer 1 is `include_str!`, not a filesystem read. The dylib
-  loads into a host process with no working directory of its own; a missing parameters file must
-  never be a startup failure.
-- **A malformed override is loud and non-fatal.** A bad value in `aphrodite.toml` logs a warning
-  naming the key, the offending value and the default it fell back to, and the pipeline keeps
-  running. Silently ignoring it is how a benchmark measures the wrong configuration.
-- **Resolution happens once, at boot**, into an immutable `Parameters` value passed down the
-  pipeline. No stage reads the environment or the file itself - that is how two stages end up
-  disagreeing about the threshold.
+- **Absent means inherit, never zero.** A missing key takes the layer below it.
+  `0` and "unset" are different values and the type says so: a limit is
+  `Option<NonZeroUsize>`, not `usize` where `0` secretly means unlimited.
+- **The binary ships its defaults.** Layer 1 is `include_str!`, not a filesystem
+  read. The dylib loads into a host process with no working directory of its
+  own; a missing parameters file must never be a startup failure.
+- **A malformed override is loud and non-fatal.** A bad value in
+  `aphrodite.toml` logs a warning naming the key, the offending value and the
+  default it fell back to, and the pipeline keeps running. Silently ignoring it
+  is how a benchmark measures the wrong configuration.
+- **Resolution happens once, at boot**, into an immutable `Parameters` value
+  passed down the pipeline. No stage reads the environment or the file itself -
+  that is how two stages end up disagreeing about the threshold.
 
 ## 4. The files
 
 ### 4.1 Source of truth: TOML, not Markdown
 
-The request was a `.md` file beside the code, included as a string. **I recommend TOML as the source
-of truth and Markdown as a generated view**, because a Markdown table as the canonical format means
-writing and maintaining a Markdown-table parser, and it cannot express types, ranges or nesting
-without inventing a mini-language. The observable outcome is identical - one editable text file next
-to the code - and the parser is `toml`, which the crate already depends on.
+The request was a `.md` file beside the code, included as a string. **I
+recommend TOML as the source of truth and Markdown as a generated view**,
+because a Markdown table as the canonical format means writing and maintaining a
+Markdown-table parser, and it cannot express types, ranges or nesting without
+inventing a mini-language. The observable outcome is identical - one editable
+text file next to the code - and the parser is `toml`, which the crate already
+depends on.
 
 ```
 crates/aphrodite/templates/parameters.toml     canonical defaults, include_str!'d
 crates/aphrodite/templates/parameters.md       GENERATED catalogue, never hand-edited
 ```
 
-The Markdown is produced by `Maintain/parameters/render.py` (or an `aphrodite parameters render`
-subcommand) and is what a reviewer reads and what a diff shows. A `--check` mode fails when the two
-disagree, so the catalogue cannot drift.
+The Markdown is produced by `Maintain/parameters/render.py` (or an
+`aphrodite parameters render` subcommand) and is what a reviewer reads and what
+a diff shows. A `--check` mode fails when the two disagree, so the catalogue
+cannot drift.
 
-If a Markdown-as-source is insisted on later, the only viable shape is one fenced `toml` block
-inside it, extracted by the generator - the table form is not parseable without a spec.
+If a Markdown-as-source is insisted on later, the only viable shape is one
+fenced `toml` block inside it, extracted by the generator - the table form is
+not parseable without a spec.
 
 ### 4.2 Shape
 
@@ -161,8 +174,9 @@ stale_turn_age = 8
 connect_attempts = 3
 ```
 
-Every key carries a comment stating the unit and what changes when it moves. A key without a stated
-unit is a defect: `8192` means nothing until the file says _bytes_.
+Every key carries a comment stating the unit and what changes when it moves. A
+key without a stated unit is a defect: `8192` means nothing until the file says
+_bytes_.
 
 ### 4.3 Typed access
 
@@ -175,26 +189,29 @@ pub(crate) fn Fn(Parameters:&Parameters::Struct::Struct) -> NonZeroUsize {
 }
 ```
 
-The registry is generated from the TOML at build time into `Source/Parameters/...` leaves (one item
-per file, per the house style), so:
+The registry is generated from the TOML at build time into
+`Source/Parameters/...` leaves (one item per file, per the house style), so:
 
 - a key that does not exist is a **compile error**, not a runtime default;
-- adding a parameter means editing one TOML block and re-running the generator, not threading a
-  struct through six modules;
-- the generator's output is committed, so a build without the generator still works.
+- adding a parameter means editing one TOML block and re-running the generator,
+  not threading a struct through six modules;
+- the generator's output is committed, so a build without the generator still
+  works.
 
 ## 4.4 One embedding mechanism - assets, not scattered `include_str!`
 
-Twenty-two `include_str!` mentions exist today; nine are real call sites, seven of them inside
-`Directive/Builtin.rs`. That is already the smell the request names: the same trick repeated by hand,
-with no override, no provenance and no reload.
+Twenty-two `include_str!` mentions exist today; nine are real call sites, seven
+of them inside `Directive/Builtin.rs`. That is already the smell the request
+names: the same trick repeated by hand, with no override, no provenance and no
+reload.
 
-**The rule: no hand-written `include_str!` outside the macro that implements it.** One declaration
-form, one implementation, one place to change.
+**The rule: no hand-written `include_str!` outside the macro that implements
+it.** One declaration form, one implementation, one place to change.
 
 ### The declaration
 
-Each asset is declared once, in **its own leaf file**, beside the code that uses it:
+Each asset is declared once, in **its own leaf file**, beside the code that uses
+it:
 
 ```rust
 // crates/aphrodite/Source/ChainSplit/ErrorHint/Signals/Const.rs
@@ -206,15 +223,17 @@ Embedded::Declare! {
 }
 ```
 
-The macro is the only thing that expands to `include_str!`. What it emits in that file:
+The macro is the only thing that expands to `include_str!`. What it emits in
+that file:
 
-- a private `static` holding the compiled bytes (`include_str!` of `path`), so the binary ships its
-  default and needs no file at runtime;
+- a private `static` holding the compiled bytes (`include_str!` of `path`), so
+  the binary ships its default and needs no file at runtime;
 - a private parse-once cell for the parsed form;
 - the public accessor.
 
-**Files stay separate.** An asset directory keeps its per-item leaves and its `mod.rs` facade exactly
-as the house style requires - the mechanism never collapses assets into one generated module:
+**Files stay separate.** An asset directory keeps its per-item leaves and its
+`mod.rs` facade exactly as the house style requires - the mechanism never
+collapses assets into one generated module:
 
 ```
 ChainSplit/ErrorHint/Signals/
@@ -223,13 +242,14 @@ ChainSplit/ErrorHint/Signals/
 	Fn.rs       pub(crate) fn Fn() -> &'static [&'static str] - the overlay-aware accessor
 ```
 
-`Signals/Const.rs` remains the file that owns that table. It stops being a hand-written slice literal
-and becomes one macro invocation plus its doc comment.
+`Signals/Const.rs` remains the file that owns that table. It stops being a
+hand-written slice literal and becomes one macro invocation plus its doc
+comment.
 
 ### The runtime side
 
-`Fn()` resolves in the same four layers as a scalar parameter, and returns a borrowed slice when the
-compiled default wins:
+`Fn()` resolves in the same four layers as a scalar parameter, and returns a
+borrowed slice when the compiled default wins:
 
 | Layer    | Source                                                 |
 | -------- | ------------------------------------------------------ |
@@ -238,18 +258,20 @@ compiled default wins:
 | config   | `[assets]` in `aphrodite.toml` (inline text or a path) |
 | override | the ABI / MCP surface, for benchmarks                  |
 
-- **Provenance is part of the answer.** `aphrodite assets show signals` prints the resolved value
-  _and_ which layer supplied it. A tuning loop where you cannot tell whether your edit took effect is
-  not a loop.
-- **Hot reload reuses the existing watcher.** `Boot/Listen/Watcher` already watches `aphrodite.toml`
-  for threshold changes; it gains the assets directory rather than a second watcher being added. A
-  reload swaps the parsed value **per asset, atomically** - never per key, and never leaving a parsed
-  form newer than the bytes it came from.
-- **A bad overlay warns and falls back**, naming the asset, the line and the compiled default used.
-  Same policy as a malformed parameter.
-- **Parse once, read cheap.** The default is parsed into a `OnceLock`; an overlay swap bumps a
-  generation counter and replaces an `Arc`. The per-hook path takes a generation check, not a lock
-  held across a call. If a bench shows the check, measure it before optimising further.
+- **Provenance is part of the answer.** `aphrodite assets show signals` prints
+  the resolved value _and_ which layer supplied it. A tuning loop where you
+  cannot tell whether your edit took effect is not a loop.
+- **Hot reload reuses the existing watcher.** `Boot/Listen/Watcher` already
+  watches `aphrodite.toml` for threshold changes; it gains the assets directory
+  rather than a second watcher being added. A reload swaps the parsed value
+  **per asset, atomically** - never per key, and never leaving a parsed form
+  newer than the bytes it came from.
+- **A bad overlay warns and falls back**, naming the asset, the line and the
+  compiled default used. Same policy as a malformed parameter.
+- **Parse once, read cheap.** The default is parsed into a `OnceLock`; an
+  overlay swap bumps a generation counter and replaces an `Arc`. The per-hook
+  path takes a generation check, not a lock held across a call. If a bench shows
+  the check, measure it before optimising further.
 
 ### Two families, one loader
 
@@ -259,9 +281,10 @@ compiled default wins:
 | `Text`          | prose consumed whole                     | the built-in directives, retrieval guidance |
 | `Toml` / `Json` | structured assets                        | `parameters.toml`, prompt sets              |
 
-**Class still governs overridability.** A `Text` asset holding a prompt is tunable. An asset holding
-the marker grammar is `Protocol` and the macro refuses `class: Tunable` for it at compile time - the
-same boundary as §2, enforced in one place instead of by convention.
+**Class still governs overridability.** A `Text` asset holding a prompt is
+tunable. An asset holding the marker grammar is `Protocol` and the macro refuses
+`class: Tunable` for it at compile time - the same boundary as §2, enforced in
+one place instead of by convention.
 
 ### What this replaces
 
@@ -272,13 +295,14 @@ same boundary as §2, enforced in one place instead of by convention.
 | `Setup/Write/PluginShim.rs` `include_str!`                    | **stays** - it is the plugin shim, a `Protocol` asset copied verbatim |
 | `Setup/Write/ConfigurationTemplate.rs` `include_str!`         | **stays** - the toml template, same reason                            |
 
-The last two are why the class exists: an override on the shim would let a user break their own
-install.
+The last two are why the class exists: an override on the shim would let a user
+break their own install.
 
 ## 5. The catalogue
 
-Measured at the audit HEAD. The rewrite in progress moves some paths; the card re-measures before
-implementing. **T** = tunable, **P** = protocol, **I** = internal.
+Measured at the audit HEAD. The rewrite in progress moves some paths; the card
+re-measures before implementing. **T** = tunable, **P** = protocol, **I** =
+internal.
 
 ### 5.1 Classification tables (the shape the request named)
 
@@ -344,60 +368,69 @@ implementing. **T** = tunable, **P** = protocol, **I** = internal.
 
 ### 5.5 Internal (stays constant)
 
-`Proxy/Cache/Hash/Fn.rs` `FnvOffset`/`FnvPrime`; `Flow/Hash/Const.rs` `FnvOffset`/`FnvPrime`;
-`Debug/Count/Const.rs` `Counters`; `Debug/Timing/Const.rs` `TimingSum`/`TimingN`;
-`Debug/Level/Const.rs` `Level`; `Marker/Format/Const.rs` `MarkerFormat`/`MarkerHint`;
-`ABI/Handle/Registry/Const.rs` `Handles`; every `OnceLock`/`Mutex` guard static; every fixture
-constant under `*/Test*`.
+`Proxy/Cache/Hash/Fn.rs` `FnvOffset`/`FnvPrime`; `Flow/Hash/Const.rs`
+`FnvOffset`/`FnvPrime`; `Debug/Count/Const.rs` `Counters`;
+`Debug/Timing/Const.rs` `TimingSum`/`TimingN`; `Debug/Level/Const.rs` `Level`;
+`Marker/Format/Const.rs` `MarkerFormat`/`MarkerHint`;
+`ABI/Handle/Registry/Const.rs` `Handles`; every `OnceLock`/`Mutex` guard static;
+every fixture constant under `*/Test*`.
 
-A tunable FNV prime is not a parameter, it is a cache-key corruption waiting to be configured.
+A tunable FNV prime is not a parameter, it is a cache-key corruption waiting to
+be configured.
 
 ### 5.6 Content, not parameters
 
 `Flow/Prompt/Const.rs` `FallbackPrompts` / `ShippedSessionInject`, and
-`Flow/Retrieval/Guidance/Fn.rs` `RetrievalGuidanceStandard` / `RetrievalGuidanceVerbose`, are
-**prose**. They belong in `.md` files under `crates/aphrodite/templates/` and are `include_str!`'d -
-editable without a rebuild of the surrounding logic, and reviewable as text. They are not scalar
+`Flow/Retrieval/Guidance/Fn.rs` `RetrievalGuidanceStandard` /
+`RetrievalGuidanceVerbose`, are **prose**. They belong in `.md` files under
+`crates/aphrodite/templates/` and are `include_str!`'d - editable without a
+rebuild of the surrounding logic, and reviewable as text. They are not scalar
 parameters and must not go in the TOML.
 
 ## 6. The benchmark harness
 
-A parameter surface with no measurement is a configuration file nobody can tune. The harness is what
-turns "edit → benchmark → see" into a number.
+A parameter surface with no measurement is a configuration file nobody can tune.
+The harness is what turns "edit → benchmark → see" into a number.
 
 ```
 aphrodite bench --corpus <dir> --parameters <toml> --out <json>
 aphrodite bench compare <a.json> <b.json>
 ```
 
-- **Corpus**: real captured tool outputs, one file per case, named by content type
-  (`cargo-test.txt`, `git-log.txt`, `ripgrep.txt`, `ls-long.txt`, ...). The fixtures already inside
-  `Preview/Test/` are the seed; the corpus grows by capturing live sessions.
-- **Metrics per case**: bytes in, bytes out, compression ratio, preview fidelity (does the preview
-  still name the failing test / the changed file / the error line), and wall time. Fidelity is the
-  one that matters: a ratio bought by a misleading preview is a regression, and the preview contract
-  in `AGENTS.md` says so.
-- **Score**: a single comparable number plus its component vector. A change is accepted when the
-  score improves and no fidelity check regresses.
-- **Determinism**: the corpus is fixed, the clock is injected, and the run prints the resolved
-  parameter set with every result. A benchmark that does not record its own configuration measures
-  nothing.
+- **Corpus**: real captured tool outputs, one file per case, named by content
+  type (`cargo-test.txt`, `git-log.txt`, `ripgrep.txt`, `ls-long.txt`, ...). The
+  fixtures already inside `Preview/Test/` are the seed; the corpus grows by
+  capturing live sessions.
+- **Metrics per case**: bytes in, bytes out, compression ratio, preview fidelity
+  (does the preview still name the failing test / the changed file / the error
+  line), and wall time. Fidelity is the one that matters: a ratio bought by a
+  misleading preview is a regression, and the preview contract in `AGENTS.md`
+  says so.
+- **Score**: a single comparable number plus its component vector. A change is
+  accepted when the score improves and no fidelity check regresses.
+- **Determinism**: the corpus is fixed, the clock is injected, and the run
+  prints the resolved parameter set with every result. A benchmark that does not
+  record its own configuration measures nothing.
 
 ## 7. Generated cases - and the honest limit
 
-The request: derive test cases from the parameter space and flood the pipeline with them.
+The request: derive test cases from the parameter space and flood the pipeline
+with them.
 
-That works, with one correction. **A full Cartesian product is not usable.** Ten parameters with
-five values each is ~10 million cases. The standard answer is **pairwise (2-way) covering arrays**:
-a set of cases in which every pair of parameter values appears at least once - typically a few dozen
-for that same space, and empirically where most defects live. A pairwise sampler is ~100 lines and
-needs no dependency.
+That works, with one correction. **A full Cartesian product is not usable.** Ten
+parameters with five values each is ~10 million cases. The standard answer is
+**pairwise (2-way) covering arrays**: a set of cases in which every pair of
+parameter values appears at least once - typically a few dozen for that same
+space, and empirically where most defects live. A pairwise sampler is ~100 lines
+and needs no dependency.
 
-The second correction, which matters more: **these are benchmark cases, not assertions.** A
-generated case says "with these parameters, this input produced this ratio and this preview"; it
-does not say "this output is correct". The project's standing position is that correctness is proven
-by building and by reading, not by an assertion layer - and a generated assertion that encodes
-today's output as truth locks in today's bugs. The generated corpus measures; the reviewer decides.
+The second correction, which matters more: **these are benchmark cases, not
+assertions.** A generated case says "with these parameters, this input produced
+this ratio and this preview"; it does not say "this output is correct". The
+project's standing position is that correctness is proven by building and by
+reading, not by an assertion layer - and a generated assertion that encodes
+today's output as truth locks in today's bugs. The generated corpus measures;
+the reviewer decides.
 
 Concretely:
 
@@ -405,8 +438,9 @@ Concretely:
 aphrodite bench generate --space parameters.space.toml --strategy pairwise --out cases/
 ```
 
-where the space file names each parameter's candidate values. Each generated case is a directory:
-the parameters, the input, and the expected _fidelity predicates_ (not expected bytes).
+where the space file names each parameter's candidate values. Each generated
+case is a directory: the parameters, the input, and the expected _fidelity
+predicates_ (not expected bytes).
 
 ## 8. Migration phases
 
@@ -422,16 +456,20 @@ Each phase is independently shippable and independently revertable.
 | **P6** | Pairwise case generator                                                                                              | N cases generated from the space file; each runs and reports                                                                                                         |
 | **P7** | `Embedded::Declare!` + overlay + provenance (`assets list\|show\|diff`)                                              | `Signals` reads through the accessor; a file in `~/.hermes/aphrodite/assets/` overrides it without a rebuild; `assets show signals` names the layer that supplied it |
 
-A phase that changes an output at default parameters is a bug in that phase, not a finding.
+A phase that changes an output at default parameters is a bug in that phase, not
+a finding.
 
 ## 9. What this must not do
 
-- **Must not let a parameter break stored data.** Marker grammar, segment marker and cache-key fields
-  stay protocol constants. A test asserts they are not reachable from the parameters struct.
-- **Must not make the dylib depend on a file existing.** Layer 1 is embedded; a missing user file is
-  inherit, not failure.
-- **Must not resolve parameters per call.** One resolution at boot; stages take the value.
-- **Must not silently accept a bad override.** Warn with the key, the value and the fallback used.
+- **Must not let a parameter break stored data.** Marker grammar, segment marker
+  and cache-key fields stay protocol constants. A test asserts they are not
+  reachable from the parameters struct.
+- **Must not make the dylib depend on a file existing.** Layer 1 is embedded; a
+  missing user file is inherit, not failure.
+- **Must not resolve parameters per call.** One resolution at boot; stages take
+  the value.
+- **Must not silently accept a bad override.** Warn with the key, the value and
+  the fallback used.
 - **Must not turn a benchmark into a gate.** It reports; a human accepts.
 
 ## Claim-to-test

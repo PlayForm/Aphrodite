@@ -1,11 +1,11 @@
 # HPC Classification - Taxonomy
 
-**Purpose:** every file in the Aphrodite monorepo is a _halted process_ - opening
-it resumes it. This taxonomy classifies each file/process by its home phase
-(Development vs Current), its kind, its layer, and what the release ceremony
-(Phase A push-down / Phase B sync-back) does to it, so the dual-line flow can
-be reasoned about like a commutative diagram: _which process feeds which
-process, and where it lands in the Tag_.
+**Purpose:** every file in the Aphrodite monorepo is a _halted process_ -
+opening it resumes it. This taxonomy classifies each file/process by its home
+phase (Development vs Current), its kind, its layer, and what the release
+ceremony (Phase A push-down / Phase B sync-back) does to it, so the dual-line
+flow can be reasoned about like a commutative diagram: _which process feeds
+which process, and where it lands in the Tag_.
 
 Status: **v0.2 - working taxonomy** (folds in the amendment proposals from all
 four classification passes). The four classification passes in this directory
@@ -55,14 +55,14 @@ by Phase A; that Current process is pulled back up by Phase B._
 
 ## 2. Phase semantics (the dual-line model)
 
-- **Development (workshop):** accumulates work, runs ALL tests + CI, holds
-  dev scaffolding (`.hermes/`, `bench/`, `tests/`, skills, profiles history),
+- **Development (workshop):** accumulates work, runs ALL tests + CI, holds dev
+  scaffolding (`.hermes/`, `bench/`, `tests/`, skills, profiles history),
   append-only, never rebased, NO release tags.
 - **Current (distributed):** test-free line, tags + GitHub releases live ONLY
   here, content arrives by snapshot transplant (Phase A), hotfixes worked
   directly here then picked up by `cherry-pick -x` (Phase B).
-- **Both (shared):** code, config, docs that transfer in both directions -
-  each direction is a _selective pick_, never an automatic merge.
+- **Both (shared):** code, config, docs that transfer in both directions - each
+  direction is a _selective pick_, never an automatic merge.
 - **Ritual (ceremony-time only):** release notes staging, tag objects,
   squash-staging area, the ceremony window itself.
 
@@ -81,8 +81,8 @@ by Phase A; that Current process is pulled back up by Phase B._
 | 7 vendor             | `vendor/headroom`, `vendor/rtk`                                       | third-party, pinned                                                                                                                                          |
 
 **Layer rule (amendment A2):** classify by location; annotate functional layer
-when it differs (e.g. `.hermes/release/*` behave as release-infra manifests
-but live in layer 6).
+when it differs (e.g. `.hermes/release/*` behave as release-infra manifests but
+live in layer 6).
 
 ---
 
@@ -134,8 +134,8 @@ but live in layer 6).
    deleted installers; the plugin self-links + self-heals instead.
 8. **Skills/directives never ship with the plugin**: skills live dev-side in
    `.hermes/skills/`; directives ride the binary (builtin_directives) and are
-   materialized to the runtime home at startup - the plugin dir is a pure
-   loader (triple-enforced: `.gitignore`, layout schema+self-heal, ceremony
+   materialized to the runtime home at startup - the plugin dir is a pure loader
+   (triple-enforced: `.gitignore`, layout schema+self-heal, ceremony
    ship-table).
 
 ---
@@ -152,8 +152,8 @@ but live in layer 6).
 ## 7. Verification
 
 - **295 files classified** across the four passes (74 + 138 + 15 + 68).
-- All pass files share one table schema: `Path | HPC code | Phase | Ceremony
-behavior | Halted-process resume note`.
+- All pass files share one table schema:
+  `Path | HPC code | Phase | Ceremony behavior | Halted-process resume note`.
 - `npx prettier --check .hermes/classification/*.md` passes (repo md style:
   tabs, width 100, proseWrap preserve).
 - The four pass files each carry their own count verification in section 5.

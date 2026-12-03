@@ -1,13 +1,14 @@
 # PAIR-B-FIX - preview test race fix (post-Pair-B verification catch)
 
-Date: 2026-09-18 (EEST) · Branch: Development · Binary 1.4.6 / plugin 2.1.4 · macOS
+Date: 2026-09-18 (EEST) · Branch: Development · Binary 1.4.6 / plugin 2.1.4 ·
+macOS
 
 ## The bug
 
 Pair B2's WS4 change introduced a process-global `PREVIEW_MAX_CHARS` cap
 (`crates/aphrodite/src/preview.rs`, AtomicU32). Its tests serialize among
-themselves via `preview_cap_test_guard()` (a module-static Mutex), but the
-OTHER preview tests (which assert full preview content) did NOT take the guard:
+themselves via `preview_cap_test_guard()` (a module-static Mutex), but the OTHER
+preview tests (which assert full preview content) did NOT take the guard:
 
 | Behavior                                                                            | Before (bug)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | After (fix)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,17 +22,16 @@ OTHER preview tests (which assert full preview content) did NOT take the guard:
 - `Maintain/check_ffi_contract.py`: PASS 0 violations
 - repro.py: SURVIVED (no crash)
 - prettier --check on preview.rs: clean
-- release dylib rebuilt + copied to the runtime binaries dir (plugin
-  hot-reloads on next mtime check)
+- release dylib rebuilt + copied to the runtime binaries dir (plugin hot-reloads
+  on next mtime check)
 
 ## Notes
 
 - This was NOT an FFI/segfault issue - it is a pure test-race from the new
-  process-global cap. The two macOS crash reports earlier in the window
-  (23:57 / 00:04) were subagent probe scripts calling raw ctypes without
-  setting restype (c_int truncation) - same bug class the pipeline
-  enforces against; both probes were fixed/deleted, and the plugin path
-  itself never crashed.
+  process-global cap. The two macOS crash reports earlier in the window (23:57 /
+  00:04) were subagent probe scripts calling raw ctypes without setting restype
+  (c_int truncation) - same bug class the pipeline enforces against; both probes
+  were fixed/deleted, and the plugin path itself never crashed.
 - Follow-up (1.5.0): the cap tests would be more robust as a serial
-  `--test-threads` module or an RAII guard that restores on Drop; the
-  current explicit restore is fine but easy to forget in future tests.
+  `--test-threads` module or an RAII guard that restores on Drop; the current
+  explicit restore is fine but easy to forget in future tests.

@@ -80,7 +80,9 @@ grep -rn '"hook_name"' ~/.hermes/hermes-agent/ --include='*.py' | grep -v tests/
 
 ## Mismatch summary matrix
 
-Each row is a permanent negative test: the handler signature must accept the correct names, and a fixture invoking the hook with only the wrong names must NOT silently produce a destructive empty result.
+Each row is a permanent negative test: the handler signature must accept the
+correct names, and a fixture invoking the hook with only the wrong names must
+NOT silently produce a destructive empty result.
 
 | Hook                      | Wrong Param                         | Correct Param                                     | Effect                           |
 | ------------------------- | ----------------------------------- | ------------------------------------------------- | -------------------------------- |

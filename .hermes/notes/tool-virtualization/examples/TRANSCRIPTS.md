@@ -1,8 +1,9 @@
 # Synthetic tool-use transcripts - before and after
 
-All results are illustrative, abbreviated fixtures. They are NOT captured live Hermes
-outputs or exact current JSON contracts. The examples describe what must be preserved,
-not a new wire protocol. Each emitted assistant tool call always receives its matching result.
+All results are illustrative, abbreviated fixtures. They are NOT captured live
+Hermes outputs or exact current JSON contracts. The examples describe what must
+be preserved, not a new wire protocol. Each emitted assistant tool call always
+receives its matching result.
 
 ## 1. Successful formatting check
 
@@ -22,8 +23,8 @@ tool      -> OK | formatting check passed
 assistant -> Formatting check passed.
 ```
 
-No extra verification inference. Do not infer compilation, tests or task completion.
-The adapter must not erase hidden warnings or evidence.
+No extra verification inference. Do not infer compilation, tests or task
+completion. The adapter must not erase hidden warnings or evidence.
 
 ## 2. Build failure and targeted recall
 
@@ -51,8 +52,9 @@ assistant -> terminal(command="cargo check", view="auto")
 tool      -> OK | cargo check passed
 ```
 
-If initial diagnostic is sufficient, skip recall entirely. If storage fails, keep original
-native result, not a dead marker. Marker hash and size are synthetic stand-ins.
+If initial diagnostic is sufficient, skip recall entirely. If storage fails,
+keep original native result, not a dead marker. Marker hash and size are
+synthetic stand-ins.
 
 ## 3. Do not suppress successful data
 
@@ -61,8 +63,9 @@ assistant -> terminal(command="printf '42\\n'", view="ack")
 tool      -> {"output":"42\n","exit_code":0,"error":null}
 ```
 
-The explicit ack preference is overridden because stdout is the data. A generic rule
-"exit=0 => OK" is incorrect. Likewise grep exit 1 is no match, not universally a failure.
+The explicit ack preference is overridden because stdout is the data. A generic
+rule "exit=0 => OK" is incorrect. Likewise grep exit 1 is no match, not
+universally a failure.
 
 ## 4. Search and exact read
 
@@ -80,9 +83,10 @@ assistant -> read_file(path="src/parser.rs", offset=1, limit=80)
 tool      -> exact native page
 ```
 
-Already available native projection first. A future symbol query may return only signatures,
-but must not count as a full-file read. If native result is a duplicate-read stub after a
-masked result, retrieve saved evidence rather than repeatedly trigger read guard.
+Already available native projection first. A future symbol query may return only
+signatures, but must not count as a full-file read. If native result is a
+duplicate-read stub after a masked result, retrieve saved evidence rather than
+repeatedly trigger read guard.
 
 ## 5. Mutation and verification
 
@@ -91,9 +95,10 @@ assistant -> write_file(path="scratch.txt", content="hello\n")
 tool      -> OK | written; native hash verification true
 ```
 
-Do not reread merely to repeat native verification. If syntax warning, partial write or
-read-before-write refusal occurs, include it; no ack. An interrupted mutation may have applied
-partially. Inspect current state before any new mutation, do not automatically retry.
+Do not reread merely to repeat native verification. If syntax warning, partial
+write or read-before-write refusal occurs, include it; no ack. An interrupted
+mutation may have applied partially. Inspect current state before any new
+mutation, do not automatically retry.
 
 ## 6. Background execution
 
@@ -106,9 +111,10 @@ assistant -> process_manage(action="wait", session_id="proc_fixture_1", timeout=
 tool      -> EXITED | exit 0 | test summary and native verification
 ```
 
-Process session_id is not conversation identity. A timeout does not establish exit.
-Poll delta is not necessarily complete log. Do not rerun or kill without user/task authority.
-A terminal command auto-converted to background by Hermes must preserve its native handle.
+Process session_id is not conversation identity. A timeout does not establish
+exit. Poll delta is not necessarily complete log. Do not rerun or kill without
+user/task authority. A terminal command auto-converted to background by Hermes
+must preserve its native handle.
 
 ## 7. Programmatic audience
 
@@ -120,9 +126,10 @@ assert r["output"] == "42"
 print(r["output"])
 ```
 
-Before and after, the inner result is the native mapping decoded from original JSON.
-Only execute_code's final output is a model observation. Do not replace inner results
-with CCR or change synchronous calls to background. Nested tool errors remain visible.
+Before and after, the inner result is the native mapping decoded from original
+JSON. Only execute_code's final output is a model observation. Do not replace
+inner results with CCR or change synchronous calls to background. Nested tool
+errors remain visible.
 
 ## 8. Multi-step dataflow
 
@@ -132,8 +139,9 @@ AFTER:  LLM -> execute_code(build, parse, bounded reads) -> projected diagnostic
 FUTURE: LLM -> run graph -> ref A -> select locations -> ref B -> read -> emit evidence -> LLM
 ```
 
-Fewer inference steps are the principal opportunity, not just fewer result characters.
-Do not collapse a decision requiring reasoning/approval into a deterministic graph.
+Fewer inference steps are the principal opportunity, not just fewer result
+characters. Do not collapse a decision requiring reasoning/approval into a
+deterministic graph.
 
 ## 9. Provider pairing
 
@@ -146,7 +154,10 @@ Do not collapse a decision requiring reasoning/approval into a deterministic gra
 			{
 				"id": "call_a",
 				"type": "function",
-				"function": { "name": "terminal", "arguments": "{\"command\":\"cargo check\"}" }
+				"function": {
+					"name": "terminal",
+					"arguments": "{\"command\":\"cargo check\"}"
+				}
 			},
 			{
 				"id": "call_b",
@@ -158,14 +169,23 @@ Do not collapse a decision requiring reasoning/approval into a deterministic gra
 			}
 		]
 	},
-	{ "role": "tool", "tool_call_id": "call_a", "content": "OK | cargo check passed" },
-	{ "role": "tool", "tool_call_id": "call_b", "content": "OK | formatting check passed" }
+	{
+		"role": "tool",
+		"tool_call_id": "call_a",
+		"content": "OK | cargo check passed"
+	},
+	{
+		"role": "tool",
+		"tool_call_id": "call_b",
+		"content": "OK | formatting check passed"
+	}
 ]
 ```
 
-No missing response. Never reuse IDs or synthesize success for a call that was never executed.
-For historical selection keep the whole call group; remove whole obsolete groups only after
-dependency and provider validation. Do not mutate the persisted transcript.
+No missing response. Never reuse IDs or synthesize success for a call that was
+never executed. For historical selection keep the whole call group; remove whole
+obsolete groups only after dependency and provider validation. Do not mutate the
+persisted transcript.
 
 ## 10. Negative examples
 

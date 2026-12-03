@@ -1,6 +1,9 @@
 ---
 name: aphrodite-tool-testing
-description: "Use when teaching or verifying aphrodite CCR tool usage: the 13 CCR tools, marker handling, the retrieve-first rule, read-only vs state-changing classification, and the tool test cases."
+description:
+    "Use when teaching or verifying aphrodite CCR tool usage: the 13 CCR tools,
+    marker handling, the retrieve-first rule, read-only vs state-changing
+    classification, and the tool test cases."
 version: 2.3.0
 author: Hermes Agent
 license: MIT
@@ -29,19 +32,22 @@ scope:
         - source
         - installed
 owns:
-    - 13-tool CCR inventory (table in SKILL.md; behavior notes in references/per-tool-behavior.md)
+    - 13-tool CCR inventory (table in SKILL.md; behavior notes in
+      references/per-tool-behavior.md)
     - Retrieve-first rule (marker -> aphrodite_retrieve before any other action)
     - Read-only vs state-changing classification of CCR tools
     - CCR tool test cases (references/tool-test-cases.md)
     - CCR tool usage checklist
 depends_on:
-    - aphrodite-boundaries (context boundaries: never compress retrieval/diagnostic responses)
+    - aphrodite-boundaries (context boundaries:
+          never compress retrieval/diagnostic responses)
     - aphrodite-orientation (preflight gate before verifying a session)
 supersedes: []
 verification:
     source_of_truth:
         - plugins/aphrodite/plugin.yaml (tool registration list)
-        - crates/aphrodite/src/proxy.rs (tool relay dispatch, retrieve hash validation)
+        - crates/aphrodite/src/proxy.rs (tool relay dispatch, retrieve hash
+          validation)
         - plugins/aphrodite/README.md (tool behavior descriptions)
 mutation_level: read-only
 ---
@@ -50,8 +56,8 @@ mutation_level: read-only
 
 ## When to Use
 
-- You see `<<<CCR:hash|type|size>>>` markers in tool output and must handle
-  them correctly instead of losing the content behind them.
+- You see `<<<CCR:hash|type|size>>>` markers in tool output and must handle them
+  correctly instead of losing the content behind them.
 - Checking whether the CCR engine is healthy (`aphrodite_test(mode="quick")`),
   or teaching agents the 13-tool API.
 
@@ -61,8 +67,7 @@ This table is source-derived, not a standing claim. The registration source of
 truth is `plugins/aphrodite/plugin.yaml` (lines 15-27); the tool-relay
 implementation is `crates/aphrodite/src/proxy.rs`. Before teaching the table,
 diff it against `plugin.yaml`'s `tools` list and the live session tool catalog.
-If the two differ, update this skill and report the drift to the manifest
-owner.
+If the two differ, update this skill and report the drift to the manifest owner.
 
 | Tool                        | Purpose                                              | Key Parameters                                                              | Class          |
 | --------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------- | -------------- |
@@ -82,33 +87,33 @@ owner.
 
 Note on `aphrodite_debug`: the live session tool catalog also exposes
 `aphrodite_debug`, which toggles per-session debug output on/off (Rust-side
-only). It is NOT registered in `plugin.yaml`. This note is runtime-derived:
-diff against the live tool catalog before relying on it. `aphrodite_debug` is
-not part of the registered 13.
+only). It is NOT registered in `plugin.yaml`. This note is runtime-derived: diff
+against the live tool catalog before relying on it. `aphrodite_debug` is not
+part of the registered 13.
 
 ## Retrieve-first rule (priced)
 
-**A CCR marker in tool output is content. It is not a placeholder.** A
-marker's `size` is its retrieval cost: resolving it re-adds that many bytes
-to context, undoing that item's compression. Resolve a marker when the next
-action consumes the content it stands for; defer the rest (markers persist in
-context and in CCR, so deferring is free - batch the ones you need into one
-turn). Auto-expand is inert configuration; it never resolves markers for you
-(see `aphrodite-auto-expand-testing`).
+**A CCR marker in tool output is content. It is not a placeholder.** A marker's
+`size` is its retrieval cost: resolving it re-adds that many bytes to context,
+undoing that item's compression. Resolve a marker when the next action consumes
+the content it stands for; defer the rest (markers persist in context and in
+CCR, so deferring is free - batch the ones you need into one turn). Auto-expand
+is inert configuration; it never resolves markers for you (see
+`aphrodite-auto-expand-testing`).
 
 - Never re-read the source file behind a marker with `read_file`, because the
   marker IS the content; re-reading just yields another marker.
 - Judge from the preview + type + size whether the next action needs the
-  content. Previews render at full length and answer the structural question
-  for most types (succeeded? which files? how many? what shape?). A preview
-  that answers the question is a legitimate skip - do not retrieve "for
+  content. Previews render at full length and answer the structural question for
+  most types (succeeded? which files? how many? what shape?). A preview that
+  answers the question is a legitimate skip - do not retrieve "for
   completeness".
-- Resolve the markers the next action needs, in the same turn. Local tools
-  take one call per invocation: a `tool_call` with multiple local entries is
+- Resolve the markers the next action needs, in the same turn. Local tools take
+  one call per invocation: a `tool_call` with multiple local entries is
   rejected. Issue the retrieves one at a time and complete them all before
   acting. Connector tools may be batched.
-- Prefer a `query` filter over full content when only matching lines are
-  needed, because filtering is cheaper than full expansion.
+- Prefer a `query` filter over full content when only matching lines are needed,
+  because filtering is cheaper than full expansion.
 - CLAIM: nested markers are expanded recursively by the resolver.
 - Never compress a retrieval response or an Aphrodite diagnostic response,
   because this is a context boundary (canonical owner:
@@ -123,8 +128,8 @@ Why agents fail:
    needed markers in the same turn.
 4. They retrieve every marker reflexively and refund the compression - each
    retrieve re-adds the marker's full size to context.
-5. They hallucinate content they never retrieved (the one unforgivable
-   failure); fall back to `read_file`/`terminal` on `found: false` instead.
+5. They hallucinate content they never retrieved (the one unforgivable failure);
+   fall back to `read_file`/`terminal` on `found: false` instead.
 
 ## Using `aphrodite_retrieve`
 
@@ -134,8 +139,8 @@ Why agents fail:
    returns only lines matching the query.
 3. **Direct file read (fallback)**: `aphrodite_retrieve(path="README.md")` ->
    `{found: true, source: "path", ...}`. Path-based reads enforce workspace
-   containment: `aphrodite_retrieve(path="...")` on a path outside the
-   workspace returns `found: false`.
+   containment: `aphrodite_retrieve(path="...")` on a path outside the workspace
+   returns `found: false`.
 4. **When retrieval fails**: if `aphrodite_retrieve(hash=...)` returns
    `found: false`, fall back to `read_file` / `terminal` on the original path.
    The failed hash is a resolver gap; it is not a reason to invent content.
@@ -145,20 +150,19 @@ Why agents fail:
 Read-only tools (`stats`, `search`, `catalog`, `diff`, `files`,
 `prefetch_status`, `rebuild`, `retrieve`) never mutate session or store state.
 Running them twice yields identical results and no new CCR entries.
-State-changing tools (`compress`, `test`, `reclassify`, `prefetch`,
-`directive`, `debug`) write entries, mutate metadata, or change session
-behavior. Treat each state-changing call as deliberate. A verification flow
-that mutates is not a read-only verification.
+State-changing tools (`compress`, `test`, `reclassify`, `prefetch`, `directive`,
+`debug`) write entries, mutate metadata, or change session behavior. Treat each
+state-changing call as deliberate. A verification flow that mutates is not a
+read-only verification.
 
 ## Never compress retrieval/diagnostic responses
 
-Retrieval, catalog, status, and health results are never compressible. This is
-a context boundary (canonical owner: `aphrodite-compression-safety`, per the
-skill manifest). Re-emitting a CCR marker for a value that is already a
-resolved retrieval payload is forbidden, because a retrieval response stays raw
-through the transform pass. If a retrieval response ever comes back as a
-marker, that is a bug in the skip classifier; it is not a reason to resolve
-again.
+Retrieval, catalog, status, and health results are never compressible. This is a
+context boundary (canonical owner: `aphrodite-compression-safety`, per the skill
+manifest). Re-emitting a CCR marker for a value that is already a resolved
+retrieval payload is forbidden, because a retrieval response stays raw through
+the transform pass. If a retrieval response ever comes back as a marker, that is
+a bug in the skip classifier; it is not a reason to resolve again.
 
 ## Stop-if / Recovery
 
@@ -173,13 +177,12 @@ again.
 
 ## Checklist for Agents
 
-- [ ] See `<<<CCR:hash|type|size>>>` -> judge from preview + type + size
-      whether the next action consumes the content; retrieve then (priced by
-      `size`); never re-read the source file behind the marker - the marker
-      IS the content
+- [ ] See `<<<CCR:hash|type|size>>>` -> judge from preview + type + size whether
+      the next action consumes the content; retrieve then (priced by `size`);
+      never re-read the source file behind the marker - the marker IS the
+      content
 - [ ] Defer markers the next action does not consume; batch the ones you need
-      into one turn (local tools one call per invocation; batch connector
-      tools)
+      into one turn (local tools one call per invocation; batch connector tools)
 - [ ] Prefer a `query` filter over full content for large entries
 - [ ] Retrieval fails (`found: false`) -> fall back to `read_file` / `terminal`
 - [ ] Never compress retrieval or diagnostic responses, because a retrieval
@@ -195,8 +198,8 @@ again.
 
 ## References
 
-- `references/tool-test-cases.md` - the per-tool test case matrix, adapted
-  from the hook test cases.
+- `references/tool-test-cases.md` - the per-tool test case matrix, adapted from
+  the hook test cases.
 - `references/per-tool-behavior.md` - per-tool behavior notes for the 13 tools
   plus `aphrodite_debug`.
 - `references/proxy-architecture.md` - proxy architecture, ports, CCR store,

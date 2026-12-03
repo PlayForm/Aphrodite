@@ -13,16 +13,15 @@ wins** - only one project context source is loaded per session.
 | `CLAUDE.md` / `claude.md`              | Cwd only                                                  | Same as AGENTS.md, Claude-flavored                                                          |
 | `.cursorrules` / `.cursor/rules/*.mdc` | Cwd only                                                  | Migrating from Cursor                                                                       |
 
-`SOUL.md` (in `$HERMES_HOME`) is independent and always loaded when present -
-it sets the agent's identity, not project rules.
+`SOUL.md` (in `$HERMES_HOME`) is independent and always loaded when present - it
+sets the agent's identity, not project rules.
 
 ## Pick the right one
 
 - **Use `.hermes.md`** when you want Hermes-specific behavior that lives above
   the cwd (root + subtree), or when you want rules to inherit from a parent
-  directory. The parent walk stops at the git root, so a home-level
-  `.hermes.md` won't leak into every project (a git repo's root is the
-  boundary).
+  directory. The parent walk stops at the git root, so a home-level `.hermes.md`
+  won't leak into every project (a git repo's root is the boundary).
 - **Use `AGENTS.md`** when the same project will also be worked on by other
   agents (Codex, Claude Code, OpenCode). Those tools all have their own
   conventions for `AGENTS.md`, and the "cwd only" contract keeps the file
@@ -30,13 +29,12 @@ it sets the agent's identity, not project rules.
 - **Don't put project rules in `~/.hermes/AGENTS.md`** (or any other home-level
   location). When Hermes runs with that directory as cwd, the file loads - but
   only for that one directory. For cross-project context, use `SOUL.md` (in
-  `$HERMES_HOME`, identity-only) or install a skill via `hermes skills
-install`.
+  `$HERMES_HOME`, identity-only) or install a skill via `hermes skills install`.
 
 The Aphrodite repo keeps its repo facts in `.hermes/AGENTS.md` and its dev
 skills in `.hermes/skills/` (Development branch only). Those are read by the
-skill system, not the project-context injector; a `.hermes.md` complements
-them with cwd-scoped rules for the session.
+skill system, not the project-context injector; a `.hermes.md` complements them
+with cwd-scoped rules for the session.
 
 ## Size and truncation
 
@@ -57,8 +55,8 @@ content, not the file, so the rest of the file still loads.
 
 `hermes --ignore-rules` skips auto-injection of all project context files
 (`.hermes.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`) **and** `SOUL.md`
-identity, plus user config, plugins, and MCP servers. Use it to isolate
-whether a problem is your setup or Hermes itself.
+identity, plus user config, plugins, and MCP servers. Use it to isolate whether
+a problem is your setup or Hermes itself.
 
 ## Example: a small `.hermes.md` for the Aphrodite repo
 
@@ -69,7 +67,8 @@ Hermes: when working in this repo, follow these rules.
 
 ## Build
 
-- Before declaring a change done, run `cargo build -p aphrodite -p aphrodite-hermes`.
+- Before declaring a change done, run
+  `cargo build -p aphrodite -p aphrodite-hermes`.
 - Scratch goes in `.hermes/tmp/`, never a system temp dir.
 
 ## CCR
@@ -86,8 +85,8 @@ an unrelated project.
 root; the parent walk stops at the git root.
 
 **Recovery** - permitted: move/rename the context file to the right root.
-Prohibited: duplicating the same rules into `~/.hermes/AGENTS.md` to "make
-them global".
+Prohibited: duplicating the same rules into `~/.hermes/AGENTS.md` to "make them
+global".
 
 ## Verification
 

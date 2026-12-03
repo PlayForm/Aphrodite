@@ -1,15 +1,17 @@
 # DUAL-STATE-MERGE-REVIEW.md - the staged-proposal / pending-correction method
 
-Date: 2026-09-18 · Branch: `Development` · Repo: PlayForm/Aphrodite
-Method: review a source branch's changes against a target branch **without
-committing**, keeping the index as the source's proposal and the working tree
-as the target's corrections, so every file pair is reviewable side by side.
+Date: 2026-09-18 · Branch: `Development` · Repo: PlayForm/Aphrodite Method:
+review a source branch's changes against a target branch **without committing**,
+keeping the index as the source's proposal and the working tree as the target's
+corrections, so every file pair is reviewable side by side.
 
 ## When to use
 
 - Migrating branch A's changes into branch B where B is ahead and A's delta is
-  mostly cleanup/deletions (the reverse-direction merge, e.g. Current → Development).
-- Wanting "what the merge would do" vs "what we actually want" as a review artifact.
+  mostly cleanup/deletions (the reverse-direction merge, e.g. Current →
+  Development).
+- Wanting "what the merge would do" vs "what we actually want" as a review
+  artifact.
 - Rebase is banned; a full merge would be a conflict minefield.
 
 ## Phase 0 - Scan & classify (no mutations)
@@ -19,8 +21,8 @@ as the target's corrections, so every file pair is reviewable side by side.
 2. Classify the source-only commits: useful (fixes/docs/config) vs destructive
    (test-free cleanup, tooling removals) vs already-ported (per-file
    `git diff A:path B:path | wc -l` = 0 ⇒ byte-identical on both tips).
-3. Build the per-file verdict map: KEEP-HEAD / TAKE-THEIRS / MERGE / DELETE / RESTORE.
-   Conflict preview: `git merge-tree --write-tree --messages B A`.
+3. Build the per-file verdict map: KEEP-HEAD / TAKE-THEIRS / MERGE / DELETE /
+   RESTORE. Conflict preview: `git merge-tree --write-tree --messages B A`.
 4. Note: GitHub PR three-dot diffs show the **merge-base** as "before", not the
    target tip - use `compare/B..A` (two-dot) for the true divergence view.
 
@@ -35,11 +37,11 @@ git merge --squash <source>   # on the target branch, clean tree first
 
 - Each unmerged path (UU/UD/DU/AA): read → apply verdict (keep HEAD side /
   delete / manual merge) → `git add <path>`. One file at a time.
-- NO scripts, NO bulk, NO `git restore`, NO `git checkout HEAD -- <path>`,
-  NO `git reset`. Read → edit → stage only.
-- Submodule conflicts resolve at the superproject gitlink only (`git add
-plugins/<sub>` when the worktree pin is already the wanted one); never enter
-  the submodule. Rename/delete pairs resolve on the NEW path.
+- NO scripts, NO bulk, NO `git restore`, NO `git checkout HEAD -- <path>`, NO
+  `git reset`. Read → edit → stage only.
+- Submodule conflicts resolve at the superproject gitlink only
+  (`git add plugins/<sub>` when the worktree pin is already the wanted one);
+  never enter the submodule. Rename/delete pairs resolve on the NEW path.
 
 ## Phase 3 - Dual-state corrections (index untouched, corrections land unstaged)
 
@@ -69,8 +71,8 @@ The dual state is the point: staged = the proposal, pending = the correction.
 - `write_file`/`patch` strip trailing newlines: byte-faithful restores need raw
   blob bytes (verify with `cmp`); otherwise append the newline and re-verify.
 - A source branch's "test-free" deletions usually delete files the target
-  actively uses (CI jobs, docs references) - check consumers before confirming
-  a deletion.
+  actively uses (CI jobs, docs references) - check consumers before confirming a
+  deletion.
 
 ## Artifact checklist
 

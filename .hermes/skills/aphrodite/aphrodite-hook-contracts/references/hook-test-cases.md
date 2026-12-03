@@ -1,6 +1,10 @@
 # Hook Test Case Matrix
 
-The 10-case matrix for `aphrodite-hook-contracts`. Run every case for every active hook; `transform_terminal_output` additionally requires the sentinel-output test. Expected outcomes come from the per-hook return contracts and the global contract (fail-open default for transform/lifecycle hooks; `pre_tool_call` fail-closed).
+The 10-case matrix for `aphrodite-hook-contracts`. Run every case for every
+active hook; `transform_terminal_output` additionally requires the
+sentinel-output test. Expected outcomes come from the per-hook return contracts
+and the global contract (fail-open default for transform/lifecycle hooks;
+`pre_tool_call` fail-closed).
 
 ## The 10 cases
 
@@ -19,19 +23,34 @@ The 10-case matrix for `aphrodite-hook-contracts`. Run every case for every acti
 
 ## Sentinel-output test (mandatory for transform_terminal_output)
 
-The known `stdout`-vs-`output` mismatch yields an empty replacement despite a successful-looking invocation. Guard it permanently:
+The known `stdout`-vs-`output` mismatch yields an empty replacement despite a
+successful-looking invocation. Guard it permanently:
 
-1. Invoke the handler with a sentinel output (`output="SENTINEL_XYZ"`) and a non-zero `returncode`.
-2. Assert the handler observed the sentinel. A handler reading `stdout` gets its `""` default and returns `""` - the failure shape.
+1. Invoke the handler with a sentinel output (`output="SENTINEL_XYZ"`) and a
+   non-zero `returncode`.
+2. Assert the handler observed the sentinel. A handler reading `stdout` gets its
+   `""` default and returns `""` - the failure shape.
 3. Assert the pass-through path returns the exact sentinel bytes.
 
 ## Hook-specific assertions
 
-The per-hook verification enumerations from the contract, kept as required assertions:
+The per-hook verification enumerations from the contract, kept as required
+assertions:
 
-- **on_session_start** - pass-through (return ignored), handler exception (Hermes logs a warning and continues), unknown-kwarg, registered-but-never-invoked.
-- **pre_tool_call** - modify-merge (args changed before dispatch), block (tool result is the message), approve (approval gate), non-dict ignored, handler exception / timeout (tool blocked, message visible), unknown-kwarg.
-- **transform_tool_result** - pass-through, replacement, empty-result, handler exception (fail-open), unknown-kwarg, error-status (non-zero / error result still reaches the hook), large payload (threshold + marker behavior).
-- **transform_terminal_output** - pass-through, replacement, empty-result, exception, unknown-kwarg, non-zero-exit (`returncode != 0` must not erase output), sentinel-output test.
-- **pre_llm_call** - context injection (string and `{"context": ...}` forms), empty/no-op, handler exception, unknown-kwarg, copy-discard test (mutate `conversation_history` in place; assert the live transcript is unchanged).
-- **post_llm_call** - pass-through, handler exception (swallowed by `_invoke_hook_safely`), unknown-kwarg.
+- **on_session_start** - pass-through (return ignored), handler exception
+  (Hermes logs a warning and continues), unknown-kwarg,
+  registered-but-never-invoked.
+- **pre_tool_call** - modify-merge (args changed before dispatch), block (tool
+  result is the message), approve (approval gate), non-dict ignored, handler
+  exception / timeout (tool blocked, message visible), unknown-kwarg.
+- **transform_tool_result** - pass-through, replacement, empty-result, handler
+  exception (fail-open), unknown-kwarg, error-status (non-zero / error result
+  still reaches the hook), large payload (threshold + marker behavior).
+- **transform_terminal_output** - pass-through, replacement, empty-result,
+  exception, unknown-kwarg, non-zero-exit (`returncode != 0` must not erase
+  output), sentinel-output test.
+- **pre_llm_call** - context injection (string and `{"context": ...}` forms),
+  empty/no-op, handler exception, unknown-kwarg, copy-discard test (mutate
+  `conversation_history` in place; assert the live transcript is unchanged).
+- **post_llm_call** - pass-through, handler exception (swallowed by
+  `_invoke_hook_safely`), unknown-kwarg.

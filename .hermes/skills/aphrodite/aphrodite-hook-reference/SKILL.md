@@ -1,6 +1,9 @@
 ---
 name: aphrodite-hook-reference
-description: "Use when deciding which aphrodite hook/context contract to consult. Dispatcher: routes each hook, context-engine, CCR, safety, and observability subject to its canonical owner skill."
+description:
+    "Use when deciding which aphrodite hook/context contract to consult.
+    Dispatcher: routes each hook, context-engine, CCR, safety, and observability
+    subject to its canonical owner skill."
 version: 2.1.0
 author: Hermes Agent
 license: MIT
@@ -30,9 +33,12 @@ scope:
         - source
         - installed
 owns:
-    - The subject-to-skill routing table for hook/context/CCR/safety/observability questions
-    - The retrieve-first doctrine pointer (doctrine itself is owned by aphrodite-tool-testing)
-    - The evidence-references routing map (where the relocated hook/context-engine evidence files now live)
+    - The subject-to-skill routing table for
+      hook/context/CCR/safety/observability questions
+    - The retrieve-first doctrine pointer (doctrine itself is owned by
+      aphrodite-tool-testing)
+    - The evidence-references routing map (where the relocated
+      hook/context-engine evidence files now live)
 depends_on:
     - aphrodite-boundaries
     - aphrodite-orientation
@@ -42,7 +48,8 @@ depends_on:
     - aphrodite-compression-safety (pairing, skip lists, recursion caps)
     - aphrodite-engine-observability (health layers, cache contract, probes)
 supersedes:
-    - aphrodite-hook-reference v1.x (monolithic contract; content split into the five contract skills)
+    - aphrodite-hook-reference v1.x (monolithic contract; content split into the
+      five contract skills)
 verification:
     source_of_truth:
         - .hermes/governance/SKILL-MANIFEST.md (routing ownership rows)
@@ -52,12 +59,12 @@ mutation_level: read-only
 
 # Aphrodite Hook Reference - Dispatcher
 
-This skill used to be the monolithic API reference for Hermes hook
-invocations, ContextEngine registration, CCR marker format, compression
-safety, and health-check design. That content has been split: each subject
-now has exactly one canonical owner. **This file is a short dispatcher** -
-consult it only to decide which skill to read, then go there. Do not copy
-rules back into this file; the owner skills are the single source.
+This skill used to be the monolithic API reference for Hermes hook invocations,
+ContextEngine registration, CCR marker format, compression safety, and
+health-check design. That content has been split: each subject now has exactly
+one canonical owner. **This file is a short dispatcher** - consult it only to
+decide which skill to read, then go there. Do not copy rules back into this
+file; the owner skills are the single source.
 
 ## Subject → canonical skill
 
@@ -80,14 +87,13 @@ The installed loader (`~/.hermes/plugins/aphrodite/` = `plugin.yaml` +
 `aphrodite_hermes_get_hooks` list: the five documented hooks
 (`on_session_start`, `transform_tool_result`, `transform_terminal_output`,
 `pre_llm_call`, `post_llm_call`) plus `pre_tool_call`, and dispatches the
-thirteen CCR tools (`aphrodite_catalog`, `aphrodite_compress`,
-`aphrodite_diff`, `aphrodite_directive`, `aphrodite_files`,
-`aphrodite_prefetch`, `aphrodite_prefetch_status`, `aphrodite_rebuild`,
-`aphrodite_reclassify`, `aphrodite_retrieve`, `aphrodite_search`,
-`aphrodite_stats`, `aphrodite_test`; debug builds add the dev-only
-`aphrodite_debug`, gated behind `debug_assertions`). Hook contracts:
-`aphrodite-hook-contracts`; tool usage doctrine: `aphrodite-tool-testing`;
-marker grammar: `aphrodite-ccr-protocol`.
+thirteen CCR tools (`aphrodite_catalog`, `aphrodite_compress`, `aphrodite_diff`,
+`aphrodite_directive`, `aphrodite_files`, `aphrodite_prefetch`,
+`aphrodite_prefetch_status`, `aphrodite_rebuild`, `aphrodite_reclassify`,
+`aphrodite_retrieve`, `aphrodite_search`, `aphrodite_stats`, `aphrodite_test`;
+debug builds add the dev-only `aphrodite_debug`, gated behind
+`debug_assertions`). Hook contracts: `aphrodite-hook-contracts`; tool usage
+doctrine: `aphrodite-tool-testing`; marker grammar: `aphrodite-ccr-protocol`.
 
 ## Evidence references (relocated)
 

@@ -1,8 +1,11 @@
 # ISSUE-11 PREVIEW BATTERY - Empirical preview-quality audit of aphrodite-hermes 1.4.5
 
-**Date:** 2026-09-17 · **Binary:** `target/release/libaphrodite_hermes.dylib` (built 17:01:49, fresh vs. latest source 16:44:06) · **Version:** `1.4.5` (confirmed via `aphrodite_hermes_version`)
-**Repo:** `.../PlayForm/Aphrodite` (branch `Development`)
-**Scope:** catalog every MISLEADING / SHALLOW / TYPE-WRONG preview like issue #11 (`{'success':true,...}` → literal `"ok"`) across all compression types, and score the engine.
+**Date:** 2026-09-17 · **Binary:** `target/release/libaphrodite_hermes.dylib`
+(built 17:01:49, fresh vs. latest source 16:44:06) · **Version:** `1.4.5`
+(confirmed via `aphrodite_hermes_version`) **Repo:** `.../PlayForm/Aphrodite`
+(branch `Development`) **Scope:** catalog every MISLEADING / SHALLOW /
+TYPE-WRONG preview like issue #11 (`{'success':true,...}` → literal `"ok"`)
+across all compression types, and score the engine.
 
 ---
 
@@ -10,18 +13,33 @@
 
 The dylib was loaded via `ctypes` and driven two ways:
 
-1. **Direct tool path** - `aphrodite_hermes_dispatch_tool("aphrodite_compress", {"content": <payload>, "type": <hint>})` as specified in the task. 75 payload×hint rows.
-2. **Production hook path** - `aphrodite_hermes_call_hook("transform_tool_result" | "transform_terminal_output", ...)`, which is what the LLM _actually_ sees in Hermes. 20 rows. Payloads were padded past the production thresholds (tool `tool_threshold=512B`, `terminal_threshold=256B`, from `state.rs`) so they are compressible, matching prod behavior; below-threshold content returns `null` and passes through raw (no bug there - the LLM sees the full text).
+1. **Direct tool path** -
+   `aphrodite_hermes_dispatch_tool("aphrodite_compress", {"content": <payload>, "type": <hint>})`
+   as specified in the task. 75 payload×hint rows.
+2. **Production hook path** -
+   `aphrodite_hermes_call_hook("transform_tool_result" | "transform_terminal_output", ...)`,
+   which is what the LLM _actually_ sees in Hermes. 20 rows. Payloads were
+   padded past the production thresholds (tool `tool_threshold=512B`,
+   `terminal_threshold=256B`, from `state.rs`) so they are compressible,
+   matching prod behavior; below-threshold content returns `null` and passes
+   through raw (no bug there - the LLM sees the full text).
 
-Every marker's preview line (`<<<CCR:hash|type|size>>>\n[preview]`) was captured verbatim. Round-trip sanity: `aphrodite_retrieve(hash)` returned the **exact original content** for all sampled entries (`MATCH`) - retrieval is lossless; the defects found are exclusively in **type + preview** quality, not storage.
+Every marker's preview line (`<<<CCR:hash|type|size>>>\n[preview]`) was captured
+verbatim. Round-trip sanity: `aphrodite_retrieve(hash)` returned the **exact
+original content** for all sampled entries (`MATCH`) - retrieval is lossless;
+the defects found are exclusively in **type + preview** quality, not storage.
 
-Probe scripts: `/tmp/aphrodite_probe.py` (battery) and `/tmp/aphrodite_probe2.py` (hook path + real tool shapes). Full contents in Appendix A.
+Probe scripts: `/tmp/aphrodite_probe.py` (battery) and
+`/tmp/aphrodite_probe2.py` (hook path + real tool shapes). Full contents in
+Appendix A.
 
 **Verdict definitions:**
 
 - **OK** - preview informative and truthful.
-- **MISLEADING** - preview content wrong / hides the payload's real meaning (the #11 bug class).
-- **SHALLOW** - preview exists but hides the payload's real shape (first line only, generic counts, lost totals).
+- **MISLEADING** - preview content wrong / hides the payload's real meaning (the
+  #11 bug class).
+- **SHALLOW** - preview exists but hides the payload's real shape (first line
+  only, generic counts, lost totals).
 - **TYPE-WRONG** - marker `type` ≠ what the content really is.
 
 ---
@@ -46,7 +64,11 @@ Probe scripts: `/tmp/aphrodite_probe.py` (battery) and `/tmp/aphrodite_probe2.py
 | **SHALLOW**    | **5** | **25%** |
 | TYPE-WRONG     | 0     | 0%      |
 
-**Bottom line: on the production hook path, 11 of 20 realistic compressible outputs (55%) produce a preview that misleads the LLM or hides the payload's real shape. On the direct compress path (the documented `type=tool_result` pattern) the defect rate is 65%, dominated by the hint poisoning the classifier.**
+**Bottom line: on the production hook path, 11 of 20 realistic compressible
+outputs (55%) produce a preview that misleads the LLM or hides the payload's
+real shape. On the direct compress path (the documented `type=tool_result`
+pattern) the defect rate is 65%, dominated by the hint poisoning the
+classifier.**
 
 ---
 
@@ -164,7 +186,9 @@ Probe scripts: `/tmp/aphrodite_probe.py` (battery) and `/tmp/aphrodite_probe2.py
 | term_plain_ok                                         | text          | `[text:3L 319B \| ok]`                                      | OK      |
 | term_rust_code_raw                                    | text          | `[text:9L 441B \| use std::collections::HashMap;]`          | SHALLOW |
 
-**Key contrast:** the raw terminal path is _strong_ (test/ls/git/build_error all get rich, truthful previews) - but the **tool-result wrapper path regresses the same content**:
+**Key contrast:** the raw terminal path is _strong_ (test/ls/git/build_error all
+get rich, truthful previews) - but the **tool-result wrapper path regresses the
+same content**:
 
 | Content             | Raw terminal path (correct)                   | Tool-result wrapper path (regressed, before 1.4.5)                                                                 |
 | ------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -175,7 +199,10 @@ Probe scripts: `/tmp/aphrodite_probe.py` (battery) and `/tmp/aphrodite_probe2.py
 
 ## 5. Hint-handling behavior (observed)
 
-`compress_into` (tools.rs ~193-199): `unwrap_hermes_result(content)` wins → **hint ignored**; otherwise `ccr_type = if hint.is_empty() || hint == "text" { detect_type } else { hint }` → **hint honored verbatim**.
+`compress_into` (tools.rs ~193-199): `unwrap_hermes_result(content)` wins →
+**hint ignored**; otherwise
+`ccr_type = if hint.is_empty() || hint == "text" { detect_type } else { hint }`
+→ **hint honored verbatim**.
 
 | Payload class           | Hint                                       | Observed behavior                                                                                                                                                                                                                     |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -200,19 +227,39 @@ Probe scripts: `/tmp/aphrodite_probe.py` (battery) and `/tmp/aphrodite_probe2.py
 
 ## 7. Root-cause classes
 
-- **RC-A - `unwrap_hermes_result` envelope misfires (tools.rs 68-177):** `success`+field collapse (`len <= 2`), `test result:` → `build_output` routing, search unwrap ignores `matches_text` and drops `total_count`/`truncated` once match lines exist, JSON-typed `error` strings fall through, non-string `output` falls through, empty-output + null-error failed commands fall through to a raw-envelope preview.
-- **RC-B - hint override in `compress_into` (tools.rs 197):** any non-`""`/`text` hint becomes the literal marker type, silencing `detect_type` and every rich preview arm. Drives 30/75 Table-A TYPE-WRONG rows.
-- **RC-C - `detect_type` (headroom) limitations:** JSON objects → `text` (only arrays → `json_array`); rust/python code → `text`; raw cargo lines → `text`. These classes always land in the generic fallback preview.
-- **RC-D - generic fallback preview = first line only (preview.rs `_` arm):** tables, CSV, YAML, XML, JSON, ls, git all show just the first line/60 chars when typing fails - no shape signal, no counts.
+- **RC-A - `unwrap_hermes_result` envelope misfires (tools.rs 68-177):**
+  `success`+field collapse (`len <= 2`), `test result:` → `build_output`
+  routing, search unwrap ignores `matches_text` and drops
+  `total_count`/`truncated` once match lines exist, JSON-typed `error` strings
+  fall through, non-string `output` falls through, empty-output + null-error
+  failed commands fall through to a raw-envelope preview.
+- **RC-B - hint override in `compress_into` (tools.rs 197):** any
+  non-`""`/`text` hint becomes the literal marker type, silencing `detect_type`
+  and every rich preview arm. Drives 30/75 Table-A TYPE-WRONG rows.
+- **RC-C - `detect_type` (headroom) limitations:** JSON objects → `text` (only
+  arrays → `json_array`); rust/python code → `text`; raw cargo lines → `text`.
+  These classes always land in the generic fallback preview.
+- **RC-D - generic fallback preview = first line only (preview.rs `_` arm):**
+  tables, CSV, YAML, XML, JSON, ls, git all show just the first line/60 chars
+  when typing fails - no shape signal, no counts.
 
-**No storage/retrieval defects found:** hashes resolve losslessly, sizes are exact, markers are well-formed, and below-threshold content passes through raw.
+**No storage/retrieval defects found:** hashes resolve losslessly, sizes are
+exact, markers are well-formed, and below-threshold content passes through raw.
 
 ---
 
 ## Appendix A - probe scripts
 
-- `/tmp/aphrodite_probe.py` - Table A battery (75 rows): loads the dylib, dispatches `aphrodite_compress` via `aphrodite_hermes_dispatch_tool` with `{"content": ..., "type": ...}`, prints `payload | hint | type | size | preview | marker`, verifies round-trip via `aphrodite_retrieve`.
-- `/tmp/aphrodite_probe2.py` - Table B (production hooks): calls `aphrodite_hermes_call_hook("transform_tool_result"/"transform_terminal_output")` with realistic Hermes shapes (real `search_files` `matches_text` output, test wrappers, raw terminal outputs), padding payloads past the production thresholds (tool 512 B, terminal 256 B) so they are compressible.
+- `/tmp/aphrodite_probe.py` - Table A battery (75 rows): loads the dylib,
+  dispatches `aphrodite_compress` via `aphrodite_hermes_dispatch_tool` with
+  `{"content": ..., "type": ...}`, prints
+  `payload | hint | type | size | preview | marker`, verifies round-trip via
+  `aphrodite_retrieve`.
+- `/tmp/aphrodite_probe2.py` - Table B (production hooks): calls
+  `aphrodite_hermes_call_hook("transform_tool_result"/"transform_terminal_output")`
+  with realistic Hermes shapes (real `search_files` `matches_text` output, test
+  wrappers, raw terminal outputs), padding payloads past the production
+  thresholds (tool 512 B, terminal 256 B) so they are compressible.
 
 Key call logic (both scripts):
 
@@ -232,4 +279,6 @@ def compress(content, hint=""):
     return out  # {hash, type, size, preview, marker}
 ```
 
-Full battery definitions (payload names → contents) are embedded in the scripts; Table A maps 1:1 to `/tmp/aphrodite_probe.py`'s `B` list, Table B to `/tmp/aphrodite_probe2.py`.
+Full battery definitions (payload names → contents) are embedded in the scripts;
+Table A maps 1:1 to `/tmp/aphrodite_probe.py`'s `B` list, Table B to
+`/tmp/aphrodite_probe2.py`.

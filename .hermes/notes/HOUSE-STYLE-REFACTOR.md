@@ -4,19 +4,21 @@
 
 The canonical target is Atomic Reverse-Relational Taxonomy (ARRT). Read
 [the source taxonomy skill](../skills/engineering/rust-source-taxonomy/SKILL.md)
-for the binding grammar, [module resolution](../skills/engineering/rust-module-resolution/SKILL.md)
-for Rust mechanics, and [Aphrodite source relations](../skills/aphrodite/aphrodite-source-relations/SKILL.md)
-for the proposed contexts. Use rust-semantic-migration for source moves.
-The tree has not been migrated by this policy update.
+for the binding grammar,
+[module resolution](../skills/engineering/rust-module-resolution/SKILL.md) for
+Rust mechanics, and
+[Aphrodite source relations](../skills/aphrodite/aphrodite-source-relations/SKILL.md)
+for the proposed contexts. Use rust-semantic-migration for source moves. The
+tree has not been migrated by this policy update.
 
-Retain Source/Library.rs, Source/Main.rs, package identities, FFI symbols,
-full PascalCase words, uppercase acronyms, singular names, nameless
-kind-named exports and one independent definition per file. Atomic files
-sit beside their child directories; namespace-only modules are inline where
-practical. The semantic grammar is Source/[Context]/[Operation]/[Relation...]/Subject.rs.
-Do not repeat Rust kinds in the path. Do not require mod.rs or a directory
-for a single item. Never merge independent definitions to reduce file count.
-Module declarations are structural, not separate definitions. Preserve
+Retain Source/Library.rs, Source/Main.rs, package identities, FFI symbols, full
+PascalCase words, uppercase acronyms, singular names, nameless kind-named
+exports and one independent definition per file. Atomic files sit beside their
+child directories; namespace-only modules are inline where practical. The
+semantic grammar is Source/[Context]/[Operation]/[Relation...]/Subject.rs. Do
+not repeat Rust kinds in the path. Do not require mod.rs or a directory for a
+single item. Never merge independent definitions to reduce file count. Module
+declarations are structural, not separate definitions. Preserve
 trait/ABI/macro/test/serialization contracts and document any necessary
 exception. No permanent internal facade aliases. Public Rust compatibility
 requires an explicit decision. Existing runtime/control-flow and formatting
@@ -24,16 +26,16 @@ rules are unaffected; RUST-STYLE-FUNCTIONAL.md owns control flow.
 
 ## Historical directory-first migration
 
-The following phases and tree maps are retained as historical records of
-the previous layout; they are not instructions for new source placement.
-The old directory-first requirements, kind filenames and mod.rs facades are
-retired as target conventions. Actual source at the working commit determines
-which legacy paths remain.
+The following phases and tree maps are retained as historical records of the
+previous layout; they are not instructions for new source placement. The old
+directory-first requirements, kind filenames and mod.rs facades are retired as
+target conventions. Actual source at the working commit determines which legacy
+paths remain.
 
 ## Naming applied in phase 1 (done)
 
-`src/` → `Source/`, `lib.rs` → `Library.rs`, `main.rs` → `Main.rs`,
-`tests.rs` → `Test.rs`, `builtin_directives/` → `BuiltinDirective/`.
+`src/` → `Source/`, `lib.rs` → `Library.rs`, `main.rs` → `Main.rs`, `tests.rs` →
+`Test.rs`, `builtin_directives/` → `BuiltinDirective/`.
 
 | Old                    | New                            | Old                  | New                   |
 | ---------------------- | ------------------------------ | -------------------- | --------------------- |
@@ -110,23 +112,23 @@ Acronym leaves: `JSON`, `XML`, `HTML`, `CSV`, `YAML`, `JS`, `YAMLKey`,
 
 ## Phases
 
-1. **Layout + naming** (parent, whole tree): done - `Source/`, PascalCase,
-   full words, capitalised acronyms, `Cargo.toml` paths, `include_str!` paths,
-   the packaging test's path normalisation, every `mod`/`use` path.
+1. **Layout + naming** (parent, whole tree): done - `Source/`, PascalCase, full
+   words, capitalised acronyms, `Cargo.toml` paths, `include_str!` paths, the
+   packaging test's path normalisation, every `mod`/`use` path.
 2. **Atomization** (one worker per module, disjoint ownership): done - every
    monolith split into its leaf tree, items renamed to their kind, the facade
    exporting the old name as an alias until phase 3.
 3. **Alias sweep** (parent, single-threaded): done - all 189 compatibility
    re-exports deleted across 177 statements in 28 facades, every call site
-   repointed at its leaf path. Final tree: `crates/aphrodite/Source/` 962
-   files / 32,005 lines (largest 327), `crates/aphrodite-hermes/Source/` 244
-   files / 6,525 lines (largest 149). `grep -rn 'TODO(house-style)' crates/`
-   returns nothing.
+   repointed at its leaf path. Final tree: `crates/aphrodite/Source/` 962 files
+   / 32,005 lines (largest 327), `crates/aphrodite-hermes/Source/` 244 files /
+   6,525 lines (largest 149). `grep -rn 'TODO(house-style)' crates/` returns
+   nothing.
 
 ## Alias rule (phase 2 only - closed in phase 3)
 
-An item renamed to `Struct`/`Fn`/`Enum` keeps compiling for its callers
-through one line in the owning facade:
+An item renamed to `Struct`/`Fn`/`Enum` keeps compiling for its callers through
+one line in the owning facade:
 
 ```rust
 pub use Struct::Struct as ProxyConfig; // TODO(house-style): drop after sweep
@@ -143,16 +145,17 @@ step depends on, so the order below is the order it runs in.
 
 ### 4.1 Identifiers inside the code
 
-The active taxonomy skill owns file/directory placement. Identifier style continues to apply:
+The active taxonomy skill owns file/directory placement. Identifier style
+continues to apply:
 
 - Types, fields, locals, parameters, constants, statics, generic parameters:
-  PascalCase, full words, capitalised acronyms.
-  `let requires_index_lock` → `let RequiresIndexLock`,
-  `pub fn resolve_thresholds` → `pub fn Fn`, `TARGET_DIRS` → `static TargetDirectory`.
-- Full words: `Configuration`, `Environment`, `Language`, `Number`,
-  `Directory`, `Message`, `Buffer`, `Context`, `Argument`, `Parameter`,
-  `Length`, `String`, `Error`, `Information`, `Manager`, `Specification`,
-  `Utility`, `Temporary`, `Package`, `Repository`, `Dependency`.
+  PascalCase, full words, capitalised acronyms. `let requires_index_lock` →
+  `let RequiresIndexLock`, `pub fn resolve_thresholds` → `pub fn Fn`,
+  `TARGET_DIRS` → `static TargetDirectory`.
+- Full words: `Configuration`, `Environment`, `Language`, `Number`, `Directory`,
+  `Message`, `Buffer`, `Context`, `Argument`, `Parameter`, `Length`, `String`,
+  `Error`, `Information`, `Manager`, `Specification`, `Utility`, `Temporary`,
+  `Package`, `Repository`, `Dependency`.
 - Acronyms: `URL`, `URI`, `ID`, `JSON`, `XML`, `HTML`, `CSV`, `YAML`, `JS`,
   `CLI`, `API`, `SDK`, `CCR`, `SSE`, `ABI`, `FFI`, `MCP`, `LLM`, `RPC`.
 - Verbs are present-tense and singular: `Resolve`, `Parse`, `Render`, `Load`,
@@ -166,8 +169,8 @@ test-support module gets no shim beside its `pub mod`. Consumers use the
 canonical semantic path (e.g. proposed `Content::Preview::Build::Fn`). Local
 import aliases remain legal. An external compatibility contract is a separate
 reviewed exception; preserve externally pinned paths unless that decision
-authorizes change. The historical phase-2 aliases were removed; do not
-recreate them as a migration strategy.
+authorizes change. The historical phase-2 aliases were removed; do not recreate
+them as a migration strategy.
 
 ### 4.3 Branching becomes `match`; iteration becomes combinators
 

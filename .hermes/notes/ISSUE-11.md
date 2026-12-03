@@ -1,9 +1,9 @@
 # Issue #11 - JSON Preview-Collapse Bug Family
 
-The complete record of PlayForm/Aphrodite-Hermes#11: a JSON tool result
-preview collapsing to `[text:1L 2B | ok]`. Status: **WS1 + WS2 + WS4 + the
-residual rewrite (defects 1/2/4) LANDED in the 1.4.6 line; WS3 (proxy
-pipeline parity) + residual defect 3 PENDING (1.5.0).**
+The complete record of PlayForm/Aphrodite-Hermes#11: a JSON tool result preview
+collapsing to `[text:1L 2B | ok]`. Status: **WS1 + WS2 + WS4 + the residual
+rewrite (defects 1/2/4) LANDED in the 1.4.6 line; WS3 (proxy pipeline parity) +
+residual defect 3 PENDING (1.5.0).**
 
 ## 1. The bug
 
@@ -23,16 +23,16 @@ lossless - only type + preview were corrupted.
 ## 2. Root cause
 
 In `crates/aphrodite-hermes/src/tools.rs`, `unwrap_hermes_result`
-(tools.rs:68-177) runs on **every** `aphrodite_compress` call before the
-caller hint is consulted. Its success-bool branch
-(`{"success": true}` with `obj.len() <= 2`) returned the hardcoded
-`("ok", "text")` fragment; `compress_into` used that type verbatim and
-previewed the **fragment** instead of the full payload (preview.rs generic
-arm). The heuristic was written for the hook path (Hermes envelopes
-`{output,exit_code}` / `{diff}` / `{error}` / `{total_count,matches}` /
-`{content}`) and cannot distinguish an envelope from a user JSON payload.
-`[previews] preview_max_chars` + `model_family` were declared-but-never-read
-at the time - the reporter's config attempts could not help.
+(tools.rs:68-177) runs on **every** `aphrodite_compress` call before the caller
+hint is consulted. Its success-bool branch (`{"success": true}` with
+`obj.len() <= 2`) returned the hardcoded `("ok", "text")` fragment;
+`compress_into` used that type verbatim and previewed the **fragment** instead
+of the full payload (preview.rs generic arm). The heuristic was written for the
+hook path (Hermes envelopes `{output,exit_code}` / `{diff}` / `{error}` /
+`{total_count,matches}` / `{content}`) and cannot distinguish an envelope from a
+user JSON payload. `[previews] preview_max_chars` + `model_family` were
+declared-but-never-read at the time - the reporter's config attempts could not
+help.
 
 ## 3. Timeline
 
@@ -52,18 +52,19 @@ at the time - the reporter's config attempts could not help.
   success-string + priority-key arms guarded (single-key only); caller-hint-wins
   in `compress_into` - with a non-default hint, JSON payloads preview from the
   FULL content (honest L/B counts).
-- **WS2**: honest `total_count` (`matches_text` normalized to `path:line:content`,
-  `take(20)` cap removed, zero/count-only totals surface, no `total_count`-only
-  hijack into fake `search`); honest build/error/linter/log arms in
-  `crates/aphrodite/src/preview.rs` (line-based tallies - a FAILING test run now
-  surfaces `test result: FAILED...`, never a clean `[build:0E 0W 3L]`).
+- **WS2**: honest `total_count` (`matches_text` normalized to
+  `path:line:content`, `take(20)` cap removed, zero/count-only totals surface,
+  no `total_count`-only hijack into fake `search`); honest
+  build/error/linter/log arms in `crates/aphrodite/src/preview.rs` (line-based
+  tallies - a FAILING test run now surfaces `test result: FAILED...`, never a
+  clean `[build:0E 0W 3L]`).
 - **WS4**: `preview_max_chars` wired end-to-end (env > TOML > default 120,
   single choke point at the end of `build_preview`, char-boundary-safe with
   closing `]` + `...` preserved, applied at startup / hot-reload / dylib init).
 
 Test counts before -> after: `cargo test -p aphrodite` 348 -> 406 (current
-verified: 377 lib + 29 bins, 1 ignored); `cargo test -p aphrodite-hermes`
-46 -> 52; codegen self-tests 23 (unchanged); checker self-tests 12 -> 13.
+verified: 377 lib + 29 bins, 1 ignored); `cargo test -p aphrodite-hermes` 46 ->
+52; codegen self-tests 23 (unchanged); checker self-tests 12 -> 13.
 
 ## 5. Battery before -> after (effective rubric)
 
@@ -93,14 +94,14 @@ Residual defects enumerated in `ISSUE-11-BATTERY-AFTER.md` section 6:
    generic-arm remainder stays a 1.5.0 item.
 
 Deferrals (1.5.0): **WS3 proxy-pipeline parity** (`proxy.rs` parallel preview
-arms -> route through `build_preview`); `model_family` / `code_structure_map`
-/ `rust_preview_lines` remain inert knobs; rust-bindgen corpus stress tests
-before new exports; real-codegen-path CI (ctypesgen byte-identity on CI).
+arms -> route through `build_preview`); `model_family` / `code_structure_map` /
+`rust_preview_lines` remain inert knobs; rust-bindgen corpus stress tests before
+new exports; real-codegen-path CI (ctypesgen byte-identity on CI).
 
 ## 7. Sweep (2026-09-18, all gates run)
 
-checker PASS 0 violations; repro SURVIVED; `cargo test -p aphrodite` 406
-passed (377 lib + 29 bins) / 0 failed / 1 ignored; `cargo test -p
-aphrodite-hermes` 52 passed; codegen 23/23; checker self-tests 13/13 (50
-asserts); drift-guard identical; ruff clean except the 2 known pre-existing
-perf-probe errors; prettier clean.
+checker PASS 0 violations; repro SURVIVED; `cargo test -p aphrodite` 406 passed
+(377 lib + 29 bins) / 0 failed / 1 ignored; `cargo test -p aphrodite-hermes` 52
+passed; codegen 23/23; checker self-tests 13/13 (50 asserts); drift-guard
+identical; ruff clean except the 2 known pre-existing perf-probe errors;
+prettier clean.

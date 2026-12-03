@@ -1,13 +1,14 @@
 # Slash Commands (In-Session)
 
 Registry of record: `hermes_cli/commands.py` (`COMMAND_REGISTRY`) - every
-consumer (autocomplete, `/help`, Telegram menu, Slack mapping) derives from
-it. New commands land often; `/help` in-session is always authoritative.
-(CLI) = interactive CLI/TUI only. (GW) = gateway platforms only.
+consumer (autocomplete, `/help`, Telegram menu, Slack mapping) derives from it.
+New commands land often; `/help` in-session is always authoritative. (CLI) =
+interactive CLI/TUI only. (GW) = gateway platforms only.
 
-In the Aphrodite repo, run the dev session with `hermes --profile dev-aphrodite`.
-CCR state is not a slash command - inspect it with the `aphrodite_*` session
-tools (`aphrodite_stats`, `aphrodite_rebuild`, `aphrodite_catalog`, ...).
+In the Aphrodite repo, run the dev session with
+`hermes --profile dev-aphrodite`. CCR state is not a slash command - inspect it
+with the `aphrodite_*` session tools (`aphrodite_stats`, `aphrodite_rebuild`,
+`aphrodite_catalog`, ...).
 
 ### Session
 

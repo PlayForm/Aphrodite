@@ -7,8 +7,8 @@ parallel, one-concept-per-turn, ledger-accumulating research complex.
 
 ## The problem
 
-Hermes Agent updated (06:04) to a shared-gateway plugin model. Immediately
-after the first subagent spawn (06:28:45), every tool call failed with:
+Hermes Agent updated (06:04) to a shared-gateway plugin model. Immediately after
+the first subagent spawn (06:28:45), every tool call failed with:
 
 ```
 pre_tool_call plugin callback timed out or is still running
@@ -28,25 +28,25 @@ The gateway log showed the cascade:
 
 The parent session spent ~40 turns inline: disabled the plugin (worked),
 re-enabled (wedged), restarted the gateway (worked briefly), probed the dylib
-directly (7ms - fast!), read the Hermes dispatch code, checked config
-timeouts, diffed the installed loader. Each turn advanced one fact but held
-the WHOLE problem in one head - shallow reasoning spread across many
-concepts, and the root cause only emerged after a dedicated multi-part fan-out.
+directly (7ms - fast!), read the Hermes dispatch code, checked config timeouts,
+diffed the installed loader. Each turn advanced one fact but held the WHOLE
+problem in one head - shallow reasoning spread across many concepts, and the
+root cause only emerged after a dedicated multi-part fan-out.
 
 ## Root cause (the anchor's evidence)
 
-- Hermes runs ONE plugin instance per gateway process for ALL sessions
-  (commit `11ba615c3c`, Oct 16 - landed in the 06:04 update).
+- Hermes runs ONE plugin instance per gateway process for ALL sessions (commit
+  `11ba615c3c`, Oct 16 - landed in the 06:04 update).
 - The dylib kept ONE process-global `Mutex<AphroditeState>` (`shared()` /
   `with_shared`) - designed for one-session-per-process.
 - Subagent spawn → two sessions → the subagent's `pre_llm_call` ran
-  `build_turn_context` (context-engine archiving) under the single global
-  lock; the call exceeded Hermes' `hook_callback_timeout` (50s).
+  `build_turn_context` (context-engine archiving) under the single global lock;
+  the call exceeded Hermes' `hook_callback_timeout` (50s).
 - Hermes ABANDONED the worker - but the Rust mutex stayed locked by the
   abandoned thread forever.
 - Every later hook blocked on `shared().lock()` → 50s timeouts → abandoned
-  workers piled up → "3 abandoned workers - the plugin is hung" → permanent
-  skip until gateway restart.
+  workers piled up → "3 abandoned workers - the plugin is hung" → permanent skip
+  until gateway restart.
 
 Decisive probe: direct FFI calls (`aphrodite_hermes_call_hook` with realistic
 payloads, incl. 40-turn histories, on a worker thread) return in ~7ms - the
@@ -78,8 +78,8 @@ PROBLEM: hook-wedge fix + runtime reset + release unblock
 | 9    | cargo test --lib              | All pass (existing hook/tool tests)                                              |
 | 10   | clippy -D warnings + probes   | Green + isolation probe + wedged-lock degrade probe                              |
 
-Steered mid-flight: the agent was sweeping multiple concepts per turn; one
-steer added the numbered sequence and the single-blocker rule.
+Steered mid-flight: the agent was sweeping multiple concepts per turn; one steer
+added the numbered sequence and the single-blocker rule.
 
 ## Ledger entries (abridged - full schema in monoidal-reasoning-complex.md)
 
@@ -95,16 +95,15 @@ anchor.rejected.alt:      rejected - "single state + bounded lock only": cross-s
 ## The fold
 
 - Part 1's ten turns compose into the fix (registry + bounded lock + fail-open).
-- Part 2 ran in parallel on the disjoint runtime; its reset is now verified
-  on disk (defaults present, state wiped, no proxy, plugin disabled).
+- Part 2 ran in parallel on the disjoint runtime; its reset is now verified on
+  disk (defaults present, state wiped, no proxy, plugin disabled).
 - The orchestrator holds: install-from-Development (gated on Part 1 green),
   gateway restart, benchmark (harness already prepared - experiment record +
-  runbook + 7 fixtures in `.hermes/tmp/benchmark-v1.7.0/`), and the release
-  tag approval.
-- Toroidal wrap: the durable findings (the shared-gateway poison mechanism,
-  the per-session fix shape, the one-concept-per-turn discipline) are now
-  THIS skill and its references - the next research pass starts from them,
-  not from ε.
+  runbook + 7 fixtures in `.hermes/tmp/benchmark-v1.7.0/`), and the release tag
+  approval.
+- Toroidal wrap: the durable findings (the shared-gateway poison mechanism, the
+  per-session fix shape, the one-concept-per-turn discipline) are now THIS skill
+  and its references - the next research pass starts from them, not from ε.
 
 ## What the session proved
 
@@ -116,5 +115,5 @@ anchor.rejected.alt:      rejected - "single state + bounded lock only": cross-s
 4. The ledger made assumptions first-class: `transform_terminal_output`'s
    missing session_id was recorded as an assumption, verified against the
    hook-contracts reference, and drove the session-resolution design.
-5. Durable findings wrapped into the skill (toroidal loop) - the next
-   debugging session starts from this reference, not from scratch.
+5. Durable findings wrapped into the skill (toroidal loop) - the next debugging
+   session starts from this reference, not from scratch.

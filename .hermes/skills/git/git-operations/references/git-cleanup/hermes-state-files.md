@@ -1,6 +1,8 @@
 # Hermes Agent Runtime Files to Exclude
 
-This document lists the specific large and transient files produced by Hermes Agent that should be excluded from Git version control and, if committed, purged from history.
+This document lists the specific large and transient files produced by Hermes
+Agent that should be excluded from Git version control and, if committed, purged
+from history.
 
 ---
 
@@ -13,7 +15,8 @@ This document lists the specific large and transient files produced by Hermes Ag
 | `state.db-shm`     | ~1 KB                | SQLite shared memory                                         | ❌ No               |
 | `state-snapshots/` | 100+ MB per snapshot | Point-in-time backups of `state.db`                          | ❌ No - transient   |
 
-**Why excluded:** These are runtime state, not source. They accumulate quickly and exceed GitHub's 100MB per-file limit.
+**Why excluded:** These are runtime state, not source. They accumulate quickly
+and exceed GitHub's 100MB per-file limit.
 
 ---
 
@@ -25,7 +28,9 @@ This document lists the specific large and transient files produced by Hermes Ag
 | `lsp/`                            | 99 MB (reported) | Language Server Protocol cache (code intelligence) | ❌ No - regenerable                                        |
 | `hermes-agent/` (in `~/.hermes/`) | 1.5 GB           | Hermes agent installation/binary                   | ⚠️ Maybe - if vendored; otherwise regenerate via installer |
 
-**Note:** `hermes-agent/` size is large because it includes the entire agent runtime. If this is a custom-built agent, consider whether versioning the binary itself is necessary. For standard installs, it can be re-downloaded.
+**Note:** `hermes-agent/` size is large because it includes the entire agent
+runtime. If this is a custom-built agent, consider whether versioning the binary
+itself is necessary. For standard installs, it can be re-downloaded.
 
 ---
 
@@ -35,7 +40,10 @@ This document lists the specific large and transient files produced by Hermes Ag
 | ----------- | ----------- | --------------------------------------------- | -------------------- |
 | `sessions/` | 75 MB total | JSON conversation sessions (history, context) | ✅ Yes - but use LFS |
 
-**Recommendation:** Store sessions in **Git LFS** (`sessions/**`). Total is well under LFS quota for moderate usage. Each individual session JSON is <1MB, far below GitHub's 100MB limit, so LFS is optional but recommended to keep repo size manageable.
+**Recommendation:** Store sessions in **Git LFS** (`sessions/**`). Total is well
+under LFS quota for moderate usage. Each individual session JSON is <1MB, far
+below GitHub's 100MB limit, so LFS is optional but recommended to keep repo size
+manageable.
 
 ---
 
@@ -95,7 +103,8 @@ Then keep `sessions/` in Git (LFS will handle the blobs).
 
 ## Cleanup Procedure Reference
 
-See the parent skill [`git-operations`](../SKILL.md) for the full step-by-step procedure to remove these files from history and force-push a clean repository.
+See the parent skill [`git-operations`](../SKILL.md) for the full step-by-step
+procedure to remove these files from history and force-push a clean repository.
 
 Key steps:
 
@@ -109,13 +118,14 @@ Key steps:
 
 ## Session-Specific Notes
 
-**Date:** 2026-05-14
-**Repository:** `<owner>/Hermes` (private Hermes Agent config repo)
-**Files removed:** `state.db` (119 MB), `state-snapshots/` (multiple ~100+ MB snapshots), `logs/`, `lsp/` (99 MB)
-**LFS configured:** Yes - `sessions/**` tracked in LFS
-**Push status:** Force push stalled due to LFS quota exceeded; remedy: either purchase LFS quota or recommit sessions as regular Git files (75 MB total, well under per-file limits)
-**Remote branch:** `Current`
-**Commit SHA after clean:** `bcca1ce` (root-commit)
-**Backup location:** `~/.hermes/.git.backup/`
+**Date:** 2026-05-14 **Repository:** `<owner>/Hermes` (private Hermes Agent
+config repo) **Files removed:** `state.db` (119 MB), `state-snapshots/`
+(multiple ~100+ MB snapshots), `logs/`, `lsp/` (99 MB) **LFS configured:** Yes -
+`sessions/**` tracked in LFS **Push status:** Force push stalled due to LFS
+quota exceeded; remedy: either purchase LFS quota or recommit sessions as
+regular Git files (75 MB total, well under per-file limits) **Remote branch:**
+`Current` **Commit SHA after clean:** `bcca1ce` (root-commit) **Backup
+location:** `~/.hermes/.git.backup/`
 
-**Decision made:** Use Option B (regular Git for sessions) recommended to avoid ongoing LFS costs; total session data is only 75 MB.
+**Decision made:** Use Option B (regular Git for sessions) recommended to avoid
+ongoing LFS costs; total session data is only 75 MB.

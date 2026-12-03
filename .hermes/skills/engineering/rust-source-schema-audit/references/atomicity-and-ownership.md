@@ -1,9 +1,9 @@
 # Atomicity and ownership: deciding a file's class
 
-The `atomicity` audit turns ARRT from a naming convention into a
-specification: a class that is not decided mechanically is a preference. This
-file is the decision table behind `--audit atomicity`, and the two mechanical
-checks behind the advisory `--audit ownership`.
+The `atomicity` audit turns ARRT from a naming convention into a specification:
+a class that is not decided mechanically is a preference. This file is the
+decision table behind `--audit atomicity`, and the two mechanical checks behind
+the advisory `--audit ownership`.
 
 ## The class table
 
@@ -62,8 +62,8 @@ against the module address and compare by **file**, not module, so a sibling in
 the same file does not count as a consumer.
 
 Blind spot: a use through a module alias (`use ..::Git as G; G::Fn`) is
-invisible to a syntax parser. State it rather than guessing; the failure mode
-is a shared item accepted as a detail, never a false extraction.
+invisible to a syntax parser. State it rather than guessing; the failure mode is
+a shared item accepted as a detail, never a false extraction.
 
 ## The two doc markers
 
@@ -74,12 +74,12 @@ item:
   definition of its own. A declaration-only file without this line is a facade.
 - `Implementation detail:` - one line per detail, naming the item and what uses
   it. An undocumented extra definition is a violation; a documented one that is
-  referenced from another file is also a violation, because a shared item is
-  not a detail.
+  referenced from another file is also a violation, because a shared item is not
+  a detail.
 
 Adding a marker is a decision, not a formality. Never add one to silence a real
-violation. Never split a schema index because it exceeds a line count, and
-never move its declarations into the crate root to delete a file.
+violation. Never split a schema index because it exceeds a line count, and never
+move its declarations into the crate root to delete a file.
 
 ## Ownership is advisory
 
@@ -93,15 +93,15 @@ placement is a product decision read from consumers and contracts. Two checks:
 
 Exclude `ABI/` (it mirrors core operations one file per exported symbol by
 contract, so `ABI/Compress` beside `Content/Compress` is the boundary working)
-and `Test` namespaces (a harness per context, not a second owner). A
-module with no definition is a namespace, not a claimed key.
+and `Test` namespaces (a harness per context, not a second owner). A module with
+no definition is a namespace, not a claimed key.
 
 ## Wiring an audit into the CI gate
 
 This repo enforces that `.github/workflows/Check.yml`, `.cargo/config.toml`,
 `Maintain/Check.sh` and `Maintain/CheckParity.py` agree, and the parity check is
-itself a CI step. Adding a workflow step without the other three turns that
-gate red before any code compiles.
+itself a CI step. Adding a workflow step without the other three turns that gate
+red before any code compiles.
 
 - Blocking step: add the `ci-<name>` alias, a `SPEC` entry for the job and step
   in workflow order, and a `RunStep ... cargo ci-<name>` line in the matching
@@ -113,6 +113,6 @@ gate red before any code compiles.
   `RunStep` would fail the local run on a step CI deliberately ignores.
 - Then prove it: `python3 Maintain/CheckParity.py` exits 0.
 
-Land a new audit report-only first. A class census is new evidence; read it
-once before letting it fail a build, and write the flip condition in the
-workflow comment so the next person does not have to rediscover it.
+Land a new audit report-only first. A class census is new evidence; read it once
+before letting it fail a build, and write the flip condition in the workflow
+comment so the next person does not have to rediscover it.

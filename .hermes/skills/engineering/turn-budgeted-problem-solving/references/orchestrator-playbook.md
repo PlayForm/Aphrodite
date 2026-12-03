@@ -8,8 +8,8 @@ dispatcher. This reference is the full parent-side procedure.
 
 - The parent writes the anchor, seeds the ledger, decides part boundaries,
   dispatches, steers, verifies, folds, promotes, and holds approval gates.
-- Children never decide boundaries, never approve side effects, never merge
-  the ledger.
+- Children never decide boundaries, never approve side effects, never merge the
+  ledger.
 
 ## Step 0 - Decide whether to decompose
 
@@ -25,8 +25,8 @@ The anchor is the binding standard every child needs. It MUST contain:
    outputs, timestamps.
 2. **The binding contract** - what must NOT change (FFI surface, semantics,
    compatibility).
-3. **File-ownership table** - exactly which files/folders/filesystems each
-   part owns; "write ONLY inside your folder".
+3. **File-ownership table** - exactly which files/folders/filesystems each part
+   owns; "write ONLY inside your folder".
 4. **Verification commands** - the real gates with expected output.
 5. **The turn sequence** - "Turn 1: concept X only. Turn 2: concept Y only."
 6. **The single-blocker rule** - a blocked turn reports that ONE blocker and
@@ -35,29 +35,27 @@ The anchor is the binding standard every child needs. It MUST contain:
    `{key, conclusion, assumption, evidence}`.
 
 Children know NOTHING of the parent conversation - every context repeats the
-anchor. A child that must read a plan file gets the file path AND the
-guardrails in the brief.
+anchor. A child that must read a plan file gets the file path AND the guardrails
+in the brief.
 
 ## Step 2 - Seed the ledger
 
 Create the shared findings file (gitignored scratch, e.g.
-`.hermes/tmp/<task>/findings.md`) with the anchor's assumptions already
-entered. First turn composes onto a non-empty monoid.
+`.hermes/tmp/<task>/findings.md`) with the anchor's assumptions already entered.
+First turn composes onto a non-empty monoid.
 
 ## Step 3 - Decompose into parts (disjoint ownership)
 
 - A part = one agent = one disjoint slice (files, crates, or filesystems).
 - Never two agents on the same file/crate/folder (shared-crate collisions).
-- Runtime paths (~/.hermes) vs repo crates vs scratch are disjoint - parallel
-  is safe.
-- Sequential parts stay gated: later parts depend on earlier corrected
-  output (install depends on fix; benchmark depends on install; tag depends
-  on all).
+- Runtime paths (~/.hermes) vs repo crates vs scratch are disjoint - parallel is
+  safe.
+- Sequential parts stay gated: later parts depend on earlier corrected output
+  (install depends on fix; benchmark depends on install; tag depends on all).
 
 ## Step 4 - Dispatch
 
-- One `delegate_task` call with all parallel parts (disjoint) in the same
-  turn.
+- One `delegate_task` call with all parallel parts (disjoint) in the same turn.
 - Keep payloads tight - delegate_task fails on oversized payloads with a JSON
   parse error; put detail in a plan FILE the agent reads, not in the goal.
 - Pass the whole anchor in EVERY context; never rely on a sibling's output.
@@ -68,8 +66,8 @@ entered. First turn composes onto a non-empty monoid.
   re-run with no intervening edit).
 - If an agent sweeps multiple concepts per turn, queue ONE steer with the
   one-concept-per-turn rule and the numbered sequence.
-- Do not respond to intermediate background notifications from children -
-  only the batch completion matters.
+- Do not respond to intermediate background notifications from children - only
+  the batch completion matters.
 
 ## Step 6 - Verify on disk (self-reports are not verification)
 
@@ -94,10 +92,10 @@ After each batch:
 
 ## Step 8 - Promote durable findings (toroidal wrap)
 
-A conclusion that matters beyond this task (a new contract, a reusable probe,
-a pitfall, a fixed behavior) is written into the owning skill's references -
-the ledger entry becomes a skill asset, wrapping back into the anchor of the
-next research pass (the parts cycle of the torus).
+A conclusion that matters beyond this task (a new contract, a reusable probe, a
+pitfall, a fixed behavior) is written into the owning skill's references - the
+ledger entry becomes a skill asset, wrapping back into the anchor of the next
+research pass (the parts cycle of the torus).
 
 ## Failure responses
 

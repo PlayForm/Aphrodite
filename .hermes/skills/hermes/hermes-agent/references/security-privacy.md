@@ -1,17 +1,17 @@
 # Security & Privacy Toggles
 
 Use when the user asks "why is Hermes doing X to my output / tool calls /
-commands?" - or when an Aphrodite dev session behaves oddly because a toggle
-was flipped. These are the exact commands to change each behavior. Most need a
-fresh session (`/reset` in chat, or a new `hermes` invocation) because they are
-read once at startup - in the Aphrodite dev loop that means restarting Pane 1
+commands?" - or when an Aphrodite dev session behaves oddly because a toggle was
+flipped. These are the exact commands to change each behavior. Most need a fresh
+session (`/reset` in chat, or a new `hermes` invocation) because they are read
+once at startup - in the Aphrodite dev loop that means restarting Pane 1
 (`hermes --profile dev-aphrodite`).
 
 ## Secret redaction in tool output
 
 Secret redaction is **on by default** - tool output (terminal stdout,
-`read_file`, web content, subagent summaries, etc.) is scanned for strings
-that look like API keys, tokens, and secrets before it enters the conversation
+`read_file`, web content, subagent summaries, etc.) is scanned for strings that
+look like API keys, tokens, and secrets before it enters the conversation
 context and logs. Leave it enabled for normal use - in a compressed session it
 keeps credential-like strings out of the context the CCR engine later
 compresses:
@@ -22,9 +22,9 @@ hermes config set security.redact_secrets true # keep enabled globally
 
 **Restart required.** `security.redact_secrets` is snapshotted at import time -
 toggling it mid-session (e.g. via `export HERMES_REDACT_SECRETS=false` from a
-tool call) will NOT take effect for the running process. Tell the user to
-change it in config from a terminal, then start a new session. This is
-deliberate - it prevents an LLM from flipping the toggle on itself mid-task.
+tool call) will NOT take effect for the running process. Tell the user to change
+it in config from a terminal, then start a new session. This is deliberate - it
+prevents an LLM from flipping the toggle on itself mid-task.
 
 Disable only when you deliberately need raw credential-like strings for
 debugging or redactor development:
@@ -70,15 +70,15 @@ independent.
 ## "Reset permissions" / "make Hermes ask again"
 
 The user usually means: wipe the accumulated "Always allow" state - NOT yolo
-mode, and NOT a per-edit diff prompt (which doesn't exist; file writes never
-go through the approval prompt, only shell commands do). Two stores hold it:
+mode, and NOT a per-edit diff prompt (which doesn't exist; file writes never go
+through the approval prompt, only shell commands do). Two stores hold it:
 
 1. Shell-command allowlist: `hermes config set command_allowlist '[]'`
-2. Shell-hook consent (only if present): `rm -f ~/.hermes/shell-hooks-allowlist.json`
+2. Shell-hook consent (only if present):
+   `rm -f ~/.hermes/shell-hooks-allowlist.json`
 
-Then sanity-check `hermes config get approvals.mode` (should not be `off`)
-and confirm `--yolo` isn't baked into their launch alias or a launchd/systemd
-unit.
+Then sanity-check `hermes config get approvals.mode` (should not be `off`) and
+confirm `--yolo` isn't baked into their launch alias or a launchd/systemd unit.
 
 ## Shell hooks allowlist
 
@@ -88,8 +88,8 @@ first time a hook wants to run.
 
 ## Disabling the web/browser/image-gen tools
 
-To keep the model away from network or media tools entirely, open `hermes
-tools` and toggle per-platform. Takes effect on next session (`/reset`). See
+To keep the model away from network or media tools entirely, open `hermes tools`
+and toggle per-platform. Takes effect on next session (`/reset`). See
 `references/configuration.md` for the toolset list.
 
 ## Profile-scoped toggles
@@ -98,9 +98,9 @@ Every `hermes config set` above can target the Aphrodite dev profile - add
 `--profile dev-aphrodite` so the toggle lands in the dev profile's config, not
 the default one. The restart rule still applies: relaunch Pane 1.
 
-**Stop if** the user asks to disable secret redaction "because CCR markers
-look redacted" - redaction and compression are independent; the fix for a
-missing marker body is `aphrodite_retrieve(hash)`, not a redaction toggle.
+**Stop if** the user asks to disable secret redaction "because CCR markers look
+redacted" - redaction and compression are independent; the fix for a missing
+marker body is `aphrodite_retrieve(hash)`, not a redaction toggle.
 
 **Recovery** - permitted: re-enable redaction and restart the session.
 Prohibited: exporting `HERMES_REDACT_SECRETS=false` mid-session and expecting

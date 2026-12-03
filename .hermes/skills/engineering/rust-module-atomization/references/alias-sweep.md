@@ -1,9 +1,13 @@
 # The alias sweep, mechanically (legacy migration reference)
 
-This reference describes removal of aliases from the previous directory-first tree. Its paths are historical inputs, not new layout examples. Use the semantic move ledger and rust-module-resolution for the new canonical addresses. Never introduce compatibility re-exports just to run this sweep; preserve separately approved published API contracts.
+This reference describes removal of aliases from the previous directory-first
+tree. Its paths are historical inputs, not new layout examples. Use the semantic
+move ledger and rust-module-resolution for the new canonical addresses. Never
+introduce compatibility re-exports just to run this sweep; preserve separately
+approved published API contracts.
 
-Four passes over the tree, each one cheap to re-run, driven by what the
-compiler says rather than by a pattern you hoped was complete.
+Four passes over the tree, each one cheap to re-run, driven by what the compiler
+says rather than by a pattern you hoped was complete.
 
 ## 1. Find the aliases (and keep the map)
 
@@ -20,8 +24,9 @@ spread over several lines whose closing `};` carries the marker. Parse every
 `;` at bracket depth zero), flatten its tree to leaves, and treat the statement
 as aliases when its trailing text carries the marker.
 
-The map you need is `(crate, facade_module_segments, local_name) -> leaf_segments`.
-The facade module is the file's own module path (`Preview/Builder/mod.rs` is
+The map you need is
+`(crate, facade_module_segments, local_name) -> leaf_segments`. The facade
+module is the file's own module path (`Preview/Builder/mod.rs` is
 `("Preview","Builder")`).
 
 ## 2. Delete the statements
@@ -93,5 +98,5 @@ given, and a wrong pass 3 leaves path fragments (`crate::Struct::Struct`) that
 pass 4 will happily treat as ordinary text.
 
 Take a `tar czf` snapshot of both `Source/` trees before the first `--apply`
-(the tree is dirty by design - an external auto-committer sweeps it, so `git
-checkout` is not a recovery path).
+(the tree is dirty by design - an external auto-committer sweeps it, so
+`git checkout` is not a recovery path).

@@ -162,21 +162,25 @@ Relationships / invariants:
   retrieval ratio adapts `chain_split_min_segments` within
   `[chain_split_floor, chain_split_max_segments]`. Ring capped at
   `SPLIT_EVENT_CAP` (16).
-- `ActiveDirective` with `inline=Some(..)` renders as a `[nudge:...]`; `name` set
-  keys into `directives`. `expires_after_turn=None` is permanent.
-- `catalog_summary` is delta-only: it emits `+N new compressions this turn`
-  (or a cache-stable "no change" line) using `last_emitted_marker_count` /
+- `ActiveDirective` with `inline=Some(..)` renders as a `[nudge:...]`; `name`
+  set keys into `directives`. `expires_after_turn=None` is permanent.
+- `catalog_summary` is delta-only: it emits `+N new compressions this turn` (or
+  a cache-stable "no change" line) using `last_emitted_marker_count` /
   `last_emitted_file_count`, not a fixed "recent 5" listing.
 - `AppState` (proxy) holds the live-tunable threshold atomics + the CCR backend
   trait object; `AphroditeState` (FFI) holds the directive/turn/telemetry spine
-  plus the chain-split and poll-worker machinery. They are **separate structs
-  in separate processes**.
+  plus the chain-split and poll-worker machinery. They are **separate structs in
+  separate processes**.
 
 ## Key call sites
 
-- `AphroditeState`, `MarkerEntry`, `ToolEvent`, `ActiveDirective`, `SplitEvent` - `crates/aphrodite/src/state/`
+- `AphroditeState`, `MarkerEntry`, `ToolEvent`, `ActiveDirective`,
+  `SplitEvent` - `crates/aphrodite/src/state/`
 - `Directive` / `build_directive_context` - `crates/aphrodite/src/directives/`
-- `WindowStats` / `normalize_args_sig` / `turn_window` - `crates/aphrodite/src/flow.rs:240,199,251`
+- `WindowStats` / `normalize_args_sig` / `turn_window` -
+  `crates/aphrodite/src/flow.rs:240,199,251`
 - `AppState` / `ResolvedThresholds` - `crates/aphrodite/src/proxy.rs:189,113`
-- `CcrStore` trait + backends - `vendor/headroom/crates/headroom-core/src/ccr/mod.rs:40` (+ `backends/`)
-- `archive_turn` / `catalog_summary` / `conv_index` - `crates/aphrodite/src/session.rs:38,66`
+- `CcrStore` trait + backends -
+  `vendor/headroom/crates/headroom-core/src/ccr/mod.rs:40` (+ `backends/`)
+- `archive_turn` / `catalog_summary` / `conv_index` -
+  `crates/aphrodite/src/session.rs:38,66`

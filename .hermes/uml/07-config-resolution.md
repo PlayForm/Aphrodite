@@ -3,7 +3,8 @@
 Two independent resolution stacks share the same **env > TOML > default**
 precedence but live in different modules:
 
-- `config.rs` - the proxy's `MultiConfig::resolve` (CLI/`Cli` struct per listener).
+- `config.rs` - the proxy's `MultiConfig::resolve` (CLI/`Cli` struct per
+  listener).
 - `config_loader.rs` - the FFI/Hermes `Config` loader (`apply_compression` into
   `AphroditeState`).
 
@@ -72,15 +73,19 @@ Precedence subtleties:
   `tool_threshold_token` TOML key / `APHRODITE_TOOL_THRESHOLD_TOKEN` env var -
   the old `tool_threshold` names shipped in no TOML, so wiring them would have
   silently resolved to default forever (F3).
-- `env_bool` unifies truthiness to `1`/`true` (case-insensitive); `env_parse_warn`
-  warns loudly on a present-but-malformed numeric override instead of silently
-  defaulting.
+- `env_bool` unifies truthiness to `1`/`true` (case-insensitive);
+  `env_parse_warn` warns loudly on a present-but-malformed numeric override
+  instead of silently defaulting.
 
 ## Key call sites
 
-- `MultiConfig::resolve` (env>TOML>default chains) - `crates/aphrodite/src/config/`
-- `env_bool` / `env_parse_warn` / `apply_port_override` - `crates/aphrodite/src/config/`
-- `Config::{load,get_bool,get_u64,get_string}` - `crates/aphrodite/src/config_loader.rs:23,75,89,109`
+- `MultiConfig::resolve` (env>TOML>default chains) -
+  `crates/aphrodite/src/config/`
+- `env_bool` / `env_parse_warn` / `apply_port_override` -
+  `crates/aphrodite/src/config/`
+- `Config::{load,get_bool,get_u64,get_string}` -
+  `crates/aphrodite/src/config_loader.rs:23,75,89,109`
 - `Config::apply_compression` - `crates/aphrodite/src/config_loader.rs:133`
-- `resolve_thresholds` (proxy defaults + env) - `crates/aphrodite/src/proxy.rs:130`
+- `resolve_thresholds` (proxy defaults + env) -
+  `crates/aphrodite/src/proxy.rs:130`
 - hot-reload watcher (4 atomics) - `crates/aphrodite/src/main.rs:251`

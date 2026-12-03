@@ -1,11 +1,12 @@
 # Migration card body (ARRT wave)
 
 Skeleton for ONE card of a carded semantic migration: one semantic family, one
-crate, one worker. Copy per family and fill the four slots - `<TITLE>`, `<CRATE>`,
-`<SCOPE>`, `<MAP>`, `<FAMILY NOTES>`. The block from `## Hard prohibitions` to
-`## Ownership` is the shared contract: keep it byte-identical across every card
-of the wave, because a worker reads its own body and nothing else, and a card
-whose prohibition list differs from its sibling's is the one that commits.
+crate, one worker. Copy per family and fill the four slots - `<TITLE>`,
+`<CRATE>`, `<SCOPE>`, `<MAP>`, `<FAMILY NOTES>`. The block from
+`## Hard prohibitions` to `## Ownership` is the shared contract: keep it
+byte-identical across every card of the wave, because a worker reads its own
+body and nothing else, and a card whose prohibition list differs from its
+sibling's is the one that commits.
 
 Swap the gates clause only when the wave is authorized to compile; the default
 below is the deferred mode (no commit, no build, no verify) because it is the
@@ -27,10 +28,10 @@ the product ownership map. Read them before the first edit.
 - Checkout: `<ABS PATH>`
 - Branch `<BRANCH>`, ARRT policy baseline `<SHA>`
 - Crate you are working in: `<CRATE>`
-- This tree is **mid-migration**: earlier cards of this wave already landed their
-  families. Read the tree as it is now. If a path in the map below is already
-  gone, an earlier card moved it - follow it to its current address and continue
-  from there. Do not restore, revert or re-create a legacy path.
+- This tree is **mid-migration**: earlier cards of this wave already landed
+  their families. Read the tree as it is now. If a path in the map below is
+  already gone, an earlier card moved it - follow it to its current address and
+  continue from there. Do not restore, revert or re-create a legacy path.
 
 ## What ARRT requires
 
@@ -47,18 +48,18 @@ the product ownership map. Read them before the first edit.
 - The canonical atomic file sits beside its child folder (`Parse.rs` plus
   `Parse/Git.rs`), never `Parse/mod.rs` plus `Parse/Fn.rs`.
 - A namespace-only `mod.rs` becomes an inline `mod Node { ... }` block in the
-  nearest owning module file; a `mod.rs` that also holds a definition becomes the
-  sibling `Node.rs`.
+  nearest owning module file; a `mod.rs` that also holds a definition becomes
+  the sibling `Node.rs`.
 - No kind-only directories (`Fn/`, `Struct/`, `Impl/`, `Common/`, `Helper/`).
 - No `pub use`, at any visibility: `pub(crate) use` and `pub(super) use` are
-  re-exports too, and a test-support module gets no shim beside its `pub mod`.
-  A consumer names the leaf path (`Support::WithCCR::Fn`); a local
+  re-exports too, and a test-support module gets no shim beside its `pub mod`. A
+  consumer names the leaf path (`Support::WithCCR::Fn`); a local
   `use ... as ...` alias inside the consumer is the only permitted shortening.
 - Preserve exactly: item bodies, `#[cfg]` and feature gates, visibility (never
-  widen), doc comments (update only a path reference the move invalidated), every
-  string literal, every exported symbol, `#[no_mangle]` / `export_name`, serde
-  field names, tool names, tool descriptions, parameter JSON, test names and test
-  bodies.
+  widen), doc comments (update only a path reference the move invalidated),
+  every string literal, every exported symbol, `#[no_mangle]` / `export_name`,
+  serde field names, tool names, tool descriptions, parameter JSON, test names
+  and test bodies.
 
 The map below is the intended direction, not a substitute for reading the code.
 Verify each row against the actual definitions; where the meaning differs from
@@ -86,13 +87,13 @@ of following a wrong mapping.
 
 ## Required reference repairs
 
-1. Every `use` and every fully-qualified path that names a module you moved or an
-   item you renamed, across the whole repository: your crate, the sibling crate,
-   `tests/`, `examples/`, and bench harnesses. Import lines are the **only** edit
-   permitted outside your scope - keep them minimal, one line at a time, never
-   reformat the enclosing file.
-2. `#[path = "..."]` attributes, `include_str!` / `include_bytes!` relative paths
-   (depth-sensitive: recompute after every move), `include!(...)`, and any
+1. Every `use` and every fully-qualified path that names a module you moved or
+   an item you renamed, across the whole repository: your crate, the sibling
+   crate, `tests/`, `examples/`, and bench harnesses. Import lines are the
+   **only** edit permitted outside your scope - keep them minimal, one line at a
+   time, never reformat the enclosing file.
+2. `#[path = "..."]` attributes, `include_str!` / `include_bytes!` relative
+   paths (depth-sensitive: recompute after every move), `include!(...)`, and any
    `file!()`-dependent logic.
 3. Module declarations. The declarations for your subtree live in your subtree's
    owning file. If your context root file does not exist yet, create it and add
@@ -102,8 +103,8 @@ of following a wrong mapping.
 
 ## Ownership
 
-- `<CRATE>/Source/Library.rs` is shared: add or remove only the lines naming your
-  own subtree and leave every other line byte-identical.
+- `<CRATE>/Source/Library.rs` is shared: add or remove only the lines naming
+  your own subtree and leave every other line byte-identical.
 - Two cards never own the same leaf path. If a definition clearly belongs to
   another card's family, leave it where it is and name it in your completion
   summary rather than moving it.
@@ -120,9 +121,9 @@ of following a wrong mapping.
 
 ## Family notes
 
-`<FAMILY NOTES>` - the contract that must survive this family specifically: exact
-wire/ABI text, marker bytes, config keys, test harnesses that stay whole, a pair
-of definitions that look alike and must not merge.
+`<FAMILY NOTES>` - the contract that must survive this family specifically:
+exact wire/ABI text, marker bytes, config keys, test harnesses that stay whole,
+a pair of definitions that look alike and must not merge.
 
 ## Definition of done
 

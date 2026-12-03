@@ -1,8 +1,10 @@
 # HERMES-UPDATE-ERROR-FORENSICS - Aphrodite plugin failure at 2026-09-17 ~20:33
 
-**Date:** 2026-09-17 (EEST, UTC+3)
-**Event under investigation:** Aphrodite Hermes plugin errored during a `hermes update`-adjacent gateway fleet restart (~20:33).
-**Method:** read-only log forensics of `~/.hermes` (logs, config, plugin dirs, profiles) + macOS crash reports + live verification of the download URL. No repo file was modified; no commit was made.
+**Date:** 2026-09-17 (EEST, UTC+3) **Event under investigation:** Aphrodite
+Hermes plugin errored during a `hermes update`-adjacent gateway fleet restart
+(~20:33). **Method:** read-only log forensics of `~/.hermes` (logs, config,
+plugin dirs, profiles) + macOS crash reports + live verification of the download
+URL. No repo file was modified; no commit was made.
 
 ---
 
@@ -10,13 +12,15 @@
 
 ### ERROR A - plugin disabled after failed dylib load (the ERROR the user was looking for)
 
-`~/.hermes/logs/errors.log:6148` (identical at `~/.hermes/logs/agent.log:14697` and `~/.hermes/logs/gateway.error.log:2336`):
+`~/.hermes/logs/errors.log:6148` (identical at `~/.hermes/logs/agent.log:14697`
+and `~/.hermes/logs/gateway.error.log:2336`):
 
 ```
 2026-09-17 20:34:46,909 ERROR aphrodite: aphrodite-hermes dylib could not be loaded (Dylib not found. Tried: ['~/.hermes/aphrodite/binaries/libaphrodite_hermes.dylib', '~/.hermes/aphrodite/binaries/libaphrodite_hermes.dylib', '.../PlayForm/Aphrodite/plugins/aphrodite/binaries/libaphrodite_hermes.dylib', '.../PlayForm/Aphrodite/plugins/binaries/libaphrodite_hermes.dylib', '.../PlayForm/target/release/libaphrodite_hermes.dylib', '.../Application/target/release/libaphrodite_hermes.dylib']) - plugin disabled; run download.sh (or unset APHRODITE_NO_AUTO_DOWNLOAD) to fetch the binaries, then restart Hermes
 ```
 
-Preceding it, the auto-download failure (`errors.log:6138-6147`, `agent.log:14687-14696`):
+Preceding it, the auto-download failure (`errors.log:6138-6147`,
+`agent.log:14687-14696`):
 
 ```
 2026-09-17 20:34:46,907 WARNING aphrodite: download.sh exited 1 - run download.sh manually to fetch the aphrodite binaries; output tail:
@@ -29,13 +33,19 @@ curl: (56) The requested URL returned error: 404
 
 **Live-verified:** `curl -sI` returns **404** for both
 `.../releases/download/Aphrodite%2Fv1.4.6/aphrodite-aarch64-apple-darwin` and
-`.../Aphrodite%2Fv1.4.6/SHA256SUMS-aarch64-apple-darwin.txt`. The v1.4.6 GitHub release does not carry the aarch64 binary asset, so the plugin's download fallback can never succeed for this version.
+`.../Aphrodite%2Fv1.4.6/SHA256SUMS-aarch64-apple-darwin.txt`. The v1.4.6 GitHub
+release does not carry the aarch64 binary asset, so the plugin's download
+fallback can never succeed for this version.
 
 ### ERROR B - native SIGSEGV of the gateway by the loaded dylib (the actual root cause)
 
-The 20:33:12/38/42 "dylib loaded" lines the user saw are the _last successful dlopen()s before the process crashed_. Every gateway process that loaded `libaphrodite_hermes.dylib` from `~/.hermes/aphrodite/binaries/` segfaulted ~2 s after startup. macOS crash reports (`~/Library/Logs/DiagnosticReports/`):
+The 20:33:12/38/42 "dylib loaded" lines the user saw are the _last successful
+dlopen()s before the process crashed_. Every gateway process that loaded
+`libaphrodite_hermes.dylib` from `~/.hermes/aphrodite/binaries/` segfaulted ~2 s
+after startup. macOS crash reports (`~/Library/Logs/DiagnosticReports/`):
 
-`python3-2026-09-17-203329.ips` (pid 97583 - matches `tui_gateway_crash.log` pid 97583):
+`python3-2026-09-17-203329.ips` (pid 97583 - matches `tui_gateway_crash.log` pid
+97583):
 
 ```
 proc: python3, pid 97583
@@ -51,9 +61,16 @@ faulting thread:
 usedImages contains: libaphrodite_hermes.dylib.97583.0  (path ~/.hermes/aphrodite/binaries/libaphrodite_hermes.dylib)
 ```
 
-Signature: **EXC_BAD_ACCESS → `_platform_strlen` on an invalid pointer, called through a native `z_get` trampoline during `PyObject_GenericGetAttr` inside `builtin_exec`** - i.e. during the plugin's Python init/exec phase, right after the dylib is loaded. Identical signature in **41 crash reports spanning 19:27-20:33** on 2026-09-17 (19:27:30, 19:28:40, 19:29:18, 19:41:47, 20:06:46 → 20:24:47 every ~30 s, then 20:33:19/22/24/27/29/32/38); every single one has `libaphrodite_hermes.dylib` in `usedImages`.
+Signature: **EXC_BAD_ACCESS → `_platform_strlen` on an invalid pointer, called
+through a native `z_get` trampoline during `PyObject_GenericGetAttr` inside
+`builtin_exec`** - i.e. during the plugin's Python init/exec phase, right after
+the dylib is loaded. Identical signature in **41 crash reports spanning
+19:27-20:33** on 2026-09-17 (19:27:30, 19:28:40, 19:29:18, 19:41:47, 20:06:46 →
+20:24:47 every ~30 s, then 20:33:19/22/24/27/29/32/38); every single one has
+`libaphrodite_hermes.dylib` in `usedImages`.
 
-`~/.hermes/logs/tui_gateway_crash.log:11692-11723` - the visible crash-loop at 20:33:
+`~/.hermes/logs/tui_gateway_crash.log:11692-11723` - the visible crash-loop at
+20:33:
 
 ```
 [tui-parent] 2026-09-17T17:33:17.320Z [lifecycle] spawned gateway child pid=97516 ... cwd=.../PlayForm/Aphrodite
@@ -66,11 +83,22 @@ Signature: **EXC_BAD_ACCESS → `_platform_strlen` on an invalid pointer, called
 
 ## (b) Which component errored
 
-1. **`aphrodite` plugin's dylib (libaphrodite_hermes.dylib v1.4.6, plugin v2.1.4, plugin.yaml `name: aphrodite`)** - root cause. The dylib loaded from `~/.hermes/aphrodite/binaries/` deterministically segfaults the Hermes gateway process during plugin init (strlen on a bad pointer inside a native callback during `exec`).
-2. **The plugin's `download.sh` auto-download fallback** - fails with curl 404 because the GitHub release `Aphrodite/v1.4.6` has no `aphrodite-aarch64-apple-darwin` asset (verified live).
-3. The Hermes-side `ERROR aphrodite: ... plugin disabled` at 20:34:46 is a _consequence_: loader found no dylib, auto-download failed, plugin disabled.
+1. **`aphrodite` plugin's dylib (libaphrodite_hermes.dylib v1.4.6, plugin
+   v2.1.4, plugin.yaml `name: aphrodite`)** - root cause. The dylib loaded from
+   `~/.hermes/aphrodite/binaries/` deterministically segfaults the Hermes
+   gateway process during plugin init (strlen on a bad pointer inside a native
+   callback during `exec`).
+2. **The plugin's `download.sh` auto-download fallback** - fails with curl 404
+   because the GitHub release `Aphrodite/v1.4.6` has no
+   `aphrodite-aarch64-apple-darwin` asset (verified live).
+3. The Hermes-side `ERROR aphrodite: ... plugin disabled` at 20:34:46 is a
+   _consequence_: loader found no dylib, auto-download failed, plugin disabled.
 
-Not implicated: no Python traceback / exception in `agent.log`/`errors.log` other than the aphrodite lines above; no unrelated plugin error; `hermes update` itself succeeded ("Already up to date! [main @ 64ea66b03d]" - receipt `update_20260917_202603_94438.json`, outcome `success`, v0.21.3, sha 64ea66b0 before and after).
+Not implicated: no Python traceback / exception in `agent.log`/`errors.log`
+other than the aphrodite lines above; no unrelated plugin error; `hermes update`
+itself succeeded ("Already up to date! [main @ 64ea66b03d]" - receipt
+`update_20260917_202603_94438.json`, outcome `success`, v0.21.3, sha 64ea66b0
+before and after).
 
 ---
 
@@ -93,25 +121,60 @@ All times EEST (UTC+3).
 | **20:34:46**                       | `download.sh exited 1` → curl 404 → **`ERROR aphrodite: ... dylib could not be loaded ... plugin disabled`** (`errors.log:6138-6148`).                                                                                                                                    |
 | 20:34:47-20:35:03                  | Default gateway (pid 98245) comes up cleanly with the plugin gone - telegram connected 20:35:01, no further segfaults.                                                                                                                                                    |
 
-**What changed at the update:** Hermes code did NOT change (already at 64ea66b0). The update's _pending fleet restart_ re-ran every profile gateway through the broken dylib, producing the burst of load lines and crashes the user saw at 20:33. The plugin was then disabled/removed (config rewrite 20:34:34, symlink removal 20:34:43, dir deletion 20:34:45) - consistent with either a deliberate disable to stop the crash loop or an automated cleanup; no log line records which, and the removal itself is not logged (agent.log is silent 20:34:13→20:34:42 apart from plugin-discovery lines).
+**What changed at the update:** Hermes code did NOT change (already at
+64ea66b0). The update's _pending fleet restart_ re-ran every profile gateway
+through the broken dylib, producing the burst of load lines and crashes the user
+saw at 20:33. The plugin was then disabled/removed (config rewrite 20:34:34,
+symlink removal 20:34:43, dir deletion 20:34:45) - consistent with either a
+deliberate disable to stop the crash loop or an automated cleanup; no log line
+records which, and the removal itself is not logged (agent.log is silent
+20:34:13→20:34:42 apart from plugin-discovery lines).
 
 ---
 
 ## (d) Is the 3x dylib load normal?
 
-**No.** One dylib load per Hermes home/profile gateway start is normal; 69 "dylib loaded" lines on 2026-09-17 with a rigid ~30 s cadence (20:06:54→20:34:12) is a **crash-restart loop** - each load is followed ~2 s later by a SIGSEGV. The "3x at 20:33:12/38/42" is just three of those cycles, and each one ends in a crash, not a healthy start. Normal operation is one load per gateway start with the process surviving.
+**No.** One dylib load per Hermes home/profile gateway start is normal; 69
+"dylib loaded" lines on 2026-09-17 with a rigid ~30 s cadence
+(20:06:54→20:34:12) is a **crash-restart loop** - each load is followed ~2 s
+later by a SIGSEGV. The "3x at 20:33:12/38/42" is just three of those cycles,
+and each one ends in a crash, not a healthy start. Normal operation is one load
+per gateway start with the process surviving.
 
 ---
 
 ## (e) Verdict from the log side
 
-**Root cause: `libaphrodite_hermes.dylib` v1.4.6 is broken - it segfaults the Hermes gateway process on load/init** (EXC_BAD_ACCESS in `_platform_strlen` via a native callback during `builtin_exec`/attribute access; 41 identical crash reports 19:27-20:33, all with the dylib loaded; deterministic). The "hermes update at 20:33" was actually: update already up to date → pending fleet restart → every restarted gateway tried to load the crashing dylib → repeated SIGSEGV → the plugin ended up disabled and its binaries deleted → the loader's auto-download fallback **404s** because the v1.4.6 GitHub release has no aarch64 asset → final `ERROR aphrodite: dylib could not be loaded ... plugin disabled` at 20:34:46.
+**Root cause: `libaphrodite_hermes.dylib` v1.4.6 is broken - it segfaults the
+Hermes gateway process on load/init** (EXC_BAD_ACCESS in `_platform_strlen` via
+a native callback during `builtin_exec`/attribute access; 41 identical crash
+reports 19:27-20:33, all with the dylib loaded; deterministic). The "hermes
+update at 20:33" was actually: update already up to date → pending fleet restart
+→ every restarted gateway tried to load the crashing dylib → repeated SIGSEGV →
+the plugin ended up disabled and its binaries deleted → the loader's
+auto-download fallback **404s** because the v1.4.6 GitHub release has no aarch64
+asset → final `ERROR aphrodite: dylib could not be loaded ... plugin disabled`
+at 20:34:46.
 
 **Two independent bugs to fix:**
 
-1. **dylib 1.4.6 native crash** (must fix to re-enable): strlen/GC-safety bug in the dylib's Python-attribute path. Fix in the Rust code and ship a new binary.
-2. **release asset missing**: `Aphrodite/v1.4.6` release lacks `aphrodite-aarch64-apple-darwin` (+ SHA256SUMS), so `download.sh` cannot ever restore the binary - attach the asset or rebuild locally.
+1. **dylib 1.4.6 native crash** (must fix to re-enable): strlen/GC-safety bug in
+   the dylib's Python-attribute path. Fix in the Rust code and ship a new
+   binary.
+2. **release asset missing**: `Aphrodite/v1.4.6` release lacks
+   `aphrodite-aarch64-apple-darwin` (+ SHA256SUMS), so `download.sh` cannot ever
+   restore the binary - attach the asset or rebuild locally.
 
-**Current state:** plugin disabled in `~/.hermes/config.yaml`, `~/.hermes/plugins/aphrodite` symlink gone, `~/.hermes/aphrodite/binaries/` empty, `~/.hermes/aphrodite/hotreload/` empty. Until a working dylib is built (or the release asset published), the plugin stays disabled. No other Hermes components failed; `hermes update` exit code 0.
+**Current state:** plugin disabled in `~/.hermes/config.yaml`,
+`~/.hermes/plugins/aphrodite` symlink gone, `~/.hermes/aphrodite/binaries/`
+empty, `~/.hermes/aphrodite/hotreload/` empty. Until a working dylib is built
+(or the release asset published), the plugin stays disabled. No other Hermes
+components failed; `hermes update` exit code 0.
 
-**Checked and clean (absence of evidence noted):** `agent.log` (whole 20:26-20:35 window, no Python traceback/CRITICAL), `errors.log` (only the aphrodite ERROR above), `gateway.error.log`, `gateway.log`, `gateway-exit-diag.log`, `tui_gateway_crash.log`, `update.log`, update receipts, `action-*.log` (all 0 bytes), `~/.hermes/aphrodite/` (empty; no proxy-stderr.log or hotreload artifacts exist), 41 macOS crash reports (all the same aphrodite-dylib SIGSEGV signature).
+**Checked and clean (absence of evidence noted):** `agent.log` (whole
+20:26-20:35 window, no Python traceback/CRITICAL), `errors.log` (only the
+aphrodite ERROR above), `gateway.error.log`, `gateway.log`,
+`gateway-exit-diag.log`, `tui_gateway_crash.log`, `update.log`, update receipts,
+`action-*.log` (all 0 bytes), `~/.hermes/aphrodite/` (empty; no proxy-stderr.log
+or hotreload artifacts exist), 41 macOS crash reports (all the same
+aphrodite-dylib SIGSEGV signature).

@@ -21,8 +21,9 @@ dash/quote edit:
 ## Full regex set (24 characters)
 
 The former normalize-dashes hook applied this broader set to every file written
-by the agent. The live hook covers only the common dash codepoints (U+2010-U+2015
-range); use this full set as the scan set for documentation audits:
+by the agent. The live hook covers only the common dash codepoints
+(U+2010-U+2015 range); use this full set as the scan set for documentation
+audits:
 
 ```
 U+058A  Armenian hyphen         U+2E17  Double oblique hyphen

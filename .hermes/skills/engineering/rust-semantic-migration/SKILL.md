@@ -52,9 +52,9 @@ shipped broken. Not for fixing a bug in place, and not for a rename with no
 schema behind it.
 
 This skill turns a proposed source schema into a verified move. It is not
-authority to change behavior, merge independent items, touch submodules,
-alter release identity or push unasked. Orient first. The current Development
-tree and its tests are the baseline; the target map is a hypothesis.
+authority to change behavior, merge independent items, touch submodules, alter
+release identity or push unasked. Orient first. The current Development tree and
+its tests are the baseline; the target map is a hypothesis.
 
 ## The wave gate - entry and exit
 
@@ -75,8 +75,8 @@ python3 Maintain/check_ffi_contract.py
 ```
 
 A passing static FFI checker is NOT evidence that the dylib builds: it parses
-symbols, it does not compile, and it passes on a tree that cannot produce a dylib
-at all. A structural audit is not a build either - zero violations across
+symbols, it does not compile, and it passes on a tree that cannot produce a
+dylib at all. A structural audit is not a build either - zero violations across
 declaration, collision, import and reachability means the module graph is
 well-formed, never that the tree compiles.
 
@@ -95,13 +95,13 @@ to the wrong definition or to none.
 ## Phase 0 - Baseline
 
 Capture repository root, branch, exact HEAD and remote tip, dirty state and
-submodule status. In a GitHub/API-only workflow capture the actual branch
-head and tree, and use an expected-head lease; report that local build gates
-are unavailable rather than calling a remote edit a tested migration.
-Record target roots, Cargo metadata, supported features, public Rust paths,
-C ABI exports, serialized fixtures, generated bindings, test names/counts,
-fixture/asset inclusion paths, and line/file/directory/path-length metrics.
-For each subtree in scope record WHICH crate root declares it
+submodule status. In a GitHub/API-only workflow capture the actual branch head
+and tree, and use an expected-head lease; report that local build gates are
+unavailable rather than calling a remote edit a tested migration. Record target
+roots, Cargo metadata, supported features, public Rust paths, C ABI exports,
+serialized fixtures, generated bindings, test names/counts, fixture/asset
+inclusion paths, and line/file/directory/path-length metrics. For each subtree
+in scope record WHICH crate root declares it
 (`grep -n "mod <Name>;" crates/<crate>/Source/Library.rs crates/<crate>/Source/Main.rs`):
 a binary-root subtree that the map sends into a library context changes crate
 ownership, visibility and the feature gate it compiles under, and that belongs
@@ -113,31 +113,31 @@ gates, so read the declaration line itself rather than the module name.
 `pub mod ConfigurationLoader;` means the two compile under different feature
 sets, and moving the ungated one under the gated one deletes it from every
 no-default build - the bridge crate that depends on this one with
-`default-features = false` then loses a module it calls by path, and no
-resolver reports it because the declaration it would check is itself gated
-away. Confirm against the consumer's `Cargo.toml` dependency line before
-accepting the row. When the row is crossed, keep both contexts top-level,
-ARRT-ify each in place, and record the deviation in the handoff instead of the
-merge.
+`default-features = false` then loses a module it calls by path, and no resolver
+reports it because the declaration it would check is itself gated away. Confirm
+against the consumer's `Cargo.toml` dependency line before accepting the row.
+When the row is crossed, keep both contexts top-level, ARRT-ify each in place,
+and record the deviation in the handoff instead of the merge.
 
 The merge is still legal when the card requires it, and the resolution is to
 INVERT the gate rather than drop it: ungate the context root, then put
 `#[cfg(feature = "...")]` on each leaf `mod` line that actually needs the
 optional dependency - one line per leaf, nothing on a shared parent. Derive the
-leaf list from the dependency, not from taste: `grep -n 'clap::' <context>/**/*.rs`
-names the modules that cannot compile without the feature, and everything else in
-the context is ungated. Then make the CONSUMER's own command the evidence:
+leaf list from the dependency, not from taste:
+`grep -n 'clap::' <context>/**/*.rs` names the modules that cannot compile
+without the feature, and everything else in the context is ungated. Then make
+the CONSUMER's own command the evidence:
 `cargo check -p <bridge-crate> --no-default-features` must exit 0 bare. A green
 `cargo check --workspace --release` is NOT evidence here, because workspace
 feature unification turns the feature on for the whole graph and hides exactly
-the break this inversion can cause. The same probe decides a leaf that has two plausible homes
-(`Configuration/Home` vs `Runtime/Home`): they are not interchangeable when
-only one of the candidate parents is ungated, so the gate picks the owner and
-the semantic argument is secondary.
-Use .hermes/tmp for scratch. A detached baseline worktree is a build tree, not
-scratch: place it outside the repository and outside `~/.hermes` (the prefetch
-guard refuses Hermes-home paths), and initialize its submodules. Never restore
-an unrelated dirty workspace or rewind Development to undo a partial migration.
+the break this inversion can cause. The same probe decides a leaf that has two
+plausible homes (`Configuration/Home` vs `Runtime/Home`): they are not
+interchangeable when only one of the candidate parents is ungated, so the gate
+picks the owner and the semantic argument is secondary. Use .hermes/tmp for
+scratch. A detached baseline worktree is a build tree, not scratch: place it
+outside the repository and outside `~/.hermes` (the prefetch guard refuses
+Hermes-home paths), and initialize its submodules. Never restore an unrelated
+dirty workspace or rewind Development to undo a partial migration.
 
 ### The corpus, measured - "all Rust files" is not `find -name '*.rs'`
 
@@ -166,8 +166,8 @@ rollback material for the wave you are about to run. "Except vendor" means "the
 source tree" - naming the other exclusions lets the person overrule one instead
 of finding it in a diff.
 
-Then histogram the basenames, because that table is the real work estimate and it
-is not the one the tree suggests:
+Then histogram the basenames, because that table is the real work estimate and
+it is not the one the tree suggests:
 
 ```sh
 find crates/*/Source -name '*.rs' -exec basename {} \; | sort | uniq -c | sort -rn
@@ -175,13 +175,13 @@ find crates/*/Source -name '*.rs' -exec basename {} \; | sort | uniq -c | sort -
 
 Measured on the pre-migration baseline (the landed tree has zero `mod.rs` and
 zero kind-named files): 1,097 `mod.rs`, 670 `Fn.rs`, 141 `Struct.rs`, 96
-`Enum.rs`, 59 `Const.rs`. A tree in that shape is MOSTLY atomic at the leaf - the
-wave is facade dissolution (`mod.rs` to inline `mod`, `X/Fn.rs` to `X.rs`) plus
-kind-renaming of items and their call sites, NOT wholesale family transposition.
-"Mostly" is load-bearing: `<X>/Fn.rs` names the MODULE, not the item, so one leaf
-can hold several independent functions (`Entry/Fn.rs` with `After`, `Before` and
-a shared private `Pair` is three files, not one). Count top-level items per leaf
-before sizing the card - one regex over the dump
+`Enum.rs`, 59 `Const.rs`. A tree in that shape is MOSTLY atomic at the leaf -
+the wave is facade dissolution (`mod.rs` to inline `mod`, `X/Fn.rs` to `X.rs`)
+plus kind-renaming of items and their call sites, NOT wholesale family
+transposition. "Mostly" is load-bearing: `<X>/Fn.rs` names the MODULE, not the
+item, so one leaf can hold several independent functions (`Entry/Fn.rs` with
+`After`, `Before` and a shared private `Pair` is three files, not one). Count
+top-level items per leaf before sizing the card - one regex over the dump
 (`^(pub\S*\s+)?(fn|struct|enum|const|static|type)\s+`) prints every multi-item
 file in a single pass, and the test tree is the only expected multi-item family.
 Size and card the phases from the histogram PLUS that scan, not from the
@@ -192,8 +192,8 @@ you how many files each one becomes.
 
 Inventory definitions rather than counting files. Identify free functions,
 types, constants, statics, trait impls, inherent methods, tests, module-only
-files, inline modules, generated code, non-Rust assets and multiple crate
-roots. Read bodies, caller paths and feature gates. Create one ledger row per
+files, inline modules, generated code, non-Rust assets and multiple crate roots.
+Read bodies, caller paths and feature gates. Create one ledger row per
 independent item (including a private item); a module-only index has its own
 structural row and no item key. Keep a permanent mapping from baseline
 definition identity to proposed address through every intermediate phase.
@@ -207,23 +207,23 @@ context), and keep the dump as the pre-move baseline for the line-multiset proof
 below. Build that dump with one `find ... -exec cat` pass and a `//===FILE===`
 header per file; the skill ships no script for it.
 
-Use references/move-ledger.md. No two unrelated definitions may target the
-same case-folded path. A file with multiple independent definitions expands
-to multiple rows; do not conceal that in a net count. Repeated names are not
-duplicates. Deduplication of behavior, if requested, belongs in a separate
-logic refactor with its own tests.
+Use references/move-ledger.md. No two unrelated definitions may target the same
+case-folded path. A file with multiple independent definitions expands to
+multiple rows; do not conceal that in a net count. Repeated names are not
+duplicates. Deduplication of behavior, if requested, belongs in a separate logic
+refactor with its own tests.
 
 Reject a proposed move if it changes external wire/ABI identity, crosses a
-feature boundary, expands public visibility, loses a private field, breaks
-the test contract, or changes the public Rust API without an explicit decision.
+feature boundary, expands public visibility, loses a private field, breaks the
+test contract, or changes the public Rust API without an explicit decision.
 Classify each as unchanged, migrated, blocked or documented exception. The
 reviewed mapping must be injective for item keys.
 
 A target row that repeats its own parent (`Context/Script/Script/Struct.rs`) is
 the map generator restating the context, not a semantic distinction: collapse
 the subject onto the context root (`Context/Script.rs` beside
-`Context/Script/Child.rs`) and record the deviation from the row in the
-handoff, instead of building the stutter and defending it later.
+`Context/Script/Child.rs`) and record the deviation from the row in the handoff,
+instead of building the stutter and defending it later.
 
 ## Phase 2 - Collapse structural duplication
 
@@ -231,18 +231,18 @@ First remove unary kind directories with their canonical atomic file, e.g.
 Path/Classify/Fn.rs -> Path/Classify.rs. Preserve body, docs, cfg, visibility
 and external identifiers; rewrite references, child declarations and file
 includes. Before planning a depth recomputation, confirm the family actually
-OWNS the `include_str!` / `include_bytes!` / `#[path]` the card attributes to it:
-a card that says a module embeds payloads may be describing the sibling crate
-(`aphrodite::Context::Directive::Builtin::Fn()` reading `.md` files compiled into
-`crates/aphrodite/Source/`, with no `include_str!` anywhere in the hermes family
-that provisions them). Grep the scope for the macro first; if it is not there,
-record the stale note in the handoff instead of inventing a path to recompute.
-Do not split one trait impl. Move named module files beside their
+OWNS the `include_str!` / `include_bytes!` / `#[path]` the card attributes to
+it: a card that says a module embeds payloads may be describing the sibling
+crate (`aphrodite::Context::Directive::Builtin::Fn()` reading `.md` files
+compiled into `crates/aphrodite/Source/`, with no `include_str!` anywhere in the
+hermes family that provisions them). Grep the scope for the macro first; if it
+is not there, record the stale note in the handoff instead of inventing a path
+to recompute. Do not split one trait impl. Move named module files beside their
 child folders where needed. For a namespace-only facade, move its declarations
 and attributes into an inline module in the nearest logical owner when
 practical; preserve documentation. Delete the old file only when every
-declaration is represented exactly once. Verify the structural delta and
-build the affected target plus consumers before the next wave.
+declaration is represented exactly once. Verify the structural delta and build
+the affected target plus consumers before the next wave.
 
 A scripted pass must write the CONTEXT ROOT one directory higher than its
 children: `Source/Session.rs` sits BESIDE `Source/Session/`. A helper handed the
@@ -277,52 +277,51 @@ first, or verify every `X::Store::Static` / `X::Const` site carries
 
 ## Phase 3 - Transpose semantic families
 
-Operation/relation first, subject last, inside the smallest meaningful
-context. Start with one bounded family (Git status or tool schema/registration
-are good candidates); never rewrite the whole tree by reversing strings.
-Where a collision occurs, distinguish actual concepts (record versus parse,
-class versus classify). An occupied target address is not automatically a
-collision: read the occupying file first. If it already consumes the very type
-you are moving (`Session/Turn/Fn.rs` taking `&mut State::Turn::Struct`), the two
-are one domain split across two legacy roots - the move is a MERGE into the
-existing node (`Session/Turn.rs` beside the existing `Session/Turn/Fn.rs`), and
-the deviation from the map row goes in the handoff. Merging is what keeps the
-occupant's own imports repairable instead of forcing a second address for the
-same domain. Move the complete dependency closure, including
-associated impls, tests, consumers and module declarations. Cross-crate
-consumers must be part of the same transactional wave. Introduce no `pub use`
-of any visibility - `pub(crate) use` and `pub(super) use` are the same
-statement - and repoint each consumer at the leaf path in the same wave.
-Preserve existing published compatibility until the migration's API policy
-explicitly permits removal.
+Operation/relation first, subject last, inside the smallest meaningful context.
+Start with one bounded family (Git status or tool schema/registration are good
+candidates); never rewrite the whole tree by reversing strings. Where a
+collision occurs, distinguish actual concepts (record versus parse, class versus
+classify). An occupied target address is not automatically a collision: read the
+occupying file first. If it already consumes the very type you are moving
+(`Session/Turn/Fn.rs` taking `&mut State::Turn::Struct`), the two are one domain
+split across two legacy roots - the move is a MERGE into the existing node
+(`Session/Turn.rs` beside the existing `Session/Turn/Fn.rs`), and the deviation
+from the map row goes in the handoff. Merging is what keeps the occupant's own
+imports repairable instead of forcing a second address for the same domain. Move
+the complete dependency closure, including associated impls, tests, consumers
+and module declarations. Cross-crate consumers must be part of the same
+transactional wave. Introduce no `pub use` of any visibility - `pub(crate) use`
+and `pub(super) use` are the same statement - and repoint each consumer at the
+leaf path in the same wave. Preserve existing published compatibility until the
+migration's API policy explicitly permits removal.
 
 ## Phase 4 - Validate and publish only when authorized
 
-Structural checks: one owner per namespace, no unresolved declarations,
-one canonical target per independent item, no stale references in live docs,
-scripts or tests, same assets and target roots, no new kind-only directories
-or synthetic facades. Review the resolved Rust graph, not a filename regex.
-Report actual deltas including added files when strict atomization splits
-multi-item files. See rust-source-schema-audit.
+Structural checks: one owner per namespace, no unresolved declarations, one
+canonical target per independent item, no stale references in live docs, scripts
+or tests, same assets and target roots, no new kind-only directories or
+synthetic facades. Review the resolved Rust graph, not a filename regex. Report
+actual deltas including added files when strict atomization splits multi-item
+files. See rust-source-schema-audit.
 
 ### Proving a move preserved bytes in a dirty wave
 
 In a carded wave the working tree already carries earlier cards' uncommitted
-edits, so `cmp <(git show HEAD:<old>) <new>` reports DIFF for every moved
-file and proves nothing about your move. Snapshot the bytes before the move
-(`cp` into `.hermes/tmp/`) and compare against that snapshot, or diff against
-HEAD and confirm every hunk is an edit you did not make. Name the baseline you
-used; an unexplained "identical to HEAD" claim is false in this tree.
+edits, so `cmp <(git show HEAD:<old>) <new>` reports DIFF for every moved file
+and proves nothing about your move. Snapshot the bytes before the move (`cp`
+into `.hermes/tmp/`) and compare against that snapshot, or diff against HEAD and
+confirm every hunk is an edit you did not make. Name the baseline you used; an
+unexplained "identical to HEAD" claim is false in this tree.
 
 The cheapest whole-subtree proof is a line multiset, not a file diff. Collect
 every non-blank, non-`//` line from `git show HEAD:<legacy tree>` and from the
 new tree, then print `old - new` and `new - old` as counters. Every surviving
 line must be a rewrite you can name - the `::Fn::Fn` collapse, a dissolved
 `pub mod Fn;`, a `use` path, an item rename, a doc line you re-addressed. An
-unexplained function body or string literal in `old - new` is a lost
-definition. This catches what a per-file `cmp` cannot, because after a wave the
-files no longer correspond one-to-one (46 legacy files became 26), so there is
-no pair left to compare.
+unexplained function body or string literal in `old - new` is a lost definition.
+This catches what a per-file `cmp` cannot, because after a wave the files no
+longer correspond one-to-one (46 legacy files became 26), so there is no pair
+left to compare.
 
 A `-` line that is a bare method call (`.unwrap()`, `.into_raw()`, a chain
 continuation with its leading `.`) is RE-TYPING damage, not a rename: when a
@@ -337,31 +336,31 @@ own scratch directory and name that path in the handoff.
 
 A surviving declaration line in `old - new` is a defect, not a rename.
 `pub mod Child;` with no counterpart in `new - old` means a child declaration
-was dropped rather than dissolved: the new leaf is orphaned, no resolver
-reports it, and the parent still compiles because the file is simply absent
-from the graph. A hand-built merged file that gains `Middleware.rs` but not
-`pub mod Middleware;` is the common case, and the multiset is the only gate in
-a deferred-build wave that sees it.
+was dropped rather than dissolved: the new leaf is orphaned, no resolver reports
+it, and the parent still compiles because the file is simply absent from the
+graph. A hand-built merged file that gains `Middleware.rs` but not
+`pub mod Middleware;` is the common case, and the multiset is the only gate in a
+deferred-build wave that sees it.
 
 The multiset deliberately drops comment lines, so it proves bodies and string
 literals and is BLIND to docs: a merge that drops a whole `//!` facade paragraph
 leaves `old - new` empty. Prove docs with a second multiset over the `//!` and
 `///` lines. Drop the `//===FILE===` headers first when that pass runs over a
 dump rather than a tree walk - they start with `//` and arrive as a page of
-"lost" doc lines naming every legacy file. Attributes ARE meaningful lines, so a retyped `mod` list that loses
-a `#[cfg(test)]` gate does surface - read every attribute line in `old - new`
-before dismissing it as noise.
+"lost" doc lines naming every legacy file. Attributes ARE meaningful lines, so a
+retyped `mod` list that loses a `#[cfg(test)]` gate does surface - read every
+attribute line in `old - new` before dismissing it as noise.
 
-Assert the baseline actually loaded before reading the verdict. `git show
-HEAD:<path>` is ALWAYS repo-root-relative, while `git ls-tree -r HEAD .` run
-from a subdirectory returns cwd-relative paths - so a script that `cd`s into
-`crates/<crate>/Source` and feeds its own `ls-tree` output to `git show` gets
-every read refused, an EMPTY old counter, and a verdict of `old - new = 0`: a
-perfect lossless move proved against nothing. The tell is the other side of the
-diff, a large `new - old`. Print the legacy files actually read beside the
-planned count, and refuse to report unless they are equal and the old line total
-is non-zero; treat `old - new == 0` next to a non-empty `new - old` as a broken
-baseline, never as a pass.
+Assert the baseline actually loaded before reading the verdict.
+`git show HEAD:<path>` is ALWAYS repo-root-relative, while
+`git ls-tree -r HEAD .` run from a subdirectory returns cwd-relative paths - so
+a script that `cd`s into `crates/<crate>/Source` and feeds its own `ls-tree`
+output to `git show` gets every read refused, an EMPTY old counter, and a
+verdict of `old - new = 0`: a perfect lossless move proved against nothing. The
+tell is the other side of the diff, a large `new - old`. Print the legacy files
+actually read beside the planned count, and refuse to report unless they are
+equal and the old line total is non-zero; treat `old - new == 0` next to a
+non-empty `new - old` as a broken baseline, never as a pass.
 
 The mirror failure is on the CANDIDATE side. A new-file list built by walking
 only the scope directories misses every `Node.rs` that sits BESIDE its `Node/`
@@ -409,28 +408,28 @@ content, HEAD is the source of truth for originality. An earlier card may
 already have edited a file inside your scope - fixing a cross-family path in
 place before you moved it - so moving the working-tree bytes is correct while
 those same lines show as unexplained against HEAD. Attribute every `old - new`
-line to either your own declared rewrite or an earlier card's landed edit
-before calling the move lossless; a line that is neither is a stop.
+line to either your own declared rewrite or an earlier card's landed edit before
+calling the move lossless; a line that is neither is a stop.
 
-A card's definition-of-done line "`git status` shows your scope plus
-import-line edits only" is unachievable mid-wave: the tree already carries every
-other card's uncommitted work, so the status list is the whole wave and proves
-nothing about your card. Prove your own scope from your own delta instead - the
-target file inventory, the line multiset, and the assert-counted replacements
-you applied (each out-of-scope edit should be one exact string swap in a file
-you can name). Report the wave-wide dirty state as expected, never as evidence
-about your card.
+A card's definition-of-done line "`git status` shows your scope plus import-line
+edits only" is unachievable mid-wave: the tree already carries every other
+card's uncommitted work, so the status list is the whole wave and proves nothing
+about your card. Prove your own scope from your own delta instead - the target
+file inventory, the line multiset, and the assert-counted replacements you
+applied (each out-of-scope edit should be one exact string swap in a file you
+can name). Report the wave-wide dirty state as expected, never as evidence about
+your card.
 
-An ARRT context created by an earlier card is often still UNTRACKED. `git diff
-HEAD` then shows only the deletions and `git status --short` collapses the whole
-`Source/Content/` directory into a single `??` line, so a scope filter such as
-`git status --short -- Source/Content/Parse` reports nothing and the work looks
-lost. Confirm with `git ls-files -v <path>` (empty output = untracked) and
-`git status --short -uall` before concluding a file was left unchanged. A
-pathspec that names the DIRECTORY never matches the sibling file either:
-`git status --short -uall -- Source/Tool/Register` lists the leaves under
-`Register/` and omits `Source/Tool/Register.rs`, so the new root file looks
-uncreated while its children are all there. Pass the file path as well, or
+An ARRT context created by an earlier card is often still UNTRACKED.
+`git diff HEAD` then shows only the deletions and `git status --short` collapses
+the whole `Source/Content/` directory into a single `??` line, so a scope filter
+such as `git status --short -- Source/Content/Parse` reports nothing and the
+work looks lost. Confirm with `git ls-files -v <path>` (empty output =
+untracked) and `git status --short -uall` before concluding a file was left
+unchanged. A pathspec that names the DIRECTORY never matches the sibling file
+either: `git status --short -uall -- Source/Tool/Register` lists the leaves
+under `Register/` and omits `Source/Tool/Register.rs`, so the new root file
+looks uncreated while its children are all there. Pass the file path as well, or
 filter the unscoped `-uall` output.
 
 The same applies to the shared root you just edited: a context root file created
@@ -445,8 +444,9 @@ looks half-applied. Verify a reference repair by reading the line, not by the
 diff.
 
 A reference sweep must find nothing, so a shell search that exits 1 means no
-matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1
-as clean, 0 as a hit to repair, 2 as a real error - never invert them. Use `search_files` for interactive lookup; use the shell sweep only where its exit
+matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1 as
+clean, 0 as a hit to repair, 2 as a real error - never invert them. Use
+`search_files` for interactive lookup; use the shell sweep only where its exit
 status is itself the evidence, and scope it to `crates/ bench/ Maintain/` with
 `--include='*.rs'` - a `grep -rn` from the repository root walks `vendor/`,
 `Site/` and `.hermes/tmp/` and hits the command timeout before it prints
@@ -454,21 +454,21 @@ anything, which costs a turn and proves nothing. The scope alone is not enough
 on an external-volume checkout: `grep -rn <sym> crates/ bench/ Maintain/`
 without the include filter still timed out at 180 s over the same tree, because
 the sweep reads fixtures and corpora it cannot match. The exit-1 evidence only
-eeds Rust sources, so filter to them and treat a timeout as "no evidence",
-never as "no matches".
+eeds Rust sources, so filter to them and treat a timeout as "no evidence", never
+as "no matches".
 
 A sweep for the old module name still hits preserved test names and a prose
 family name, and that is the PASS state, not a leftover: test identities are a
-contract, so report "only the preserved test name and one prose mention"
-instead of renaming a test to make the grep clean. The same holds for
-comment-only path references in files outside your scope: when the card permits
-import-line edits only, a stale `Resolve::Expand::Fn` in another family's `///`
-or `//` is not yours to fix - enumerate the files in the handoff so the next
-pass can sweep them, and say plainly that none of them affects compilation.
-Editing them is a scope violation, not thoroughness.
+contract, so report "only the preserved test name and one prose mention" instead
+of renaming a test to make the grep clean. The same holds for comment-only path
+references in files outside your scope: when the card permits import-line edits
+only, a stale `Resolve::Expand::Fn` in another family's `///` or `//` is not
+yours to fix - enumerate the files in the handoff so the next pass can sweep
+them, and say plainly that none of them affects compilation. Editing them is a
+scope violation, not thoroughness.
 
-Compile and test separately (root of the actual checkout; record command,
-cwd, commit/tree, feature set, exit status, test count and blocked dependencies):
+Compile and test separately (root of the actual checkout; record command, cwd,
+commit/tree, feature set, exit status, test count and blocked dependencies):
 
 ```sh
 cargo check --workspace --all-targets
@@ -506,8 +506,9 @@ is red, the next wave's FIRST cards are repair cards and every improvement card
 is gated behind them. A green static FFI checker is not evidence the dylib
 builds: it parses symbols, it does not compile, and it will pass on a tree that
 cannot produce a dylib at all. references/post-migration-repair.md carries the
-four error kinds a mechanical relocation leaves, the dominant namespace-collision
-family, and the baseline-equivalence procedure that proves behaviour survived.
+four error kinds a mechanical relocation leaves, the dominant
+namespace-collision family, and the baseline-equivalence procedure that proves
+behaviour survived.
 
 "Structurally consistent" is still a claim you have to earn without cargo. After
 the moves and before the handoff, run the auditor over BOTH Source roots:
@@ -520,54 +521,55 @@ cargo run --manifest-path Maintain/SourceSchema/Cargo.toml -- \
 ```
 
 Require `Total: **0**` WITH the header counters present (measured on this tree:
-1,442 files, 1,580 modules, 2,055 definitions, 1,438 declarations, 3,316 imports,
-1,598 body paths). The counters are the evidence - a zero without them is an
-empty run, and a zero whose file count falls short of the inventory is a scope
-that never loaded. Exit 1 is a violation, exit 2 a malformed command line. Read
-the violations by owner: a path in another card's family is that card's in-flight
-work, name it in the handoff and leave it alone; a path in your subtree is yours
-to repair.
+1,442 files, 1,580 modules, 2,055 definitions, 1,438 declarations, 3,316
+imports, 1,598 body paths). The counters are the evidence - a zero without them
+is an empty run, and a zero whose file count falls short of the inventory is a
+scope that never loaded. Exit 1 is a violation, exit 2 a malformed command line.
+Read the violations by owner: a path in another card's family is that card's
+in-flight work, name it in the handoff and leave it alone; a path in your
+subtree is yours to repair.
 
 A violation whose path ends at an item the module never literally declares is a
-documented blind spot, not a break: an item-level `macro_rules!` export generator
-(a `stateful!`-style shape) produces the `fn` at expansion time, so the parser
-sees no such item. Confirm by grepping the module file for the symbol and finding
-it as an invocation argument (`grep -n '<Symbol>' <Module>.rs` -> `\t<Symbol>,`)
-before treating it as a stale path; name it in the handoff as a macro-generated
-export rather than "fixing" the import, because the symbol is real to the
-compiler, to cbindgen and to every host that calls it.
+documented blind spot, not a break: an item-level `macro_rules!` export
+generator (a `stateful!`-style shape) produces the `fn` at expansion time, so
+the parser sees no such item. Confirm by grepping the module file for the symbol
+and finding it as an invocation argument (`grep -n '<Symbol>' <Module>.rs` ->
+`\t<Symbol>,`) before treating it as a stale path; name it in the handoff as a
+macro-generated export rather than "fixing" the import, because the symbol is
+real to the compiler, to cbindgen and to every host that calls it.
 
 Re-rooting a brace group is the usual import break: rewriting
-`use crate::{Resolve::X, Session::State::Struct}` into `use crate::Session::{...}`
-without stripping the member's own `Session::` produces
-`crate::Session::Session::State::Struct`, and the `import` audit reports it
-because the doubled segment resolves to nothing. Repair it from the target's
-CURRENT address - read the occupying file for the real item name - instead of
-re-rooting the old string, and repair it even though the family belongs to
-another card: the file is in your scope, so a stale import in it is yours, which
-is exactly what the card's "import lines are the only edit permitted outside your
-scope" licenses. A path left in your subtree can carry two stale segments at once,
-a relocated family plus a collapsed kind dir
+`use crate::{Resolve::X, Session::State::Struct}` into
+`use crate::Session::{...}` without stripping the member's own `Session::`
+produces `crate::Session::Session::State::Struct`, and the `import` audit
+reports it because the doubled segment resolves to nothing. Repair it from the
+target's CURRENT address - read the occupying file for the real item name -
+instead of re-rooting the old string, and repair it even though the family
+belongs to another card: the file is in your scope, so a stale import in it is
+yours, which is exactly what the card's "import lines are the only edit
+permitted outside your scope" licenses. A path left in your subtree can carry
+two stale segments at once, a relocated family plus a collapsed kind dir
 (`crate::Proxy::Compress::Chat::Outcome::Struct::Struct` where `Compress` is now
 `Transport::Compress` and `Outcome/Struct.rs` is now `Outcome.rs`).
 
 End every facade-collapse pass with the inventory assertion that
 `find <scope> -name mod.rs` lists nothing, or only a context root you
-deliberately kept as `mod.rs` (the landed tree keeps none - a namespace-only root
-is `Hook.rs` beside `Hook/`). The `declaration` audit resolves the graph, and the
-file count is the cheaper gate that catches the `X.rs`/`X/mod.rs` pair: that pair
-is E0761 and the audit reports it, where the old Python resolver could not.
+deliberately kept as `mod.rs` (the landed tree keeps none - a namespace-only
+root is `Hook.rs` beside `Hook/`). The `declaration` audit resolves the graph,
+and the file count is the cheaper gate that catches the `X.rs`/`X/mod.rs` pair:
+that pair is E0761 and the audit reports it, where the old Python resolver could
+not.
 
 A forgotten inline-block conversion surfaces as a `declaration` violation rather
-than a lost file: when a `pub mod Render;` survives in the file that was supposed
-to absorb `Render` as an inline block, the missing `Render.rs` is the report, and
-the fix is to write the block, not to restore `Render.rs`.
+than a lost file: when a `pub mod Render;` survives in the file that was
+supposed to absorb `Render` as an inline block, the missing `Render.rs` is the
+report, and the fix is to write the block, not to restore `Render.rs`.
 
 The audit does not substitute for a compiler: run it, then report the cargo
 matrix as deferred, never as passed. Reconcile the count too:
 `git status --short | grep -c '^ D <your-subtree>'` must equal the definitions
-you moved plus the facades you deleted, because a shortfall is a file overwritten
-rather than relocated.
+you moved plus the facades you deleted, because a shortfall is a file
+overwritten rather than relocated.
 
 Read a `reachability` violation by owner before treating it as your break. A
 BINARY root file is not an orphan: `Bin/SetupHelper.rs` is declared by the
@@ -577,27 +579,27 @@ unchanged. Likewise a `facade`/`legacy_mod_rs` count belongs to the WAVE, not to
 your card: a card that dissolved its own facades still sees the families no card
 has reached yet. Only a path under your scope is yours.
 
-Run the repo's real packaging tests, bindings regeneration/drift checks,
-plugin tests and live round-trip through the actual loader per
+Run the repo's real packaging tests, bindings regeneration/drift checks, plugin
+tests and live round-trip through the actual loader per
 aphrodite-testing-discipline. Inspect script arguments and current CI before
-invoking. Compare discovered test names (normalized through ledger when
-module paths change), counts, fixture bytes, symbol list, API/wire output,
-and package contents. Do not conflate an unrun command with a failed command.
-A remote docs-only commit needs docs/manifest verification, not a claim that
-this source migration has passed.
+invoking. Compare discovered test names (normalized through ledger when module
+paths change), counts, fixture bytes, symbol list, API/wire output, and package
+contents. Do not conflate an unrun command with a failed command. A remote
+docs-only commit needs docs/manifest verification, not a claim that this source
+migration has passed.
 
 ## Delegation and failure recovery
 
 Assign disjoint semantic families plus explicit ownership of shared module
-indexes and call sites. The parent owns shared roots and final integration.
-Give each worker baseline, complete map for its slice, external callers,
-allowed files, gates, and expected output. Do not let two agents concurrently
-rewrite the same facade or cross-crate path. Gate by actual dependencies,
-not scheduling convenience. Verify the worker's actual tree, not its report.
-Capture the last green checkpoint; if a wave fails, repair it or reverse only
-its recorded changes. Never hard reset a moving branch or overwrite other
-workers. Do not delete user work. Keep one reviewable, behavior-preserving
-change per wave and follow the repo's publication boundaries.
+indexes and call sites. The parent owns shared roots and final integration. Give
+each worker baseline, complete map for its slice, external callers, allowed
+files, gates, and expected output. Do not let two agents concurrently rewrite
+the same facade or cross-crate path. Gate by actual dependencies, not scheduling
+convenience. Verify the worker's actual tree, not its report. Capture the last
+green checkpoint; if a wave fails, repair it or reverse only its recorded
+changes. Never hard reset a moving branch or overwrite other workers. Do not
+delete user work. Keep one reviewable, behavior-preserving change per wave and
+follow the repo's publication boundaries.
 
 ## Local claim-to-test matrix
 
@@ -612,20 +614,21 @@ change per wave and follow the repo's publication boundaries.
 ## Map
 
 - [Move ledger](references/move-ledger.md) - one row per independent item, the
-  identity-to-address mapping that survives every phase, and the collision checks.
+  identity-to-address mapping that survives every phase, and the collision
+  checks.
 - [The source-schema auditor](../rust-source-schema-audit/references/source-schema-auditor.md)
-    - `Maintain/SourceSchema`, the `syn` tool that answers declaration, collision,
-      import and reachability in one pass and exits non-zero on a violation. It
-      replaced the four Python checkers this skill used to ship; they are deleted,
-      not deprecated, and a wave must not reintroduce them.
+    - `Maintain/SourceSchema`, the `syn` tool that answers declaration,
+      collision, import and reachability in one pass and exits non-zero on a
+      violation. It replaced the four Python checkers this skill used to ship;
+      they are deleted, not deprecated, and a wave must not reintroduce them.
 - [Migration card](templates/migration-card.md) - the body skeleton for one card
   of a carded wave: scope, target map, the no-commit/no-build prohibitions,
   reference repairs, ownership of shared roots, and a structural definition of
   done. Copy it per family; keep the shared block byte-identical across cards.
 - [Crate-root finish](references/crate-root-finish.md) - the last card of a
   wave: confirming you are last from the board DB, the crate-root invariants,
-  named-root vs inline, "empty" asset directories, leftover legacy test
-  pockets, the test-harness exception, and the no-cargo verification set.
+  named-root vs inline, "empty" asset directories, leftover legacy test pockets,
+  the test-harness exception, and the no-cargo verification set.
 - [Post-migration repair](references/post-migration-repair.md) - the wave that
   runs when a relocation shipped and the tree does not compile: the four error
   kinds and their order, the module/alias collision family, the embedded-asset

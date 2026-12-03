@@ -2,20 +2,19 @@
 
 Full step walkthroughs for Phase Release (R1-R6), Phase Observe (O1-O3), and
 Phase Recover (X1-X3). The publishing separation is MANDATORY - four
-irreversible events, never combined in one opaque script invocation:
-(1) create the release-sync commit (Step I4), (2) create and push the
-immutable tag (Step R4), (3) publish or attach binary artifacts (Step R5,
-Build.yml attaches), (4) publish immutable registry packages (Step R6,
-cargo publish). Each irreversible event requires ALL of: identity
-confirmation, version availability check, intended artifact/package list,
-trigger audit (Gate R7), explicit human approval (`Ready for approval`
-pause), and post-event consumer-perspective verification.
+irreversible events, never combined in one opaque script invocation: (1) create
+the release-sync commit (Step I4), (2) create and push the immutable tag (Step
+R4), (3) publish or attach binary artifacts (Step R5, Build.yml attaches), (4)
+publish immutable registry packages (Step R6, cargo publish). Each irreversible
+event requires ALL of: identity confirmation, version availability check,
+intended artifact/package list, trigger audit (Gate R7), explicit human approval
+(`Ready for approval` pause), and post-event consumer-perspective verification.
 
 ## Phase Release - tag, artifacts, registry
 
 Entry: Current line contains EXACT release content. Exit: tag, artifacts,
-consumer verification. Allowed: tag, artifact build, deliberate publish.
-Hard stop: existing version, missing assets, wrong trigger.
+consumer verification. Allowed: tag, artifact build, deliberate publish. Hard
+stop: existing version, missing assets, wrong trigger.
 
 ### Step R1 - Re-run B4 + identity contract (third point: before tag creation)
 
@@ -42,11 +41,11 @@ git diff -- .gitmodules .github/workflows plugins/aphrodite < release-sync-commi
 
 **Expected**
 
-- Zero identity hits; the tag's target commit is the exact release-sync
-  commit (a later style/cleanup tip must NOT move the tag - historical
-  example: plugin v2.1.3 sat on its `release: sync v2.1.3` commit, not the
-  reformat commit that followed it; version numbers and commits are read from
-  git history at audit time, never assumed).
+- Zero identity hits; the tag's target commit is the exact release-sync commit
+  (a later style/cleanup tip must NOT move the tag - historical example: plugin
+  v2.1.3 sat on its `release: sync v2.1.3` commit, not the reformat commit that
+  followed it; version numbers and commits are read from git history at audit
+  time, never assumed).
 
 **Stop if**
 
@@ -65,10 +64,10 @@ git diff -- .gitmodules .github/workflows plugins/aphrodite < release-sync-commi
 
 ### Step R2 - Gate R7: trigger audit at the exact commit to be tagged
 
-**Purpose:** Convert implementation-dependent tag side effects into a
-deliberate release decision. Definitions and template:
-`aphrodite-release-workflow` §2. **Read the workflow files at the exact
-commit to be tagged - never trust remembered or documented behavior.**
+**Purpose:** Convert implementation-dependent tag side effects into a deliberate
+release decision. Definitions and template: `aphrodite-release-workflow` §2.
+**Read the workflow files at the exact commit to be tagged - never trust
+remembered or documented behavior.**
 
 **Preconditions**
 
@@ -87,8 +86,8 @@ git show < release-sync-commit > :.github/workflows/Auto.yml | grep -nE '^on:|sc
 
 **Record**
 
-- Which workflows trigger from this tag; which jobs publish GitHub assets;
-  which jobs publish crates/packages; required secrets and manual inputs.
+- Which workflows trigger from this tag; which jobs publish GitHub assets; which
+  jobs publish crates/packages; required secrets and manual inputs.
 
 **Evidence snapshot (commit `a81acab6` - evidence, NOT a substitute for the
 audit at tag time):**
@@ -112,14 +111,14 @@ Full table (jobs, secrets, Release-environment approval boundary):
 
 **Stop if**
 
-- ANY unexpected publish job is reachable from the tag (e.g. a workflow
-  change made `aphrodite-headroom-core` tag-reachable, or a new workflow
-  publishes something the operator did not list).
+- ANY unexpected publish job is reachable from the tag (e.g. a workflow change
+  made `aphrodite-headroom-core` tag-reachable, or a new workflow publishes
+  something the operator did not list).
 
 **Recovery**
 
-- Permitted: change the workflow gates at the tag commit and re-audit; or
-  halt the tag.
+- Permitted: change the workflow gates at the tag commit and re-audit; or halt
+  the tag.
 - Prohibited: tagging with an unaccepted publish side effect.
 
 **Produces**
@@ -166,16 +165,16 @@ git ls-tree HEAD plugins/aphrodite     # intended commit
 
 **Stop if**
 
-- The release assets do not exist yet (verify with `gh release view --json
-assets`, not optimism).
-- The plugin's `_check_version_published` warns that the pinned version has
-  no assets - treat that warning as a hard stop for tagging.
+- The release assets do not exist yet (verify with
+  `gh release view --json assets`, not optimism).
+- The plugin's `_check_version_published` warns that the pinned version has no
+  assets - treat that warning as a hard stop for tagging.
 
 **Recovery**
 
 - Permitted: defer the bump until assets exist; fix the file directly.
-- Prohibited: bumping `BINARY_VERSION` before tag + Build completion;
-  reusing a claimed version.
+- Prohibited: bumping `BINARY_VERSION` before tag + Build completion; reusing a
+  claimed version.
 
 **Produces**
 
@@ -212,13 +211,13 @@ git ls-remote --tags origin <tag>      # tag does NOT exist remotely yet
 
 **Expected**
 
-- Human approval given; the tag is created on the exact release-sync commit
-  and pushed.
+- Human approval given; the tag is created on the exact release-sync commit and
+  pushed.
 
 **Stop if**
 
-- The tag already exists (never re-tag - it re-fires Build/Publish and
-  rewrites history's evidence).
+- The tag already exists (never re-tag - it re-fires Build/Publish and rewrites
+  history's evidence).
 - The tag would point anywhere but the release-sync commit.
 
 **Recovery**
@@ -233,8 +232,8 @@ git ls-remote --tags origin <tag>      # tag does NOT exist remotely yet
 
 ### Step R5 - Event 3: artifact attach + consumer-perspective verification
 
-**Purpose:** Confirm the 12 release assets land and every consumer-required
-name resolves - a successful build must not become a failed first-run setup.
+**Purpose:** Confirm the 12 release assets land and every consumer-required name
+resolves - a successful build must not become a failed first-run setup.
 
 **Preconditions**
 
@@ -256,14 +255,13 @@ gh release view "<tag>" --repo PlayForm/Aphrodite --json assets -q '.assets[].na
 
 - All 12 assets present: 4 targets × (`aphrodite-<t>` +
   `libaphrodite_hermes-<t>.{so,dylib,dll}` + `SHA256SUMS-<t>.txt`).
-- Optional artifacts (`libaphrodite.dylib` core cdylib, `SHA256SUMS-<t>.txt`
-  on some consumer paths) degrade with a warning, never brick setup.
+- Optional artifacts (`libaphrodite.dylib` core cdylib, `SHA256SUMS-<t>.txt` on
+  some consumer paths) degrade with a warning, never brick setup.
 
 **Expected**
 
 - Every consumer-required name in the artifact contract matrix
-  (`aphrodite-release-workflow` §4) matches a published asset; checksums
-  verify.
+  (`aphrodite-release-workflow` §4) matches a published asset; checksums verify.
 
 **Stop if**
 
@@ -275,8 +273,8 @@ gh release view "<tag>" --repo PlayForm/Aphrodite --json assets -q '.assets[].na
 
 - Permitted: fix the failing build leg and let the matrix re-run; amend the
   release BODY (amendable) - never the tag.
-- Prohibited: declaring the release complete with an incomplete matrix;
-  bumping `BINARY_VERSION` pre-assets.
+- Prohibited: declaring the release complete with an incomplete matrix; bumping
+  `BINARY_VERSION` pre-assets.
 
 **Produces**
 
@@ -284,8 +282,8 @@ gh release view "<tag>" --repo PlayForm/Aphrodite --json assets -q '.assets[].na
 
 ### Step R6 - Event 4: registry publish + consumer verification
 
-**Purpose:** Confirm the immutable crates.io packages exist and resolve -
-from the consumer's perspective, not the publisher's.
+**Purpose:** Confirm the immutable crates.io packages exist and resolve - from
+the consumer's perspective, not the publisher's.
 
 **Preconditions**
 
@@ -311,23 +309,23 @@ curl -A < ua > https://crates.io/api/v1/crates/aphrodite-headroom-core | grep ma
 **Verify**
 
 - The crates.io index/API serves the new versions; a consumer `cargo add` /
-  `cargo install` resolves them. For headroom: the index must serve the NEW
-  fork version - seeing only the old 0.1.2 means the skip fired again
+  `cargo install` resolves them. For headroom: the index must serve the NEW fork
+  version - seeing only the old 0.1.2 means the skip fired again
   (references/headroom-publish.md "Post-event consumer verification").
 
 **Expected**
 
-- `max_version` == the released version for `aphrodite` and
-  `aphrodite-hermes`; headroom-core is NOT published by the chain (its
-  publish step is unreachable) - a live fork publish is deliberate only via
-  a restored gate or an out-of-band publish.
+- `max_version` == the released version for `aphrodite` and `aphrodite-hermes`;
+  headroom-core is NOT published by the chain (its publish step is
+  unreachable) - a live fork publish is deliberate only via a restored gate or
+  an out-of-band publish.
 
 **Stop if**
 
 - A publish failed (re-publish errors red - no already-published check); an
-  UNACCEPTED crate was published; headroom-core was published at all (its
-  step is unreachable under the workflow_run chain - a live publish means
-  the gates changed since Gate R7).
+  UNACCEPTED crate was published; headroom-core was published at all (its step
+  is unreachable under the workflow_run chain - a live publish means the gates
+  changed since Gate R7).
 
 **Recovery**
 
@@ -358,13 +356,12 @@ aphrodite_rebuild # binary vs plugin version cross-check (must match)
 
 **Expected**
 
-- Stats version equals the released binary; engine enabled; `rebuild`
-  agrees.
+- Stats version equals the released binary; engine enabled; `rebuild` agrees.
 
 **Stop if**
 
-- Diagnostics disagree with the release claim (banner says new, stats say
-  old - stale dylib).
+- Diagnostics disagree with the release claim (banner says new, stats say old -
+  stale dylib).
 
 **Recovery**
 
@@ -388,18 +385,18 @@ aphrodite_directive list
 
 **Expected**
 
-- Compress → retrieve → search round trips pass. `catalog` populated +
-  `diff` empty is EXPECTED (the turn-history layer tracks only
-  conversation-turn compression; test-generated entries store at turn 1 but
-  never register as turns). `files` empty is expected until the session reads
-  a file. Session counters resetting after the bump is normal.
-- Terminal output is CCR-compressed too: scan terminal results for
-  `<<<CCR:` markers and retrieve them before reading on.
+- Compress → retrieve → search round trips pass. `catalog` populated + `diff`
+  empty is EXPECTED (the turn-history layer tracks only conversation-turn
+  compression; test-generated entries store at turn 1 but never register as
+  turns). `files` empty is expected until the session reads a file. Session
+  counters resetting after the bump is normal.
+- Terminal output is CCR-compressed too: scan terminal results for `<<<CCR:`
+  markers and retrieve them before reading on.
 
 **Stop if**
 
-- A round trip fails; a marker does not resolve; a preview misstates shape
-  or size.
+- A round trip fails; a marker does not resolve; a preview misstates shape or
+  size.
 
 **Recovery**
 
@@ -417,13 +414,13 @@ aphrodite_directive list
 
 **Expected**
 
-- Proxies down + inline-only compression is the user's ACCEPTED state; do
-  not offer proxy restarts as the default fix. Missing API key → clear
+- Proxies down + inline-only compression is the user's ACCEPTED state; do not
+  offer proxy restarts as the default fix. Missing API key → clear
   degraded-state message (key sourcing: `references/plugin-lifecycle.md`).
-- A broken/misleading preview is a BUG, not cosmetic - the preview is the
-  only thing the model sees inline; if it lies about size/shape the agent
-  concludes the tool returned nothing. Before touching preview code, verify
-  empirically and classify the defect (`references/preview-quality-debugging.md`).
+- A broken/misleading preview is a BUG, not cosmetic - the preview is the only
+  thing the model sees inline; if it lies about size/shape the agent concludes
+  the tool returned nothing. Before touching preview code, verify empirically
+  and classify the defect (`references/preview-quality-debugging.md`).
 
 ## Phase Recover - bounded repair only
 
@@ -436,8 +433,7 @@ shortcut or inferred recovery.
 **Do**
 
 - Choose ONE observed symptom class from the reference decision trees
-  (`references/engine-health-debugging.md`,
-  `references/plugin-lifecycle.md`,
+  (`references/engine-health-debugging.md`, `references/plugin-lifecycle.md`,
   `references/preview-quality-debugging.md`) before any repair. Collect
   read-only evidence: orientation gate output, component evidence, source
   invocation sites, smallest reproducible input.
@@ -445,22 +441,21 @@ shortcut or inferred recovery.
 **Stop if**
 
 - The "repair" starts from a suspected root cause instead of an observed
-  symptom, or changes more than one dimension at a time (env vars,
-  thresholds, source, branch, plugin install).
+  symptom, or changes more than one dimension at a time (env vars, thresholds,
+  source, branch, plugin install).
 
 ### Step X2 - Choose the permitted repair (taxonomy)
 
 **Do**
 
-- Match the situation to the git repair taxonomy (`aphrodite-boundaries`
-  "Git repair taxonomy"): intended content wrong → edit the file directly,
-  rerun verification; branch-owned identity crossed during a transplant →
-  restore only named protected paths from that branch baseline; cherry-pick
-  conflict → resolve semantics, scan ALL changed files for markers, then
-  continue; empty cherry-pick → verify equivalence, skip as already
-  contained; phantom gitlink → remove the indexed mode-160000 entry,
-  validate recursively after later commits; wrong published version →
-  release a new version.
+- Match the situation to the git repair taxonomy (`aphrodite-boundaries` "Git
+  repair taxonomy"): intended content wrong → edit the file directly, rerun
+  verification; branch-owned identity crossed during a transplant → restore only
+  named protected paths from that branch baseline; cherry-pick conflict →
+  resolve semantics, scan ALL changed files for markers, then continue; empty
+  cherry-pick → verify equivalence, skip as already contained; phantom gitlink →
+  remove the indexed mode-160000 entry, validate recursively after later
+  commits; wrong published version → release a new version.
 
 **Verify**
 
@@ -490,5 +485,4 @@ git log -1 --oneline
 
 **Expected**
 
-- Root cause recorded, clean state verified, affected gate green (phase
-  exit).
+- Root cause recorded, clean state verified, affected gate green (phase exit).

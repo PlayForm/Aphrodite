@@ -40,18 +40,19 @@ tool_request middleware
 ```
 
 Consequence: a `tool_request` rewrite is what the approval gate and the repo
-self-guards actually see; a `pre_tool_call` `modify` runs later and cannot
-reach them.
+self-guards actually see; a `pre_tool_call` `modify` runs later and cannot reach
+them.
 
 ## Registration
 
 Python-side only: `ctx.register_middleware(kind, callback)`
-(`hermes_cli/plugins_context.py`), validated against `VALID_MIDDLEWARE`;
-unknown kinds warn but are stored. It is not a `provides_hooks` entry, so a
-plugin manifest alone cannot declare middleware - the loader must register it
-at import. `register_system_prompt_section(id, content, position=...,
-max_chars=...)` is the first-class way to ship bounded advice (frozen per
-session) instead of a directives file.
+(`hermes_cli/plugins_context.py`), validated against `VALID_MIDDLEWARE`; unknown
+kinds warn but are stored. It is not a `provides_hooks` entry, so a plugin
+manifest alone cannot declare middleware - the loader must register it at
+import.
+`register_system_prompt_section(id, content, position=..., max_chars=...)` is
+the first-class way to ship bounded advice (frozen per session) instead of a
+directives file.
 
 ## Choosing the seam
 
@@ -72,13 +73,12 @@ session) instead of a directives file.
   leads to `_authorized_dispatch`; a callback that returns without calling it
   never reaches the approval gate. Treat that kind as privileged code.
 - **Relay runs before middleware** in the agent path, and the non-loop path
-  applies Relay intercepts inside `apply_tool_request_middleware`
-  (`skip_relay` controls it). Order matters when both rewrite args.
-- **Safe-worker policy disables middleware entirely**: `has_middleware`
-  returns False and `invoke_middleware` returns `[]` under
-  `safe_worker_enabled()`. Ordinary managed workers (kanban) keep it - the
-  worker-config bind leaves safe mode False; only the troubleshooting-worker
-  bootstrap sets it.
+  applies Relay intercepts inside `apply_tool_request_middleware` (`skip_relay`
+  controls it). Order matters when both rewrite args.
+- **Safe-worker policy disables middleware entirely**: `has_middleware` returns
+  False and `invoke_middleware` returns `[]` under `safe_worker_enabled()`.
+  Ordinary managed workers (kanban) keep it - the worker-config bind leaves safe
+  mode False; only the troubleshooting-worker bootstrap sets it.
 - **Middleware is Python-side.** A Rust dylib is reached from the callback
   through its FFI entry point - one extra hop, no Rust change required for a
   normalizer.
@@ -88,8 +88,8 @@ session) instead of a directives file.
 
 ## Relation to the virtualization dossier
 
-`.hermes/notes/tool-virtualization/` proposes the tool-surface work
-(profiles, typed projections, output selector). Its rule - a request
-middleware may translate only after validation; do not mutate a command in
-execution middleware after approval - is the same split argued above: normalize
-in the request phase, execute in the execution phase.
+`.hermes/notes/tool-virtualization/` proposes the tool-surface work (profiles,
+typed projections, output selector). Its rule - a request middleware may
+translate only after validation; do not mutate a command in execution middleware
+after approval - is the same split argued above: normalize in the request phase,
+execute in the execution phase.

@@ -2,13 +2,13 @@
 
 Use when an external service (GitHub, GitLab, Stripe, CI/CD, IoT sensors,
 monitoring tools) should trigger a Hermes agent run - including Aphrodite repo
-workflows - by POSTing events to a URL. Create dynamic webhook subscriptions
-so those services can POST events to a URL and wake the agent.
+workflows - by POSTing events to a URL. Create dynamic webhook subscriptions so
+those services can POST events to a URL and wake the agent.
 
 ## Setup (Required First)
 
-The webhook platform must be enabled before subscriptions can be created.
-Check with:
+The webhook platform must be enabled before subscriptions can be created. Check
+with:
 
 ```bash
 hermes webhook list
@@ -38,9 +38,8 @@ platforms:
             secret: "your-webhook-secret-here"
 ```
 
-Omitting `host` uses the dual-stack default and listens on both IPv4 and
-IPv6. Set a specific address only when you intentionally want to restrict
-the bind.
+Omitting `host` uses the dual-stack default and listens on both IPv4 and IPv6.
+Set a specific address only when you intentionally want to restrict the bind.
 
 ### Option 3: Environment variables
 
@@ -58,9 +57,10 @@ After configuration, start (or restart) the gateway:
 hermes gateway run
 ```
 
-On Linux the gateway may run as a systemd user service (`systemctl --user
-restart hermes-gateway`); on macOS it may run under launchd - restart per
-your service manager, or just run `hermes gateway run` in the foreground.
+On Linux the gateway may run as a systemd user service
+(`systemctl --user restart hermes-gateway`); on macOS it may run under launchd -
+restart per your service manager, or just run `hermes gateway run` in the
+foreground.
 
 Verify it's running:
 
@@ -94,14 +94,14 @@ Two mechanisms narrow broad event streams (e.g. Todoist/GitHub fire on every
 update) so only relevant payloads wake the agent:
 
 - **Declarative `filters`** (config.yaml routes only): list of conditions on
-  payload fields, event type, or headers - operators `equals`,
-  `not_equals`, `contains`, `exists`, `missing`, `in`, `in_file`, `regex`,
-  with `all`/`any`/`not` grouping. Non-matching events are ignored with HTTP 200.
-- **Route scripts** (`--script` on subscribe, or `script:` on a config
-  route): a script under `~/.hermes/scripts/` receives the payload as JSON
-  on stdin. JSON stdout replaces the payload before prompt templating; empty
-  stdout, `[SILENT]`, or a nonzero exit ignores the webhook. `.sh`/`.bash`
-  run with bash, everything else with Python. Scripts cannot live outside
+  payload fields, event type, or headers - operators `equals`, `not_equals`,
+  `contains`, `exists`, `missing`, `in`, `in_file`, `regex`, with
+  `all`/`any`/`not` grouping. Non-matching events are ignored with HTTP 200.
+- **Route scripts** (`--script` on subscribe, or `script:` on a config route): a
+  script under `~/.hermes/scripts/` receives the payload as JSON on stdin. JSON
+  stdout replaces the payload before prompt templating; empty stdout,
+  `[SILENT]`, or a nonzero exit ignores the webhook. `.sh`/`.bash` run with
+  bash, everything else with Python. Scripts cannot live outside
   `~/.hermes/scripts/` (path traversal is blocked).
 
 ```bash
@@ -194,9 +194,9 @@ hermes webhook subscribe ci-builds \
 	--deliver-chat-id "1234567890"
 ```
 
-Same pattern covers the Aphrodite repo's `Build.yml` / `Publish.yml`
-pipelines - subscribe to the CI provider's pipeline events and have failures
-delivered to a channel.
+Same pattern covers the Aphrodite repo's `Build.yml` / `Publish.yml` pipelines -
+subscribe to the CI provider's pipeline events and have failures delivered to a
+channel.
 
 ### Generic monitoring alert
 
@@ -210,8 +210,8 @@ hermes webhook subscribe alerts \
 
 For use cases where you just want to push a notification through to a user's
 chat - no reasoning, no agent loop - add `--deliver-only`. The rendered
-`--prompt` template becomes the literal message body and is dispatched
-directly to the target adapter.
+`--prompt` template becomes the literal message body and is dispatched directly
+to the target adapter.
 
 Use this for:
 
@@ -229,8 +229,8 @@ hermes webhook subscribe antenna-matches \
 	--description "Antenna match notifications"
 ```
 
-The POST returns `200 OK` on successful delivery, `502` on target failure -
-so upstream services can retry intelligently. HMAC auth, rate limits, and
+The POST returns `200 OK` on successful delivery, `502` on target failure - so
+upstream services can retry intelligently. HMAC auth, rate limits, and
 idempotency still apply.
 
 Requires `--deliver` to be a real target (telegram, discord, slack,
@@ -239,17 +239,15 @@ delivery is pointless.
 
 ## Security
 
-- Each subscription gets an auto-generated HMAC-SHA256 secret (or provide
-  your own with `--secret`)
+- Each subscription gets an auto-generated HMAC-SHA256 secret (or provide your
+  own with `--secret`)
 - The webhook adapter validates signatures on every incoming POST
-- Static routes from config.yaml cannot be overwritten by dynamic
-  subscriptions
+- Static routes from config.yaml cannot be overwritten by dynamic subscriptions
 - Subscriptions persist to `~/.hermes/webhook_subscriptions.json`
 
 ## How It Works
 
-1. `hermes webhook subscribe` writes to
-   `~/.hermes/webhook_subscriptions.json`
+1. `hermes webhook subscribe` writes to `~/.hermes/webhook_subscriptions.json`
 2. The webhook adapter hot-reloads this file on each incoming request
    (mtime-gated, negligible overhead)
 3. When a POST arrives matching a route, the adapter formats the prompt and
@@ -261,25 +259,26 @@ delivery is pointless.
 
 If webhooks aren't working:
 
-1. **Is the gateway running?** Check with `systemctl --user status
-hermes-gateway` (Linux) / `launchctl list | grep -i hermes` (macOS), or
-   `ps aux | grep gateway`
+1. **Is the gateway running?** Check with
+   `systemctl --user status hermes-gateway` (Linux) /
+   `launchctl list | grep -i hermes` (macOS), or `ps aux | grep gateway`
 2. **Is the webhook server listening?** `curl http://localhost:8644/health`
    should return `{"status": "ok"}`
 3. **Check gateway logs:** `grep webhook ~/.hermes/logs/gateway.log | tail -20`
 4. **Signature mismatch?** Verify the secret in your service matches the one
-   from `hermes webhook list`. GitHub sends `X-Hub-Signature-256`, GitLab
-   sends `X-Gitlab-Token`.
+   from `hermes webhook list`. GitHub sends `X-Hub-Signature-256`, GitLab sends
+   `X-Gitlab-Token`.
 5. **Firewall/NAT?** The webhook URL must be reachable from the service. For
    local development, use a tunnel (ngrok, cloudflared).
-6. **Wrong event type?** Check `--events` filter matches what the service
-   sends. Use `hermes webhook test <name>` to verify the route works.
+6. **Wrong event type?** Check `--events` filter matches what the service sends.
+   Use `hermes webhook test <name>` to verify the route works.
 
-**Stop if** the user configures a tunnel for a webhook that never fires -
-first confirm the gateway process and the health endpoint, then the tunnel.
+**Stop if** the user configures a tunnel for a webhook that never fires - first
+confirm the gateway process and the health endpoint, then the tunnel.
 
-**Recovery** - permitted: restart the gateway, re-test with `hermes webhook
-test`. Prohibited: disabling HMAC validation "to make testing easier".
+**Recovery** - permitted: restart the gateway, re-test with
+`hermes webhook test`. Prohibited: disabling HMAC validation "to make testing
+easier".
 
 ## Verification
 

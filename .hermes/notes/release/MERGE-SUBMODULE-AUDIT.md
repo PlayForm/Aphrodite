@@ -1,8 +1,10 @@
 # MERGE-SUBMODULE-AUDIT
 
-Independent auditor report - sync-back cherry-pick of `f8f4cdf` onto the `plugins/aphrodite` submodule (branch `Development`).
+Independent auditor report - sync-back cherry-pick of `f8f4cdf` onto the
+`plugins/aphrodite` submodule (branch `Development`).
 
-**Auditor scope:** read-only. No commits, no cherry-picks, no index/worktree mutations.
+**Auditor scope:** read-only. No commits, no cherry-picks, no index/worktree
+mutations.
 
 **Prime directive:** DO NOT LOSE OUR CHANGES. **Verdict: NOTHING LOST.**
 
@@ -20,15 +22,24 @@ Independent auditor report - sync-back cherry-pick of `f8f4cdf` onto the `plugin
 | In-submodule gitlinks (`git ls-files -s \| grep 160000`) | **empty** → no phantom                                                                                                                                         |
 | `directives/`                                            | **absent**                                                                                                                                                     |
 
-File inventory (all present): `__init__.py`, `_bindings.py`, `layout_check.py`, `layout_schema.json`, `plugin.yaml`, `BINARY_VERSION`, and all 5 test files:
-`test_dylib_candidates.py`, `test_hotreload_cleanup.py`, `test_perf_probe.py`, `test_reaper_prefix_contract.py`, `test_windows_process_state.py`.
+File inventory (all present): `__init__.py`, `_bindings.py`, `layout_check.py`,
+`layout_schema.json`, `plugin.yaml`, `BINARY_VERSION`, and all 5 test files:
+`test_dylib_candidates.py`, `test_hotreload_cleanup.py`, `test_perf_probe.py`,
+`test_reaper_prefix_contract.py`, `test_windows_process_state.py`.
 
 | File           | SHA-256 (pre)                                                      |
 | -------------- | ------------------------------------------------------------------ |
 | `__init__.py`  | `e1786a7a93483f4362b6857f8aa8f9741720ae542c01b7985fb8404e725a2990` |
 | `_bindings.py` | `5dc2770e2a601b1c1b6f72dbc50cd5816cf0d025065a01ce3a42089f8c398784` |
 
-**Pick source (`f8f4cdf`):** commit `f8f4cdf93f435ac69d3b28196645d9be1d9dec15` - "style: Simplify logging statements for clarity". Lives on the `Current` line (parent = `175c104`), **not an ancestor of Development HEAD**. Its diff: `__init__.py` (34-line hunk, 10 insertions / 25 deletions) **plus** a phantom `plugins/aphrodite` gitlink add (`Subproject commit 175c104...`, mode 160000) - a self-referential gitlink artifact from the old `Current` line, already removed on Development via PR #10 (`90e7c9f` / `b6fecad`). The phantom gitlink must **not** be carried into the pick.
+**Pick source (`f8f4cdf`):** commit `f8f4cdf93f435ac69d3b28196645d9be1d9dec15` -
+"style: Simplify logging statements for clarity". Lives on the `Current` line
+(parent = `175c104`), **not an ancestor of Development HEAD**. Its diff:
+`__init__.py` (34-line hunk, 10 insertions / 25 deletions) **plus** a phantom
+`plugins/aphrodite` gitlink add (`Subproject commit 175c104...`, mode 160000) -
+a self-referential gitlink artifact from the old `Current` line, already removed
+on Development via PR #10 (`90e7c9f` / `b6fecad`). The phantom gitlink must
+**not** be carried into the pick.
 
 ## 2. Post-state checks (after partner's pick)
 
@@ -42,7 +53,9 @@ File inventory (all present): `__init__.py`, `_bindings.py`, `layout_check.py`, 
 | `directives/`              | **absent**                                                                                                                                                                                                                  |
 | Working tree               | clean                                                                                                                                                                                                                       |
 
-File inventory post (all present, unchanged by construction - pick touched only `__init__.py`): 5 test files, `_bindings.py`, `layout_check.py`, `layout_schema.json`, `plugin.yaml`, `BINARY_VERSION`.
+File inventory post (all present, unchanged by construction - pick touched only
+`__init__.py`): 5 test files, `_bindings.py`, `layout_check.py`,
+`layout_schema.json`, `plugin.yaml`, `BINARY_VERSION`.
 
 | File           | SHA-256 (post)                                                     | vs pre                                            |
 | -------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
@@ -72,6 +85,15 @@ File inventory post (all present, unchanged by construction - pick touched only 
 
 ## 5. Risk statement
 
-**No risk to Development content.** Nothing was lost: all 5 test files, `_bindings.py` (checksum-verified unchanged), layout self-heal files, and full inventory survived the pick. `__init__.py` changed only by the intended `f8f4cdf` logging simplification (semantically byte-identical to the source commit). No phantom gitlink, no `directives/`, no stray changes.
+**No risk to Development content.** Nothing was lost: all 5 test files,
+`_bindings.py` (checksum-verified unchanged), layout self-heal files, and full
+inventory survived the pick. `__init__.py` changed only by the intended
+`f8f4cdf` logging simplification (semantically byte-identical to the source
+commit). No phantom gitlink, no `directives/`, no stray changes.
 
-**Only outstanding item (not a loss):** the parent repo's gitlink for `plugins/aphrodite` still points at `d4b426b` (hence the `+` in `git submodule status`). The partner must `git add plugins/aphrodite` in the parent and commit the bump to `098134e` to complete the sync-back. If the parent is committed **without** that add, the submodule pointer stays behind - that would be the one way to "lose" this change, so it must not be skipped.
+**Only outstanding item (not a loss):** the parent repo's gitlink for
+`plugins/aphrodite` still points at `d4b426b` (hence the `+` in
+`git submodule status`). The partner must `git add plugins/aphrodite` in the
+parent and commit the bump to `098134e` to complete the sync-back. If the parent
+is committed **without** that add, the submodule pointer stays behind - that
+would be the one way to "lose" this change, so it must not be skipped.

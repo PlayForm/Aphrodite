@@ -55,8 +55,9 @@ terminal(command="tmux send-keys -t agent1 '/exit' Enter && sleep 2 && tmux kill
 **Stop if** `tmux capture-pane -t <session> -p` shows no prompt after the
 startup wait, or the session stops answering.
 
-**Recovery** - send `/exit` the same way (`tmux send-keys -t agent1 '/exit'
-Enter`), wait, then `tmux kill-session -t agent1` if it stays unresponsive.
+**Recovery** - send `/exit` the same way
+(`tmux send-keys -t agent1 '/exit' Enter`), wait, then
+`tmux kill-session -t agent1` if it stays unresponsive.
 
 ## Multi-Agent Coordination
 
@@ -86,14 +87,24 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 
 ## Tips
 
-- **Never spawn for a quick subtask** - `delegate_task` carries less overhead than a full process.
-- **Never spawn an agent that edits code without `-w` (worktree mode)** - it prevents git conflicts.
-- **Never skip timeouts in one-shot mode** - complex tasks can take 5-10 minutes, and a hung call blocks the parent.
-- **Never use raw PTY mode for interactive spawning** - prompt_toolkit mangles `\r` vs `\n`; tmux is the working path.
-- **Never use a spawned process for fire-and-forget** - `hermes chat -q` needs no PTY.
-- **Never schedule recurring runs with a spawn** - the `cronjob` tool handles delivery and retry.
-- **Never spawn without `--profile dev-aphrodite` when the repo plugin must be visible** - the default profile does not load it.
-- **Never explain "delegate_task is capped at N" as a runtime limit** - see `delegate-task-concurrency-diagnosis.md`; three real cap paths exist in Hermes, and if none fired the model is self-limiting and rationalising it as "the runtime caps."
+- **Never spawn for a quick subtask** - `delegate_task` carries less overhead
+  than a full process.
+- **Never spawn an agent that edits code without `-w` (worktree mode)** - it
+  prevents git conflicts.
+- **Never skip timeouts in one-shot mode** - complex tasks can take 5-10
+  minutes, and a hung call blocks the parent.
+- **Never use raw PTY mode for interactive spawning** - prompt_toolkit mangles
+  `\r` vs `\n`; tmux is the working path.
+- **Never use a spawned process for fire-and-forget** - `hermes chat -q` needs
+  no PTY.
+- **Never schedule recurring runs with a spawn** - the `cronjob` tool handles
+  delivery and retry.
+- **Never spawn without `--profile dev-aphrodite` when the repo plugin must be
+  visible** - the default profile does not load it.
+- **Never explain "delegate_task is capped at N" as a runtime limit** - see
+  `delegate-task-concurrency-diagnosis.md`; three real cap paths exist in
+  Hermes, and if none fired the model is self-limiting and rationalising it as
+  "the runtime caps."
 
 ## Local claim-to-test matrix
 

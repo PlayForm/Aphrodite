@@ -1,18 +1,18 @@
 # Aphrodite Architecture (current state)
 
 Date: 2026-09-18 (EEST) - binary **1.4.6** / plugin **2.1.4** / branch
-`Development`. Every claim below is verified against the live source; the
-full flow traces live in `../uml/` (01-11 + README).
+`Development`. Every claim below is verified against the live source; the full
+flow traces live in `../uml/` (01-11 + README).
 
 ## 1. Two runtime worlds, one shared core
 
-- **The proxy binary** (`crates/aphrodite`): dual loopback listeners
-  (`:9797` cache mode, `:9798` token mode), HTTP response compression,
+- **The proxy binary** (`crates/aphrodite`): dual loopback listeners (`:9797`
+  cache mode, `:9798` token mode), HTTP response compression,
   `proxy_detect_content_type` + `proxy_build_preview`, its own marker layout
   (`proxy_format_ccr_output` puts the marker last).
 - **The Hermes plugin** (`plugins/aphrodite` + `crates/aphrodite-hermes`):
-  Python ctypes shim -> C-ABI dylib -> shared core crate. Uses
-  `build_preview` + `render_marker` (marker first).
+  Python ctypes shim -> C-ABI dylib -> shared core crate. Uses `build_preview` +
+  `render_marker` (marker first).
 
 The two pipelines share `compute_key` (BLAKE3) + the marker wire format
 (`<<<CCR:hash|type|size>>>`) but otherwise diverge - parity (WS3) is a known
@@ -27,12 +27,12 @@ cbindgen 0.29 -> aphrodite_hermes.h
   -> committed plugins/aphrodite/_bindings.py (copy-on-change, byte-stable, 135 lines)
 ```
 
-- `finalize_bindings.py`: AST-based `validate()` (no exec), strips the
-  ctypesgen preamble/dead code, `__all__ = ["bind_to"]`, rewrites restypes to
-  `c_void_p`, argtypes to `c_char_p` (dispatch/call_hook) + `c_void_p`
-  (`free_string` - the runtime fix that prevented the SIGSEGV), fork
-  detection (`classify_shape`: upstream-loop / fork-flat / unknown; non-upstream
-  -> `CTYPESGEN_FORK_WARNING` + graceful skip).
+- `finalize_bindings.py`: AST-based `validate()` (no exec), strips the ctypesgen
+  preamble/dead code, `__all__ = ["bind_to"]`, rewrites restypes to `c_void_p`,
+  argtypes to `c_char_p` (dispatch/call_hook) + `c_void_p` (`free_string` - the
+  runtime fix that prevented the SIGSEGV), fork detection (`classify_shape`:
+  upstream-loop / fork-flat / unknown; non-upstream ->
+  `CTYPESGEN_FORK_WARNING` + graceful skip).
 - `crates/aphrodite-hermes/build.rs`: ctypesgen variant probe + `cargo:warning`
   relay; missing tools -> warn + skip (committed artifact stays in effect);
   contract violation with tools present -> build panic (by design).
@@ -62,10 +62,11 @@ cbindgen 0.29 -> aphrodite_hermes.h
 - `plugins/aphrodite/layout_check.py` + `layout_schema.json` self-heal the
   layout at startup: create missing dirs, repair symlinks, relocate displaced
   files (byte-verified, never overwrites user data), idempotent, never raises.
-- Directives are embedded in the binary (`crates/aphrodite/Source/BuiltinDirective/`,
-  7 files incl. lazy-eval.md), materialized by
-  `aphrodite_hermes_materialize_directives` into `~/.hermes/aphrodite/directives/`
-  at registration - idempotent, never overwrites user-modified files.
+- Directives are embedded in the binary
+  (`crates/aphrodite/Source/BuiltinDirective/`, 7 files incl. lazy-eval.md),
+  materialized by `aphrodite_hermes_materialize_directives` into
+  `~/.hermes/aphrodite/directives/` at registration - idempotent, never
+  overwrites user-modified files.
 - Hot-reload: mtime detection -> subprocess probe -> unique-path copy into
   `~/.hermes/aphrodite/hotreload/` -> `CDLL` reload -> per-image state reset;
   `_reap_stale_hotreloads` cleans dead-PID copies.
@@ -73,22 +74,21 @@ cbindgen 0.29 -> aphrodite_hermes.h
 ## 5. Preview system (post-Issue #11 WS1/2/4)
 
 - `build_preview` (`crates/aphrodite/Source/Preview/` - one item per file, the
-  entry point is `Preview::Builder::Entry::Fn`) is
-  the shared builder
-  for every hook/FFI/C-ABI/bridge path; `proxy_build_preview` is the proxy's
-  parallel builder (WS3 parity deferred).
+  entry point is `Preview::Builder::Entry::Fn`) is the shared builder for every
+  hook/FFI/C-ABI/bridge path; `proxy_build_preview` is the proxy's parallel
+  builder (WS3 parity deferred).
 - WS4 wired `[previews] preview_max_chars` end-to-end: env
   `APHRODITE_PREVIEW_MAX_CHARS` > TOML > default 120, enforced at the single
   choke point (end of `build_preview`), char-boundary-safe truncation that
   preserves the closing `]` + `...`; applied at startup (`Source/Main.rs`), on
   `/reload` (`Source/Proxy/`), in dylib init
-  (`crates/aphrodite-hermes/Source/Library.rs`),
-  and by `ConfigurationLoader::Proxy::Previews::Struct::Struct`.
+  (`crates/aphrodite-hermes/Source/Library.rs`), and by
+  `ConfigurationLoader::Proxy::Previews::Struct::Struct`.
 - `Tool::Unwrap::Fn` (`crates/aphrodite-hermes/Source/Tool/Unwrap/Fn.rs`): the
   Hermes-envelope heuristic; WS1 removed the `ok` collapse, guarded the
-  success-string + priority-key arms (single-key only), and made the caller
-  hint win over the unwrap on the explicit compress path (full-content preview
-  for JSON payloads).
+  success-string + priority-key arms (single-key only), and made the caller hint
+  win over the unwrap on the explicit compress path (full-content preview for
+  JSON payloads).
 - Still-inert knobs (out of scope): `model_family`, `code_structure_map`,
   `rust_preview_lines`.
 
@@ -101,9 +101,9 @@ navigation (`s2-probe`/`s2-navigate` crates, `aphrodite_navigate` tool,
 
 ## 7. Where the details live
 
-- Flow traces: `../uml/` (01 startup, 02 chat compression, 03 retrieve,
-  04 hook-ffi, 05 ccr-lifecycle, 06 sse, 07 config resolution, 08 hotreload,
-  09 release-ci, 10 component, 11 data-model).
+- Flow traces: `../uml/` (01 startup, 02 chat compression, 03 retrieve, 04
+  hook-ffi, 05 ccr-lifecycle, 06 sse, 07 config resolution, 08 hotreload, 09
+  release-ci, 10 component, 11 data-model).
 - FFI pipeline implementation + research: `../notes/ffi/`.
 - Plugin loader/directives/forensics: `../notes/plugin/`.
 - Issue #11 preview system: `../notes/issue11/`.

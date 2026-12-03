@@ -48,10 +48,10 @@ sequenceDiagram
 ```
 
 Pagination facts: `limit == 0` is **not** unlimited - it clamps to a 10,000-line
-server cap (02-F5). An empty stored document (`content:""`) is a valid
-zero-line result, not an out-of-range offset (F20). A full-window retrieval
-skips the lossy `lines()/join()` round-trip entirely so the returned bytes hash
-back to the marker's own hash.
+server cap (02-F5). An empty stored document (`content:""`) is a valid zero-line
+result, not an out-of-range offset (F20). A full-window retrieval skips the
+lossy `lines()/join()` round-trip entirely so the returned bytes hash back to
+the marker's own hash.
 
 ## Recursive resolution (`resolve::expand`)
 
@@ -95,6 +95,7 @@ newline).
 
 - `handle_retrieve` - `crates/aphrodite/src/retrieve.rs:47`
 - `filter_content` / `paginate` - `crates/aphrodite/src/retrieve.rs:164,200`
-- `resolve::expand` / `resolve_recursive` / `resolve_one` - `crates/aphrodite/src/resolve/`
+- `resolve::expand` / `resolve_recursive` / `resolve_one` -
+  `crates/aphrodite/src/resolve/`
 - `find_markers` / `parse_marker_hash` - `crates/aphrodite/src/resolve/`
 - `normalize_hash` / `extract_hashes` (HASH_RE) - `crates/aphrodite/src/marker/`

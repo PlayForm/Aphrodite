@@ -1,9 +1,9 @@
 # Semantic move ledger
 
 A ledger is a review artifact, not a runtime registry. Store the working copy
-under .hermes/tmp, record the baseline commit and keep the final review map
-with the migration evidence. Use CSV/JSON for machine comparison, Markdown
-for review. Do not use the semantic map as a generated Rust module system.
+under .hermes/tmp, record the baseline commit and keep the final review map with
+the migration evidence. Use CSV/JSON for machine comparison, Markdown for
+review. Do not use the semantic map as a generated Rust module system.
 
 Required columns:
 
@@ -32,11 +32,10 @@ Example rows (illustrative, from the inspected pre-migration structure):
 
 The examples are not move authorizations. Resolve actual content, visibility,
 feature gates and destination collisions before approving a wave. A removed
-facade is recorded as a structural row with its declarations' new owner.
-A split file maps one row per item; a merged definition is not a layout move.
+facade is recorded as a structural row with its declarations' new owner. A split
+file maps one row per item; a merged definition is not a layout move.
 
-Review invariants: every baseline item accounted for, every candidate item
-with one owner, one physical destination per independent definition,
-no case-folded collision, no lost tests, no changes to pinned names, and a
-buildable checkpoint per transaction. Record blocked commands as blocked,
-not passing.
+Review invariants: every baseline item accounted for, every candidate item with
+one owner, one physical destination per independent definition, no case-folded
+collision, no lost tests, no changes to pinned names, and a buildable checkpoint
+per transaction. Record blocked commands as blocked, not passing.

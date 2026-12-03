@@ -319,9 +319,9 @@ then proceed.
   ALL changes before tagging.
 - **Tag types:** follow the repo's convention (`git cat-file -t <existing-tag>`
     - annotated = use `-a -m`).
-- **Re-tagging is allowed but deliberate:** `git tag -d X` + `git push Source
-:refs/tags/X` + recreate + `git push -f`. Only when the tag predates a
-  required fix.
+- **Re-tagging is allowed but deliberate:** `git tag -d X` +
+  `git push Source :refs/tags/X` + recreate + `git push -f`. Only when the tag
+  predates a required fix.
 - **Prereleases** use tags (`Aphrodite/vX.Y.Z-rc.1`), never branches.
 
 ---
@@ -351,22 +351,22 @@ any tagged release with identical asset names.
 ## PART 5 - THE FORMATTER CONTRACT (why CI and VSCode must agree)
 
 - Repo `rustfmt.toml` uses **nightly-only unstable options**
-  (`space_after_colon = false` etc.). CI pins latest nightly (Check.yml `toolchain: nightly`); stable rustfmt silently ignores them.
+  (`space_after_colon = false` etc.). CI pins latest nightly (Check.yml
+  `toolchain: nightly`); stable rustfmt silently ignores them.
 - Stable rustfmt / rust-analyzer internal IGNORE those → space-after-colon →
-  drift. The nightly-rustfmt contract is enforced in CI workflows (the
-  `[rust]` block in `.vscode/settings.json` only selects rust-analyzer as the
-  formatter - it does NOT override the toolchain, so VSCode == CI only when
-  rust-analyzer is configured to the pinned nightly; the repo's
-  `rust-toolchain.toml` (stable 1.96.0) silently ignores the unstable
-  options, so the drift the contract exists to prevent is currently only
-  caught by CI).
+  drift. The nightly-rustfmt contract is enforced in CI workflows (the `[rust]`
+  block in `.vscode/settings.json` only selects rust-analyzer as the formatter -
+  it does NOT override the toolchain, so VSCode == CI only when rust-analyzer is
+  configured to the pinned nightly; the repo's `rust-toolchain.toml` (stable
+  1.96.0) silently ignores the unstable options, so the drift the contract
+  exists to prevent is currently only caught by CI).
 - `ruff.toml`: explicit (line-length 100, double quotes, space indent, LF).
   NOTE: it has NO `extend-exclude` for `crates/aphrodite/templates/**` - the
   embedded template is kept ruff-formatted, which is exactly why the
   byte-identity guard holds. Do not add an exclude; format the template.
 - **Shim template rule:** `crates/aphrodite/templates/__init__.py` MUST stay
-  byte-identical to `plugins/aphrodite/__init__.py` (setup.rs asserts).
-  Format the PLUGIN first, then `cp` to the template. Never format the template
+  byte-identical to `plugins/aphrodite/__init__.py` (setup.rs asserts). Format
+  the PLUGIN first, then `cp` to the template. Never format the template
   directly. (`rustfmt.toml` ignores `vendor/`, `target/`, and codegen dirs -
   templates are irrelevant to rustfmt since it only formats `.rs`.)
 

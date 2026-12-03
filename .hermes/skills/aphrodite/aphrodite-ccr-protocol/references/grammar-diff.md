@@ -16,9 +16,9 @@ three-field template.
 
 ## Observed type values (probe)
 
-Observed type values in source/tests: `text`, `code_rust`, `terminal`,
-`build`, `search`, `yaml`, `tool`. This list is an observation, not the
-definition. The canonical type set is the classifier in
+Observed type values in source/tests: `text`, `code_rust`, `terminal`, `build`,
+`search`, `yaml`, `tool`. This list is an observation, not the definition. The
+canonical type set is the classifier in
 `crates/aphrodite/src/preview/builders/`; re-derive the set from that
-classifier, never from this list, because this list drifts out of sync with
-the classifier.
+classifier, never from this list, because this list drifts out of sync with the
+classifier.

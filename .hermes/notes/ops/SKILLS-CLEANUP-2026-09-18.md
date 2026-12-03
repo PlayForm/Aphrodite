@@ -2,8 +2,8 @@
 
 Scope: `.hermes/skills/**` only (13 skill dirs). Branch `Development`, HEAD
 79bfa38. Manual edits only; no commits, no pushes (tree left dirty with the
-edits below, per instructions). Prettier gate: all touched `.md` verified
-clean (`npx prettier --check`).
+edits below, per instructions). Prettier gate: all touched `.md` verified clean
+(`npx prettier --check`).
 
 ## Live facts verified during this cleanup (ground truth for refreshes)
 
@@ -54,8 +54,8 @@ explicit banner and an archive snapshot (evidence rule).
 ## Prior wave (resumed state, already done)
 
 The 3 snapshots under `.hermes/notes/ops/ARCHIVE-2026-09-18/` plus its
-`README.md` (pointer table) and `MERGE-SUBMODULE.md` were placed by the
-earlier rate-limited wave and are recorded here for completeness:
+`README.md` (pointer table) and `MERGE-SUBMODULE.md` were placed by the earlier
+rate-limited wave and are recorded here for completeness:
 `aphrodite-branch-release-flow/`, `aphrodite-upgrade-breakpoints/`,
 `aphrodite-v0.8.6-patterns/` - each a copy of the in-place SKILL.md at archive
 time. The originals were left in place ("deprecated in place" per the archive
@@ -71,8 +71,8 @@ trigger-first); the other 11 already conformed.
 
 - `.hermes/AGENTS.md` still lists all 13 skills (incl. the two archived-in-place
   ones) - untouched, out of scope; a future AGENTS.md pass could mark
-  `aphrodite-upgrade-breakpoints` / `aphrodite-v0.8.6-patterns` as
-  archival, but AGENTS.md edits are outside this wave's scope.
+  `aphrodite-upgrade-breakpoints` / `aphrodite-v0.8.6-patterns` as archival, but
+  AGENTS.md edits are outside this wave's scope.
 - No commits/pushes made; working tree contains only the skill edits above
   (verify with `git diff --stat .hermes/skills`).
 - The `auto-expand` vestigial finding is a code-level fact (proxy.rs comment,

@@ -9,27 +9,28 @@ manufacturing a suffix alias.
 ## The namespace rule that decides every fix
 
 `pub mod X;` puts `X` in the TYPE namespace of the enclosing module. A
-`use ... X::Enum as X` (or a bare `use self::X;`) then binds the same name in the
-same namespace and rustc rejects it with E0255. The compiler's suggestion
+`use ... X::Enum as X` (or a bare `use self::X;`) then binds the same name in
+the same namespace and rustc rejects it with E0255. The compiler's suggestion
 `as OtherX` is wrong here: it manufactures a second name for one definition and
 destroys the invariant that the path is the name.
 
-`fn`, `const` and `static` live in the VALUE namespace, so `Kilobyte::Const as
-Kilobyte` beside `pub mod Kilobyte;` collides with nothing and is wanted. Never
-"clean it up" into `Const`.
+`fn`, `const` and `static` live in the VALUE namespace, so
+`Kilobyte::Const as Kilobyte` beside `pub mod Kilobyte;` collides with nothing
+and is wanted. Never "clean it up" into `Const`.
 
 ## Three resolutions, in preference order
 
-1. **Redundant import - delete it.** The sibling `pub mod` already puts the
-   name in scope. `use self::{Go, JS, Python, Rust};`, `use self::Enrich;`,
+1. **Redundant import - delete it.** The sibling `pub mod` already puts the name
+   in scope. `use self::{Go, JS, Python, Rust};`, `use self::Enrich;`,
    `use self::Table;`, `use self::{Prior, Walk};` and
    `Handle::{Failure, Lookup, Reply}` are all this case.
 2. **Nested-kind shorthand - delete the alias and spell the full path at every
    use site.** `Protection::Enum as Protection` becomes `Protection::Enum` (the
-   field type) and `Protection::Enum::Required`/`::Optional`; `Assessment::Enum
-as Assessment` becomes `Assessment::Enum::Skip`/`::Archive`; likewise
-   `Document::Enum::Html`, `Hint::Enum`, `Source::Enum`, `Measured::Struct`,
-   `Outcome::Enum`, `Budget::Truncation::Enum`.
+   field type) and `Protection::Enum::Required`/`::Optional`;
+   `Assessment::Enum as Assessment` becomes
+   `Assessment::Enum::Skip`/`::Archive`; likewise `Document::Enum::Html`,
+   `Hint::Enum`, `Source::Enum`, `Measured::Struct`, `Outcome::Enum`,
+   `Budget::Truncation::Enum`.
 3. **Const/static/fn alias - keep it.** It occupies the value namespace.
 
 ## Duplicate and missing declarations

@@ -4,15 +4,16 @@ The token/cache proxy's central flow: a `/v1/chat/completions` response comes
 back from upstream, and `compress_chat_completion` classifies each
 `message.content`, applies an EMA-tuned per-type threshold (scaled by the
 `x-headroom-budget` header), BLAKE3-hashes over-threshold content, stores it,
-and replaces the text with a self-describing preview + `<<<CCR:hash|type|size>>>`
-marker. `tool_calls[].function.arguments` is a sibling field the loop never
-visits, so it always passes through untouched.
+and replaces the text with a self-describing preview +
+`<<<CCR:hash|type|size>>>` marker. `tool_calls[].function.arguments` is a
+sibling field the loop never visits, so it always passes through untouched.
 
 > NOTE (verified in code): the HTTP proxy path does **not** call
 > `transforms::detect`, `stage2::compress_stage2`, or
-> `struct_extract::extract_code_structure`. Those run on the Hermes FFI hook path
-> (see `04-hook-ffi.md`). The proxy classifies via `proxy_detect_content_type`
-> (proxy.rs:1336) and builds previews via `proxy_build_preview` (proxy.rs:1946).
+> `struct_extract::extract_code_structure`. Those run on the Hermes FFI hook
+> path (see `04-hook-ffi.md`). The proxy classifies via
+> `proxy_detect_content_type` (proxy.rs:1336) and builds previews via
+> `proxy_build_preview` (proxy.rs:1946).
 
 ## Response compression sequence
 
@@ -111,11 +112,16 @@ flowchart TD
 
 ## Key call sites
 
-- `proxy_handler` request/response orchestration - `crates/aphrodite/src/proxy.rs:926`
+- `proxy_handler` request/response orchestration -
+  `crates/aphrodite/src/proxy.rs:926`
 - `compress_chat_completion` - `crates/aphrodite/src/proxy.rs:2103`
 - `proxy_detect_content_type` (classify) - `crates/aphrodite/src/proxy.rs:1336`
-- `proxy_build_preview` / `proxy_format_ccr_output` - `crates/aphrodite/src/proxy.rs:1946,1926`
-- `AppState::threshold_for` / `update_compression_ratio` / `compute_fill_pct` - `crates/aphrodite/src/proxy.rs:483,516,533`
-- `compute_key` (BLAKE3, 40-hex) - `vendor/headroom/crates/headroom-core/src/ccr/mod.rs:100`
+- `proxy_build_preview` / `proxy_format_ccr_output` -
+  `crates/aphrodite/src/proxy.rs:1946,1926`
+- `AppState::threshold_for` / `update_compression_ratio` / `compute_fill_pct` -
+  `crates/aphrodite/src/proxy.rs:483,516,533`
+- `compute_key` (BLAKE3, 40-hex) -
+  `vendor/headroom/crates/headroom-core/src/ccr/mod.rs:100`
 - `smart_marker` / `cache_marker` - `crates/aphrodite/src/proxy.rs:2088,2096`
-- tool_calls pass-through rationale + test - `crates/aphrodite/src/proxy.rs:2197`, test `:3440`
+- tool_calls pass-through rationale + test -
+  `crates/aphrodite/src/proxy.rs:2197`, test `:3440`

@@ -1,74 +1,85 @@
 # Headroom Fork - Complete Divergence Analysis 🔬
 
-> PlayForm Aphrodite embeds **Headroom** as a git submodule at `vendor/headroom/`.
-> This is a **custom fork** of the original upstream project. This document
-> catalogues every change - what was ripped out, rewritten, hardened, and
-> added.
+> PlayForm Aphrodite embeds **Headroom** as a git submodule at
+> `vendor/headroom/`. This is a **custom fork** of the original upstream
+> project. This document catalogues every change - what was ripped out,
+> rewritten, hardened, and added.
 
-**Current baseline**: merged at upstream `c365c7ff` (2026-07-12, "fix(proxy): only queue
-mid-turn messages for opt-in clients with explicit session header (#1951)"). See
-[2026-07-14 Merge](#2026-07-14-merge-upstream-sync-to-c365c7ff) below for what changed
-in the most recent sync. Upstream has since been **renamed/moved** to
-`headroomlabs-ai/headroom` (the `chopratejas/headroom` URL still redirects); the
-`upstream` remote in `vendor/headroom` now points at the new URL.
+**Current baseline**: merged at upstream `c365c7ff` (2026-07-12, "fix(proxy):
+only queue mid-turn messages for opt-in clients with explicit session header
+(#1951)"). See [2026-07-14 Merge](#2026-07-14-merge-upstream-sync-to-c365c7ff)
+below for what changed in the most recent sync. Upstream has since been
+**renamed/moved** to `headroomlabs-ai/headroom` (the `chopratejas/headroom` URL
+still redirects); the `upstream` remote in `vendor/headroom` now points at the
+new URL.
 
 **Previous baseline** (superseded): merged at upstream `5e14b8c0` (2026-07-10,
 "fix(memory/sync): don't clobber memories sharing a first line (#1976)"). See
-[2026-07-11 Merge](#2026-07-11-merge-upstream-sync-to-5e14b8c0) below.
-The sections after that describe the original June 2026
-rip-out/hardening pass and are kept for historical context.
+[2026-07-11 Merge](#2026-07-11-merge-upstream-sync-to-5e14b8c0) below. The
+sections after that describe the original June 2026 rip-out/hardening pass and
+are kept for historical context.
 
 **Original baseline** (superseded): merged at upstream `bcabc5cb` (2026-06-19,
 "fix(providers): update DeepSeek V3 context limit from 128K to 1M").
-**Divergence at that point**: 47 commits, 313 files changed, **+5,359 / -29,715 lines** (net: -24,356).
+**Divergence at that point**: 47 commits, 313 files changed, **+5,359 / -29,715
+lines** (net: -24,356).
 
 ---
 
 ## 2026-07-14 Merge - Upstream Sync to `c365c7ff`
 
 **Range**: `5e14b8c0` (2026-07-10, previous baseline) → `c365c7ff` (2026-07-12).
-**87 upstream commits**, 229 files changed, **+14,147 / -3,568 lines**. Merge commit
-`b1932981` on `Current` (first parent `a2b90b65`). Upstream repo renamed:
-`chopratejas/headroom` → `headroomlabs-ai/headroom`; the fork's `upstream` remote URL
-was updated as part of this sync.
+**87 upstream commits**, 229 files changed, **+14,147 / -3,568 lines**. Merge
+commit `b1932981` on `Current` (first parent `a2b90b65`). Upstream repo renamed:
+`chopratejas/headroom` → `headroomlabs-ai/headroom`; the fork's `upstream`
+remote URL was updated as part of this sync.
 
 **Deliberately NOT included**: upstream had already advanced 53 further commits
-(`c365c7ff..09be107d`, incl. tokenizer o200k_base mappings, cache/ccr eviction fixes,
-Hermes scoped coding-agent passthrough compression) at merge time. This sync pinned the
-classified/validated tip `c365c7ff`; the delta is queued for the next sync and several
-of those commits touch the fork's protected ccr/tokenizer surface - re-classify before
-merging them.
+(`c365c7ff..09be107d`, incl. tokenizer o200k_base mappings, cache/ccr eviction
+fixes, Hermes scoped coding-agent passthrough compression) at merge time. This
+sync pinned the classified/validated tip `c365c7ff`; the delta is queued for the
+next sync and several of those commits touch the fork's protected ccr/tokenizer
+surface - re-classify before merging them.
 
 ### What Came In From Upstream (highlights)
 
-- **Proxy policy extraction**: ~45 refactors carving `headroom/proxy/helpers.py` and
-  friends into ~30 dedicated `*_policy.py` modules (auth classification, rate limit,
-  forwarded headers, CCR marker/session/golden-replay, tool injection, wire debug,
-  memory injection/query/rank, SSE byte buffer, image compression, output
-  effort/turn/verbosity, semantic cache key, proxy mode, ...). Pure moves - the fork's
-  behavioral deltas in these areas (e.g. `RATE_LIMIT_EXEMPT` path exemptions) were
-  re-wired on top and verified present post-merge.
-- **Output shaping on the OpenAI Responses path** (Codex HTTP + WS) (#1943); terminal
-  tool + chatgpt streaming preservation on Codex Responses (#2000, #2012).
-- **`/stats` input-savings-rate**: new-content-relative input savings reporting (#2058).
-- **Provider simulator service**: new `crates/headroom-simulators` crate + proxy e2e
-  suite (#2014). Added to workspace members alongside the fork's `headroom-ffi`.
-- **Magika/detection rework** (came in via #2014): `magika_detector.rs` session-init
-  availability API (`magika_runtime_available_for_session_init`) replaces
-  `magika_onnx_runtime_supported_by_cpu`; `transforms::detect()` signature unchanged
-  (Aphrodite's only detection entry point - verified unaffected).
+- **Proxy policy extraction**: ~45 refactors carving `headroom/proxy/helpers.py`
+  and friends into ~30 dedicated `*_policy.py` modules (auth classification,
+  rate limit, forwarded headers, CCR marker/session/golden-replay, tool
+  injection, wire debug, memory injection/query/rank, SSE byte buffer, image
+  compression, output effort/turn/verbosity, semantic cache key, proxy mode,
+  ...). Pure moves - the fork's behavioral deltas in these areas (e.g.
+  `RATE_LIMIT_EXEMPT` path exemptions) were re-wired on top and verified present
+  post-merge.
+- **Output shaping on the OpenAI Responses path** (Codex HTTP + WS) (#1943);
+  terminal tool + chatgpt streaming preservation on Codex Responses (#2000,
+  #2012).
+- **`/stats` input-savings-rate**: new-content-relative input savings reporting
+  (#2058).
+- **Provider simulator service**: new `crates/headroom-simulators` crate + proxy
+  e2e suite (#2014). Added to workspace members alongside the fork's
+  `headroom-ffi`.
+- **Magika/detection rework** (came in via #2014): `magika_detector.rs`
+  session-init availability API (`magika_runtime_available_for_session_init`)
+  replaces `magika_onnx_runtime_supported_by_cpu`; `transforms::detect()`
+  signature unchanged (Aphrodite's only detection entry point - verified
+  unaffected).
 - **Semantic cache**: entries keyed by context hash, not query text (#2022).
 - **Cache**: partial cached-prefix replay + idle-aware net-cost (#1933).
-- **CCR (Python)**: `parse_tool_call` no longer crashes on non-object tool args (#2071).
-- **C# support** in CodeAwareCompressor (#1926); language-alias coercion (#1975).
-- **Memory**: MCP retrieval access tracking (#2065); session id scoped by top-level
-  system prompt (#2070).
+- **CCR (Python)**: `parse_tool_call` no longer crashes on non-object tool args
+  (#2071).
+- **C# support** in CodeAwareCompressor (#1926); language-alias coercion
+  (#1975).
+- **Memory**: MCP retrieval access tracking (#2065); session id scoped by
+  top-level system prompt (#2070).
 - **Deps**: `thiserror` 2, `toml` 1.1, `tower-http` 0.7, `prometheus` 0.14,
-  `tree-sitter` <0.27, explicit `ort` 2.0.0-rc.12 pins on the load-dynamic targets.
-- Dozens of fixes: vertex request-region routing, `stream_options.include_usage`,
-  ClientDisconnect handling in passthrough reads, HEAD on catch-all route, savings
-  ledger 30-day cap, copilot quota remaining=0, ModelRegistry longest-prefix match,
-  kompress model-not-ready surfacing, Windows wheel CI job.
+  `tree-sitter` <0.27, explicit `ort` 2.0.0-rc.12 pins on the load-dynamic
+  targets.
+- Dozens of fixes: vertex request-region routing,
+  `stream_options.include_usage`, ClientDisconnect handling in passthrough
+  reads, HEAD on catch-all route, savings ledger 30-day cap, copilot quota
+  remaining=0, ModelRegistry longest-prefix match, kompress model-not-ready
+  surfacing, Windows wheel CI job.
 
 ### Conflicts & Resolutions (13 paths)
 
@@ -90,170 +101,197 @@ merging them.
 
 ### Post-Merge Symbol Sweep (silent-regression check)
 
-Per the 2026-07-11 lesson, the merged tree was symbol-diffed against upstream on every
-upstream-touched path: all **135 upstream-added files present**; residual diffs vs
-upstream on auto-merged files were verified to be the fork's intentional deltas
-(comment punctuation, `RATE_LIMIT_EXEMPT`, WS URL introspection in `openai.py`,
-`TRANSFORMERS_VERBOSITY` setdefault removal - a pre-existing fork removal upstream
-kept, correctly preserved as removed). Protected surface intact: `compute_key` 40-hex,
-SQLite `busy_timeout`/`user_version` schema check/`put`-side lazy purge, `headroom-ffi`
+Per the 2026-07-11 lesson, the merged tree was symbol-diffed against upstream on
+every upstream-touched path: all **135 upstream-added files present**; residual
+diffs vs upstream on auto-merged files were verified to be the fork's
+intentional deltas (comment punctuation, `RATE_LIMIT_EXEMPT`, WS URL
+introspection in `openai.py`, `TRANSFORMERS_VERBOSITY` setdefault removal - a
+pre-existing fork removal upstream kept, correctly preserved as removed).
+Protected surface intact: `compute_key` 40-hex, SQLite
+`busy_timeout`/`user_version` schema check/`put`-side lazy purge, `headroom-ffi`
 crate, `aphrodite-` package prefixes, serde_json `preserve_order` +
 `arbitrary_precision` + `raw_value` (upstream unchanged - **no drift**).
 
 ### Verification
 
-- `cargo test -p aphrodite-headroom-core` (merged tree + real checkout): **849 passed,
-  0 failed** + all integration suites (auth_mode 24, cache_control 14, ccr_backends 7,
-  ccr_roundtrip 14, live_zone 14, tokenizer_proptest 5, ...) green.
+- `cargo test -p aphrodite-headroom-core` (merged tree + real checkout): **849
+  passed, 0 failed** + all integration suites (auth_mode 24, cache_control 14,
+  ccr_backends 7, ccr_roundtrip 14, live_zone 14, tokenizer_proptest 5, ...)
+  green.
 - Aphrodite consumer: `cargo test -p aphrodite -p aphrodite-hermes --lib` -
-  **aphrodite 225 passed, aphrodite-hermes 29 passed, 0 failed** (run both against a
-  /tmp workspace copy pointed at the merged tree and in the monorepo after apply).
+  **aphrodite 225 passed, aphrodite-hermes 29 passed, 0 failed** (run both
+  against a /tmp workspace copy pointed at the merged tree and in the monorepo
+  after apply).
 - `python3 -m compileall headroom/` clean. Full pytest suite not run this pass
-  (Python-side changes are upstream's own; run before the next PyPI-style release).
+  (Python-side changes are upstream's own; run before the next PyPI-style
+  release).
 
 ---
 
 ## 2026-07-11 Merge - Upstream Sync to `5e14b8c0`
 
-**Range**: `95b2333e` (2026-06-21, our previous merge point, "chore: release main (#1274)")
-→ `5e14b8c0` (2026-07-10). **313 upstream commits**, 2,380 files changed,
-**+89,520 / -274,067 lines** in `vendor/headroom` (the huge deletion count is upstream's
-own `agent-evals` extraction into a standalone repo, not something this fork did).
+**Range**: `95b2333e` (2026-06-21, our previous merge point, "chore: release
+main (#1274)") → `5e14b8c0` (2026-07-10). **313 upstream commits**, 2,380 files
+changed, **+89,520 / -274,067 lines** in `vendor/headroom` (the huge deletion
+count is upstream's own `agent-evals` extraction into a standalone repo, not
+something this fork did).
 
-This was a standard `git merge upstream/main` - real, resolved conflicts in 37 files,
-plus (see below) a number of **silent regressions** that git's 3-way merge introduced
-in files with _no_ conflict markers at all. All were found via systematic post-merge
-symbol-diffing against upstream and fixed before this state was considered stable.
+This was a standard `git merge upstream/main` - real, resolved conflicts in 37
+files, plus (see below) a number of **silent regressions** that git's 3-way
+merge introduced in files with _no_ conflict markers at all. All were found via
+systematic post-merge symbol-diffing against upstream and fixed before this
+state was considered stable.
 
 ### What Came In From Upstream (highlights)
 
-- **CCR defaults**: `CompressionStore`/`CCRConfig` TTL raised 300s → 1800s (session-scale,
-  matches the 30-minute language already in the miss message); SQLite is now the
-  **default** CCR backend (was in-memory) - restart-safe across proxy worker processes.
-- **TLS hardening**: `NODE_EXTRA_CA_CERTS` now builds an _additive_ trust store (system
-  roots + the extra cert) instead of replacing the trust store outright (upstream #998);
-  new `HEADROOM_TLS_STRICT` toggle for corporate MITM/TLS-inspection environments running
-  Python 3.13 + OpenSSL 3.x strict mode.
-- **Output token reduction**: new `HEADROOM_OUTPUT_SHAPER` proxy-side verbosity steering +
-  effort routing, with a learned-terseness mode (`headroom learn --verbosity`) and a
-  measured/estimated savings report (`headroom output-savings`).
-- **Search compressor**: new `group_by_file` grouped-output mode (`rg --heading` style),
-  plumbed through Python, the PyO3 binding, and the Rust `SearchCompressorConfig`.
-- **SmartCrusher (Rust)**: new `lossless_only` strict mode and `compaction_*` heuristic
-  knobs (`core_field_fraction`, `heterogeneous_core_ratio`, `max_flatten_inner_keys`,
-  `min_buckets`, `max_buckets`); `factor_out_constants` field-stripping is now fully wired
-  end-to-end (was silently inert before this merge caught it, see below).
-- **Net-cost gating**: P3a batch-reclaim + P3b idle-timer `P_alive` decay for the
-  frozen-message-floor unlock in `content_router.py`.
-- **CLI**: `headroom doctor`, `headroom update`, `headroom audit`, `headroom output-savings`
-  subcommands; new `CLAUDE_CONFIG_DIR` support in the MCP registrar; `headroom learn` now
-  scans subagent/workflow transcripts, not just the main session.
+- **CCR defaults**: `CompressionStore`/`CCRConfig` TTL raised 300s → 1800s
+  (session-scale, matches the 30-minute language already in the miss message);
+  SQLite is now the **default** CCR backend (was in-memory) - restart-safe
+  across proxy worker processes.
+- **TLS hardening**: `NODE_EXTRA_CA_CERTS` now builds an _additive_ trust store
+  (system roots + the extra cert) instead of replacing the trust store outright
+  (upstream #998); new `HEADROOM_TLS_STRICT` toggle for corporate
+  MITM/TLS-inspection environments running Python 3.13 + OpenSSL 3.x strict
+  mode.
+- **Output token reduction**: new `HEADROOM_OUTPUT_SHAPER` proxy-side verbosity
+  steering + effort routing, with a learned-terseness mode
+  (`headroom learn --verbosity`) and a measured/estimated savings report
+  (`headroom output-savings`).
+- **Search compressor**: new `group_by_file` grouped-output mode (`rg --heading`
+  style), plumbed through Python, the PyO3 binding, and the Rust
+  `SearchCompressorConfig`.
+- **SmartCrusher (Rust)**: new `lossless_only` strict mode and `compaction_*`
+  heuristic knobs (`core_field_fraction`, `heterogeneous_core_ratio`,
+  `max_flatten_inner_keys`, `min_buckets`, `max_buckets`);
+  `factor_out_constants` field-stripping is now fully wired end-to-end (was
+  silently inert before this merge caught it, see below).
+- **Net-cost gating**: P3a batch-reclaim + P3b idle-timer `P_alive` decay for
+  the frozen-message-floor unlock in `content_router.py`.
+- **CLI**: `headroom doctor`, `headroom update`, `headroom audit`,
+  `headroom output-savings` subcommands; new `CLAUDE_CONFIG_DIR` support in the
+  MCP registrar; `headroom learn` now scans subagent/workflow transcripts, not
+  just the main session.
 - **Bedrock**: server-side route handling moved back into scope as
   `BedrockHandlerMixin`/`bedrock_api_url` (Python-side passthrough; the Rust
   `crates/headroom-proxy/src/bedrock/` path is unaffected either way).
-- **Integrations**: `langchain`/`agno` subpackages, previously stripped by this fork's
-  original June rip-out (see below), came back in via the merge.
-- Dozens of smaller fixes: Vertex AI non-default-region routing, `openai_api_url`
-  passthrough for custom OpenAI-compatible endpoints, `seconds_since_activity()` on the
-  prefix cache tracker, thread-local tree-sitter parsers (fixes a cross-thread panic),
-  non-ASCII byte<->char offset conversion in code masking, and more.
+- **Integrations**: `langchain`/`agno` subpackages, previously stripped by this
+  fork's original June rip-out (see below), came back in via the merge.
+- Dozens of smaller fixes: Vertex AI non-default-region routing,
+  `openai_api_url` passthrough for custom OpenAI-compatible endpoints,
+  `seconds_since_activity()` on the prefix cache tracker, thread-local
+  tree-sitter parsers (fixes a cross-thread panic), non-ASCII byte<->char offset
+  conversion in code masking, and more.
 
 ### Decision: Restored Subsystems Kept, Not Re-Stripped
 
 The fork's original June 2026 pass (see the sections below) deliberately deleted
-`headroom/integrations/{langchain,agno}/`, `headroom/proxy/{output_shaper,output_savings,
-verbosity_controller,runtime_env,cc_switch_reconciler}.py`, the Python
-`handlers/bedrock.py`, `cache/backends/sqlite.py`, and `cli/{doctor,update,audit,
-output_savings}.py` as "Aphrodite is Hermes-only, no langchain/orchestration" /
-"moved to Rust." This merge's conflict resolution treated their absence as upstream
-content missing from our side and restored all of them.
+`headroom/integrations/{langchain,agno}/`,
+`headroom/proxy/{output_shaper,output_savings, verbosity_controller,runtime_env,cc_switch_reconciler}.py`,
+the Python `handlers/bedrock.py`, `cache/backends/sqlite.py`, and
+`cli/{doctor,update,audit, output_savings}.py` as "Aphrodite is Hermes-only, no
+langchain/orchestration" / "moved to Rust." This merge's conflict resolution
+treated their absence as upstream content missing from our side and restored all
+of them.
 
 **Decision (2026-07-11): keep them restored.** They're additive, don't break
-`crates/aphrodite`'s build or tests, and ripping them back out now would be a second,
-separate, riskier change with no functional upside for this release. Revisit only if
-someone wants to shrink the Python package's dependency footprint again.
+`crates/aphrodite`'s build or tests, and ripping them back out now would be a
+second, separate, riskier change with no functional upside for this release.
+Revisit only if someone wants to shrink the Python package's dependency
+footprint again.
 
 ### Silent Merge Regressions Found & Fixed
 
-Git's 3-way merge auto-resolved a number of non-conflicting hunks _incorrectly_ -
-plausible-looking code with the right function names but stale or missing bodies.
-None of these had a conflict marker; all were caught by comparing the resolved file's
-symbol table and, where that wasn't enough, its full body, against upstream's intended
-version. Categorized:
+Git's 3-way merge auto-resolved a number of non-conflicting hunks
+_incorrectly_ - plausible-looking code with the right function names but stale
+or missing bodies. None of these had a conflict marker; all were caught by
+comparing the resolved file's symbol table and, where that wasn't enough, its
+full body, against upstream's intended version. Categorized:
 
-- **Entirely missing files** a resolved file still imported: `headroom/cache/backends/sqlite.py`,
-  plus ~68 other new-upstream files (langchain/agno subpackages, `headroom/audit/`,
-  `headroom/cli/{doctor,update,audit,output_savings}.py`, `headroom/proxy/{output_savings,
-output_shaper,verbosity_controller,cc_switch_reconciler,handlers/bedrock}.py`, live-test
-  fixtures, and more) that were silently dropped by the merge and never showed up as
-  conflicts at all.
-- **Dropped functions/constants still referenced elsewhere**: `CCR_MISS_MESSAGE`,
-  `seconds_since_activity()`, `should_stamp_codex_client()`, `CODEX_RESPONSES_PATH`,
-  `SearchCompressorConfig.group_by_file` (and its PyO3 binding), `ProxyConfig.bedrock_api_url`,
-  `create_proxy_backend`'s `openai_api_url` param, `/health`'s `runtime_env` field.
-- **Features fully wired everywhere except the final consumption point** (silently inert):
-  Rust `factor_out_constants` was threaded through config/types/analyzer/planning but
-  `crusher.rs::execute_plan` never consumed it; `_get_smart_crusher()` built a fresh
-  default `SmartCrusherConfig` instead of `self.config.smart_crusher or SmartCrusherConfig()`,
-  discarding any full-config override; the entire "P3a/P3b net-cost idle-decay" block in
-  `content_router.py` was missing even though `_net_cost_allows` (its consumer) was
-  present and being called.
-- **Stale test expectations left over from the fork's own earlier commits**: a dict-repr
-  test asserting sorted keys (should be insertion-order - Python 3.7+ semantics); CCR
-  store TTL / `lossless_min_savings_ratio` tests pinned to values the fork had drifted
-  away from its own Rust source of truth (`0.30` vs upstream+Rust's `0.15`).
+- **Entirely missing files** a resolved file still imported:
+  `headroom/cache/backends/sqlite.py`, plus ~68 other new-upstream files
+  (langchain/agno subpackages, `headroom/audit/`,
+  `headroom/cli/{doctor,update,audit,output_savings}.py`,
+  `headroom/proxy/{output_savings, output_shaper,verbosity_controller,cc_switch_reconciler,handlers/bedrock}.py`,
+  live-test fixtures, and more) that were silently dropped by the merge and
+  never showed up as conflicts at all.
+- **Dropped functions/constants still referenced elsewhere**:
+  `CCR_MISS_MESSAGE`, `seconds_since_activity()`, `should_stamp_codex_client()`,
+  `CODEX_RESPONSES_PATH`, `SearchCompressorConfig.group_by_file` (and its PyO3
+  binding), `ProxyConfig.bedrock_api_url`, `create_proxy_backend`'s
+  `openai_api_url` param, `/health`'s `runtime_env` field.
+- **Features fully wired everywhere except the final consumption point**
+  (silently inert): Rust `factor_out_constants` was threaded through
+  config/types/analyzer/planning but `crusher.rs::execute_plan` never consumed
+  it; `_get_smart_crusher()` built a fresh default `SmartCrusherConfig` instead
+  of `self.config.smart_crusher or SmartCrusherConfig()`, discarding any
+  full-config override; the entire "P3a/P3b net-cost idle-decay" block in
+  `content_router.py` was missing even though `_net_cost_allows` (its consumer)
+  was present and being called.
+- **Stale test expectations left over from the fork's own earlier commits**: a
+  dict-repr test asserting sorted keys (should be insertion-order - Python 3.7+
+  semantics); CCR store TTL / `lossless_min_savings_ratio` tests pinned to
+  values the fork had drifted away from its own Rust source of truth (`0.30` vs
+  upstream+Rust's `0.15`).
 - **Regression reverted by our own fork's earlier commit, not the merge**: the
-  `NODE_EXTRA_CA_CERTS` additive-trust-store fix (#998) had been silently reverted back
-  to replacement semantics sometime before this merge; restored to upstream's version.
-- **Cross-workspace feature-flag drift** (Aphrodite-side, not headroom): the Aphrodite
-  super-repo's root `Cargo.toml` didn't request `serde_json/preserve_order`, so when
-  `headroom-core` builds as part of Aphrodite's Cargo workspace (path dependency feature
-  unification), JSON object keys came out alphabetically sorted instead of
-  insertion-ordered - diverging from Python's dict-repr semantics that SmartCrusher's
-  anchor matching relies on. Fixed in `Cargo.toml` to match `vendor/headroom`'s own
-  workspace features.
+  `NODE_EXTRA_CA_CERTS` additive-trust-store fix (#998) had been silently
+  reverted back to replacement semantics sometime before this merge; restored to
+  upstream's version.
+- **Cross-workspace feature-flag drift** (Aphrodite-side, not headroom): the
+  Aphrodite super-repo's root `Cargo.toml` didn't request
+  `serde_json/preserve_order`, so when `headroom-core` builds as part of
+  Aphrodite's Cargo workspace (path dependency feature unification), JSON object
+  keys came out alphabetically sorted instead of insertion-ordered - diverging
+  from Python's dict-repr semantics that SmartCrusher's anchor matching relies
+  on. Fixed in `Cargo.toml` to match `vendor/headroom`'s own workspace features.
 
 ### Verification
 
-- `cargo test --workspace --all-features` in `vendor/headroom`: **849 passed, 0 failed**.
-- `cargo build --workspace --release` + `cargo test --workspace --release` at the
-  Aphrodite super-repo root (covers `crates/aphrodite` + `crates/aphrodite-hermes` +
-  the vendored `headroom-core`, unified feature set): **all test binaries pass**.
-- `vendor/headroom` Python suite (`pytest tests`, ~8,500 tests): all real failures
-  root-caused and fixed; remaining apparent failures were environment leakage (this
-  session's own `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`CLAUDE_CONFIG_DIR` bleeding into
-  the test process) and test-order-dependent module-level state in a few `content_router`
-  tests that pass cleanly in isolation.
-- Hermes plugin FFI smoke test (`aphrodite_compress` → `aphrodite_retrieve` roundtrip via
-  ctypes against the freshly built dylib) and a live end-to-end `hermes -z` session
-  (real DeepSeek-backed tool calls through the plugin + proxy) both passed. Hit and fixed
-  one unrelated macOS Gatekeeper issue: a freshly `cargo build`'d, unsigned local dylib
-  gets `SIGKILL`'d ("Code Signature Invalid") when `dlopen`'d from the Hermes agent's
-  Python process; ad-hoc `codesign -s -` resolves it for local dev/test builds.
+- `cargo test --workspace --all-features` in `vendor/headroom`: **849 passed, 0
+  failed**.
+- `cargo build --workspace --release` + `cargo test --workspace --release` at
+  the Aphrodite super-repo root (covers `crates/aphrodite` +
+  `crates/aphrodite-hermes` + the vendored `headroom-core`, unified feature
+  set): **all test binaries pass**.
+- `vendor/headroom` Python suite (`pytest tests`, ~8,500 tests): all real
+  failures root-caused and fixed; remaining apparent failures were environment
+  leakage (this session's own
+  `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`CLAUDE_CONFIG_DIR` bleeding into the
+  test process) and test-order-dependent module-level state in a few
+  `content_router` tests that pass cleanly in isolation.
+- Hermes plugin FFI smoke test (`aphrodite_compress` → `aphrodite_retrieve`
+  roundtrip via ctypes against the freshly built dylib) and a live end-to-end
+  `hermes -z` session (real DeepSeek-backed tool calls through the plugin +
+  proxy) both passed. Hit and fixed one unrelated macOS Gatekeeper issue: a
+  freshly `cargo build`'d, unsigned local dylib gets `SIGKILL`'d ("Code
+  Signature Invalid") when `dlopen`'d from the Hermes agent's Python process;
+  ad-hoc `codesign -s -` resolves it for local dev/test builds.
 
 ---
 
 ## Aphrodite Fix-Pass Deltas (2026-07-13 execution, `.plans/` report 06)
 
-Surgical fork-side changes made while executing `.plans/06-state-concurrency-storage.md`'s
-task list (uncommitted as of this writing - the executor contract requires recording any
-vendor edit here regardless of commit status):
+Surgical fork-side changes made while executing
+`.plans/06-state-concurrency-storage.md`'s task list (uncommitted as of this
+writing - the executor contract requires recording any vendor edit here
+regardless of commit status):
 
-- **T3 (F3, `ccr/backends/sqlite.rs::open`)**: added `conn.busy_timeout(Duration::from_secs(5))`
-  after the WAL/synchronous pragmas. Default busy timeout is 0 (fail-fast); with multiple
-  aphrodite processes sharing one `ccr.db` (two token proxies both defaulting to the same
-  path), a write colliding with another process's write/checkpoint returned `SQLITE_BUSY`
-  immediately, and the aphrodite proxy layer's `ccr_put` (now returning `bool`, see report 02's
-  F4 fix) would have nothing to retry against - it would just observe the failure. Blocking up
-  to 5s under normal cross-process contention turns a spurious permanent failure into a brief
-  stall.
-- **T12 (F10, `ccr/backends/sqlite.rs`)**: `put` now also runs the same debounced lazy-purge
-  sweep `get` already ran - a compress-heavy, retrieve-light workload (the common case: most
-  markers are never expanded) never purged anything on deployments whose only traffic is
-  `put`, so `ccr.db` only ever grew. Also added a `PRAGMA user_version` schema-version check
-  in `open()` (current schema is version 1) as the hook a future column change can branch on,
-  instead of relying solely on `CREATE TABLE IF NOT EXISTS` silently keeping whatever schema
-  an older binary left on disk.
+- **T3 (F3, `ccr/backends/sqlite.rs::open`)**: added
+  `conn.busy_timeout(Duration::from_secs(5))` after the WAL/synchronous pragmas.
+  Default busy timeout is 0 (fail-fast); with multiple aphrodite processes
+  sharing one `ccr.db` (two token proxies both defaulting to the same path), a
+  write colliding with another process's write/checkpoint returned `SQLITE_BUSY`
+  immediately, and the aphrodite proxy layer's `ccr_put` (now returning `bool`,
+  see report 02's F4 fix) would have nothing to retry against - it would just
+  observe the failure. Blocking up to 5s under normal cross-process contention
+  turns a spurious permanent failure into a brief stall.
+- **T12 (F10, `ccr/backends/sqlite.rs`)**: `put` now also runs the same
+  debounced lazy-purge sweep `get` already ran - a compress-heavy,
+  retrieve-light workload (the common case: most markers are never expanded)
+  never purged anything on deployments whose only traffic is `put`, so `ccr.db`
+  only ever grew. Also added a `PRAGMA user_version` schema-version check in
+  `open()` (current schema is version 1) as the hook a future column change can
+  branch on, instead of relying solely on `CREATE TABLE IF NOT EXISTS` silently
+  keeping whatever schema an older binary left on disk.
 
 ## Commit Timeline 📅
 
@@ -321,7 +359,8 @@ All commits are on the `Current` branch. Oldest first.
 | `eebf943f` | Jun 18 | style: Prettier format pass               |
 | `e4767570` | Jun 18 | style: Prettier format pass               |
 
-Three interstitial "save" commits (`702bdfa5`, `6ee1747f`, `c97f135d`, `50644506`) capture work-in-progress states.
+Three interstitial "save" commits (`702bdfa5`, `6ee1747f`, `c97f135d`,
+`50644506`) capture work-in-progress states.
 
 ---
 
@@ -338,8 +377,9 @@ Three interstitial "save" commits (`702bdfa5`, `6ee1747f`, `c97f135d`, `50644506
 | `headroom/integrations/asgi.py`             | 1 file  | 239    | No ASGI/FastAPI wrapping needed                       |
 | `headroom/integrations/litellm_callback.py` | 1 file  | 187    | LiteLLM removed entirely                              |
 
-> **Note**: the 2026-07-11 merge (above) restored these subsystems from upstream.
-> Current decision is to keep them restored - see the "Decision" callout above.
+> **Note**: the 2026-07-11 merge (above) restored these subsystems from
+> upstream. Current decision is to keep them restored - see the "Decision"
+> callout above.
 
 ### Removed Subsystems
 
@@ -363,12 +403,13 @@ Three interstitial "save" commits (`702bdfa5`, `6ee1747f`, `c97f135d`, `50644506
 | `headroom/providers/mistral_vibe/`       | 2 files | 59                                                                             | Mistral Vibe runtime                     |
 | `headroom/perf/analyzer.py`              | 189     | Performance analyzer                                                           |
 
-> **Note**: every file in this table was restored by the 2026-07-11 merge (above),
-> except `headroom/learn/verbosity.py`, `headroom/update_check.py`,
+> **Note**: every file in this table was restored by the 2026-07-11 merge
+> (above), except `headroom/learn/verbosity.py`, `headroom/update_check.py`,
 > `headroom/providers/codex/threads.py` (restored under a different path -
-> `headroom/providers/codex/threads.py` did come back), `headroom/providers/mistral_vibe/`,
-> and `headroom/perf/analyzer.py`, which remain absent. Check the working tree if in doubt;
-> this table describes June 2026 state only.
+> `headroom/providers/codex/threads.py` did come back),
+> `headroom/providers/mistral_vibe/`, and `headroom/perf/analyzer.py`, which
+> remain absent. Check the working tree if in doubt; this table describes June
+> 2026 state only.
 
 ### Removed Docs
 
@@ -387,11 +428,13 @@ Three interstitial "save" commits (`702bdfa5`, `6ee1747f`, `c97f135d`, `50644506
 
 ### Removed Tests (~50 files)
 
-All tests for removed subsystems: `test_audit_*`, `test_output_savings*`, `test_output_shaper*`,
-`test_verbosity_*`, `test_update_*`, `test_runtime_env*`, `test_litellm_*`, `test_cc_switch_*`,
-`test_vertex_claude_*`, `test_bedrock_passthrough*`, `test_serena_migrate*`, `test_wrap_claude*`,
-`test_wrap_vibe*`, `test_codex_client*`, `test_compressor_config*`, `test_learn/subagent*`,
-`test_live/*`, `test_ccr_sqlite_backend*`, `test_proxy_*`, `scripts/tests/*`.
+All tests for removed subsystems: `test_audit_*`, `test_output_savings*`,
+`test_output_shaper*`, `test_verbosity_*`, `test_update_*`, `test_runtime_env*`,
+`test_litellm_*`, `test_cc_switch_*`, `test_vertex_claude_*`,
+`test_bedrock_passthrough*`, `test_serena_migrate*`, `test_wrap_claude*`,
+`test_wrap_vibe*`, `test_codex_client*`, `test_compressor_config*`,
+`test_learn/subagent*`, `test_live/*`, `test_ccr_sqlite_backend*`,
+`test_proxy_*`, `scripts/tests/*`.
 
 ---
 
@@ -537,9 +580,10 @@ Where the changes concentrate (by `git diff --dirstat`):
 
 ## Summary 📋
 
-The PlayForm fork transforms Headroom from a **general-purpose LLM proxy** (supporting
-langchain, agno, asgi, liteLLM, Claude Code, Copilot, Cursor, aider, etc.) into a
-**focused Hermes Agent compression engine** - the core that Aphrodite extends.
+The PlayForm fork transforms Headroom from a **general-purpose LLM proxy**
+(supporting langchain, agno, asgi, liteLLM, Claude Code, Copilot, Cursor, aider,
+etc.) into a **focused Hermes Agent compression engine** - the core that
+Aphrodite extends.
 
 | Axis                | Stock Headroom | PlayForm Fork                                                                                           |
 | ------------------- | -------------- | ------------------------------------------------------------------------------------------------------- |

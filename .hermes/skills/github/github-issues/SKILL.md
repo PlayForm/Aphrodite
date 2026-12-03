@@ -1,6 +1,8 @@
 ---
 name: github-issues
-description: "Use when creating, triaging, or managing GitHub issues. List, label, assign, comment, close via gh or REST for the Aphrodite repos."
+description:
+    "Use when creating, triaging, or managing GitHub issues. List, label,
+    assign, comment, close via gh or REST for the Aphrodite repos."
 version: 1.3.0
 author: Hermes Agent
 license: MIT
@@ -30,8 +32,8 @@ supersedes: []
 
 # GitHub Issues
 
-Create, search, triage, and manage GitHub issues on the PlayForm org repos.
-Each operation shows `gh` first, then the `curl` fallback.
+Create, search, triage, and manage GitHub issues on the PlayForm org repos. Each
+operation shows `gh` first, then the `curl` fallback.
 
 ## When to Use
 
@@ -42,8 +44,8 @@ Each operation shows `gh` first, then the `curl` fallback.
 ## Prerequisites
 
 - Authenticated with GitHub - see `github-auth` skill
-- Inside a git repo with a GitHub remote (or pass the repo explicitly,
-  e.g. `--repo PlayForm/Aphrodite`)
+- Inside a git repo with a GitHub remote (or pass the repo explicitly, e.g.
+  `--repo PlayForm/Aphrodite`)
 
 ## Setup
 
@@ -78,11 +80,11 @@ gh issue create \
 	--assignee "username"
 ```
 
-Without gh: `POST /repos/{o}/{r}/issues` with `{"title", "body", "labels":
-[...], "assignees": [...]}`.
+Without gh: `POST /repos/{o}/{r}/issues` with
+`{"title", "body", "labels": [...], "assignees": [...]}`.
 
-Use `templates/bug-report.md` and `templates/feature-request.md` for
-structured bodies.
+Use `templates/bug-report.md` and `templates/feature-request.md` for structured
+bodies.
 
 ## Manage Issues
 
@@ -121,8 +123,8 @@ gh issue close 42 --reason "not planned"
 gh issue reopen 42
 ```
 
-Without gh: `PATCH /repos/{o}/{r}/issues/42` with `{"state": "closed",
-"state_reason": "completed"}` or `{"state": "open"}`.
+Without gh: `PATCH /repos/{o}/{r}/issues/42` with
+`{"state": "closed", "state_reason": "completed"}` or `{"state": "open"}`.
 
 Link to PRs: `Closes #42` / `Fixes #42` / `Resolves #42` in a PR body
 auto-closes the issue on merge.
@@ -132,9 +134,8 @@ Branch from an issue: `gh issue develop 42 --checkout`, or manually
 
 ## Triage Workflow
 
-1. List untriaged: `gh issue list --label "needs-triage" --state open`
-   (curl: `GET /repos/{o}/{r}/issues?labels=needs-triage&state=open`, filter
-   out PRs)
+1. List untriaged: `gh issue list --label "needs-triage" --state open` (curl:
+   `GET /repos/{o}/{r}/issues?labels=needs-triage&state=open`, filter out PRs)
 2. Read and categorize each issue
 3. Apply labels and priority (see Manage Issues)
 4. Assign when the owner is clear
@@ -149,8 +150,8 @@ gh issue list --label "wontfix" --json number --jq '.[].number' \
 
 Without gh: list numbers via
 `GET /repos/{o}/{r}/issues?labels=wontfix&state=open`, then loop
-`PATCH /repos/{o}/{r}/issues/$num` with `{"state": "closed",
-"state_reason": "not_planned"}` per number.
+`PATCH /repos/{o}/{r}/issues/$num` with
+`{"state": "closed", "state_reason": "not_planned"}` per number.
 
 ## Quick Reference
 
@@ -169,11 +170,11 @@ Without gh: list numbers via
 
 - Filter `pull_request` entries out of `/issues` responses - the endpoint
   returns PRs and they corrupt counts and bulk loops.
-- Use `state_reason: "not_planned"` (or `--reason "not planned"`) when
-  closing wontfix - a bare state change loses triage meaning.
-- Use `templates/bug-report.md` for bug bodies - a structured reproduction
-  beats prose.
-- Include `Closes #N` in PR bodies to auto-close issues on merge - forgetting
-  it orphans the issue.
-- For bulk loops, always filter by label AND state or you may close issues
-  you did not intend.
+- Use `state_reason: "not_planned"` (or `--reason "not planned"`) when closing
+  wontfix - a bare state change loses triage meaning.
+- Use `templates/bug-report.md` for bug bodies - a structured reproduction beats
+  prose.
+- Include `Closes #N` in PR bodies to auto-close issues on merge - forgetting it
+  orphans the issue.
+- For bulk loops, always filter by label AND state or you may close issues you
+  did not intend.

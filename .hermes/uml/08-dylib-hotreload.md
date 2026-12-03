@@ -1,10 +1,10 @@
 # 08 - Dylib Hot-Reload
 
 The Python shim reloads the Rust dylib when its mtime changes, working around
-the fact that `dlopen` memoizes loaded images by canonical path. Each
-generation is copied to a unique path before `ctypes.CDLL()`, so genuinely new
-code is loaded. A reload wipes all Rust-side session state (fresh
-`OnceLock`/`HANDLES`). The copies live in the canonical runtime home
+the fact that `dlopen` memoizes loaded images by canonical path. Each generation
+is copied to a unique path before `ctypes.CDLL()`, so genuinely new code is
+loaded. A reload wipes all Rust-side session state (fresh `OnceLock`/`HANDLES`).
+The copies live in the canonical runtime home
 (`~/.hermes/aphrodite/hotreload/`), never inside the plugin tree - the old
 in-tree `.hotreload/` grew to ~19 GB across terminated processes and broke
 `hermes plugins doctor` tmpfs staging (ENOSPC).
@@ -56,8 +56,8 @@ Concurrency and lifecycle notes:
 - The subprocess probe runs **once per unique path per process**
   (`_state.probed_paths`), not per mtime check - a subprocess spawn on every
   rebuild loop would add latency to every reload.
-- `_register_atexit_cleanup` removes this process's own final-generation copy
-  on interpreter shutdown; the startup sweep reclaims copies abandoned by dead
+- `_register_atexit_cleanup` removes this process's own final-generation copy on
+  interpreter shutdown; the startup sweep reclaims copies abandoned by dead
   processes.
 
 ## State handling across images
@@ -80,12 +80,22 @@ stateDiagram-v2
 
 ## Key call sites
 
-- `_load_dylib` (candidates, auto-fetch, mtime check, probe, reload) - `crates/aphrodite/templates/__init__.py:492`
-- `_load_fresh_copy` (unique-path copy into `~/.hermes/aphrodite/hotreload`) - `crates/aphrodite/templates/__init__.py:290`
-- `_probe_dylib` (subprocess sentinel, once per path) - `crates/aphrodite/templates/__init__.py:373`
-- `_hotreload_dir` / `_reap_stale_hotreloads` / `_pid_alive` / `_register_atexit_cleanup` - `crates/aphrodite/templates/__init__.py:163,243,178,1077`
-- `_ensure_binaries` (auto-fetch via download.sh) / `_check_version_published` - `crates/aphrodite/templates/__init__.py:803,751`
-- `_configure_ffi` / `_manual_ffi_setup` / `_REQUIRED_VOID_P` - `crates/aphrodite/templates/__init__.py:428,458,56`
-- `_call_json` (FFI + same-dylib free) - `crates/aphrodite/templates/__init__.py:636`
-- shim mirror (submodule) - `plugins/aphrodite/__init__.py` (byte-identical, asserted by setup.rs)
-- Rust-side state homes: `crates/aphrodite-hermes/src/lib.rs:63` (`STATE` OnceLock), `crates/aphrodite/src/lib.rs:75` (`HANDLES`)
+- `_load_dylib` (candidates, auto-fetch, mtime check, probe, reload) -
+  `crates/aphrodite/templates/__init__.py:492`
+- `_load_fresh_copy` (unique-path copy into `~/.hermes/aphrodite/hotreload`) -
+  `crates/aphrodite/templates/__init__.py:290`
+- `_probe_dylib` (subprocess sentinel, once per path) -
+  `crates/aphrodite/templates/__init__.py:373`
+- `_hotreload_dir` / `_reap_stale_hotreloads` / `_pid_alive` /
+  `_register_atexit_cleanup` -
+  `crates/aphrodite/templates/__init__.py:163,243,178,1077`
+- `_ensure_binaries` (auto-fetch via download.sh) / `_check_version_published` -
+  `crates/aphrodite/templates/__init__.py:803,751`
+- `_configure_ffi` / `_manual_ffi_setup` / `_REQUIRED_VOID_P` -
+  `crates/aphrodite/templates/__init__.py:428,458,56`
+- `_call_json` (FFI + same-dylib free) -
+  `crates/aphrodite/templates/__init__.py:636`
+- shim mirror (submodule) - `plugins/aphrodite/__init__.py` (byte-identical,
+  asserted by setup.rs)
+- Rust-side state homes: `crates/aphrodite-hermes/src/lib.rs:63` (`STATE`
+  OnceLock), `crates/aphrodite/src/lib.rs:75` (`HANDLES`)

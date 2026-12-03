@@ -2,11 +2,19 @@
 
 See [TAXONOMY.md](TAXONOMY.md) for the code grammar.
 
-**Scope owner:** Development-side knowledge + verification processes (`.hermes/**`, `bench/**`, `tests/**`, `assets/**`, `docs/**`).
-**Taxonomy:** `.hermes/classification/TAXONOMY.md` v0.1. **Methodology:** `.hermes/notes/release/RELEASE-METHODOLOGY.md` (canonical).
-**Date:** 2026-09-26 · **Branch:** Development · **Status:** complete - re-verified against the 2026-09-25/26 docs(skills) rewrite campaign (categorized skill library, 58 skills active, quarantine cleared for hermes-agent + hermes-config-maintenance; refresh for binary 1.6.4 / plugin 2.2.4 per dce7ddb).
+**Scope owner:** Development-side knowledge + verification processes
+(`.hermes/**`, `bench/**`, `tests/**`, `assets/**`, `docs/**`). **Taxonomy:**
+`.hermes/classification/TAXONOMY.md` v0.1. **Methodology:**
+`.hermes/notes/release/RELEASE-METHODOLOGY.md` (canonical). **Date:** 2026-09-26
+· **Branch:** Development · **Status:** complete - re-verified against the
+2026-09-25/26 docs(skills) rewrite campaign (categorized skill library, 58
+skills active, quarantine cleared for hermes-agent + hermes-config-maintenance;
+refresh for binary 1.6.4 / plugin 2.2.4 per dce7ddb).
 
-Reading convention: every row below is a _halted process_. The HPC code says which line it is alive on (phase), what it is (kind/layer), and what the ceremony does to it (annotations + diagram). The resume note says what starts when the file is opened.
+Reading convention: every row below is a _halted process_. The HPC code says
+which line it is alive on (phase), what it is (kind/layer), and what the
+ceremony does to it (annotations + diagram). The resume note says what starts
+when the file is opened.
 
 ---
 
@@ -170,7 +178,17 @@ Reading convention: every row below is a _halted process_. The HPC code says whi
 
 ### 1.1b `.hermes/skills/**`, release-notes, governance - 2026-09-26 refresh additions
 
-Rows DD6-148+ were added in the 2026-09-26 re-verification: the categorized skill library (`93f9b57` moved the flat `aphrodite-*` layout into category dirs and imported the profile library; 33 → 232 tracked files), the 2026-09-25/26 rewrite campaign's new reference files (21 SKILL.md bodies split), the rehomed hook-reference references (rows DD6-28..38 above), the post-pass release notes, and the 7 in-scope files found untabled by the re-verification audit (the `.hermes/governance/` layer, `RELEASE-SCOPE-1.5.0.md`, `INSPECTION-FIX-WAVES-2026-09-20.md`). The non-aphrodite skill categories are tabled as **directory-as-process rows** (one row per skill dir; the resume note enumerates the sub-files - cf. the `PD6-01` dir-as-process precedent), while the aphrodite skills stay per-file.
+Rows DD6-148+ were added in the 2026-09-26 re-verification: the categorized
+skill library (`93f9b57` moved the flat `aphrodite-*` layout into category dirs
+and imported the profile library; 33 → 232 tracked files), the 2026-09-25/26
+rewrite campaign's new reference files (21 SKILL.md bodies split), the rehomed
+hook-reference references (rows DD6-28..38 above), the post-pass release notes,
+and the 7 in-scope files found untabled by the re-verification audit (the
+`.hermes/governance/` layer, `RELEASE-SCOPE-1.5.0.md`,
+`INSPECTION-FIX-WAVES-2026-09-20.md`). The non-aphrodite skill categories are
+tabled as **directory-as-process rows** (one row per skill dir; the resume note
+enumerates the sub-files - cf. the `PD6-01` dir-as-process precedent), while the
+aphrodite skills stay per-file.
 
 | Path                                                                                         | HPC code          | Phase       | Ceremony behavior                                                                                                   | Halted-process resume note                                                                                                                                              |
 | -------------------------------------------------------------------------------------------- | ----------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -322,7 +340,10 @@ Rows DD6-148+ were added in the 2026-09-26 re-verification: the categorized skil
 | `bench/conversational/live/`                    | `PD6-06 ∅` | Development | ∅ - directory-as-process (the live-benchmark package)                                                                                          | The live-benchmark package (8 files: `task_prompt`, `agent`, `scenario`, `stats`, `cli`) - real agent turns against a live model                                                                                                 |
 | `bench/conversational/visualize/`               | `PD6-07 ∅` | Development | ∅ - directory-as-process (the atomized visualizer package)                                                                                     | The atomized visualizer package (10 files: `context_shape`, `constants`, `results`, `token_comparison`, `timeline`, `compression_efficiency`, `radar_chart`, `summary_dashboard`, `orchestrator`, `cli`)                         |
 
-> `bench/navigate/` **does not exist** on Development (verified on disk). The navigation feature lives as the excluded experimental crates `crates/s2-probe`/`crates/s2-navigate` (RUSTSEC-2026-0196 carve-out, v1.4.2 notes) - outside this scope's files but recorded here so the pass is complete.
+> `bench/navigate/` **does not exist** on Development (verified on disk). The
+> navigation feature lives as the excluded experimental crates
+> `crates/s2-probe`/`crates/s2-navigate` (RUSTSEC-2026-0196 carve-out, v1.4.2
+> notes) - outside this scope's files but recorded here so the pass is complete.
 
 ### 1.3 `tests/**` - the Development test gate (all ∅, Development KEEPS tests in Phase B)
 
@@ -403,30 +424,132 @@ Rows DD6-148+ were added in the 2026-09-26 re-verification: the categorized skil
 
 ## 2. Notable ceremony interactions
 
-1. **Dev knowledge never reaches Current - and the ceremony enforces it twice.** `.hermes/**` (incl. `skills/`, `uml/`, `release/`, `release-notes/`, `classification/`) and `bench/**` are in the Phase A protected restore (`Action 10: git checkout HEAD -- ... .hermes bench`) AND the Phase B Development-identity restore (`Action 7`), and RELEASE-SCOPE's DEV-INFRA table names them explicitly. Even `AGENTS.md` (committed `4b06e79` inside the 1.4.3 track) and the skills (`46f1107`/`ccd8074`) are Development-only content that the squash would stage and the restore then drops. The one thing dev-knowledge _does_ cross is its influence: RELEASE-METHODOLOGY + RELEASE-STRATEGY + the branch-release-flow skill drive the ceremony itself, and `Maintain/release-notes-vX.Y.Z.md` (the ritual doc, `D@R4-01 →C +tag`) is _authored_ from `.hermes/release/RELEASE-TEMPLATE.md` + `.hermes/release-notes/*-draft.md`.
+1. **Dev knowledge never reaches Current - and the ceremony enforces it twice.**
+   `.hermes/**` (incl. `skills/`, `uml/`, `release/`, `release-notes/`,
+   `classification/`) and `bench/**` are in the Phase A protected restore
+   (`Action 10: git checkout HEAD -- ... .hermes bench`) AND the Phase B
+   Development-identity restore (`Action 7`), and RELEASE-SCOPE's DEV-INFRA
+   table names them explicitly. Even `AGENTS.md` (committed `4b06e79` inside the
+   1.4.3 track) and the skills (`46f1107`/`ccd8074`) are Development-only
+   content that the squash would stage and the restore then drops. The one thing
+   dev-knowledge _does_ cross is its influence: RELEASE-METHODOLOGY +
+   RELEASE-STRATEGY + the branch-release-flow skill drive the ceremony itself,
+   and `Maintain/release-notes-vX.Y.Z.md` (the ritual doc, `D@R4-01 →C +tag`) is
+   _authored_ from `.hermes/release/RELEASE-TEMPLATE.md` +
+   `.hermes/release-notes/*-draft.md`.
 
-2. **Release-notes staging is a two-line ritual with one crossing artifact.** Draft lives Dev-side (`.hermes/release-notes/v1.4.3-draft.md` → archived as `.hermes/release-notes/v1.4.3.md` after the 1.4.3 tag shipped; `DD6-16 ∅ @A`), the _finalized_ note that crosses is the `Maintain/` copy (`D@R4-01 →C +tag`, owned by the release-infra pass), and `gh release --notes-file` consumes it. The `.hermes/release-notes/v1.4.0-1.4.6.md` files are post-hoc **archives** of shipped notes (`@A` - amendment below) - they document the Tag composition after the fact but never participate in it. Drafts of future releases (`v1.5.0-draft.md` per strategy §7.3) follow the same staging path.
+2. **Release-notes staging is a two-line ritual with one crossing artifact.**
+   Draft lives Dev-side (`.hermes/release-notes/v1.4.3-draft.md` → archived as
+   `.hermes/release-notes/v1.4.3.md` after the 1.4.3 tag shipped;
+   `DD6-16 ∅ @A`), the _finalized_ note that crosses is the `Maintain/` copy
+   (`D@R4-01 →C +tag`, owned by the release-infra pass), and
+   `gh release --notes-file` consumes it. The
+   `.hermes/release-notes/v1.4.0-1.4.6.md` files are post-hoc **archives** of
+   shipped notes (`@A` - amendment below) - they document the Tag composition
+   after the fact but never participate in it. Drafts of future releases
+   (`v1.5.0-draft.md` per strategy §7.3) follow the same staging path.
 
-3. **Development KEEPS tests in Phase B - the asymmetry is structural.** Current deleted all tests (`966cb41` test-free policy) and removed the `Test` job from `Check.yml` (`3589b33`). When Phase B squashes Current into Development, the `D tests/...` entries are explicitly unstaged/discarded (B1 Action 4 note: "Development KEEPS tests (they're Development's job)"; B2 Action 8: "reject: test-free deletions"). The `CONTINUE-2026-09-16` note documents a real instance: the plugin Phase B squash was staged with `D tests/test_*.py ×4` and must be reviewed to keep them. So `TD6-*` files have a _negative_ ceremony behavior: they are re-protected against the upward flow.
+3. **Development KEEPS tests in Phase B - the asymmetry is structural.** Current
+   deleted all tests (`966cb41` test-free policy) and removed the `Test` job
+   from `Check.yml` (`3589b33`). When Phase B squashes Current into Development,
+   the `D tests/...` entries are explicitly unstaged/discarded (B1 Action 4
+   note: "Development KEEPS tests (they're Development's job)"; B2 Action 8:
+   "reject: test-free deletions"). The `CONTINUE-2026-09-16` note documents a
+   real instance: the plugin Phase B squash was staged with
+   `D tests/test_*.py ×4` and must be reviewed to keep them. So `TD6-*` files
+   have a _negative_ ceremony behavior: they are re-protected against the upward
+   flow.
 
-4. **`bench/` is DEV-INFRA by manifest, and its fixtures double as a cross-suite data contract.** RELEASE-SCOPE marks bench "**DEV-INFRA: must NOT cross to Current** - add to protected set". Internally, `bench/corpus/` is consumed by three processes: the standalone `bench/compression` crate (via `../corpus` relative to `CARGO_MANIFEST_DIR`), `bench/proxy/bench_proxy.py`, and `Maintain/scripts/bench/benchmark-eval.py` (outside this scope, layer 4) - the corpus is the shared Dev-side measurement substrate, and the classifier blind spots it keeps visible (`code_go.go` → `build`) are _intentional_ findings, not fixtures to fix.
+4. **`bench/` is DEV-INFRA by manifest, and its fixtures double as a cross-suite
+   data contract.** RELEASE-SCOPE marks bench "**DEV-INFRA: must NOT cross to
+   Current** - add to protected set". Internally, `bench/corpus/` is consumed by
+   three processes: the standalone `bench/compression` crate (via `../corpus`
+   relative to `CARGO_MANIFEST_DIR`), `bench/proxy/bench_proxy.py`, and
+   `Maintain/scripts/bench/benchmark-eval.py` (outside this scope, layer 4) -
+   the corpus is the shared Dev-side measurement substrate, and the classifier
+   blind spots it keeps visible (`code_go.go` → `build`) are _intentional_
+   findings, not fixtures to fix.
 
-5. **Docs are the only Both-phase members of the dev-side scope - and one of them ships as history.** `docs/**` are `DB6-* →C` with Phase B sync-back (`73b3272` docs refactor rode the 1.4.3 track; B3 transfers "docs" and "directives markdown" upward). `docs/plugin/hooks.md` is self-labeled historical (retired fat-Python implementation) yet still ships - Current carries the doc that says the code it documents no longer exists. Also: `assets/**` cross only _because_ `README.md` references `assets/aphrodite.png` - they are transitive members of the README process, static bytes with a no-op Phase B.
+5. **Docs are the only Both-phase members of the dev-side scope - and one of
+   them ships as history.** `docs/**` are `DB6-* →C` with Phase B sync-back
+   (`73b3272` docs refactor rode the 1.4.3 track; B3 transfers "docs" and
+   "directives markdown" upward). `docs/plugin/hooks.md` is self-labeled
+   historical (retired fat-Python implementation) yet still ships - Current
+   carries the doc that says the code it documents no longer exists. Also:
+   `assets/**` cross only _because_ `README.md` references
+   `assets/aphrodite.png` - they are transitive members of the README process,
+   static bytes with a no-op Phase B.
 
-6. **`references/` top-level is gone; its one surviving file lives inside a Dev-only skill.** The task context asked about `references/**` - confirmed removed (no such directory). `headroom-publish.md` survives at `.hermes/skills/aphrodite/aphrodite-release-workflow/references/headroom-publish.md` (`DD6-39`, rewritten in the 1.4.1 cycle to match `aphrodite-headroom-core`; a twin copy lives at `aphrodite-release-flow/references/headroom-publish.md`, `DD6-175`). It is Dev-side knowledge about a Current-side ritual (Publish.yml `workflow_dispatch` + `publish_crates: true`) - the ledger of the ceremony without being part of it.
+6. **`references/` top-level is gone; its one surviving file lives inside a
+   Dev-only skill.** The task context asked about `references/**` - confirmed
+   removed (no such directory). `headroom-publish.md` survives at
+   `.hermes/skills/aphrodite/aphrodite-release-workflow/references/headroom-publish.md`
+   (`DD6-39`, rewritten in the 1.4.1 cycle to match `aphrodite-headroom-core`; a
+   twin copy lives at `aphrodite-release-flow/references/headroom-publish.md`,
+   `DD6-175`). It is Dev-side knowledge about a Current-side ritual (Publish.yml
+   `workflow_dispatch` + `publish_crates: true`) - the ledger of the ceremony
+   without being part of it.
 
-7. **`bench/navigate/` does not exist.** The navigation feature is dead/experimental (`crates/s2-*` excluded from the workspace in v1.4.2); nothing in `bench/` or `tests/` exercises it.
+7. **`bench/navigate/` does not exist.** The navigation feature is
+   dead/experimental (`crates/s2-*` excluded from the workspace in v1.4.2);
+   nothing in `bench/` or `tests/` exercises it.
 
-8. **The 2026-09-25/26 docs(skills) campaign re-categorized the skill library and cleared its quarantine.** `93f9b57` moved `.hermes/skills/` from the flat `aphrodite-*` layout into category dirs (`aphrodite/`, `hermes/`, `github/`, `git/`, `engineering/`, `docs/`, `curation/`, `release/`, `benchmark-run-summary/`), importing the profile skill library (33 → 232 tracked files); 21 SKILL.md bodies were rewritten/split into `references/` with frontmatter version bumps (hermes-agent 3.3.0→3.4.0, aphrodite-development 2.1.0→2.2.0, aphrodite-release-flow 2.0.0→2.3.0); the skills_guard quarantine was cleared for hermes-agent + hermes-config-maintenance (both load; 58 skills active); a prettier normalization pass ran over `.hermes/**/*.md`; the 5-agent verification wave fixed banned-word violations, 4 missing aphrodite-release-workflow reference files (restored), the aphrodite-hook-contracts loader path, and the child-push commands in playform-cargo-maintenance. The binary track is now 1.6.4 / plugin 2.2.4 (`dce7ddb`); `50b8e5d` deferred the runtime-home env export from import time to `register()` (issue 40).
+8. **The 2026-09-25/26 docs(skills) campaign re-categorized the skill library
+   and cleared its quarantine.** `93f9b57` moved `.hermes/skills/` from the flat
+   `aphrodite-*` layout into category dirs (`aphrodite/`, `hermes/`, `github/`,
+   `git/`, `engineering/`, `docs/`, `curation/`, `release/`,
+   `benchmark-run-summary/`), importing the profile skill library (33 → 232
+   tracked files); 21 SKILL.md bodies were rewritten/split into `references/`
+   with frontmatter version bumps (hermes-agent 3.3.0→3.4.0,
+   aphrodite-development 2.1.0→2.2.0, aphrodite-release-flow 2.0.0→2.3.0); the
+   skills_guard quarantine was cleared for hermes-agent +
+   hermes-config-maintenance (both load; 58 skills active); a prettier
+   normalization pass ran over `.hermes/**/*.md`; the 5-agent verification wave
+   fixed banned-word violations, 4 missing aphrodite-release-workflow reference
+   files (restored), the aphrodite-hook-contracts loader path, and the
+   child-push commands in playform-cargo-maintenance. The binary track is now
+   1.6.4 / plugin 2.2.4 (`dce7ddb`); `50b8e5d` deferred the runtime-home env
+   export from import time to `register()` (issue 40).
 
 ## 3. Cross-cutting observations
 
-- **The dev-side scope is a one-way knowledge sink.** Everything here is `D*6 ∅` except `docs/**` (`DB6 →C`) and `assets/**` (`AB6 →C`). Knowledge flows _down_ freely (Development accumulates append-only: notes, skills, UML, bench) and _up_ only as finished content (docs). The taxonomy captures this asymmetry exactly: layer 6 is where "which process feeds which process" is mostly one-directional - the processes that _produce_ the release (methodology, strategy, handoff, scope, skills) never ride the artifact they produce.
-- **Every `.hermes/notes/session/CONTINUE-*` file is a literal halted process.** They open with "Read this FIRST to resume" and carry state tables, next-steps in order, and known-issues - the strongest confirmation of the taxonomy's core framing. `RELEASE-METHODOLOGY.md` is the permanent continuation; the CONTINUE notes are the session-scoped ones. Same pattern at skill granularity: `aphrodite-branch-release-flow` is the ceremony-as-procedure, `aphrodite-release-workflow` is its predecessor (superseded by the methodology, kept as history).
-- **Resume = run for `S*6`/`P*6`, re-hydrate for `D*6`.** Scripts (`build-watcher`, `mock_upstream`, `harness`, `bench_proxy`, `gen_corpus`, `verify_labels`) _start processes_ when opened/executed; docs and notes _restore process state in the reader_. The taxonomy's halt/resume semantics map onto this split cleanly.
-- **Tests anchor Dev-only mechanisms that the docs describe to Current.** `tests/test_directives_materialize.py` verifies the mechanism `DIRECTIVES-RELOCATION.md` specifies; `test_layout_check.py` verifies the spec in `LAYOUT-SELF-HEAL.md` (report-only plugin dir, runtime-home quarantine); `test_aphrodite_hermes_plugin.py`/`test_aphrodite_plugin_shim.py` verify the shim. The knowledge layer and the test gate are the same process seen from two sides - one ships its docs, the other never ships at all.
-- **Layer-by-location, not by function.** `.hermes/release/*` and `release-notes/*` are functionally layer 4 (release infra) but sit in `.hermes` → layer 6. The taxonomy's layer map says `.hermes/` = 6, so classification follows location; the functional layer-4 adjacency (RELEASE-SCOPE as `MD6-01 +guard` behaves like a release manifest) is worth a taxonomy note (amendment 2).
-- **Untracked ≠ unprotected.** `.hermes/classification/` is untracked (`??`) - the squash transplant only stages _tracked_ changes, so untracked dev scaffolding would not even reach the staged set; and if committed, the protected-path restore drops it anyway. Two independent layers of protection.
+- **The dev-side scope is a one-way knowledge sink.** Everything here is `D*6 ∅`
+  except `docs/**` (`DB6 →C`) and `assets/**` (`AB6 →C`). Knowledge flows _down_
+  freely (Development accumulates append-only: notes, skills, UML, bench) and
+  _up_ only as finished content (docs). The taxonomy captures this asymmetry
+  exactly: layer 6 is where "which process feeds which process" is mostly
+  one-directional - the processes that _produce_ the release (methodology,
+  strategy, handoff, scope, skills) never ride the artifact they produce.
+- **Every `.hermes/notes/session/CONTINUE-*` file is a literal halted process.**
+  They open with "Read this FIRST to resume" and carry state tables, next-steps
+  in order, and known-issues - the strongest confirmation of the taxonomy's core
+  framing. `RELEASE-METHODOLOGY.md` is the permanent continuation; the CONTINUE
+  notes are the session-scoped ones. Same pattern at skill granularity:
+  `aphrodite-branch-release-flow` is the ceremony-as-procedure,
+  `aphrodite-release-workflow` is its predecessor (superseded by the
+  methodology, kept as history).
+- **Resume = run for `S*6`/`P*6`, re-hydrate for `D*6`.** Scripts
+  (`build-watcher`, `mock_upstream`, `harness`, `bench_proxy`, `gen_corpus`,
+  `verify_labels`) _start processes_ when opened/executed; docs and notes
+  _restore process state in the reader_. The taxonomy's halt/resume semantics
+  map onto this split cleanly.
+- **Tests anchor Dev-only mechanisms that the docs describe to Current.**
+  `tests/test_directives_materialize.py` verifies the mechanism
+  `DIRECTIVES-RELOCATION.md` specifies; `test_layout_check.py` verifies the spec
+  in `LAYOUT-SELF-HEAL.md` (report-only plugin dir, runtime-home quarantine);
+  `test_aphrodite_hermes_plugin.py`/`test_aphrodite_plugin_shim.py` verify the
+  shim. The knowledge layer and the test gate are the same process seen from two
+  sides - one ships its docs, the other never ships at all.
+- **Layer-by-location, not by function.** `.hermes/release/*` and
+  `release-notes/*` are functionally layer 4 (release infra) but sit in
+  `.hermes` → layer 6. The taxonomy's layer map says `.hermes/` = 6, so
+  classification follows location; the functional layer-4 adjacency
+  (RELEASE-SCOPE as `MD6-01 +guard` behaves like a release manifest) is worth a
+  taxonomy note (amendment 2).
+- **Untracked ≠ unprotected.** `.hermes/classification/` is untracked (`??`) -
+  the squash transplant only stages _tracked_ changes, so untracked dev
+  scaffolding would not even reach the staged set; and if committed, the
+  protected-path restore drops it anyway. Two independent layers of protection.
 
 ## 4. Amendments (proposed, NOT yet written to TAXONOMY.md)
 
@@ -442,9 +565,27 @@ Explicit, proposed for TAXONOMY.md v0.2:
 
 ## 5. Verification
 
-- Tracked files in scope: `.hermes/` 371 (375 tracked minus the 4 sibling classification pass docs tabled by their own passes) · `bench/` 86 · `tests/` 5 · `assets/` 5 · `docs/` 47 = **514** (matches `git ls-files` 514-file inventory filtered to the scope prefixes).
-- Classification files: `TAXONOMY.md` (`DD6-52`) + this deliverable (`DD6-53`) are file rows **within** the 514 (they are tracked `.hermes/` files) - no separate tally needed.
-- Absence rows (✝, untracked): `.hermes/CLAUDE.md` (`DD6-02`, removed `24c8258`) + `docs/APHRODITE-HEADROOM.md`/`HEADROOM-FORK-DIFF.md`/`agent-feedback.md` (`DB6-02..04`, rehomed into `.hermes/notes/`) - 4 extra ledger rows, not file rows.
-- Directory-as-process rows: `.hermes/classification/` (`PD6-01 ∅`), the 40 imported skill-library dirs (`DD6-196..235`) and the 5 atomized bench packages (`AD6-19`/`AD6-20`/`PD6-05..07`) - **46 rows covering 210 tracked files** (the non-aphrodite skill library + the atomized bench packages; file-level enumeration lives in the resume notes).
-- **Total files classified: 510** (514 tracked in scope minus the 4 sibling classification docs) - **300 individual file rows + 46 directory-as-process rows (210 enumerated files) + 4 absence ledger rows**, with every in-scope file tabled exactly once (audit: 0 untabled, 0 double-tabled; verified against the full `git ls-files` list filtered to the scope prefixes; `bench/navigate/` confirmed absent).
+- Tracked files in scope: `.hermes/` 371 (375 tracked minus the 4 sibling
+  classification pass docs tabled by their own passes) · `bench/` 86 · `tests/`
+  5 · `assets/` 5 · `docs/` 47 = **514** (matches `git ls-files` 514-file
+  inventory filtered to the scope prefixes).
+- Classification files: `TAXONOMY.md` (`DD6-52`) + this deliverable (`DD6-53`)
+  are file rows **within** the 514 (they are tracked `.hermes/` files) - no
+  separate tally needed.
+- Absence rows (✝, untracked): `.hermes/CLAUDE.md` (`DD6-02`, removed
+  `24c8258`) +
+  `docs/APHRODITE-HEADROOM.md`/`HEADROOM-FORK-DIFF.md`/`agent-feedback.md`
+  (`DB6-02..04`, rehomed into `.hermes/notes/`) - 4 extra ledger rows, not file
+  rows.
+- Directory-as-process rows: `.hermes/classification/` (`PD6-01 ∅`), the 40
+  imported skill-library dirs (`DD6-196..235`) and the 5 atomized bench packages
+  (`AD6-19`/`AD6-20`/`PD6-05..07`) - **46 rows covering 210 tracked files** (the
+  non-aphrodite skill library + the atomized bench packages; file-level
+  enumeration lives in the resume notes).
+- **Total files classified: 510** (514 tracked in scope minus the 4 sibling
+  classification docs) - **300 individual file rows + 46 directory-as-process
+  rows (210 enumerated files) + 4 absence ledger rows**, with every in-scope
+  file tabled exactly once (audit: 0 untabled, 0 double-tabled; verified against
+  the full `git ls-files` list filtered to the scope prefixes; `bench/navigate/`
+  confirmed absent).
 - `prettier --check` passes on this file.

@@ -1,7 +1,7 @@
 # Phase 4.3a brief - `if`/`for`/`while` becomes `match`/combinators
 
-Repo: `/Volumes/CORSAIR/Developer/macOS/Application/PlayForm/Aphrodite`
-Rule source: `.hermes/notes/HOUSE-STYLE-REFACTOR.md` §4.3 (branching/iteration) and
+Repo: `/Volumes/CORSAIR/Developer/macOS/Application/PlayForm/Aphrodite` Rule
+source: `.hermes/notes/HOUSE-STYLE-REFACTOR.md` §4.3 (branching/iteration) and
 §4.7 (vertical rhythm). Read both sections before you start.
 
 Scope: ONLY the `.rs` files under `crates/aphrodite/Source/` inside the module
@@ -127,9 +127,8 @@ Items.for_each(|Item| {
   stop condition does not borrow what the body mutates, otherwise
   `.try_for_each(|X| -> Result<(), ()> { ... })` with `Err(())` as the break
   sentinel and the result discarded (`let _ = ...;`).
-- `for` that only maps one collection into another ->
-  `.map(...).collect()` (use `.filter_map(...)` when the body's `if let` was
-  the filter).
+- `for` that only maps one collection into another -> `.map(...).collect()` (use
+  `.filter_map(...)` when the body's `if let` was the filter).
 - `for` that accumulates into a `&mut` local - `.for_each` with the closure
   capturing it, or `.fold(...)` when the accumulator is the loop's whole state.
 - A `for` whose body mutates the collection being iterated cannot become a
@@ -180,9 +179,9 @@ so every arm body that is not a single expression is a block.
 2. **Short-circuit order.** `A && B` evaluates `B` only when `A` is true. Never
    turn a chain into a tuple or into a value that forces `B`. Use guards.
 3. **Borrow scope.** A `match` moves its scrutinee exactly where the old `if`
-   borrowed it -> `E0505`/`E0382`. Match the same way the `if` did
-   (`match &E` / `match E` / `match E.as_ref()`), and if no spelling keeps the
-   old borrows, report the site as an exception instead of cloning.
+   borrowed it -> `E0505`/`E0382`. Match the same way the `if` did (`match &E` /
+   `match E` / `match E.as_ref()`), and if no spelling keeps the old borrows,
+   report the site as an exception instead of cloning.
 4. **`?` and early return.** A combinator closure returns from the CLOSURE, not
    from the enclosing function. Use `.try_for_each(|X| -> Result<()> { ... })?;`
    when the body used `?`, or keep the loop and report it.
@@ -209,10 +208,9 @@ so every arm body that is not a single expression is a block.
 - **No `git` command at all** (no add, no commit, no checkout, no stash). An
   external auto-committer sweeps the tree; a clean `git status` does not mean
   you did not write.
-- **No bulk rewrite tooling**: no `sed`, no `awk`, no `perl -i`, no
-  `python -c` rewriting files, no heredoc appends. Edit through the `patch`
-  and `write_file` tools only. This is a hard rule: those tools silently
-  corrupt Rust files.
+- **No bulk rewrite tooling**: no `sed`, no `awk`, no `perl -i`, no `python -c`
+  rewriting files, no heredoc appends. Edit through the `patch` and `write_file`
+  tools only. This is a hard rule: those tools silently corrupt Rust files.
 
 ## 5. Verification
 
@@ -225,8 +223,8 @@ echo "EXIT:$?"
 
 Read the log. Errors that point at files **outside your module list** are a
 sibling worker's in-flight edit, not yours: wait about 60 seconds, re-run, and
-never edit those files. Errors that point at your own files are yours - fix
-them before moving on.
+never edit those files. Errors that point at your own files are yours - fix them
+before moving on.
 
 Do NOT run `cargo fmt`, `cargo clippy`, or `cargo test`: the parent runs those
 once at the end (a sibling's half-converted tree would poison them). Write code

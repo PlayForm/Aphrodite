@@ -1,6 +1,8 @@
 ---
 name: aphrodite-boundaries
-description: "Use when any Aphrodite work touches state, git, context, secrets, or external side effects. Canonical owner of the universal boundary rules."
+description:
+    "Use when any Aphrodite work touches state, git, context, secrets, or
+    external side effects. Canonical owner of the universal boundary rules."
 version: 1.1.0
 author: Hermes Agent
 license: MIT
@@ -10,7 +12,15 @@ category_taxonomy: aphrodite/aphrodite-boundaries
 date: 2026-09-25
 metadata:
     hermes:
-        tags: [aphrodite, boundaries, safety, stop-conditions, recovery, git-discipline]
+        tags:
+            [
+                aphrodite,
+                boundaries,
+                safety,
+                stop-conditions,
+                recovery,
+                git-discipline,
+            ]
         related_skills: [aphrodite-orientation, aphrodite-compression-safety]
 status: active
 scope:
@@ -24,7 +34,8 @@ scope:
         - installed
 owns:
     - Universal boundary groups (state, git, context, release)
-    - Core terminology: live, archived, owner, verify, stop, recovery, branch-owned identity
+    - Core terminology:
+          live, archived, owner, verify, stop, recovery, branch-owned identity
     - Branch-owned identity contract table
     - Git repair taxonomy
     - Secrets model and secret-handling rules
@@ -42,10 +53,10 @@ mutation_level: read-only
 # Aphrodite Boundaries
 
 Canonical owner of every boundary rule in the Aphrodite skill system. Other
-skills **reference** these rules, never copy them. This skill is the
-read-only core-protocol layer: it declares what may never be done, who owns
-what, and how recovery is permitted. It contains no repository-specific
-commands (those live in `aphrodite-orientation` and the operational skills).
+skills **reference** these rules, never copy them. This skill is the read-only
+core-protocol layer: it declares what may never be done, who owns what, and how
+recovery is permitted. It contains no repository-specific commands (those live
+in `aphrodite-orientation` and the operational skills).
 
 ## Terminology (canonical definitions)
 
@@ -62,10 +73,10 @@ commands (those live in `aphrodite-orientation` and the operational skills).
 ## Branch-owned identity contract
 
 Machine-checkable contract for every path or property that carries release-line
-identity. Invoked at three points in any promotion: **before staging**,
-**after the controlled restore**, and **before tag creation**. A path is never
-restored merely because it is inconvenient to merge; only a contract-declared
-identity path qualifies.
+identity. Invoked at three points in any promotion: **before staging**, **after
+the controlled restore**, and **before tag creation**. A path is never restored
+merely because it is inconvenient to merge; only a contract-declared identity
+path qualifies.
 
 | Path or property            | Development owner    | Current owner            | May cross promotion?       | Required post-sync check             |
 | --------------------------- | -------------------- | ------------------------ | -------------------------- | ------------------------------------ |
@@ -94,11 +105,11 @@ faster.
 
 - Never mutate a repository, plugin, release, remote, tag, or configuration
   until the relevant precondition has been verified.
-- Never infer a live behavior from a skill's prose; inspect the named source
-  or run the named probe when the behavior affects data safety, releases, or
+- Never infer a live behavior from a skill's prose; inspect the named source or
+  run the named probe when the behavior affects data safety, releases, or
   runtime correctness.
-- Never continue after a failed verification merely because a later step
-  might "fix it."
+- Never continue after a failed verification merely because a later step might
+  "fix it."
 - Treat an empty result as a valid state only where the workflow says it is
   valid, such as an already-contained cherry-pick or an intentionally empty
   sync-back.
@@ -114,16 +125,15 @@ faster.
   release-sync commit and all tag prerequisites have passed.
 - **Every repo, worktree, and submodule must stay on its branch - NEVER a
   detached HEAD.** A commit made on a detached HEAD lands on no branch and
-  becomes dangling once the worktree moves (the repeated 2026-10-18 hook-wedge
-  / Repositories-README / gitlink-float detachments). Enforcement: the
-  pre-commit hook refuses detached-HEAD commits (`.githooks/pre-commit`) and
-  the post-checkout hook auto-re-attaches to the containing branch
+  becomes dangling once the worktree moves (the repeated 2026-10-18 hook-wedge /
+  Repositories-README / gitlink-float detachments). Enforcement: the pre-commit
+  hook refuses detached-HEAD commits (`.githooks/pre-commit`) and the
+  post-checkout hook auto-re-attaches to the containing branch
   (`.githooks/post-checkout`); checkout by BRANCH NAME, never by raw SHA
   (`git checkout <sha>` detaches; `git checkout <branch>` does not). After any
-  checkout or float, verify `git symbolic-ref -q HEAD` resolves (or the hook
-  has already re-attached). Hooks must be LF (`.gitattributes` pins
-  `.githooks/*` `eol=lf`) - CRLF breaks the shebang and silently disables the
-  guard.
+  checkout or float, verify `git symbolic-ref -q HEAD` resolves (or the hook has
+  already re-attached). Hooks must be LF (`.gitattributes` pins `.githooks/*`
+  `eol=lf`) - CRLF breaks the shebang and silently disables the guard.
 - Work bottom-up across submodules: validate and publish the plugin commit
   before updating the parent gitlink.
 - Never run git write commands (commit, add, reset, stash, checkout, restore,
@@ -134,8 +144,8 @@ faster.
 
 ## Universal boundaries (context)
 
-- Never compress a retrieval response or an Aphrodite diagnostic response;
-  doing so can turn the retrieval path into a marker-resolution loop.
+- Never compress a retrieval response or an Aphrodite diagnostic response; doing
+  so can turn the retrieval path into a marker-resolution loop.
 - Never split a tool call from its matching tool result when selecting a
   context-compression boundary.
 - Treat hook input structures as read-only unless the framework documents
@@ -148,15 +158,15 @@ faster.
 
 - Never bump `BINARY_VERSION` (the pin in `~/.hermes/aphrodite/BINARY_VERSION`)
   before the referenced release assets exist and are accessible.
-- Never reuse a claimed version; check the registry before publishing a
-  version that matters.
-- Never claim a release is complete based on a plugin banner or Git state
-  alone; use runtime probes plus artifact verification.
+- Never reuse a claimed version; check the registry before publishing a version
+  that matters.
+- Never claim a release is complete based on a plugin banner or Git state alone;
+  use runtime probes plus artifact verification.
 
 ## Secrets model
 
-- Verify only **presence**, source name, and redacted fingerprint-never print
-  an API key.
+- Verify only **presence**, source name, and redacted fingerprint-never print an
+  API key.
 - Precedence is defined and stable: environment overrides TOML; a credential
   store (if configured) sits below environment. State whether an empty value
   overrides a valid lower-precedence source.
@@ -176,8 +186,8 @@ faster.
 Technical readiness ("safe to release") never authorizes an external side
 effect. Each of the following pauses the workflow with an explicit summary
 (`Ready for approval:` block listing commit, proposed tag, plugin commit,
-expected triggered workflows, expected external publications, verification
-gates passed, known degraded conditions):
+expected triggered workflows, expected external publications, verification gates
+passed, known degraded conditions):
 
 - Commit creation
 - Push

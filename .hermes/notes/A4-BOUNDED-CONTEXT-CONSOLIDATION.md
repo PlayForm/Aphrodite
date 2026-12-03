@@ -34,8 +34,8 @@ is the only place they are still spelled out.
 `crates/aphrodite-hermes/Source/Library.rs` (`ABI`, `Configuration`, `Debug`,
 `Directive`, `Guard`, `Health`, `Hook`, `Session`, `Tool`) are unchanged.
 
-Count check: 12 `Source/*.rs` against 11 `Source/*/`. The two file-only roots are
-`Library.rs` and `Main.rs`, and `BuiltinDirective/` is a data directory of
+Count check: 12 `Source/*.rs` against 11 `Source/*/`. The two file-only roots
+are `Library.rs` and `Main.rs`, and `BuiltinDirective/` is a data directory of
 `include_str!` targets rather than a module, so `12 - 2 == 11 - 1`.
 
 ## 2. `#[cfg]` mapping for every moved module

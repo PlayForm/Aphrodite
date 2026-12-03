@@ -1,17 +1,16 @@
 # Return-Type Catalog - 2026-09-19
 
-Complete reference for every envelope and content type the Aphrodite CCR
-engine and its Hermes feeders can emit. Companion to
-`ENVELOPE-MODEL-2026-09-19.md` (model verification + separation proposal).
-All references are real `file:line`; observational evidence cited from
-`.hermes/examples/` (real captured markers).
+Complete reference for every envelope and content type the Aphrodite CCR engine
+and its Hermes feeders can emit. Companion to `ENVELOPE-MODEL-2026-09-19.md`
+(model verification + separation proposal). All references are real `file:line`;
+observational evidence cited from `.hermes/examples/` (real captured markers).
 
 ## 1. Envelope side - every Hermes tool result envelope
 
 Hermes wraps every tool result in JSON; the Aphrodite unwrap
-(`crates/aphrodite-hermes/src/tools.rs:67-233`) recognizes six families.
-`✓` = recognized (family), `GAP` = not recognized (falls to generic
-classification). Sources: `~/.hermes/hermes-agent/tools/`.
+(`crates/aphrodite-hermes/src/tools.rs:67-233`) recognizes six families. `✓` =
+recognized (family), `GAP` = not recognized (falls to generic classification).
+Sources: `~/.hermes/hermes-agent/tools/`.
 
 | Tool                     | Envelope keys                                                                                                           | Example (shape)                                                     | Unwrap                                     |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
@@ -42,15 +41,22 @@ classification). Sources: `~/.hermes/hermes-agent/tools/`.
 | aphrodite_compress       | `hash`, `type`, `size`, `preview`, `marker`                                                                             | `{"hash":"...","type":"json","size":1728,"marker":"<<<CCR:...>>>"}` | self-tool (hook skips, `hooks.rs:161-163`) |
 | aphrodite_retrieve       | `found`, `source` (`path` \| `ccr`), `hash` \| `path`, `content`                                                        | `{"found":true,"source":"ccr","hash":"...","content":"..."}`        | self-tool                                  |
 
-Producer citations: `tools/terminal_tool_result.py:258`; `tools/file_operations_common.py:29-30,48-49,73-83,127-153`;
-`tools/file_tools.py:650-704,811-868,952-985,1047-1069`; `tools/skills_tool.py:248-255,631-644`;
-`tools/todo_tool.py:210-211`; `tools/memory_tool.py:77,159-161`; `tools/cronjob_tools.py:143-157`;
-`tools/browser_tool.py:768,817,893,1013,1200,1256`; `tools/web_tools.py:271-272,305-311,396-399`;
-`tools/image_generation_tool.py:472-476`; `tools/code_kernel.py:727-755`; `tools/code_execution_tool.py:521-526`;
-`tools/process_registry.py:1849-1862,1868-1870,2374`; `tools/delegate_tool_dispatch.py:185-196`;
-`tools/session_search_tool.py:90-91,310,446,493`; `tools/project_tools.py:62-63` (UNVERIFIED - file not
-independently re-read); `tools/annotate_preview_tool.py:44-46`; `tools/vision_tools.py:752,766`;
-`tools/registry.py:999-1002`. UNVERIFIED: `optional-mcps/` connector envelopes (MCP layer, not inspected).
+Producer citations: `tools/terminal_tool_result.py:258`;
+`tools/file_operations_common.py:29-30,48-49,73-83,127-153`;
+`tools/file_tools.py:650-704,811-868,952-985,1047-1069`;
+`tools/skills_tool.py:248-255,631-644`; `tools/todo_tool.py:210-211`;
+`tools/memory_tool.py:77,159-161`; `tools/cronjob_tools.py:143-157`;
+`tools/browser_tool.py:768,817,893,1013,1200,1256`;
+`tools/web_tools.py:271-272,305-311,396-399`;
+`tools/image_generation_tool.py:472-476`; `tools/code_kernel.py:727-755`;
+`tools/code_execution_tool.py:521-526`;
+`tools/process_registry.py:1849-1862,1868-1870,2374`;
+`tools/delegate_tool_dispatch.py:185-196`;
+`tools/session_search_tool.py:90-91,310,446,493`; `tools/project_tools.py:62-63`
+(UNVERIFIED - file not independently re-read);
+`tools/annotate_preview_tool.py:44-46`; `tools/vision_tools.py:752,766`;
+`tools/registry.py:999-1002`. UNVERIFIED: `optional-mcps/` connector envelopes
+(MCP layer, not inspected).
 
 ## 2. Content side - every content type the classifiers can emit
 
@@ -68,8 +74,9 @@ independently re-read); `tools/annotate_preview_tool.py:44-46`; `tools/vision_to
 | `html`        | `<!DOCTYPE html` / `<html` open                                                       | `<!DOCTYPE html><body>...` |
 | `text`        | fallback - **JSON objects land here** (test `json_object_falls_through_to_text` :570) | `plain prose`              |
 
-Python enum adds `tabular` + `structured_config` (`headroom/transforms/content_detector.py:25-36`);
-the Rust port does not emit them.
+Python enum adds `tabular` + `structured_config`
+(`headroom/transforms/content_detector.py:25-36`); the Rust port does not emit
+them.
 
 ### 2.2 `detect_semantic_type` (Aphrodite layer, `preview.rs:37-251`)
 
@@ -95,40 +102,41 @@ the Rust port does not emit them.
 
 `tool_output` (JSON w/ `exit_code`/`status`, 1335-1337), `json` (valid JSON
 otherwise, 1338), `code_rust`/`code_python`/`code_go`/`code_js`/`code`
-(1342-1388), then `detect_semantic_type` passthrough (1397-1399), then
-`error` (1402-1410), `build_output` (1413-1420), `linter` (1423-1434),
-`diff` (1437-1443), `git` (1446-1448), `log` (1451-1467), `text` (1468).
-Note: the proxy does NOT unwrap envelopes - it labels them `tool_output`
-(open question 2 in the main doc).
+(1342-1388), then `detect_semantic_type` passthrough (1397-1399), then `error`
+(1402-1410), `build_output` (1413-1420), `linter` (1423-1434), `diff`
+(1437-1443), `git` (1446-1448), `log` (1451-1467), `text` (1468). Note: the
+proxy does NOT unwrap envelopes - it labels them `tool_output` (open question 2
+in the main doc).
 
 ### 2.4 `unwrap_hermes_result` emitted types (`tools.rs`)
 
-`terminal`, `build_output`, `build_error` (85-103), `text` (116,119,136,201,226),
-`search` (204), plus `detect_type` results for diff/content payloads.
+`terminal`, `build_output`, `build_error` (85-103), `text`
+(116,119,136,201,226), `search` (204), plus `detect_type` results for
+diff/content payloads.
 
 ### 2.5 Preview arms (`build_preview`, `preview.rs:714-980`) + reverse map
 
-`build_preview` arms: build family (`build`/`build_output`/`build_error`, 744-789),
-`diff` (790-829), `git`/`git_status` (831), `gitlog`/`git_log` (833),
-`ls`/`dir`/`directory` (835), `test`/`test_output` (837), `grep`/`ripgrep` (839),
-code family `source_code`/`code_*`/`code` (840-871), `search` (872),
+`build_preview` arms: build family (`build`/`build_output`/`build_error`,
+744-789), `diff` (790-829), `git`/`git_status` (831), `gitlog`/`git_log` (833),
+`ls`/`dir`/`directory` (835), `test`/`test_output` (837), `grep`/`ripgrep`
+(839), code family `source_code`/`code_*`/`code` (840-871), `search` (872),
 `html` (873), `table`/`markdown_table`/`md_table` (877), `markdown`/`md` (878),
 `yaml` (879), `xml` (880), `csv` (881), `json_array`/`json`/`json_list` (882),
-`terminal` (895-909), `error` (917-928), `linter`/`lint` (931-942),
-`log` (946-957), generic `_` (968-976). Generic buckets
+`terminal` (895-909), `error` (917-928), `linter`/`lint` (931-942), `log`
+(946-957), generic `_` (968-976). Generic buckets
 (`text`/`terminal`/`log`/`""`/`plain`/`tool_result`) are semantically upgraded
 first (733-742). Preview cap applied at 978-979.
 
 `[templates.reverse]` keys (`templates/aphrodite.toml:269-297`): `build_output`,
 `build_error`, `error`, `diff`, `terminal`, `commit`, `search_files`,
 `search_results`, `tabular`, `json`, `json_list`, `process_output`,
-`write_file`, `log`, `browser_snapshot`, `web_search`, `image_generate`,
-`todo`, `memory`, `cronjob`, `code`, `code_rust`, `code_python`, `code_go`,
-`code_js`, `code_ts`, `code_sh`, `text → _default`. Template families:
-compact (130-154), code_first (158-187, active: `model_family = "code_first"`,
-line 66), balance (191-213). Marker template: `[templates.marker]` (217-226);
-Rust renderer `marker.rs:97-108` emits `<<<CCR:hash|type|size>>>` + preview
-line (+ optional `[meta:...]`).
+`write_file`, `log`, `browser_snapshot`, `web_search`, `image_generate`, `todo`,
+`memory`, `cronjob`, `code`, `code_rust`, `code_python`, `code_go`, `code_js`,
+`code_ts`, `code_sh`, `text → _default`. Template families: compact (130-154),
+code_first (158-187, active: `model_family = "code_first"`, line 66), balance
+(191-213). Marker template: `[templates.marker]` (217-226); Rust renderer
+`marker.rs:97-108` emits `<<<CCR:hash|type|size>>>` + preview line (+ optional
+`[meta:...]`).
 
 ### 2.6 Master content-type table (rule → example → preview)
 
@@ -184,6 +192,7 @@ Observational evidence for the marker lines themselves: json
 `<<<CCR:2607dcd770e3e7981a9b1c4bb0be22c4995700e6|json|1728>>>`, diff
 `<<<CCR:b1b5c7c745a0dd927b5d77c7e26a4ce6ea4376ea|diff|987>>>`, build_error
 `<<<CCR:fafc789b89d4659bae6cae77b53414e848fb6ca8|build_error|801>>>` (all in
-`.hermes/examples/templates/`), ls `<<<CCR:940fbe9416d6fcf921db14c81580309ed8b98351|ls|5889>>>`
-and source_code `<<<CCR:f8d6c87de81a74c79a9af2909022ffec0534f49c|source_code|2645>>>`
+`.hermes/examples/templates/`), ls
+`<<<CCR:940fbe9416d6fcf921db14c81580309ed8b98351|ls|5889>>>` and source_code
+`<<<CCR:f8d6c87de81a74c79a9af2909022ffec0534f49c|source_code|2645>>>`
 (`.hermes/examples/previews/model_family-code_first.md`).

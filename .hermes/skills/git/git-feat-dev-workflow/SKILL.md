@@ -1,6 +1,8 @@
 ---
 name: git-feat-dev-workflow
-description: "Use when running the feat-dev reverse-PR branch workflow to contribute upstream (e.g. hermes-agent) from the Aphrodite dev environment."
+description:
+    "Use when running the feat-dev reverse-PR branch workflow to contribute
+    upstream (e.g. hermes-agent) from the Aphrodite dev environment."
 version: 1.2.0
 author: Hermes Agent
 license: MIT
@@ -17,9 +19,9 @@ status: active
 
 # feat-dev Reverse-PR Workflow
 
-A branching discipline for contributing to `hermes-agent` (or any repo where
-you want to control _what_ leaves your tree, and where upstream does NOT use
-your methodology, so Tier-2 branches use **regular PRs**). The Aphrodite dev
+A branching discipline for contributing to `hermes-agent` (or any repo where you
+want to control _what_ leaves your tree, and where upstream does NOT use your
+methodology, so Tier-2 branches use **regular PRs**). The Aphrodite dev
 environment runs this when Hermes-integration work (hooks, plugins) needs to
 reach upstream as clean PRs.
 
@@ -30,10 +32,10 @@ reach upstream as clean PRs.
 - After `hermes update` advanced `main` and your local feature branches silently
   diverged.
 - Deciding how to pull upstream changes in without letting them force your tree.
-- Working from the Aphrodite dev environment (Development working copy,
-  remote `Source`): its external auto-committer sweeps working-tree changes,
-  so record HEAD before cutting branches and verify with `git log -1` - never
-  assume a clean `git status` means nothing moved.
+- Working from the Aphrodite dev environment (Development working copy, remote
+  `Source`): its external auto-committer sweeps working-tree changes, so record
+  HEAD before cutting branches and verify with `git log -1` - never assume a
+  clean `git status` means nothing moved.
 
 ## The imperative: location, location, location
 
@@ -56,8 +58,8 @@ isolated.
 > `feat-dev/` is a **namespace**, not a bare branch. The trunk MUST be
 > `feat-dev/trunk` (not `feat-dev`) so that `refs/heads/feat-dev/` is a
 > directory and `feat-dev/<feature>` can exist. A bare branch named `feat-dev`
-> makes the slash form git-illegal (`cannot lock ref ... 'refs/heads/feat-dev'
-exists`).
+> makes the slash form git-illegal
+> (`cannot lock ref ... 'refs/heads/feat-dev' exists`).
 
 ## Data flow
 
@@ -73,9 +75,9 @@ feat-dev/<feature>   (isolate + local test)
 feat/<feature>  (base = their main, tidied) ──► push Fork ──► PR to origin/main
 ```
 
-"Cleaned up" = start the Tier-2 branch at `origin/main` so the diff carries
-NONE of your trunk history; bring in just the tidy commits. That is why Tier-2
-forks from upstream, not from your trunk.
+"Cleaned up" = start the Tier-2 branch at `origin/main` so the diff carries NONE
+of your trunk history; bring in just the tidy commits. That is why Tier-2 forks
+from upstream, not from your trunk.
 
 ## Promote one feature upstream
 

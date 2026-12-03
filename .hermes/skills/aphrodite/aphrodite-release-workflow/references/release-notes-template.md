@@ -1,9 +1,9 @@
 # Release Notes - Content Standards + heredoc template
 
 Owner: `aphrodite-release-workflow` (section 5 of the owning SKILL.md).
-Canonical template: `.hermes/release/RELEASE-TEMPLATE.md` (defines **Live**
-vs **Retrospective** modes - retrospective never claims to have rebuilt or
-retested a shipped release).
+Canonical template: `.hermes/release/RELEASE-TEMPLATE.md` (defines **Live** vs
+**Retrospective** modes - retrospective never claims to have rebuilt or retested
+a shipped release).
 
 Every release MUST include Summary, Changes, Infrastructure (live) or
 Verification (retrospective), What Ships, and Links.
@@ -21,20 +21,20 @@ Verification (retrospective), What Ships, and Links.
 - Draft placeholders (`{PENDING}` in Infrastructure, `{VERSION}` /
   `{PLUGIN_VERSION}` in title/compare link, `DO NOT PUBLISH` header) are
   by-design for drafts - never publish a note still containing `{PENDING}`.
-- Headroom-fork notes are retrospective and separate from the binary notes;
-  they use the fork's `aphrodite-vX.Y.Z` tag scheme and the
-  `aphrodite-headroom-core` package name.
-- **What Ships** lists the full fixed 4-target matrix (per
-  RELEASE-TEMPLATE.md), never a point-in-time asset snapshot; never write
-  "no Windows release" - the slow Windows leg is a timing race, and
-  Build.yml's `Finalize` job fails the release if the matrix is incomplete.
-- **Contributor credit:** co-authored work carries `Co-authored-by: Name
-<email>` trailers; issue-fixing changes reference `Fixes #N` in the change
-  bullet or commit so the note links back to the issue.
+- Headroom-fork notes are retrospective and separate from the binary notes; they
+  use the fork's `aphrodite-vX.Y.Z` tag scheme and the `aphrodite-headroom-core`
+  package name.
+- **What Ships** lists the full fixed 4-target matrix (per RELEASE-TEMPLATE.md),
+  never a point-in-time asset snapshot; never write "no Windows release" - the
+  slow Windows leg is a timing race, and Build.yml's `Finalize` job fails the
+  release if the matrix is incomplete.
+- **Contributor credit:** co-authored work carries
+  `Co-authored-by: Name <email>` trailers; issue-fixing changes reference
+  `Fixes #N` in the change bullet or commit so the note links back to the issue.
 - Never ship a bare compare link with zero description.
 - Never use backticks with `gh release create --notes` - the shell interprets
-  them as command substitution. Always `--notes-file` with a heredoc (write
-  the notes scratch into `.hermes/tmp/`, never `/tmp`):
+  them as command substitution. Always `--notes-file` with a heredoc (write the
+  notes scratch into `.hermes/tmp/`, never `/tmp`):
 
 ## Heredoc template + attach command
 

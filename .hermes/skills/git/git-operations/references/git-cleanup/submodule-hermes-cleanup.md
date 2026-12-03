@@ -3,8 +3,8 @@
 ## Session Trigger
 
 A stray Hermes agent working directory (runtime state: memories, skills, cron,
-`state.db`) ended up inside a submodule working tree - e.g. an agent session
-was started from inside `plugins/aphrodite` or `vendor/headroom` instead of the
+`state.db`) ended up inside a submodule working tree - e.g. an agent session was
+started from inside `plugins/aphrodite` or `vendor/headroom` instead of the
 Aphrodite root, and Hermes initialized its runtime home there.
 
 Goal: remove the stray `.hermes` state dir from the submodule working tree
@@ -13,8 +13,8 @@ kept) and without nuking legitimate untracked files.
 
 ## Scope & Boundaries
 
-- **Target:** the affected submodule only (`plugins/aphrodite`, `vendor/headroom`,
-  `vendor/rtk` - each its own independent Git repository)
+- **Target:** the affected submodule only (`plugins/aphrodite`,
+  `vendor/headroom`, `vendor/rtk` - each its own independent Git repository)
 - **NOT touching:** the Aphrodite root `.hermes/` (Hermes agent's own working
   notes, intentionally kept)
 - **NOT touching:** any other submodule's working tree
@@ -77,12 +77,11 @@ git log --oneline -- .hermes # should be empty
 git ls-files | grep hermes   # should be empty
 ```
 
-Then update the parent: the Aphrodite root's gitlink still points at the
-pre-BFG commit. Push the cleaned submodule (`git push origin --force --all`)
-and commit the pointer bump in the parent (`git add plugins/aphrodite`). The
-parent's `.githooks/post-commit` auto-bumps mode-160000 gitlinks, so verify
-the recorded pointer with `git ls-tree HEAD plugins/aphrodite` after
-committing.
+Then update the parent: the Aphrodite root's gitlink still points at the pre-BFG
+commit. Push the cleaned submodule (`git push origin --force --all`) and commit
+the pointer bump in the parent (`git add plugins/aphrodite`). The parent's
+`.githooks/post-commit` auto-bumps mode-160000 gitlinks, so verify the recorded
+pointer with `git ls-tree HEAD plugins/aphrodite` after committing.
 
 ## Verification
 
@@ -95,9 +94,9 @@ git ls-tree HEAD plugins/aphrodite                        # pointer matches push
 
 ## Aphrodite-Specific Notes
 
-- **Auto-committer:** an external auto-committer sweeps working-tree changes;
-  if it is active, capture `git rev-parse HEAD` + `git ls-remote origin
-<branch>` before starting, and re-check at every boundary.
+- **Auto-committer:** an external auto-committer sweeps working-tree changes; if
+  it is active, capture `git rev-parse HEAD` + `git ls-remote origin <branch>`
+  before starting, and re-check at every boundary.
 - **Submodule remotes:** `plugins/aphrodite` uses git remote `Source`;
   `vendor/headroom` and `vendor/rtk` are vendored upstreams - their histories
   are not force-pushed casually.

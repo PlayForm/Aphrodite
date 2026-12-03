@@ -33,6 +33,6 @@ taxonomy + uml + classification pass) and `HERMES-REWRITE-B.md` (the AGENTS.md
   `ops/SPLIT-ADAPTATION.md` (research distillation) with the concrete plan at
   `ops/REFACTOR-PLAN-1.5.0.md`.
 
-Format contract: prettier-clean (repo `.prettierrc`: tabs, width 100,
-proseWrap preserve), anonymized (zero local absolute paths - repo-relative or
+Format contract: prettier-clean (repo `.prettierrc`: tabs, width 100, proseWrap
+preserve), anonymized (zero local absolute paths - repo-relative or
 `.../`-elided references only).

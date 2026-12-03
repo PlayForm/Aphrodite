@@ -1,9 +1,18 @@
 # MERGE-PARENT-EXEC.md - Ceremony Phase B sync-back execution record (parent)
 
-**Date:** 2026-09-18
-**Scope:** selective cherry-pick of Current-only parent commits into Development, after the plugin submodule sync-back landed (`098134e`, see MERGE-SUBMODULE-EXEC.md). Bottom-up rule: submodule first, parent second. No push by this lane, no rebase, no `merge --squash`; stayed on `Development` throughout (`Current` never checked out).
+**Date:** 2026-09-18 **Scope:** selective cherry-pick of Current-only parent
+commits into Development, after the plugin submodule sync-back landed
+(`098134e`, see MERGE-SUBMODULE-EXEC.md). Bottom-up rule: submodule first,
+parent second. No push by this lane, no rebase, no `merge --squash`; stayed on
+`Development` throughout (`Current` never checked out).
 
-**Outcome: EMPTY cherry-pick set.** Every candidate was content-inspected (`git show <sha> --stat` + the actual diff read, not just the message) and either is already present in Development (Development is the workshop that produced this work) or fails the content check (deletes something Development needs, touches a protected path, or is a superseded snapshot). The only parent-lane action was the B2 gitlink bump, which landed via the auto-committer in `a613948`.
+**Outcome: EMPTY cherry-pick set.** Every candidate was content-inspected
+(`git show <sha> --stat` + the actual diff read, not just the message) and
+either is already present in Development (Development is the workshop that
+produced this work) or fails the content check (deletes something Development
+needs, touches a protected path, or is a superseded snapshot). The only
+parent-lane action was the B2 gitlink bump, which landed via the auto-committer
+in `a613948`.
 
 ## Commit disposition (24 candidates, `Development..Source/Current`, chronological)
 
@@ -36,12 +45,23 @@
 
 ## Gitlink bump (ceremony B2)
 
-- The submodule lane staged `plugins/aphrodite` d4b426b -> 098134e (plus the two MERGE-SUBMODULE notes). Before the parent lane could commit it, the auto-committer swept the staged set into `a613948` (`docs(release): add MERGE-SUBMODULE-AUDIT and MERGE-SUBMODULE-EXEC documentation...`) whose diff contains exactly the B2 set: `MERGE-SUBMODULE-AUDIT.md` (+77), `MERGE-SUBMODULE-EXEC.md` (+47), `plugins/aphrodite` (+1/-1, 160000 d4b426b -> 098134e).
-- Ceremony rule (never fight the auto-committer): the bump is verified as landed, not re-committed. `git ls-tree HEAD plugins/aphrodite` = `160000 commit 098134ea0d477a70eac3c8ba1c42e24752aa2e32`; remote `Source/Development` tip == local HEAD == `a613948` (auto-committer pushed; this lane issued no push).
+- The submodule lane staged `plugins/aphrodite` d4b426b -> 098134e (plus the two
+  MERGE-SUBMODULE notes). Before the parent lane could commit it, the
+  auto-committer swept the staged set into `a613948`
+  (`docs(release): add MERGE-SUBMODULE-AUDIT and MERGE-SUBMODULE-EXEC documentation...`)
+  whose diff contains exactly the B2 set: `MERGE-SUBMODULE-AUDIT.md` (+77),
+  `MERGE-SUBMODULE-EXEC.md` (+47), `plugins/aphrodite` (+1/-1, 160000 d4b426b ->
+  098134e).
+- Ceremony rule (never fight the auto-committer): the bump is verified as
+  landed, not re-committed. `git ls-tree HEAD plugins/aphrodite` =
+  `160000 commit 098134ea0d477a70eac3c8ba1c42e24752aa2e32`; remote
+  `Source/Development` tip == local HEAD == `a613948` (auto-committer pushed;
+  this lane issued no push).
 
 ## Conflict resolution
 
-- No cherry-picks were made, so no conflicts, no `--continue`, no marker grep was required. Post-sweep staged-set scan for `<<<<<<<`: 0 hits (index clean).
+- No cherry-picks were made, so no conflicts, no `--continue`, no marker grep
+  was required. Post-sweep staged-set scan for `<<<<<<<`: 0 hits (index clean).
 
 ## Verification results
 
@@ -59,9 +79,21 @@
 
 ## Finding: embedded shim-template drift (Development-lane follow-up, not a pick)
 
-- Development's `crates/aphrodite/templates/__init__.py` was byte-identical to the live plugin at `d4b426b` (diff = 0). Today's submodule pick `098134e` (`style: Simplify logging statements`, 9 insertions / 25 deletions) made the live plugin single-line-logging, leaving the embedded template 9 hunks behind (multi-line style).
-- setup.rs documents the template as "a _copy_ of the live plugin", but nothing hard-enforces byte-match: `write_init_py` asserts only `contains()` snippets untouched by the changed lines; `tests/packaging.rs` and `tests/test_aphrodite_plugin_shim.py` have no byte assertion. Functional impact: none (logging-call style only) - `aphrodite setup` still writes a working shim.
-- `c5cbed8`/`36dec3c` do NOT fix this on Development: their baseline is Current's older template (721-line delta). Correct fix is a Development-lane template sync to `098134e` (apply the same 9 hunks), not a cherry-pick from Current.
+- Development's `crates/aphrodite/templates/__init__.py` was byte-identical to
+  the live plugin at `d4b426b` (diff = 0). Today's submodule pick `098134e`
+  (`style: Simplify logging statements`, 9 insertions / 25 deletions) made the
+  live plugin single-line-logging, leaving the embedded template 9 hunks behind
+  (multi-line style).
+- setup.rs documents the template as "a _copy_ of the live plugin", but nothing
+  hard-enforces byte-match: `write_init_py` asserts only `contains()` snippets
+  untouched by the changed lines; `tests/packaging.rs` and
+  `tests/test_aphrodite_plugin_shim.py` have no byte assertion. Functional
+  impact: none (logging-call style only) - `aphrodite setup` still writes a
+  working shim.
+- `c5cbed8`/`36dec3c` do NOT fix this on Development: their baseline is
+  Current's older template (721-line delta). Correct fix is a Development-lane
+  template sync to `098134e` (apply the same 9 hunks), not a cherry-pick from
+  Current.
 
 ## Files
 

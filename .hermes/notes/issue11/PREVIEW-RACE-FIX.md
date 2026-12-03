@@ -22,9 +22,9 @@ happens to read the cap mid-mutation depends on thread scheduling.
 | Local baseline run 3         | 65 passed / 0 failed - race did NOT reproduce locally                   |
 | Parent-agent runs (observed) | varying **21-25 failures per run** (44 / 41 / 40 passing across 3 runs) |
 
-The race is timing/thread-count dependent and did not fire on this machine,
-but the parent-agent's observed 21-25 failures per run is the same signature.
-The statically-derived set of UNGUARDED content-asserting tests (the failure
+The race is timing/thread-count dependent and did not fire on this machine, but
+the parent-agent's observed 21-25 failures per run is the same signature. The
+statically-derived set of UNGUARDED content-asserting tests (the failure
 candidates when the race fires) is:
 
 - `ffi_tests::test_build_preview_terminal_surfaces_exit_code`
@@ -38,9 +38,9 @@ candidates when the race fires) is:
 
 ## Root cause
 
-The shared mutex (`cap_guard()` in `preview::tests`, backed by the
-`pub(crate)` `preview_cap_test_guard()` at `preview.rs:594`) was already
-applied to 51 of 52 `preview::tests` and to
+The shared mutex (`cap_guard()` in `preview::tests`, backed by the `pub(crate)`
+`preview_cap_test_guard()` at `preview.rs:594`) was already applied to 51 of 52
+`preview::tests` and to
 `config_loader::tests::test_apply_previews_wires_preview_max_chars`
 (`config_loader.rs:511`). Every content-asserting test OUTSIDE those modules
 that calls `build_preview` (directly or via `proxy_build_preview`) was
@@ -82,8 +82,8 @@ No assertions or behavior changed - purely the missing guard lines.
 
 Notes:
 
-- The 12 `test_detect_content_type_*` tests assert on detect output; per the
-  fix rule ("every test that asserts on build_preview/detect output holds the
+- The 12 `test_detect_content_type_*` tests assert on detect output; per the fix
+  rule ("every test that asserts on build_preview/detect output holds the
   mutex") they take the guard too. They cannot fail from the cap race
   (`detect_type` does not read the cap), but holding the mutex is the stated
   invariant and is harmless.
@@ -94,21 +94,21 @@ Notes:
 - Agent B's Issue #11 rewrite tests that call `set_preview_max_chars`
   (`test_preview_cap_*` in `preview.rs`, `config_loader.rs:511`) all hold the
   guard already; the ones that don't restore the previous cap
-  (`test_preview_cap_unset_is_unlimited`) are safe because every cap READER
-  also holds the guard, so the value is only observed inside the mutex.
+  (`test_preview_cap_unset_is_unlimited`) are safe because every cap READER also
+  holds the guard, so the value is only observed inside the mutex.
 
 ## Verification (post-fix)
 
 - `cargo test -p aphrodite --lib preview` × 3: **65 passed / 0 failed** each
   (0.08s, 0.23s, 0.06s) → 3x green
-- `cargo test -p aphrodite` (full): 7 test binaries, 406 passed / 0 failed /
-  1 ignored, exit 0 → green
+- `cargo test -p aphrodite` (full): 7 test binaries, 406 passed / 0 failed / 1
+  ignored, exit 0 → green
 - `python3 Maintain/check_ffi_contract.py`: 0 violations, 0 warnings → PASS
 - `python3 .hermes/tmp/issue11_repro.py`: exit 0, enriched previews intact
-  (issue_json_indented → `[tool_result:4L 58...]`, type-control → `[text:3L 21B | {]`)
-  → repro SURVIVED
-- `prettier --check` on touched files: see run output (md files clean; .rs
-  files are not prettier-parsed in this repo)
+  (issue_json_indented → `[tool_result:4L 58...]`, type-control →
+  `[text:3L 21B | {]`) → repro SURVIVED
+- `prettier --check` on touched files: see run output (md files clean; .rs files
+  are not prettier-parsed in this repo)
 
 ## Files touched
 

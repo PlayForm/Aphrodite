@@ -1,9 +1,9 @@
 # Ceremony steps - Prepare, Validate, Integrate
 
-Full step walkthroughs for the first three phases of the unified lifecycle
-(see SKILL.md for the phase order and machine rules). Every step carries
-Preconditions, Do (exact commands), Verify, Expected, Stop if, and Recovery;
-a step never silently combines mutation, validation, publishing, and recovery.
+Full step walkthroughs for the first three phases of the unified lifecycle (see
+SKILL.md for the phase order and machine rules). Every step carries
+Preconditions, Do (exact commands), Verify, Expected, Stop if, and Recovery; a
+step never silently combines mutation, validation, publishing, and recovery.
 
 ## Unified lifecycle table (state machine)
 
@@ -24,12 +24,12 @@ previous phase's exit evidence.
 
 Every file is classified by phase/kind/layer in `.hermes/classification/`
 (TAXONOMY.md + pass files). HPC codes `{K}{P}{L}-{N}` carry ceremony
-annotations: `→C`/`→D` destination, `+tag`, `+bump`, `+float`, `+guard`,
-`∅` never-crosses, `@R` ritual-only, `✝` absence-as-ceremony-rule, `@A`
-archival, `∅ (untracked)` regenerated-per-line. The classification encodes
-the dual-line ship table. Consult it when deciding what crosses a transplant
-instead of re-deriving the ship-table; a new removal/absence gets recorded
-there as a ceremony rule. Re-derive file counts live, never assume:
+annotations: `→C`/`→D` destination, `+tag`, `+bump`, `+float`, `+guard`, `∅`
+never-crosses, `@R` ritual-only, `✝` absence-as-ceremony-rule, `@A` archival,
+`∅ (untracked)` regenerated-per-line. The classification encodes the dual-line
+ship table. Consult it when deciding what crosses a transplant instead of
+re-deriving the ship-table; a new removal/absence gets recorded there as a
+ceremony rule. Re-derive file counts live, never assume:
 
 ```sh
 find .hermes/classification -type f | wc -l
@@ -37,14 +37,14 @@ find .hermes/classification -type f | wc -l
 
 ## Phase Prepare (Development) - scope and ownership known
 
-Entry: Orient passed, scope known. Exit: targeted static checks pass.
-Allowed: local code/docs/config edits. Hard stop: unverified assumptions
-about live behavior.
+Entry: Orient passed, scope known. Exit: targeted static checks pass. Allowed:
+local code/docs/config edits. Hard stop: unverified assumptions about live
+behavior.
 
 ### Step P1 - Confirm version availability and ledger state
 
-**Purpose:** Prove the proposed version numbers are free and every ledger
-row matches its authority path before any bump.
+**Purpose:** Prove the proposed version numbers are free and every ledger row
+matches its authority path before any bump.
 
 **Preconditions**
 
@@ -72,14 +72,13 @@ git status --short # only the pre-bump state; no surprise files
 **Expected**
 
 - `max_version` for both crates does NOT contain the proposed numbers.
-- Every ledger row equals its authority path; known drift (`package.json`
-  lag) is recorded and fixed in Step P2.
+- Every ledger row equals its authority path; known drift (`package.json` lag)
+  is recorded and fixed in Step P2.
 
 **Stop if**
 
-- The proposed version is already published (a parallel release won the
-  race) - claim the NEXT number instead; a burned crates.io version is gone
-  forever.
+- The proposed version is already published (a parallel release won the race) -
+  claim the NEXT number instead; a burned crates.io version is gone forever.
 - Any ledger row contradicts its authority path beyond the known drift.
 
 **Recovery**
@@ -93,8 +92,8 @@ git status --short # only the pre-bump state; no surprise files
 
 ### Step P2 - Bump the binary and plugin version tracks in ledger order
 
-**Purpose:** Move all version values to the proposed numbers in the only
-order that keeps the workspace compiling and the distribution pointer safe.
+**Purpose:** Move all version values to the proposed numbers in the only order
+that keeps the workspace compiling and the distribution pointer safe.
 
 **Preconditions**
 
@@ -142,8 +141,8 @@ grep -rn "<OLD-VERSION>" crates/ plugins/aphrodite/package.json README.md || tru
 
 ### Step P3 - Refresh embedded templates and README link branches
 
-**Purpose:** Prevent a stale-template release (fresh `aphrodite setup` writes
-a config missing keys the engine reads) and wrong-branch README links on
+**Purpose:** Prevent a stale-template release (fresh `aphrodite setup` writes a
+config missing keys the engine reads) and wrong-branch README links on
 crates.io.
 
 **Preconditions**
@@ -273,21 +272,21 @@ aphrodite_rebuild # binary vs plugin version cross-check; must match
 
 **Expected**
 
-- Loaded dylib version equals the freshly built version; `aphrodite_test`
-  round trips pass.
+- Loaded dylib version equals the freshly built version; `aphrodite_test` round
+  trips pass.
 
 **Stop if**
 
 - The loaded version still reports the OLD build (stale process) - re-probe
   after a real restart; never conclude from the old process.
-- Session counters reset on the bump (turn:0, entries 0) - that reset is
-  NORMAL, not data loss.
+- Session counters reset on the bump (turn:0, entries 0) - that reset is NORMAL,
+  not data loss.
 
 **Recovery**
 
 - Permitted: restart the session/process; re-run the probe.
-- Prohibited: attributing behavior to the new build while the old dylib is
-  still loaded.
+- Prohibited: attributing behavior to the new build while the old dylib is still
+  loaded.
 
 **Produces**
 
@@ -295,9 +294,9 @@ aphrodite_rebuild # binary vs plugin version cross-check; must match
 
 ## Phase Integrate (Development → Current) - controlled transplant, submodule FIRST
 
-Entry: validated change + clean ownership. Exit: protected paths unchanged
-or deliberately handled. Allowed: controlled commits, cherry-picks, bounded
-sync. Hard stop: unexpected conflict, extra staged files.
+Entry: validated change + clean ownership. Exit: protected paths unchanged or
+deliberately handled. Allowed: controlled commits, cherry-picks, bounded sync.
+Hard stop: unexpected conflict, extra staged files.
 
 ### Step I1 - B4 branch-identity audit (MANDATORY before ANY sync or tag)
 
@@ -336,10 +335,10 @@ git grep -n -E 'Current|Development' Source/Development Source/Current -- .githu
 **Expected**
 
 - Zero hits. At commit `a81acab6`: Development's copy of Auto.yml pushes
-  `branch: Development`, Current's copy pushes `branch: Current` - a past
-  leak (Current pushed Development) is FIXED; the audit stays mandatory
-  because state drifts. Docs/README links and release notes describing the
-  dual-line model are content, not identity - do not flag them.
+  `branch: Development`, Current's copy pushes `branch: Current` - a past leak
+  (Current pushed Development) is FIXED; the audit stays mandatory because state
+  drifts. Docs/README links and release notes describing the dual-line model are
+  content, not identity - do not flag them.
 
 **Stop if**
 
@@ -349,10 +348,10 @@ git grep -n -E 'Current|Development' Source/Development Source/Current -- .githu
 
 **Recovery**
 
-- Permitted: fix the offending branch's identity files directly and commit
-  them on that branch.
-- Prohibited: proceeding past a hit "because it is only the heartbeat";
-  checking out the other branch to "look around".
+- Permitted: fix the offending branch's identity files directly and commit them
+  on that branch.
+- Prohibited: proceeding past a hit "because it is only the heartbeat"; checking
+  out the other branch to "look around".
 
 **Produces**
 
@@ -392,20 +391,20 @@ git submodule status plugins/aphrodite # parent side: no '+'
 
 **Expected**
 
-- The plugin's Current tip is the `release: sync vX.Y.Z` commit; parent
-  gitlink unchanged (it floats in Step I4).
+- The plugin's Current tip is the `release: sync vX.Y.Z` commit; parent gitlink
+  unchanged (it floats in Step I4).
 
 **Stop if**
 
-- The plugin squash brings branch-owned identity across (`.gitmodules`,
-  workflow triggers) - unstage and leave them branch-owned.
+- The plugin squash brings branch-owned identity across (`.gitmodules`, workflow
+  triggers) - unstage and leave them branch-owned.
 - A phantom mode-160000 entry reappears after the commit (auto-committer
   vector) - clear before proceeding.
 
 **Recovery**
 
-- Permitted: `git -C plugins/aphrodite rm --cached <phantom-path>`; edit
-  files directly.
+- Permitted: `git -C plugins/aphrodite rm --cached <phantom-path>`; edit files
+  directly.
 - Prohibited: blanket `git checkout`/`git reset` of the plugin tree.
 
 **Produces**
@@ -414,9 +413,9 @@ git submodule status plugins/aphrodite # parent side: no '+'
 
 ### Step I3 - Validate the plugin commit before the parent gitlink moves
 
-**Purpose:** Prove the plugin commit is loadable and its `BINARY_VERSION`
-target exists BEFORE the parent consumes it (bottom-up: validate the plugin
-commit before updating the parent gitlink).
+**Purpose:** Prove the plugin commit is loadable and its `BINARY_VERSION` target
+exists BEFORE the parent consumes it (bottom-up: validate the plugin commit
+before updating the parent gitlink).
 
 **Preconditions**
 
@@ -441,19 +440,18 @@ aphrodite_rebuild # binary vs plugin version pair
 **Expected**
 
 - Plugin loads in a fresh process; version pair matches; any named release's
-  required assets exist (or the `BINARY_VERSION` bump is deferred to tag
-  time).
+  required assets exist (or the `BINARY_VERSION` bump is deferred to tag time).
 
 **Stop if**
 
-- The plugin fails to load or the version pair mismatches - the parent must
-  not float its gitlink to a broken plugin commit.
+- The plugin fails to load or the version pair mismatches - the parent must not
+  float its gitlink to a broken plugin commit.
 - `BINARY_VERSION` names a release whose assets do not exist yet.
 
 **Recovery**
 
-- Permitted: fix the plugin commit and re-validate; defer the
-  `BINARY_VERSION` bump.
+- Permitted: fix the plugin commit and re-validate; defer the `BINARY_VERSION`
+  bump.
 - Prohibited: floating the parent gitlink to a non-released plugin commit.
 
 **Produces**
@@ -516,8 +514,8 @@ git submodule status plugins/aphrodite                           # no '+'
 
 **Expected**
 
-- Identity diffs empty; submodule status shows no `+`; commit message names
-  the version.
+- Identity diffs empty; submodule status shows no `+`; commit message names the
+  version.
 
 **Stop if**
 
@@ -528,21 +526,20 @@ git submodule status plugins/aphrodite                           # no '+'
 
 - Permitted: re-run the controlled restore of the named protected paths from
   Current's baseline; edit file content directly.
-- Prohibited: blanket checkout/reset of the worktree to "clean up";
-  restoring a path merely because the merge was inconvenient.
+- Prohibited: blanket checkout/reset of the worktree to "clean up"; restoring a
+  path merely because the merge was inconvenient.
 
 **Produces**
 
-- Parent Current release-sync commit (pushed); identity verified (phase
-  exit).
+- Parent Current release-sync commit (pushed); identity verified (phase exit).
 
 ### Step I5 - Headroom fork leg (mandatory fork publication tracking)
 
-**Purpose:** Carry the `vendor/headroom` fork delta into THIS release - the
-fork crate is a first-class release artifact, and a stale fork version makes
-CI skip the publish silently (the 1.5.0 published-version trap). Tracking
-contract: `vendor/headroom/RELEASE-CYCLE.md` + `vendor/headroom/CHANGELOG.md`
-(the fork's release record - update both per cycle).
+**Purpose:** Carry the `vendor/headroom` fork delta into THIS release - the fork
+crate is a first-class release artifact, and a stale fork version makes CI skip
+the publish silently (the 1.5.0 published-version trap). Tracking contract:
+`vendor/headroom/RELEASE-CYCLE.md` + `vendor/headroom/CHANGELOG.md` (the fork's
+release record - update both per cycle).
 
 **Preconditions**
 
@@ -587,31 +584,30 @@ curl -A < ua > https://crates.io/api/v1/crates/aphrodite-headroom-core | grep ma
 
 **Expected**
 
-- Delta = 0, OR the fork crate + parent pin moved together, the fork tag
-  exists before the release chain runs, and the gitlink floats to the tagged
-  fork commit.
+- Delta = 0, OR the fork crate + parent pin moved together, the fork tag exists
+  before the release chain runs, and the gitlink floats to the tagged fork
+  commit.
 
 **Stop if**
 
 - A fork delta exists but the fork crate version was NOT bumped - the version
-  check sees the old version live on crates.io and skips silently (1.5.0
-  trap: commits went unpublished, nothing failed, the old 0.1.2 kept
-  shipping).
-- The fork tag would be created after the chain ran (the parent tag push
-  freezes the gitlink CI publishes); the parent pin moved without the fork
-  crate (or vice versa).
+  check sees the old version live on crates.io and skips silently (1.5.0 trap:
+  commits went unpublished, nothing failed, the old 0.1.2 kept shipping).
+- The fork tag would be created after the chain ran (the parent tag push freezes
+  the gitlink CI publishes); the parent pin moved without the fork crate (or
+  vice versa).
 
 **Recovery**
 
-- Permitted: bump to the next free number and re-verify (crates.io versions
-  are immutable - never reuse a burned version).
+- Permitted: bump to the next free number and re-verify (crates.io versions are
+  immutable - never reuse a burned version).
 - Prohibited: proceeding with a stale fork version; re-tagging the fork.
 
 **Produces**
 
-- Fork tag + parent gitlink float + headroom-fork notes. Publish.yml runs
-  via `workflow_run` on Build completion (no dispatch input exists); needs:
-  chain Test → Publish-Headroom-Core → Publish-Aphrodite → Publish-Hermes -
+- Fork tag + parent gitlink float + headroom-fork notes. Publish.yml runs via
+  `workflow_run` on Build completion (no dispatch input exists); needs: chain
+  Test → Publish-Headroom-Core → Publish-Aphrodite → Publish-Hermes -
   Publish-Headroom-Core's publish step is UNREACHABLE (gated on the removed
   `workflow_dispatch publish_crates` input), so only aphrodite /
   aphrodite-hermes publish; verify in Step R6 (phase exit).

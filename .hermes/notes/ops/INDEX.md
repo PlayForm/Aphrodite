@@ -1,8 +1,8 @@
 # ops/ - Operational & Meta Notes
 
 Miscellaneous operational notes: the docs-refresh record, benchmarking
-comparisons, optimization clues, and the meta-reports about rewriting the
-notes themselves (kept for provenance).
+comparisons, optimization clues, and the meta-reports about rewriting the notes
+themselves (kept for provenance).
 
 | File                                                                                                   | One-line description                                                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

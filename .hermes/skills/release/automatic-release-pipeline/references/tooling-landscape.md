@@ -1,7 +1,7 @@
 # Release-automation tooling landscape (verified live, npm registry, 2026-08-19)
 
-Versions below were read with `npm view <pkg> version` - ground-truth at time of research.
-Re-verify before relying on a specific version in a new session.
+Versions below were read with `npm view <pkg> version` - ground-truth at time of
+research. Re-verify before relying on a specific version in a new session.
 
 | Tool                           | Version                                                                                                  | Model                                                                                                                                                                            | Fit for scheduled crate/package auto-release                                                                                                                                                                                                                         |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,7 +22,9 @@ npm pkg     git-cliff        → optionalDependencies keyed by os/cpu pull the p
                               → `npx git-cliff` execs the binary
 ```
 
-Brand under the PlayForm org: fork git-cliff or depend on `git-cliff-core`, render a
-PlayForm Tera template (mirror the repo's `### Fix`/`### Change`/`### Add` grouping with
-`[#N](https://github.com/PlayForm/Aphrodite/issues/N)` links), publish per-platform binaries to
-GitHub Releases, and ship an npm wrapper whose optionalDependencies download them.
+Brand under the PlayForm org: fork git-cliff or depend on `git-cliff-core`,
+render a PlayForm Tera template (mirror the repo's
+`### Fix`/`### Change`/`### Add` grouping with
+`[#N](https://github.com/PlayForm/Aphrodite/issues/N)` links), publish
+per-platform binaries to GitHub Releases, and ship an npm wrapper whose
+optionalDependencies download them.

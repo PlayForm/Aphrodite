@@ -1,6 +1,8 @@
 ---
 name: github-code-review
-description: "Use when reviewing code or pull requests. Diff local changes, post inline comments, and submit reviews via gh or REST for the Aphrodite monorepo."
+description:
+    "Use when reviewing code or pull requests. Diff local changes, post inline
+    comments, and submit reviews via gh or REST for the Aphrodite monorepo."
 version: 1.3.0
 author: Hermes Agent
 license: MIT
@@ -32,8 +34,8 @@ supersedes: []
 
 Review local changes before pushing, or review open PRs. Plain `git` covers
 local review; the `gh`/`curl` split only matters for PR-level interactions.
-Applies to PRs against the Aphrodite monorepo (`PlayForm/Aphrodite`); the
-plugin ships as the `plugins/aphrodite` submodule (remote `Source`, alongside
+Applies to PRs against the Aphrodite monorepo (`PlayForm/Aphrodite`); the plugin
+ships as the `plugins/aphrodite` submodule (remote `Source`, alongside
 `vendor/headroom` and `vendor/rtk`) and the base branch is `Development`.
 
 ## When to Use
@@ -74,10 +76,10 @@ git diff Development...HEAD | grep -nE "<<<<<<|>>>>>>|======="     # conflict ma
 git diff Development...HEAD --stat | sort -t'|' -k2 -rn | head -10 # largest files
 ```
 
-Review file by file with `read_file` for surrounding context. For the
-Aphrodite repo, pay extra attention to changes under `crates/aphrodite`
-(proxy), `crates/aphrodite-hermes` (Hermes bridge), and `plugins/aphrodite`
-(the plugin surface). Present findings in the structure from
+Review file by file with `read_file` for surrounding context. For the Aphrodite
+repo, pay extra attention to changes under `crates/aphrodite` (proxy),
+`crates/aphrodite-hermes` (Hermes bridge), and `plugins/aphrodite` (the plugin
+surface). Present findings in the structure from
 `references/review-output-template.md` (Critical / Warnings / Suggestions /
 Looks Good).
 
@@ -91,9 +93,9 @@ gh pr diff 123 --name-only
 gh pr checks 123
 ```
 
-Without gh: `GET /repos/{o}/{r}/pulls/123` (title, author, branches, body)
-and `GET /repos/{o}/{r}/pulls/123/files` (changed files with
-additions/deletions), both with `Authorization: token ***
+Without gh: `GET /repos/{o}/{r}/pulls/123` (title, author, branches, body) and
+`GET /repos/{o}/{r}/pulls/123/files` (changed files with additions/deletions),
+both with `Authorization: token ***
 
 ### Check out the PR locally
 
@@ -124,8 +126,8 @@ gh pr review 123 --request-changes --body "See inline comments."
 gh pr review 123 --comment --body "Non-blocking suggestions."
 ```
 
-Without gh, `POST /repos/{o}/{r}/pulls/123/reviews` submits multiple
-comments atomically:
+Without gh, `POST /repos/{o}/{r}/pulls/123/reviews` submits multiple comments
+atomically:
 
 ```bash
 HEAD_SHA=$(curl -s -H "Authorization: token ***" \
@@ -145,9 +147,9 @@ curl -s -X POST -H "Authorization: token ***" \
   }"
 ```
 
-`event` values: `APPROVE`, `REQUEST_CHANGES`, `COMMENT`. The `line` field is
-the line number in the NEW version of the file; use `"side": "LEFT"` for
-deleted lines.
+`event` values: `APPROVE`, `REQUEST_CHANGES`, `COMMENT`. The `line` field is the
+line number in the NEW version of the file; use `"side": "LEFT"` for deleted
+lines.
 
 ### Post a summary comment
 
@@ -194,8 +196,8 @@ Apply systematically to every review:
   single-responsibility functions
 - **Testing** - new paths covered; happy path and error cases; tests readable
   and maintainable
-- **Performance** - no N+1 queries; caching where beneficial; no blocking
-  calls in async paths
+- **Performance** - no N+1 queries; caching where beneficial; no blocking calls
+  in async paths
 - **Documentation** - public APIs documented; non-obvious logic commented;
   README updated
 
@@ -211,22 +213,22 @@ Apply systematically to every review:
 7. Post the formal review + summary comment (Section 2)
 8. Clean up: `git checkout Development && git branch -D pr-N`
 
-Verdict rule: approve only with no critical or warning issues; request
-changes on any critical/warning; comment when unsure or the PR is a draft.
+Verdict rule: approve only with no critical or warning issues; request changes
+on any critical/warning; comment when unsure or the PR is a draft.
 
 ## Pitfalls
 
 - Review with surrounding context, not diffs alone - `read_file` the changed
   files or issues visible only in context get missed.
-- Only approve when no critical or warning issues remain - minor suggestions
-  are not blocking.
-- For inline comments on deleted lines set `"side": "LEFT"` - the default
-  refers to the new file.
+- Only approve when no critical or warning issues remain - minor suggestions are
+  not blocking.
+- For inline comments on deleted lines set `"side": "LEFT"` - the default refers
+  to the new file.
 - Comment inline first, then post the top-level summary - the author misses
   issues buried in review threads.
 - Delete the local PR branch after review to avoid stale checkouts.
-- Submit multi-comment reviews atomically via the `/reviews` endpoint -
-  separate comment POSTs are not tied to a verdict.
+- Submit multi-comment reviews atomically via the `/reviews` endpoint - separate
+  comment POSTs are not tied to a verdict.
 - For Aphrodite PRs, an auto-committer may sweep the working tree mid-review;
   re-run `git status` before cleanup and never `git reset`/checkout to erase
   changes (`aphrodite-boundaries` git repair taxonomy).

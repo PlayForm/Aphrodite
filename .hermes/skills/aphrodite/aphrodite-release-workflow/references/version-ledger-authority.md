@@ -1,13 +1,13 @@
 # Version Ledger - canonical 5-row contract + authority paths
 
-Owner: `aphrodite-release-workflow` (section 1 of the owning SKILL.md). The
-same rows live in `.hermes/governance/VERIFICATION-MATRIX.md` - this skill is
-their owner, keep them mirrored.
+Owner: `aphrodite-release-workflow` (section 1 of the owning SKILL.md). The same
+rows live in `.hermes/governance/VERIFICATION-MATRIX.md` - this skill is their
+owner, keep them mirrored.
 
-The binary release version, the plugin package version, and `BINARY_VERSION`
-are **three different values with three different owners** - never described
-as one generic "version bump." This ledger is the canonical 5-row contract.
-Authority, earliest update, latest safe update, and verification are per row:
+The binary release version, the plugin package version, and `BINARY_VERSION` are
+**three different values with three different owners** - never described as one
+generic "version bump." This ledger is the canonical 5-row contract. Authority,
+earliest update, latest safe update, and verification are per row:
 
 | Field                | Meaning                                | Authority            | Earliest update                            | Latest safe update                | Verification                                 |
 | -------------------- | -------------------------------------- | -------------------- | ------------------------------------------ | --------------------------------- | -------------------------------------------- |
@@ -34,33 +34,32 @@ the drift.
 
 ## Ledger rules
 
-- **Local bump can be safe, a public distribution pointer must not be early.**
-  A local `BINARY_VERSION` bump ahead of the tag is safe when the referenced
+- **Local bump can be safe, a public distribution pointer must not be early.** A
+  local `BINARY_VERSION` bump ahead of the tag is safe when the referenced
   binaries already exist locally (the plugin's `_ensure_binaries` no-ops and
-  `download.sh` has nothing to fetch). The "bump LAST" ceremony rule applies
-  at **tag time**: a plugin whose `BINARY_VERSION` names a release that does
-  not exist yet errors on every download. The plugin's
-  `_check_version_published` warns before `download.sh` when the pinned
-  `BINARY_VERSION` points at a release with no assets - treat that warning as
-  a hard stop for tagging.
-- **Two version tracks, never conflated:** binary `1.6.x` (parent
-  crates + `package.json` + README badge) vs plugin `2.2.x` (
-  `plugin.yaml`). A binary bump and a plugin bump are separate ceremonies
-  (separate repos), even though they ride the same release.
-- **Bump together (binary track):** both parent crates + the
-  `aphrodite-hermes` dep pin + `package.json` must move in one ceremony
-  (`cargo check` fails otherwise). Then `plugin.yaml` + `install_message` +
-  README badges (they drift - the badge may lag two minors), then
-  `BINARY_VERSION` LAST. The ceremony in `aphrodite-release-flow` executes
-  this order; this ledger is the check it runs against.
+  `download.sh` has nothing to fetch). The "bump LAST" ceremony rule applies at
+  **tag time**: a plugin whose `BINARY_VERSION` names a release that does not
+  exist yet errors on every download. The plugin's `_check_version_published`
+  warns before `download.sh` when the pinned `BINARY_VERSION` points at a
+  release with no assets - treat that warning as a hard stop for tagging.
+- **Two version tracks, never conflated:** binary `1.6.x` (parent crates +
+  `package.json` + README badge) vs plugin `2.2.x` ( `plugin.yaml`). A binary
+  bump and a plugin bump are separate ceremonies (separate repos), even though
+  they ride the same release.
+- **Bump together (binary track):** both parent crates + the `aphrodite-hermes`
+  dep pin + `package.json` must move in one ceremony (`cargo check` fails
+  otherwise). Then `plugin.yaml` + `install_message` + README badges (they
+  drift - the badge may lag two minors), then `BINARY_VERSION` LAST. The
+  ceremony in `aphrodite-release-flow` executes this order; this ledger is the
+  check it runs against.
 - **Sweep BOTH READMEs for badges - the plugin submodule's own badge is a
-  separate surface from the parent's.** The plugin track's "README badge"
-  row means TWO files: `README.md` (parent, release + plugin badges) AND
-  `plugins/aphrodite/README.md` (the plugin repo's own badge). The plugin
-  README badge is the one that silently lags - a bump commit that touches
-  only `plugin.yaml` leaves it at the previous minor. Grep both trees for
-  the old version string before claiming the bump done
+  separate surface from the parent's.** The plugin track's "README badge" row
+  means TWO files: `README.md` (parent, release + plugin badges) AND
+  `plugins/aphrodite/README.md` (the plugin repo's own badge). The plugin README
+  badge is the one that silently lags - a bump commit that touches only
+  `plugin.yaml` leaves it at the previous minor. Grep both trees for the old
+  version string before claiming the bump done
   (`grep -rn "<old-ver>" README.md plugins/aphrodite/README.md`).
-- **Never reuse a claimed version:** check the registry before claiming a
-  number (Gate R7 / owning SKILL.md section 3); a burned crates.io version
-  is gone forever.
+- **Never reuse a claimed version:** check the registry before claiming a number
+  (Gate R7 / owning SKILL.md section 3); a burned crates.io version is gone
+  forever.

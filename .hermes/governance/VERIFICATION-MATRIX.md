@@ -1,9 +1,9 @@
 # Aphrodite Governance - VERIFICATION-MATRIX.md
 
 Global claims -> read-only probe -> expected output -> failure action. Every
-risky operational claim in the Aphrodite skill system resolves to a row here
-or in a skill's own local test matrix. A claim with no probe is not an
-operational instruction; it is a hypothesis.
+risky operational claim in the Aphrodite skill system resolves to a row here or
+in a skill's own local test matrix. A claim with no probe is not an operational
+instruction; it is a hypothesis.
 
 ## Global verification matrix
 

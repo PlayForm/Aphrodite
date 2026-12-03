@@ -103,8 +103,8 @@ lines after `B3`): read-only audit of BOTH refs before any merge/sync/tag
     - `Source/Current:.github/workflows/Check.yml:12,15: branches: [Current]`
 - `.gitmodules` branch fields: D -> `Development` (plugin) / `Current`
   (vendors); C -> `Current` (all three).
-- gitlink containment: D gitlink d4b426bb... in submodule `Development`; C gitlink
-  a340e063... in submodule `Current`.
+- gitlink containment: D gitlink d4b426bb... in submodule `Development`; C
+  gitlink a340e063... in submodule `Current`.
 - Full-tree keyword scan (all tracked files, both refs): remaining matches are
   doc/taxonomy content or false positives (`Format.sh` `Current=$(pwd)`,
   `Cargo.toml` "Currently"); no other identity leak found.

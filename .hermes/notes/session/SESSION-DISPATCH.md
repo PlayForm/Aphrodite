@@ -1,7 +1,7 @@
 # SESSION-DISPATCH - 3x2 agent plan (post-restart)
 
-Launch order: **FFI CI fixes first (Pair A), then Issue #11 (Pairs B+C), then the
-rest** (release ceremony, 1.5.0 backlog) in a later wave. Read
+Launch order: **FFI CI fixes first (Pair A), then Issue #11 (Pairs B+C), then
+the rest** (release ceremony, 1.5.0 backlog) in a later wave. Read
 `.hermes/notes/HANDOFF-2026-09-17.md` first for full context.
 
 **STATUS (2026-09-18): Pairs A, B, C are DONE. Issue #11 WS1+WS2+WS4 landed and
@@ -10,10 +10,10 @@ Next wave: release ceremony + 1.5.0 backlog (section "Next wave" below).**
 
 All agents: do NOT commit (auto-committer sweeps); no githooks exist (branch
 discipline manual); write deliverables to both sigserve scratch
-(`.../.playform/Temporary/sigserve/`) AND `.hermes/notes/` (prettier
---write + --check against repo .prettierrc: tabs, width 100, proseWrap
-preserve); deliverables anonymized (repo-relative paths, ZERO local absolute
-paths). Pairs of 2 per task, disjoint file ownership.
+(`.../.playform/Temporary/sigserve/`) AND `.hermes/notes/` (prettier --write +
+--check against repo .prettierrc: tabs, width 100, proseWrap preserve);
+deliverables anonymized (repo-relative paths, ZERO local absolute paths). Pairs
+of 2 per task, disjoint file ownership.
 
 ---
 
@@ -56,20 +56,22 @@ paths). Pairs of 2 per task, disjoint file ownership.
 - WS1: deleted `ok` collapse (tools.rs:123-126); guarded success-string arms
   (127-131/167-172, single-key only); caller-hint-wins (193-198).
 - WS2-tools: honest `total_count` (tools.rs:135-156) - `matches_text`
-  normalization, `take(20)` cap removed, zero/count-only totals surface,
-  no `total_count`-only hijack.
+  normalization, `take(20)` cap removed, zero/count-only totals surface, no
+  `total_count`-only hijack.
 - 6 new regression tests; `cargo test -p aphrodite-hermes` 46 -> 52.
 - Record: `.hermes/notes/PAIR-B1.md`.
 
 ### B2 - preview.rs + config (file owner: `crates/aphrodite/src/preview.rs`,
 
-`crates/aphrodite/src/config.rs`, `crates/aphrodite/templates/aphrodite.toml`) - DONE
+`crates/aphrodite/src/config.rs`, `crates/aphrodite/templates/aphrodite.toml`) -
+DONE
 
 - WS2-preview: honest build arm (line-based tallies + failure honesty),
   error/linter/log arms (first real error/lint line or tail).
 - WS4: `preview_max_chars` wired end-to-end (config field was declared but
   unread; now enforced at the `build_preview` choke point, env > TOML > default
-  120, char-boundary-safe with closing `]` + `...` preserved; startup + `/reload`
+  120, char-boundary-safe with closing `]` + `...` preserved; startup +
+  `/reload`
     - dylib init).
 - 12 new tests; `cargo test -p aphrodite` 348 -> 389.
 - Record: `.hermes/notes/PAIR-B2.md`; test-race fix in
@@ -85,16 +87,16 @@ paths). Pairs of 2 per task, disjoint file ownership.
   keeps-type-and-full-preview, bare-success-object honesty, real-match-count
   search, matches-array counting, zero/count-only totals, total_count-only-not-
   search); no separate `tests/` dir exists in the hermes crate.
-- **Battery-after record PENDING**: `ISSUE-11-BATTERY-AFTER.md` was not found
-  at sweep time (not in `.hermes/notes/` or sigserve scratch). Re-run the
-  95-row preview battery on the rebuilt dylib and record the defect-rate drop
-  vs the 55% hook-path / 65% direct-path baselines.
+- **Battery-after record PENDING**: `ISSUE-11-BATTERY-AFTER.md` was not found at
+  sweep time (not in `.hermes/notes/` or sigserve scratch). Re-run the 95-row
+  preview battery on the rebuilt dylib and record the defect-rate drop vs the
+  55% hook-path / 65% direct-path baselines.
 
 ### C2 - end-to-end sweep + records (file owner: `.hermes/notes/`) - DONE
 
 - Full verification (2026-09-18, all gates actually run): checker PASS 0
-  violations; repro SURVIVED; `cargo test -p aphrodite` 389 passed (0 failed,
-  1 ignored); `cargo test -p aphrodite-hermes` 52 passed; codegen self-tests
+  violations; repro SURVIVED; `cargo test -p aphrodite` 389 passed (0 failed, 1
+  ignored); `cargo test -p aphrodite-hermes` 52 passed; codegen self-tests
   23/23; checker self-tests 13/13 (50 asserts); drift-guard `diff -q` identical;
   ruff only the 2 known pre-existing perf-probe errors; prettier clean.
 - Wrote `.hermes/notes/ISSUE-11-LANDED.md` (what landed WS1/2/4, test counts
@@ -121,8 +123,8 @@ paths). Pairs of 2 per task, disjoint file ownership.
 ## Resume sanity (plugin re-install if needed)
 
 - `cp target/release/libaphrodite_hermes.dylib ~/.hermes/aphrodite/binaries/`
-    - `cp target/release/aphrodite ~/.hermes/aphrodite/binaries/` (binaries/
-      was emptied by a session reset on 2026-09-17 ~23:21; release artifacts
-      survive in target/release/).
-- Verify: python3 repro.py SURVIVED; version round-trip returns 1.4.6;
-  get_hooks returns 6 hooks.
+    - `cp target/release/aphrodite ~/.hermes/aphrodite/binaries/` (binaries/ was
+      emptied by a session reset on 2026-09-17 ~23:21; release artifacts survive
+      in target/release/).
+- Verify: python3 repro.py SURVIVED; version round-trip returns 1.4.6; get_hooks
+  returns 6 hooks.

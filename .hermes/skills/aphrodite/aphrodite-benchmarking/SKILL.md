@@ -1,6 +1,9 @@
 ---
 name: aphrodite-benchmarking
-description: "Use when benchmarking the aphrodite compression proxy. Smoke test, type coverage, cache hits, cross-worker behavior, terminal threshold, reproducible experiment records."
+description:
+    "Use when benchmarking the aphrodite compression proxy. Smoke test, type
+    coverage, cache hits, cross-worker behavior, terminal threshold,
+    reproducible experiment records."
 version: 2.2.0
 author: Hermes Agent
 license: MIT
@@ -10,8 +13,22 @@ category_taxonomy: aphrodite/aphrodite-benchmarking
 date: 2026-09-25
 metadata:
     hermes:
-        tags: [aphrodite, ccr, benchmarking, proxy, benchmark, measure, smoke-test]
-        related_skills: [aphrodite-boundaries, aphrodite-orientation, aphrodite-auto-expand-testing]
+        tags:
+            [
+                aphrodite,
+                ccr,
+                benchmarking,
+                proxy,
+                benchmark,
+                measure,
+                smoke-test,
+            ]
+        related_skills:
+            [
+                aphrodite-boundaries,
+                aphrodite-orientation,
+                aphrodite-auto-expand-testing,
+            ]
 status: active
 scope:
     repositories:
@@ -50,24 +67,23 @@ repository, Git state, or configuration; it exercises the runtime and records
 observations. Run the `aphrodite-orientation` orientation gate before any
 session; keep scratch artifacts in `.hermes/tmp/`.
 
-A benchmark result without an experiment record is a snapshot. A snapshot is
-not a benchmark, and a snapshot is never citable as a savings claim.
+A benchmark result without an experiment record is a snapshot. A snapshot is not
+a benchmark, and a snapshot is never citable as a savings claim.
 
 ## Stop if / Recovery
 
 - Stop if the proxy is not healthy: `proxy_state` must be `healthy` in the
-  experiment record. Recovery: confirm `APHRODITE_API_KEY` is actually
-  exported and not commented out (a missing or commented-out
-  `APHRODITE_API_KEY` fails the proxy loudly at startup), then re-run the
-  orientation gate.
+  experiment record. Recovery: confirm `APHRODITE_API_KEY` is actually exported
+  and not commented out (a missing or commented-out `APHRODITE_API_KEY` fails
+  the proxy loudly at startup), then re-run the orientation gate.
 - Stop if the experiment record is missing any required field. Recovery:
   regenerate the record completely before reporting any percentage.
 
 ## Experiment record - no result is citable without one
 
 Write this record **before** the run begins and attach it to every reported
-result, so results stay comparable across versions and cannot be silently
-mixed across warm states, threshold settings, or storage scopes.
+result, so results stay comparable across versions and cannot be silently mixed
+across warm states, threshold settings, or storage scopes.
 
 ```yaml
 run_id: <timestamp-and-commit>
@@ -85,9 +101,8 @@ fixtures_version: <fixture suite version>
 
 `config_fingerprint` is a **redacted** hash of the normalized active config
 (e.g. `sha256` of the config with secrets and values that identify the user
-removed) - never raw config values, never secrets. Record `binary_version`
-from the runtime probe (`aphrodite --version`), never from a hardcoded doc
-number.
+removed) - never raw config values, never secrets. Record `binary_version` from
+the runtime probe (`aphrodite --version`), never from a hardcoded doc number.
 
 Every run must then report:
 
@@ -100,8 +115,7 @@ Every run must then report:
 - Error and unresolved-marker counts
 - Whether the run used a warm or cold process/cache
 
-A run missing any of these fields is incomplete; do not publish its
-percentages.
+A run missing any of these fields is incomplete; do not publish its percentages.
 
 ## Runtime identity - record from live probes, never from this doc
 
@@ -110,12 +124,11 @@ loader (`plugin.yaml` + `__init__.py`: 5 hooks + 13 CCR tools); every runtime
 artifact (binaries, dylib, `aphrodite.toml`, `ccr.db`, logs) lives under
 `~/.hermes/aphrodite/`. Read `binary_version` with `aphrodite --version` at
 benchmark time; a version written in this file is not evidence. Fill
-`binary_version`, `plugin_commit`, and `hermes_version` in the experiment
-record from live probes, never from memory. Historical version observations,
-the release/CI layout (Build.yml 4-target matrix producing 12 assets;
-Publish.yml publishing headroom-core → aphrodite → aphrodite-hermes under the
-`Aphrodite/v*` tag scheme), and every probe script live in
-`references/benchmark-harness.md`.
+`binary_version`, `plugin_commit`, and `hermes_version` in the experiment record
+from live probes, never from memory. Historical version observations, the
+release/CI layout (Build.yml 4-target matrix producing 12 assets; Publish.yml
+publishing headroom-core → aphrodite → aphrodite-hermes under the `Aphrodite/v*`
+tag scheme), and every probe script live in `references/benchmark-harness.md`.
 
 Before benchmarking, confirm the proxy is healthy: a missing or commented-out
 `APHRODITE_API_KEY` fails the proxy loudly at startup. Verify the env var is
@@ -123,8 +136,8 @@ actually exported, then set `proxy_state: healthy` in the experiment record.
 
 ## Verification levels: normal vs resilience (hash and cache boundaries)
 
-A returned CCR marker is proof of **key determinism and marker validity**. It
-is not proof of persistence, storage scope, or retrievability. Choose the
+A returned CCR marker is proof of **key determinism and marker validity**. It is
+not proof of persistence, storage scope, or retrievability. Choose the
 verification level by what the test must establish:
 
 | Test purpose                                            | Verification required                                                                    |
@@ -156,22 +169,22 @@ Boundary rules:
 
 ## Protocol steps
 
-1. Smoke test: run the quick smoke test; the command and its expected shape
-   are in `references/benchmark-harness.md`.
+1. Smoke test: run the quick smoke test; the command and its expected shape are
+   in `references/benchmark-harness.md`.
 2. Type coverage: benchmark each content type independently; verify the type
    label is correctly carried in the response. Matrix in
    `references/benchmark-harness.md`.
-3. Cache hit: compress identical content twice and compare `hash`; the probe
-   is in `references/benchmark-harness.md`.
-4. Center feature: compress with `_ccr_center`; the center string appears in
-   the marker's structure line and survives retrievals; it does not affect
-   dedup. Probe in `references/benchmark-harness.md`.
+3. Cache hit: compress identical content twice and compare `hash`; the probe is
+   in `references/benchmark-harness.md`.
+4. Center feature: compress with `_ccr_center`; the center string appears in the
+   marker's structure line and survives retrievals; it does not affect dedup.
+   Probe in `references/benchmark-harness.md`.
 5. Cross-worker: run two worker sessions on identical content; observe fresh
-   `stored` entries, not `cache_hit`; hashes stay deterministic. Worked
-   instance in `references/benchmark-harness.md`.
+   `stored` entries, not `cache_hit`; hashes stay deterministic. Worked instance
+   in `references/benchmark-harness.md`.
 6. Terminal threshold: read `[compression] terminal_threshold` (env override
-   `APHRODITE_TERMINAL_THRESHOLD`) live and print the value, then run the
-   probe. Probe in `references/benchmark-harness.md`.
+   `APHRODITE_TERMINAL_THRESHOLD`) live and print the value, then run the probe.
+   Probe in `references/benchmark-harness.md`.
 7. Stats: run `aphrodite_stats` after each phase; metric meanings are in
    `references/benchmark-harness.md`.
 8. Record: fill the experiment record above and verify every field before
@@ -186,18 +199,18 @@ Boundary rules:
 - Never treat TTL expiration or unretrievable content as successful savings.
 - Separate token savings from latency, correctness, retrieval frequency, and
   user-visible completeness.
-- A benchmark **fails** if any payload cannot be resolved when the test
-  requires retrieval, even if the reported token savings are high.
+- A benchmark **fails** if any payload cannot be resolved when the test requires
+  retrieval, even if the reported token savings are high.
 
 ## Pitfalls
 
-- never trust `aphrodite_catalog` counts for inline entries - it reports 0
-  when the inline store has entries; use `aphrodite_stats`
+- never trust `aphrodite_catalog` counts for inline entries - it reports 0 when
+  the inline store has entries; use `aphrodite_stats`
 - never retrieve to verify compression in throughput/type tests - marker
   validity plus stats suffices; in resilience tests you MUST retrieve and
   compare with the source
-- never expect cross-worker inline cache hits - inline storage is
-  session-scoped by design; only the token proxy cache is cross-session
+- never expect cross-worker inline cache hits - inline storage is session-scoped
+  by design; only the token proxy cache is cross-session
 - never cite Headroom token-mode "savings" - TTL expiry destroys content, and
   TTL-expired content is not savings under the boundaries rules
 - never use `body_bytes` for compression rate - it is misleading; use
@@ -209,7 +222,8 @@ Boundary rules:
   config and print the value first
 - never conclude "no logs = no activity" for dylib-side behavior: tracing has no
   subscriber inside the Hermes host - read `aphrodite_stats`/`aphrodite_rebuild`
-  surfaced state, or add a stderr fallback (check tracing::dispatcher::has_been_set())
+  surfaced state, or add a stderr fallback (check
+  tracing::dispatcher::has_been_set())
 - when parallel benchmark workers on free-tier providers hit intermittent HTTP
   401/429, treat it as a dispatch-size problem: re-dispatch failed clusters
   smaller instead of aborting the benchmark

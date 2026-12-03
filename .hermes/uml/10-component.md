@@ -120,5 +120,8 @@ Boundary notes:
 - bridge crate exports - `crates/aphrodite-hermes/src/lib.rs`
 - core C-ABI + hook bodies - `crates/aphrodite/src/{lib.rs,hooks.rs,flow.rs}`
 - proxy listeners + handler - `crates/aphrodite/src/{main.rs,proxy.rs}`
-- `CcrStore` trait + backends - `vendor/headroom/crates/headroom-core/src/ccr/{mod.rs,backends/}`
-- Python shim + subprocess launch + layout self-heal - `plugins/aphrodite/{__init__.py,layout_check.py,layout_schema.json}` (mirror: `crates/aphrodite/templates/__init__.py`)
+- `CcrStore` trait + backends -
+  `vendor/headroom/crates/headroom-core/src/ccr/{mod.rs,backends/}`
+- Python shim + subprocess launch + layout self-heal -
+  `plugins/aphrodite/{__init__.py,layout_check.py,layout_schema.json}` (mirror:
+  `crates/aphrodite/templates/__init__.py`)

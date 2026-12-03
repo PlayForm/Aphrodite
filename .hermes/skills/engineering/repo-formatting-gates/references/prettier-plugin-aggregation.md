@@ -1,7 +1,7 @@
 # Aggregating formatter plugins across a local fleet
 
-Answers: how to inventory the Prettier plugins used across `~/Developer`,
-which config is the house base, how to scan a fleet tree that is too big for
+Answers: how to inventory the Prettier plugins used across `~/Developer`, which
+config is the house base, how to scan a fleet tree that is too big for
 `os.walk`, and why most of the inventory must NOT be installed.
 
 ## The house inventory (measured, not remembered)
@@ -11,21 +11,22 @@ which config is the house base, how to scan a fleet tree that is too big for
   file is the house base: `printWidth: 80`, `useTabs: true`, `tabWidth: 4`,
   `arrowParens: "always"`, `bracketSameLine`, `trailingComma: "all"`,
   `endOfLine: "lf"`, `quoteProps: "preserve"`, `proseWrap: "always"`, plus a
-  plugin list, `tailwindConfig` and per-parser overrides. Read it before
-  writing any new config - a repo config that disagrees with it is the outlier
-  and needs a stated reason.
+  plugin list, `tailwindConfig` and per-parser overrides. Read it before writing
+  any new config - a repo config that disagrees with it is the outlier and needs
+  a stated reason.
 - `Application/CodeEditorLand/prettier.config.mjs` is the intense org-level
   form: comment-grouped sections (Core / Plugins / Organize attributes / Sort
   imports / File overrides), explicit plugin-order notes, `json-stringify` for
-  `package.json`, and per-subdirectory Tailwind overrides. Copy its shape when
-  a config must be self-documenting.
+  `package.json`, and per-subdirectory Tailwind overrides. Copy its shape when a
+  config must be self-documenting.
 - Fleet usage, from 88 manifests: `prettier-plugin-toml` and
-  `prettier-plugin-sh` in every tooling repo; `@ianvs/prettier-plugin-sort-imports`
-  (11) rather than the `@trivago` or bare `sort-imports` forks;
-  `prettier-plugin-packagejson` (9) rather than `prettier-plugin-pkg`;
-  `prettier-plugin-astro` (35), `prettier-plugin-tailwindcss` (12),
-  `prettier-plugin-organize-attributes` (8), and one-off
-  `svelte`/`sql`/`java`/`kotlin`/`php`/`ruby`/`lua`/`autocorrect` installs.
+  `prettier-plugin-sh` in every tooling repo;
+  `@ianvs/prettier-plugin-sort-imports` (11) rather than the `@trivago` or bare
+  `sort-imports` forks; `prettier-plugin-packagejson` (9) rather than
+  `prettier-plugin-pkg`; `prettier-plugin-astro` (35),
+  `prettier-plugin-tailwindcss` (12), `prettier-plugin-organize-attributes` (8),
+  and one-off `svelte`/`sql`/`java`/`kotlin`/`php`/`ruby`/`lua`/`autocorrect`
+  installs.
 
 ## Install only what has a surface
 
@@ -35,18 +36,18 @@ Census the repo first:
 cd <repo> && git ls-files | sed 's/.*\.//' | sort | uniq -c | sort -rn | head -30
 ```
 
-Then install the plugins whose extension actually appears and reject the rest:
-a plugin declared in `plugins` but absent from `node_modules` aborts the whole
-run (`prettier` resolves the list before parsing any file), and a plugin with
-no matching file never runs, so it is pure install cost and a peer-dependency
+Then install the plugins whose extension actually appears and reject the rest: a
+plugin declared in `plugins` but absent from `node_modules` aborts the whole run
+(`prettier` resolves the list before parsing any file), and a plugin with no
+matching file never runs, so it is pure install cost and a peer-dependency
 liability (Tailwind, Svelte and the language plugins need their compiler
 installed to even load). A Rust + Markdown repo with no JS/TS source needs
 `toml`, `sh`, `packagejson` and - if `.mjs` tooling configs exist -
 `sort-imports`; nothing else.
 
 Record the rejected plugins and the reason in the config header. That header is
-the aggregation artifact: without it the next session re-runs the entire
-survey to reach the same four names.
+the aggregation artifact: without it the next session re-runs the entire survey
+to reach the same four names.
 
 ## Scanning the fleet without hanging
 
@@ -77,8 +78,8 @@ Prune scratch and fixture copies when counting: stale trees under
 
 ## After installing
 
-`pnpm add -D` at a pnpm workspace root fails with `ERR_PNPM_ADDING_TO_ROOT`;
-use `pnpm add -w -D <pkg>`. Then prove every declared plugin resolves by
-running the local binary once - `./node_modules/.bin/prettier --check .` - and
-read its exit code, not its prose: a plugin that cannot load aborts before
-formatting, so a green check is the proof the list is honest.
+`pnpm add -D` at a pnpm workspace root fails with `ERR_PNPM_ADDING_TO_ROOT`; use
+`pnpm add -w -D <pkg>`. Then prove every declared plugin resolves by running the
+local binary once - `./node_modules/.bin/prettier --check .` - and read its exit
+code, not its prose: a plugin that cannot load aborts before formatting, so a
+green check is the proof the list is honest.

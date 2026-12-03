@@ -1,8 +1,8 @@
 # Mode decision matrix (source vs installed)
 
 Worked matrix consumed by Step 1 of `aphrodite-development` (SKILL.md). The
-matrix is the evidence order; the gate commands in SKILL.md Step 1 are the
-probe that fills it in.
+matrix is the evidence order; the gate commands in SKILL.md Step 1 are the probe
+that fills it in.
 
 | Check           | Source development                          | Installed/user diagnosis                                                               |
 | --------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -23,8 +23,9 @@ Current pins (verify against the manifests, never memorize): binary **1.6.2**
 (`crates/aphrodite` + `crates/aphrodite-hermes`), plugin **2.2.2**
 (`plugins/aphrodite/plugin.yaml`), `BINARY_VERSION` **1.6.2**
 (`~/.hermes/aphrodite/BINARY_VERSION`). The pin that matters for the running
-plugin is `BINARY_VERSION`: `grep -q '^1.6.2$' ~/.hermes/aphrodite/BINARY_VERSION`
-is the check that pairs the installed binary with the pin.
+plugin is `BINARY_VERSION`:
+`grep -q '^1.6.2$' ~/.hermes/aphrodite/BINARY_VERSION` is the check that pairs
+the installed binary with the pin.
 
 Mode consequences that the SKILL.md gates enforce:
 

@@ -14,6 +14,5 @@ Probes: `grep -n "smart_marker" crates/aphrodite/src/proxy.rs`;
 `grep -n "extract_hashes" crates/aphrodite/src/marker/parse.rs`.
 
 Hermes itself is protocol-agnostic: no `CCR:` reference exists in the Hermes
-agent codebase. All marker logic lives in the Rust crates and the plugin
-shim. Probe: `grep -rn "CCR:" .` from the Hermes agent repo root returns no
-match.
+agent codebase. All marker logic lives in the Rust crates and the plugin shim.
+Probe: `grep -rn "CCR:" .` from the Hermes agent repo root returns no match.

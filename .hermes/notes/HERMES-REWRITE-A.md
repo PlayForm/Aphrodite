@@ -2,17 +2,17 @@
 
 Date: 2026-09-18 (EEST) - branch `Development`, binary 1.4.6 / plugin 2.1.4.
 Scope: consolidate `.hermes/notes/` into a reverse hierarchical taxonomy,
-refresh `.hermes/uml/`, verify `.hermes/classification/` consistency.
-Nothing committed by the agent (the auto-committer swept the moves + scrubs
-into `bc0e548` mid-run; that commit also carried the sibling's SPLIT-MD-REWRITE
+refresh `.hermes/uml/`, verify `.hermes/classification/` consistency. Nothing
+committed by the agent (the auto-committer swept the moves + scrubs into
+`bc0e548` mid-run; that commit also carried the sibling's SPLIT-MD-REWRITE
 deliverable).
 
 ## 1. What was done
 
 ### notes/ - reverse hierarchical taxonomy (no content deleted)
 
-The 39 per-task reports were moved into six coarse-to-fine category
-directories, each with an INDEX.md (one-line description per file):
+The 39 per-task reports were moved into six coarse-to-fine category directories,
+each with an INDEX.md (one-line description per file):
 
 ```
 .hermes/notes/
@@ -43,44 +43,42 @@ per-category INDEX.md files are the library catalog.
 ### uml/ - refresh (drift fixed)
 
 - `07-config-resolution.md`: the "Live vs inert" diagram claimed
-  `preview_max_chars` was declared-never-read. WS4 wired it end-to-end
-  (verified in source: `main.rs:128`, `proxy.rs:2660`, `config_loader.rs:303`,
+  `preview_max_chars` was declared-never-read. WS4 wired it end-to-end (verified
+  in source: `main.rs:128`, `proxy.rs:2660`, `config_loader.rs:303`,
   `preview.rs:579/953`, hermes `lib.rs:70`). Added a LIVE node L8 for the cap
   and trimmed the INERT node to `model_family` / `code_structure_map` /
   `rust_preview_lines` (still inert).
-- `04-hook-ffi.md`: annotated the `unwrap_hermes_result` sequence note with
-  the Issue #11 WS1 changes (ok-collapse removed, single-key guards,
-  caller-hint-wins); the "original content hashed verbatim" invariant
-  unchanged.
+- `04-hook-ffi.md`: annotated the `unwrap_hermes_result` sequence note with the
+  Issue #11 WS1 changes (ok-collapse removed, single-key guards,
+  caller-hint-wins); the "original content hashed verbatim" invariant unchanged.
 - All other uml files verified current (DOCS-UPDATE pass was already
   source-verified for 1.4.6 / 2.1.4; preview-related line refs checked).
 
 ### classification/ - consistency verified, dated amendment added
 
 - TAXONOMY.md + the four pass files still describe the tree: the Issue #11
-  preview/detection rewrite changed the CONTENT of already-classified
-  layer-1/2 processes (tools.rs PD2-02, preview.rs PD1-16, config.rs PD1-05,
+  preview/detection rewrite changed the CONTENT of already-classified layer-1/2
+  processes (tools.rs PD2-02, preview.rs PD1-16, config.rs PD1-05,
   config_loader.rs PD1-06, main.rs, proxy.rs, hermes lib.rs PD2-01) with no
   phase/layer/code moves - all codes remain valid.
 - Added one dated amendment row (2026-09-18) to TAXONOMY.md section 6:
-  post-snapshot note recording the preview rewrite + `preview_max_chars`
-  going live + the B4 gate (I11) + the Current Auto.yml leak. No pass file
+  post-snapshot note recording the preview rewrite + `preview_max_chars` going
+  live + the B4 gate (I11) + the Current Auto.yml leak. No pass file
   restructured.
 
 ## 2. Resulting tree (verification)
 
-- `.hermes/notes/`: 6 evergreen docs + this report + 2 sibling files at
-  root; 6 category dirs (39 reports) each with INDEX.md.
-- Counts: ffi 6, issue11 13, release 4, session 4, plugin 5, ops 7 = 39
-  reports (before: 39 loose files at root).
+- `.hermes/notes/`: 6 evergreen docs + this report + 2 sibling files at root; 6
+  category dirs (39 reports) each with INDEX.md.
+- Counts: ffi 6, issue11 13, release 4, session 4, plugin 5, ops 7 = 39 reports
+  (before: 39 loose files at root).
 - `.hermes/uml/`: 12 files + README, only 07 + 04 edited.
 - `.hermes/classification/`: untouched except one amendment-log row.
 - Untouched per constraints: `.hermes/skills/`, `.hermes/tmp/`, plugins/,
   crates/, docs/, Maintain/.
 - Anonymization: zero local absolute paths remain in notes/, uml/,
-  classification/ (the user-home prefix -> `~`, the drive prefix ->
-  `.../`, the Temporary scratch -> `.../.playform/Temporary`; 5 files
-  scrubbed).
+  classification/ (the user-home prefix -> `~`, the drive prefix -> `.../`, the
+  Temporary scratch -> `.../.playform/Temporary`; 5 files scrubbed).
 - Prettier: all touched .md files pass `npx prettier --check` (repo
   `.prettierrc`: tabs, width 100, proseWrap preserve).
 
@@ -102,8 +100,8 @@ per-category INDEX.md files are the library catalog.
   working-tree delta after that commit: the REWRITE-A.md scrub finalization
     - this pass's INDEX/evergreen/uml/classification edits (all docs).
 - Sibling deliverables (`HERMES-REWRITE-B.md`, `SPLIT-MD-REWRITE.md`) left
-  untouched; the split.md blueprint will fit `ops/` or `ffi/` when the
-  sibling's wave closes.
-- `SPLIT-MD-REWRITE.md` is the 1.5.0 blueprint for the `detect_semantic_type`
-  / preview.rs regex refactor (fancy-regex vs regex/aho-corasick research +
+  untouched; the split.md blueprint will fit `ops/` or `ffi/` when the sibling's
+  wave closes.
+- `SPLIT-MD-REWRITE.md` is the 1.5.0 blueprint for the `detect_semantic_type` /
+  preview.rs regex refactor (fancy-regex vs regex/aho-corasick research +
   isolated 7-session execution order) - referenced from HANDOFF.md.

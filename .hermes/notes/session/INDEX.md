@@ -1,7 +1,7 @@
 # session/ - Chronological Session Records & Dispatches
 
-Session continuations, the session-end handoff, and agent dispatch plans.
-Root entry point: `../SESSION-LOG-2026-09-17-18.md`.
+Session continuations, the session-end handoff, and agent dispatch plans. Root
+entry point: `../SESSION-LOG-2026-09-17-18.md`.
 
 | File                                                                           | One-line description                                                                                                                      |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |

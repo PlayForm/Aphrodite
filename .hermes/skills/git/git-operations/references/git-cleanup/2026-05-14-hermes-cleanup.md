@@ -1,9 +1,9 @@
 # Hermes Agent - Repository Cleanup Reference (2026-05-14)
 
-**Session:** `git-cleanup` - reset `~/.hermes` from 2.3 GB to lightweight Git repo
-**Remote:** `<owner>/Hermes` (branch: `Current`)
-**Commit after clean:** `c03b094` (168 files, sessions in regular Git)
-**Backup:** `~/.hermes/.git.backup/`
+**Session:** `git-cleanup` - reset `~/.hermes` from 2.3 GB to lightweight Git
+repo **Remote:** `<owner>/Hermes` (branch: `Current`) **Commit after clean:**
+`c03b094` (168 files, sessions in regular Git) **Backup:**
+`~/.hermes/.git.backup/`
 
 ---
 
@@ -79,7 +79,9 @@ spawn-trees/
 *.lock
 ```
 
-**Key decision:** Sessions tracked in regular Git (not LFS) - total 75 MB, largest file <2 MB, well under GitHub's 100 MB per-file limit. Avoids LFS quota management entirely.
+**Key decision:** Sessions tracked in regular Git (not LFS) - total 75 MB,
+largest file <2 MB, well under GitHub's 100 MB per-file limit. Avoids LFS quota
+management entirely.
 
 ---
 
@@ -124,11 +126,13 @@ When `git push` fails with:
 batch response: This repository exceeded its LFS budget
 ```
 
-Even if your new commit doesn't use LFS, GitHub blocks pushes to repos over LFS quota. Remedies:
+Even if your new commit doesn't use LFS, GitHub blocks pushes to repos over LFS
+quota. Remedies:
 
 1. **Purchase LFS quota** - GitHub Data Pack
 2. **Remove LFS tracking** - edit `.gitattributes`, `git rm --cached`, recommit
-3. **Delete & recreate remote** (fastest for personal repos) - loses all metadata (issues, PRs, stars, releases, wiki)
+3. **Delete & recreate remote** (fastest for personal repos) - loses all
+   metadata (issues, PRs, stars, releases, wiki)
 
 ---
 
@@ -160,4 +164,5 @@ Even if your new commit doesn't use LFS, GitHub blocks pushes to repos over LFS 
 ## Related Skills
 
 - `git-operations` - umbrella skill for Git repository cleanup operations
-- `references/git-cleanup/hermes-state-files.md` - Hermes runtime state file reference
+- `references/git-cleanup/hermes-state-files.md` - Hermes runtime state file
+  reference

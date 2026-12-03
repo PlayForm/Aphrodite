@@ -7,8 +7,7 @@ resolution, and misc modules).
 
 ## Patterns applied
 
-1. **Stub placeholder headers** (e.g. proxy stubs, directive modules)
-   Before:
+1. **Stub placeholder headers** (e.g. proxy stubs, directive modules) Before:
     ```
     //! TODO: zero callers.
     ```
@@ -17,8 +16,7 @@ resolution, and misc modules).
     //! Status: not yet wired; all exports are cfg-gated behind the `proxy`
     //! feature.
     ```
-2. **Module doc TODOs** (CCR store, retrieval, search, directives)
-   Before:
+2. **Module doc TODOs** (CCR store, retrieval, search, directives) Before:
     ```
     //! TODO: zero callers. Pending wire-up from the engine's main entry.
     ```
@@ -28,8 +26,7 @@ resolution, and misc modules).
     //!
     //! Zero callers. Pending wire-up from the engine's main entry.
     ```
-3. **Batch TODO lists** (engine facade, proxy dispatcher)
-   Before:
+3. **Batch TODO lists** (engine facade, proxy dispatcher) Before:
     ```
     // TODO: add crash recovery mechanism
     // TODO: implement startup progress indicator
@@ -41,8 +38,7 @@ resolution, and misc modules).
     //! - Crash recovery mechanism
     //! - Startup progress indicator
     ```
-4. **Technical migration notes** (certificate renewal module, hot-reload
-   loop)
+4. **Technical migration notes** (certificate renewal module, hot-reload loop)
    Before:
     ```
     //! TODO: the inner Mutex should become tokio::sync::Mutex...
@@ -55,10 +51,9 @@ resolution, and misc modules).
 
 ## What was deliberately left alone
 
-Inline `// TODO:` markers inside function bodies represent site-specific
-next steps (a handful remaining across the proxy's connection handlers).
-They instruct the next implementer of that specific function and belong
-there.
+Inline `// TODO:` markers inside function bodies represent site-specific next
+steps (a handful remaining across the proxy's connection handlers). They
+instruct the next implementer of that specific function and belong there.
 
 ## Approach
 

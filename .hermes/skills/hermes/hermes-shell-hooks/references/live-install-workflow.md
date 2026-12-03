@@ -5,8 +5,8 @@ compression proxy), work directly on the repo source: the plugin submodule at
 `plugins/aphrodite` (remote `Source` → `PlayForm/Aphrodite-Hermes`) and the
 crates `crates/aphrodite` + `crates/aphrodite-hermes`. The dev profile
 `dev-aphrodite` symlinks the plugin, and the dylib hot-reloads from
-`~/.hermes/aphrodite/hotreload/` - edits take effect on mtime without a
-separate install step.
+`~/.hermes/aphrodite/hotreload/` - edits take effect on mtime without a separate
+install step.
 
 ## Setup
 
@@ -55,9 +55,9 @@ hermes --profile dev-aphrodite
 **Critical rule: test hooks only under ~/.hermes/ - never inside the repo.**
 Post_tool_call hooks (like normalize-dashes.sh) modify files in-place by
 re-reading them from disk after the write. Testing inside the Aphrodite repo
-working tree will touch files you didn't intend to edit and create
-mtime-change warnings. Use `~/.hermes/tmp/test-hook.txt` or similar scratch
-paths (never `/tmp`).
+working tree will touch files you didn't intend to edit and create mtime-change
+warnings. Use `~/.hermes/tmp/test-hook.txt` or similar scratch paths (never
+`/tmp`).
 
 CLI-mode oneshots are the correct test vehicle - they fire the full hook
 pipeline through the agent's tool loop:
@@ -115,16 +115,16 @@ changes).
 
 When adding response types to `pre_tool_call` hooks, the hook must fire
 **exactly once** per tool execution. The `_dispatch_pre_tool_call_hooks()`
-function was created specifically to solve this - it calls `invoke_hook()`
-once and processes both block and modify responses from the same results
-list. Never call `invoke_hook("pre_tool_call", ...)` from two different
-places in the same tool dispatch path - shell hook callbacks have side
-effects and double-firing corrupts behavior.
+function was created specifically to solve this - it calls `invoke_hook()` once
+and processes both block and modify responses from the same results list. Never
+call `invoke_hook("pre_tool_call", ...)` from two different places in the same
+tool dispatch path - shell hook callbacks have side effects and double-firing
+corrupts behavior.
 
 ## Wire Protocol Conventions
 
-Hermes supports two wire formats for hook responses to ease porting from
-Claude Code:
+Hermes supports two wire formats for hook responses to ease porting from Claude
+Code:
 
 | Concept | Hermes-canonical                        | Claude-Code-style                             |
 | ------- | --------------------------------------- | --------------------------------------------- |

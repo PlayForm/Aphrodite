@@ -1,12 +1,12 @@
 # Skill Manifest
 
 The canonical inventory of the repo skill library: every skill under
-`.hermes/skills/<category>/<skill>/SKILL.md`, with its version, status,
-mutation level, category, and (for archived skills) successor. The library is
-organized by category (aphrodite, git, github, hermes, release, docs,
-engineering, curation, archived) and ships on the public Development branch.
-This file is anonymized: no personal identifiers or machine-local paths -
-neutral stand-ins (`~/.hermes/tmp/`, `<workspace>`) are used throughout.
+`.hermes/skills/<category>/<skill>/SKILL.md`, with its version, status, mutation
+level, category, and (for archived skills) successor. The library is organized
+by category (aphrodite, git, github, hermes, release, docs, engineering,
+curation, archived) and ships on the public Development branch. This file is
+anonymized: no personal identifiers or machine-local paths - neutral stand-ins
+(`~/.hermes/tmp/`, `<workspace>`) are used throughout.
 
 Fields are read from each SKILL.md frontmatter (`name`, `version`, `category`,
 `status`, `mutation_level`, `successor`). `mutation_level` defaults to `local`
@@ -130,9 +130,9 @@ archived skills. 66 skills total: 65 active, 1 archived.
 The tree and this manifest do not fully agree, and the disagreement is recorded
 here rather than silently resolved by rewriting rows to match. Measured with a
 frontmatter scan of every `SKILL.md` against the tables above: 66 skills on both
-sides, no missing or extra name, but **24 rows disagree** - 20 versions (the tree
-is newer than the row) and 4 mutation levels (`automatic-release-pipeline` and
-`playform-cargo-maintenance` are `mutate`, `submodule-fleet-management` is
+sides, no missing or extra name, but **24 rows disagree** - 20 versions (the
+tree is newer than the row) and 4 mutation levels (`automatic-release-pipeline`
+and `playform-cargo-maintenance` are `mutate`, `submodule-fleet-management` is
 `high`, `markdown-readme-audit-fix` carries prose). The three skills this
 programme changed are reconciled in place - `rust-source-taxonomy`,
 `rust-semantic-migration` and `rust-source-schema-audit`, all `1.1.0`.
@@ -146,6 +146,7 @@ a review, so it is not a table edit.
 - An archived skill never reappears as live; re-activation requires a new row
   with `active` status and a fresh version (record the change in
   CONTRADICTION-REGISTER.md).
-- Verify the manifest against the library with `find .hermes/skills -name
-SKILL.md | sort` plus a frontmatter scan - every SKILL.md `name`, `version`,
-  `status`, and `mutation_level` must match a row here.
+- Verify the manifest against the library with
+  `find .hermes/skills -name SKILL.md | sort` plus a frontmatter scan - every
+  SKILL.md `name`, `version`, `status`, and `mutation_level` must match a row
+  here.

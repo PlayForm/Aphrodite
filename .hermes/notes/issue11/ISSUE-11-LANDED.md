@@ -1,10 +1,10 @@
 # ISSUE-11-LANDED - Issue #11 preview-collapse bug family: what shipped in 1.4.6
 
-Date: 2026-09-18 (EEST) · Branch: Development · Binary 1.4.6 / plugin 2.1.4 · macOS
-Status: WS1 + WS2 + WS4 LANDED and verified end-to-end (Pairs B1/B2/B-FIX + C2 sweep).
-Predecessors: `.hermes/notes/ISSUE-11-ROOT-CAUSE.md`, `ISSUE-11-FIXDESIGN.md`,
-`ISSUE-11-PREVIEW-BATTERY.md`, `PAIR-B1.md`, `PAIR-B2.md`, `PAIR-B-FIX.md`,
-`SESSION-DISPATCH.md` (Pair C2).
+Date: 2026-09-18 (EEST) · Branch: Development · Binary 1.4.6 / plugin 2.1.4 ·
+macOS Status: WS1 + WS2 + WS4 LANDED and verified end-to-end (Pairs
+B1/B2/B-FIX + C2 sweep). Predecessors: `.hermes/notes/ISSUE-11-ROOT-CAUSE.md`,
+`ISSUE-11-FIXDESIGN.md`, `ISSUE-11-PREVIEW-BATTERY.md`, `PAIR-B1.md`,
+`PAIR-B2.md`, `PAIR-B-FIX.md`, `SESSION-DISPATCH.md` (Pair C2).
 
 ---
 
@@ -47,7 +47,12 @@ Predecessors: `.hermes/notes/ISSUE-11-ROOT-CAUSE.md`, `ISSUE-11-FIXDESIGN.md`,
 | `crates/aphrodite-hermes/codegen/test_finalize_bindings.py` | 23     | 23    | unchanged (A1 kept byte-stable)          |
 | `Maintain/tests/test_check_ffi_contract.py`                 | 12     | 13    | A2 (+1 argtypes-count test)              |
 
-New regression coverage: 6 tools.rs tests (hint-keeps-type-and-full-preview, bare-success-object honesty, real-match-count search, matches-array counting, zero/count-only totals, total_count-only-not-search) + 12 aphrodite tests (11 preview.rs incl. cap machinery + 1 config_loader `apply_previews`). PAIR-B-FIX hardened 20 preview tests with `cap_guard()` (test race from the new process-global cap).
+New regression coverage: 6 tools.rs tests (hint-keeps-type-and-full-preview,
+bare-success-object honesty, real-match-count search, matches-array counting,
+zero/count-only totals, total_count-only-not-search) + 12 aphrodite tests (11
+preview.rs incl. cap machinery + 1 config_loader `apply_previews`). PAIR-B-FIX
+hardened 20 preview tests with `cap_guard()` (test race from the new
+process-global cap).
 
 ## 3. Battery result summary
 
@@ -67,7 +72,9 @@ Spot evidence the fix works (PAIR-B1/B2 probes on the rebuilt dylib):
 ## 4. Remaining deferrals
 
 - WS3 proxy-pipeline parity (`proxy.rs` parallel preview arms) -> 1.5.0.
-- `model_family`, `code_structure_map`, `rust_preview_lines` remain declared-unread knobs (out of scope; only `preview_max_chars` was wired per dispatch).
+- `model_family`, `code_structure_map`, `rust_preview_lines` remain
+  declared-unread knobs (out of scope; only `preview_max_chars` was wired per
+  dispatch).
 - rust-bindgen corpus stress tests before adding new exports (1.5.0).
 
 ## 5. CI status after Pair A (A1/A2)

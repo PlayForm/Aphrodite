@@ -1,7 +1,10 @@
 # MERGE-SUBMODULE-EXEC.md - Ceremony Phase B sync-back execution record (plugin submodule)
 
-**Date:** 2026-09-18
-**Scope:** selective cherry-pick of the single safe Current-only commit (`f8f4cdf`, logging style) into Development on the plugin submodule. Submodule sync first (bottom-up). No push, no rebase, no `merge --squash`; stayed on `Development` throughout (`Current` never checked out).
+**Date:** 2026-09-18 **Scope:** selective cherry-pick of the single safe
+Current-only commit (`f8f4cdf`, logging style) into Development on the plugin
+submodule. Submodule sync first (bottom-up). No push, no rebase, no
+`merge --squash`; stayed on `Development` throughout (`Current` never checked
+out).
 
 ## Commit disposition
 
@@ -13,16 +16,29 @@
 
 ## Picked commit (`098134e`)
 
-- Cherry-pick command: `git cherry-pick -x f8f4cdf` (auto-merged cleanly; no conflicts).
-- Message carries the `-x` trailer `(cherry picked from commit f8f4cdf...)` - verified present (1 hit).
-- **Phantom-gitlink hunk dropped:** f8f4cdf's diff also contained `plugins/aphrodite | 1 +` (a `160000` self-referential gitlink entry that a340e06 later removed on Current). The raw pick staged that entry; it was removed from the staged set with `git update-index --force-remove plugins/aphrodite` and the commit rebuilt via `git commit --amend --no-edit` (keeps the `-x` trailer). Development's tree now has no phantom, in index or in the committed tree.
-- Final committed diff vs parent: `__init__.py` only - 9 insertions / 25 deletions (exactly f8f4cdf's 9 hunks applied to Development's own context/formatting; semantics = picked side, formatting = repo's own).
+- Cherry-pick command: `git cherry-pick -x f8f4cdf` (auto-merged cleanly; no
+  conflicts).
+- Message carries the `-x` trailer `(cherry picked from commit f8f4cdf...)` -
+  verified present (1 hit).
+- **Phantom-gitlink hunk dropped:** f8f4cdf's diff also contained
+  `plugins/aphrodite | 1 +` (a `160000` self-referential gitlink entry that
+  a340e06 later removed on Current). The raw pick staged that entry; it was
+  removed from the staged set with
+  `git update-index --force-remove plugins/aphrodite` and the commit rebuilt via
+  `git commit --amend --no-edit` (keeps the `-x` trailer). Development's tree
+  now has no phantom, in index or in the committed tree.
+- Final committed diff vs parent: `__init__.py` only - 9 insertions / 25
+  deletions (exactly f8f4cdf's 9 hunks applied to Development's own
+  context/formatting; semantics = picked side, formatting = repo's own).
 
 ## Conflict resolution
 
-- Cherry-pick auto-merged; no conflict markers at any stage, no `--continue` required.
-- Post-pick grep of the staged set for `<<<<<<<`: 0 hits. Committed diff grep for `<<<<<<<`: 0 hits.
-- The phantom-gitlink hunk was resolved by dropping it (Development never had a phantom; carrying it would have re-created one).
+- Cherry-pick auto-merged; no conflict markers at any stage, no `--continue`
+  required.
+- Post-pick grep of the staged set for `<<<<<<<`: 0 hits. Committed diff grep
+  for `<<<<<<<`: 0 hits.
+- The phantom-gitlink hunk was resolved by dropping it (Development never had a
+  phantom; carrying it would have re-created one).
 
 ## Verification results
 

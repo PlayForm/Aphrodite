@@ -1,9 +1,9 @@
 # issue11/ - Issue #11 Preview-Collapse Bug Family
 
 The full record of PlayForm/Aphrodite-Hermes#11: `[text:1L 2B | ok]` preview
-collapse for JSON tool results - root cause, fix design, before/after
-batteries, what landed in 1.4.6, and the honest residual tail. Root entry
-point: `../ISSUE-11.md`.
+collapse for JSON tool results - root cause, fix design, before/after batteries,
+what landed in 1.4.6, and the honest residual tail. Root entry point:
+`../ISSUE-11.md`.
 
 | File                                                                 | One-line description                                                                                                         |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

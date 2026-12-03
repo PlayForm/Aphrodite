@@ -1,23 +1,23 @@
 # Verifying platform-gated ctypes code on a non-Windows host
 
-Recipe for proving the logic of a `ctypes.windll` branch (e.g. a win32 PID
-probe in the Aphrodite repo's platform-gated code) on macOS/Linux, where
-the real API cannot run. Used during the verification step of fix waves
-that touch platform-gated code - see the "platform-gated ctypes fix waves"
-pitfall in this skill's SKILL.md.
+Recipe for proving the logic of a `ctypes.windll` branch (e.g. a win32 PID probe
+in the Aphrodite repo's platform-gated code) on macOS/Linux, where the real API
+cannot run. Used during the verification step of fix waves that touch
+platform-gated code - see the "platform-gated ctypes fix waves" pitfall in this
+skill's SKILL.md.
 
 ## Why naive fakes fail
 
-The code under test assigns `k32.OpenProcess.argtypes = [...]` before
-calling - only real `ctypes._FuncPtr` objects support that. A fake built
-from class methods fails twice: accessing an instance method returns a
-BOUND method, and bound methods reject attribute assignment
-(`AttributeError: 'method' object has no attribute 'argtypes'`); a fake
-using `self.X = self._x` stores the bound method in the instance dict and
-fails the same way. A fake using class functions stored unbound then fails
-at CALL time (`TypeError: ... missing 1 required positional argument:
-'self'`). Every failure is swallowed by the branch's defensive except, so
-the harness reports all-True - indistinguishable from the code working.
+The code under test assigns `k32.OpenProcess.argtypes = [...]` before calling -
+only real `ctypes._FuncPtr` objects support that. A fake built from class
+methods fails twice: accessing an instance method returns a BOUND method, and
+bound methods reject attribute assignment
+(`AttributeError: 'method' object has no attribute 'argtypes'`); a fake using
+`self.X = self._x` stores the bound method in the instance dict and fails the
+same way. A fake using class functions stored unbound then fails at CALL time
+(`TypeError: ... missing 1 required positional argument: 'self'`). Every failure
+is swallowed by the branch's defensive except, so the harness reports all-True -
+indistinguishable from the code working.
 
 ## The working shape: closure-based plain functions
 
@@ -52,9 +52,9 @@ sys.platform = saved_platform
 del ctypes.windll
 ```
 
-Plain module-level functions (or closures) assigned into a
-SimpleNamespace are the ONLY shape that accepts `.argtypes`/`.restype`
-assignment and takes the exact call arguments.
+Plain module-level functions (or closures) assigned into a SimpleNamespace are
+the ONLY shape that accepts `.argtypes`/`.restype` assignment and takes the
+exact call arguments.
 
 ## Coverage to assert
 
@@ -66,8 +66,8 @@ assignment and takes the exact call arguments.
 - exception inside the branch -> warning logged + True (never a crash)
 - `CloseHandle` called for every opened handle (no leaks)
 
-A harness that cannot reach the success paths (every call logs the
-defensive warning) is a fake-shape bug, not a code bug - fix the fake
-before judging the implementation. In the Aphrodite repo, keep the
-harness and its coverage list in the plan file for the wave so the
-verification is reproducible after the fix lands.
+A harness that cannot reach the success paths (every call logs the defensive
+warning) is a fake-shape bug, not a code bug - fix the fake before judging the
+implementation. In the Aphrodite repo, keep the harness and its coverage list in
+the plan file for the wave so the verification is reproducible after the fix
+lands.

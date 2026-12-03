@@ -4,7 +4,8 @@ Base URL: `https://api.github.com`
 
 All requests need: `-H "Authorization: token $GITHUB_TOKEN"`
 
-Use the `gh-env.sh` helper to set `$GITHUB_TOKEN`, `$GH_OWNER`, `$GH_REPO` automatically:
+Use the `gh-env.sh` helper to set `$GITHUB_TOKEN`, `$GH_OWNER`, `$GH_REPO`
+automatically:
 
 ```bash
 source "${HERMES_HOME:-$HOME/.hermes}/skills/github-auth/scripts/gh-env.sh"
@@ -67,7 +68,8 @@ Merge methods: `"merge"`, `"squash"`, `"rebase"`
 | List labels   | GET    | `/repos/{owner}/{repo}/labels`                        |
 | Search issues | GET    | `/search/issues?q={query}+repo:{owner}/{repo}`        |
 
-Note: The Issues API also returns PRs. Filter with `"pull_request" not in item` when parsing.
+Note: The Issues API also returns PRs. Filter with `"pull_request" not in item`
+when parsing.
 
 ## CI / GitHub Actions
 
@@ -132,7 +134,8 @@ Most list endpoints support:
 ## Rate Limits
 
 - Authenticated: 5,000 requests/hour
-- Check remaining: `curl -s -H "Authorization: token $GITHUB_TOKEN" https://api.github.com/rate_limit`
+- Check remaining:
+  `curl -s -H "Authorization: token $GITHUB_TOKEN" https://api.github.com/rate_limit`
 
 ## Common curl Patterns
 

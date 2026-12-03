@@ -14,11 +14,13 @@ All of these should be prefixed with `\` when they appear at command position:
 
 ### Text processing
 
-`echo` `printf` `read` `cat` `grep` `sed` `awk` `sort` `uniq` `wc` `head` `tail` `cut` `tr` `tee` `diff` `patch` `comm` `cmp`
+`echo` `printf` `read` `cat` `grep` `sed` `awk` `sort` `uniq` `wc` `head` `tail`
+`cut` `tr` `tee` `diff` `patch` `comm` `cmp`
 
 ### Shell builtins
 
-`exit` `export` `source` `.` `exec` `shift` `unset` `type` `eval` `set` `trap` `command` `test` `wait` `kill` `read` `printf` `times` `ulimit` `umask`
+`exit` `export` `source` `.` `exec` `shift` `unset` `type` `eval` `set` `trap`
+`command` `test` `wait` `kill` `read` `printf` `times` `ulimit` `umask`
 
 ### Process/scheduling
 
@@ -53,7 +55,8 @@ A token is a COMMAND (not an argument) when immediately preceded by:
 These are ASCII strings inside JSON, NOT commands - do not escape:
 
 - `"test"`, `"type"`, `"env"`, `"source"`, `"head"`, `"sort"`, `"install"`
-- `"@playwright/test"`, `"@babel/preset-env"`, `"@vueuse/head"`, `"prettier-plugin-sort-imports"`
+- `"@playwright/test"`, `"@babel/preset-env"`, `"@vueuse/head"`,
+  `"prettier-plugin-sort-imports"`
 
 ### Variable assignments with `true`/`false`
 
@@ -72,15 +75,22 @@ Count=$(\\( $(\\wc -l < file) + 1 ))  # ✅ correct
 
 ### Already-escaped commands
 
-If a command already has `\\` (e.g., `\\cd`, `\\echo`), do NOT add another one. Double-escaping (`\\\\cd`) looks for an executable named `\\cd` which doesn't exist.
+If a command already has `\\` (e.g., `\\cd`, `\\echo`), do NOT add another one.
+Double-escaping (`\\\\cd`) looks for an executable named `\\cd` which doesn't
+exist.
 
 ### Generated/archival files
 
-Generated/archival `.sh` trees (outside the repo tree) are full of repeated `cd "..." || exit` patterns. These can be batch-fixed with `patch(replace_all=true)` on the exact pattern `|| exit` → `|| \\exit` and `cd "$` → `\\cd "$`. But be careful - check that no lines already have `\\cd` before using replace_all.
+Generated/archival `.sh` trees (outside the repo tree) are full of repeated
+`cd "..." || exit` patterns. These can be batch-fixed with
+`patch(replace_all=true)` on the exact pattern `|| exit` → `|| \\exit` and
+`cd "$` → `\\cd "$`. But be careful - check that no lines already have `\\cd`
+before using replace_all.
 
 ## Do NOT escape external tools
 
-`git`, `gh`, `jq`, `node`, `npm`, `pnpm`, `yarn`, `cargo`, `rustc`, `python`, `bash`, `sh`, `docker`, `sort-package-json`, `mapfile`
+`git`, `gh`, `jq`, `node`, `npm`, `pnpm`, `yarn`, `cargo`, `rustc`, `python`,
+`bash`, `sh`, `docker`, `sort-package-json`, `mapfile`
 
 ## Verification
 
@@ -95,4 +105,5 @@ grep -rn '^\s*export\b' --include='*.sh' .
 # etc.
 ```
 
-Each result should be manually reviewed to confirm it's NOT a false positive (JSON string, package name, comment, etc.).
+Each result should be manually reviewed to confirm it's NOT a false positive
+(JSON string, package name, comment, etc.).

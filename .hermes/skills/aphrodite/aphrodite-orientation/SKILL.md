@@ -1,6 +1,9 @@
 ---
 name: aphrodite-orientation
-description: "Use when starting any Aphrodite workflow or debugging session. Mandatory preflight gate: verify repository, branch, submodule, and runtime state first."
+description:
+    "Use when starting any Aphrodite workflow or debugging session. Mandatory
+    preflight gate: verify repository, branch, submodule, and runtime state
+    first."
 version: 1.2.0
 author: Hermes Agent
 license: MIT
@@ -31,12 +34,15 @@ scope:
         - installed
 owns:
     - The orientation gate (preflight) and its 5 read-only commands
-    - Interpretation rules for orientation output (root, branch, status, submodule, remote)
+    - Interpretation rules for orientation output (root, branch, status,
+      submodule, remote)
     - The Orient phase of the unified lifecycle
-    - Submodule state diagnosis (detached / missing / modified / phantom gitlink)
+    - Submodule state diagnosis (detached / missing / modified / phantom
+      gitlink)
     - Auto-committer awareness (capture HEAD and remote tip before beginning)
 depends_on:
-    - aphrodite-boundaries (terminology, stop/recovery semantics, git repair taxonomy)
+    - aphrodite-boundaries (terminology, stop/recovery semantics, git repair
+      taxonomy)
 supersedes: []
 verification:
     source_of_truth:
@@ -56,13 +62,13 @@ unified lifecycle; it performs read-only inspection only
 
 ## Source schema orientation
 
-For Rust layout work identify the actual Library.rs, Main.rs and binary
-target roots, feature graph and current module paths before proposing any
-move. Read rust-source-taxonomy and aphrodite-source-relations for the target
-schema. A proposed path is not a current path. A local checkout orientation
-and a connector's pinned Git tree are different evidence: record which was
-available, and never claim local build or dirty-state verification from a
-remote read alone.
+For Rust layout work identify the actual Library.rs, Main.rs and binary target
+roots, feature graph and current module paths before proposing any move. Read
+rust-source-taxonomy and aphrodite-source-relations for the target schema. A
+proposed path is not a current path. A local checkout orientation and a
+connector's pinned Git tree are different evidence: record which was available,
+and never claim local build or dirty-state verification from a remote read
+alone.
 
 ## Orientation gate (5 read-only commands)
 
@@ -96,19 +102,19 @@ When the gate shows a submodule problem, do not guess. Classify the symptom:
 1. **Detached HEAD** (`-` prefix, no `+`): the gitlink points at a commit that
    is not a branch tip. Record the detached SHA, then check whether the
    submodule's branch field (`.gitmodules`) names the expected branch.
-2. **Modified** (`+` prefix): working tree differs from the checked-out
-   commit. Inspect `git -C <submodule> status --short`; distinguish intended
-   work from accidental drift.
-3. **Missing** (no entry or `-` with absent directory): the submodule
-   directory is absent. `git submodule update --init` is the permitted repair
-   only after the parent state is verified clean.
+2. **Modified** (`+` prefix): working tree differs from the checked-out commit.
+   Inspect `git -C <submodule> status --short`; distinguish intended work from
+   accidental drift.
+3. **Missing** (no entry or `-` with absent directory): the submodule directory
+   is absent. `git submodule update --init` is the permitted repair only after
+   the parent state is verified clean.
 4. **Phantom gitlink** (mode-160000 entry pointing at itself or an ancestor):
-   remove the indexed mode-160000 entry, then validate recursively after
-   later commits. Never ignore it because the parent status looks clean.
+   remove the indexed mode-160000 entry, then validate recursively after later
+   commits. Never ignore it because the parent status looks clean.
 
 For any submodule issue, collect the evidence from the gate, then choose a
-permitted recovery from `aphrodite-boundaries` (Git repair taxonomy) or stop
-and escalate.
+permitted recovery from `aphrodite-boundaries` (Git repair taxonomy) or stop and
+escalate.
 
 ## Auto-committer awareness
 
@@ -131,26 +137,24 @@ When the workflow touches the installed runtime (`~/.hermes/aphrodite/`,
 
 - **Remotes and submodules:** the repository's remote is `Source`
   (`ssh git@github.com/PlayForm/Aphrodite.git`); three submodules:
-  `plugins/aphrodite` (remote `Source`, branch `Development`),
-  `vendor/headroom` (remote `Source`, branch `Current`), and
-  `vendor/rtk` (remote `Source`, branch `Current`). `git submodule status
---recursive` must show none detached or dirty beyond declared scope.
-- **Upstream config is env-driven:** the `aphrodite.toml` template
-  substitutes ONLY the ports (cache `9797`, token `9798`); `api_url` and
-  `model` come from `APHRODITE_API_URL` / `APHRODITE_MODEL`, and the proxy's
-  API key from `APHRODITE_API_KEY` (or `[defaults] api_key` in the toml).
-  `aphrodite setup --api-key/--api-url/--model` are parsed but the toml
-  template has no placeholders for them - never claim those flags write into
-  the toml.
+  `plugins/aphrodite` (remote `Source`, branch `Development`), `vendor/headroom`
+  (remote `Source`, branch `Current`), and `vendor/rtk` (remote `Source`, branch
+  `Current`). `git submodule status --recursive` must show none detached or
+  dirty beyond declared scope.
+- **Upstream config is env-driven:** the `aphrodite.toml` template substitutes
+  ONLY the ports (cache `9797`, token `9798`); `api_url` and `model` come from
+  `APHRODITE_API_URL` / `APHRODITE_MODEL`, and the proxy's API key from
+  `APHRODITE_API_KEY` (or `[defaults] api_key` in the toml).
+  `aphrodite setup --api-key/--api-url/--model` are parsed but the toml template
+  has no placeholders for them - never claim those flags write into the toml.
 - **Verify the key is actually exported:** the proxy fails loudly with
-  `no API key configured - set APHRODITE_API_KEY env var` when the var is
-  absent OR commented out in the private environment file. Check
-  `env | grep APHRODITE_API_KEY` (and that the line is not commented out)
-  before any proxy-dependent workflow; never assume presence from a file's
-  contents.
+  `no API key configured - set APHRODITE_API_KEY env var` when the var is absent
+  OR commented out in the private environment file. Check
+  `env | grep APHRODITE_API_KEY` (and that the line is not commented out) before
+  any proxy-dependent workflow; never assume presence from a file's contents.
 
-These are read-only checks; fixing a missing key or config is a mutation
-that belongs to the owning workflow, not to Orient.
+These are read-only checks; fixing a missing key or config is a mutation that
+belongs to the owning workflow, not to Orient.
 
 ## The unified lifecycle (Orient phase owned here)
 

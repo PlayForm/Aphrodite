@@ -1,7 +1,7 @@
-> **Draft** - next binary release note. `{VERSION}` / `{PLUGIN_VERSION}` stay
-> as placeholders until a version sibling cuts the bump; `{PENDING}` marks a
-> value that only exists after the release task runs. The previous cycle's note
-> is final in [`release-notes-v1.8.0.md`](release-notes-v1.8.0.md) - this file
+> **Draft** - next binary release note. `{VERSION}` / `{PLUGIN_VERSION}` stay as
+> placeholders until a version sibling cuts the bump; `{PENDING}` marks a value
+> that only exists after the release task runs. The previous cycle's note is
+> final in [`release-notes-v1.8.0.md`](release-notes-v1.8.0.md) - this file
 > tracks what comes next and is intentionally empty.
 
 **[Compare Aphrodite/v1.8.0...Aphrodite/{VERSION}](https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.8.0...Aphrodite/{VERSION})**
@@ -33,7 +33,8 @@
 
 ### Links
 
-- **Full Changelog**: https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.8.0...Aphrodite/{VERSION}
+- **Full Changelog**:
+  https://github.com/PlayForm/Aphrodite/compare/Aphrodite/v1.8.0...Aphrodite/{VERSION}
 - **CHANGELOG.md**: [CHANGELOG.md](CHANGELOG.md)
 - **Plugin**: https://github.com/PlayForm/Aphrodite-Hermes
 - **Headroom Fork**: https://github.com/PlayForm/Headroom

@@ -1,22 +1,46 @@
 # ISSUE-11 FIX DESIGN - Complete fix design space for the JSON-preview bug (`[text:1L 2B | ok]`)
 
-**Repo:** PlayForm/Aphrodite, branch `Development`, aphrodite + aphrodite-hermes 1.4.5
+**Repo:** PlayForm/Aphrodite, branch `Development`, aphrodite + aphrodite-hermes
+1.4.5
 
 **Date:** 2026-09-17
 
-**Predecessors:** `.hermes/notes/ISSUE-11-ROOT-CAUSE.md` (root cause), `.hermes/notes/ISSUE-11-VERIFY-1.4.5.md` (verified NOT FIXED on 1.4.5)
+**Predecessors:** `.hermes/notes/ISSUE-11-ROOT-CAUSE.md` (root cause),
+`.hermes/notes/ISSUE-11-VERIFY-1.4.5.md` (verified NOT FIXED on 1.4.5)
 
-**Scope of this doc:** complete fix design space, test constraints, recommendation, regression tests, preview-format coupling audit. No code changes, no commit.
+**Scope of this doc:** complete fix design space, test constraints,
+recommendation, regression tests, preview-format coupling audit. No code
+changes, no commit.
 
 ---
 
 ## 0. Anatomy recap (what any fix must respect)
 
-- `compress_into` (`crates/aphrodite-hermes/src/tools.rs:185-223`) runs `unwrap_hermes_result` on **every** `aphrodite_compress` call, before the caller's `type` hint is consulted. `unwrap` returning `Some((fragment, type))` **silently discards the caller's hint** (hint is only used in the `else` branch, tools.rs:196-198).
-- Offending branch: tools.rs:123-126 - `{"success": true}` with `obj.len() <= 2` → `Some(("ok", "text"))`. Same bug class, ungated: tools.rs:127-131 (string `success` field, any object size) and tools.rs:167-172 (priority keys `description|summary|result|message|preview|found`, any object size).
-- Storage/retrieval is lossless and must stay lossless: `unwrap` only picks the classify/preview fragment; the original `content` is what gets hashed and stored (tools.rs:201-205). Every candidate below must preserve this.
-- Two entry points share the heuristic: the **explicit tool path** (`aphrodite_compress` handler → `compress_into`, tools.rs:193) and the **hook path** (`transform_tool_result` lib.rs:414, `transform_terminal_output` lib.rs:435). The hook path has **no hint** to disambiguate - Hermes hands it the raw tool-result envelope (`{"output":...,"exit_code":N}`, `{"total_count":...,"matches":[...]}`, or for plugin/custom tools the tool's own JSON, e.g. `{"success":true,"data":{...}}`).
-- Caller hint values: the agent passes `type` (issue repro uses `"tool_result"`; schema enum is `["code","log","diff","error","json","build_output","text"]` - `"tool_result"` is off-enum but the handler accepts any non-empty, non-`"text"` string; `"text"` is documented as "treated as no hint", schemas.rs:83-87). The plugin `__init__.py` passes nothing - it is a thin registration shim; smoke scripts pass `type=text`/`type=code` on plain text.
+- `compress_into` (`crates/aphrodite-hermes/src/tools.rs:185-223`) runs
+  `unwrap_hermes_result` on **every** `aphrodite_compress` call, before the
+  caller's `type` hint is consulted. `unwrap` returning `Some((fragment, type))`
+  **silently discards the caller's hint** (hint is only used in the `else`
+  branch, tools.rs:196-198).
+- Offending branch: tools.rs:123-126 - `{"success": true}` with `obj.len() <= 2`
+  → `Some(("ok", "text"))`. Same bug class, ungated: tools.rs:127-131 (string
+  `success` field, any object size) and tools.rs:167-172 (priority keys
+  `description|summary|result|message|preview|found`, any object size).
+- Storage/retrieval is lossless and must stay lossless: `unwrap` only picks the
+  classify/preview fragment; the original `content` is what gets hashed and
+  stored (tools.rs:201-205). Every candidate below must preserve this.
+- Two entry points share the heuristic: the **explicit tool path**
+  (`aphrodite_compress` handler → `compress_into`, tools.rs:193) and the **hook
+  path** (`transform_tool_result` lib.rs:414, `transform_terminal_output`
+  lib.rs:435). The hook path has **no hint** to disambiguate - Hermes hands it
+  the raw tool-result envelope (`{"output":...,"exit_code":N}`,
+  `{"total_count":...,"matches":[...]}`, or for plugin/custom tools the tool's
+  own JSON, e.g. `{"success":true,"data":{...}}`).
+- Caller hint values: the agent passes `type` (issue repro uses `"tool_result"`;
+  schema enum is `["code","log","diff","error","json","build_output","text"]` -
+  `"tool_result"` is off-enum but the handler accepts any non-empty,
+  non-`"text"` string; `"text"` is documented as "treated as no hint",
+  schemas.rs:83-87). The plugin `__init__.py` passes nothing - it is a thin
+  registration shim; smoke scripts pass `type=text`/`type=code` on plain text.
 
 ---
 
@@ -35,9 +59,11 @@
 
 ## 2. Recommended fix
 
-**Primary - (a): honor the caller hint + full-content preview for JSON on the explicit tool path.**
+**Primary - (a): honor the caller hint + full-content preview for JSON on the
+explicit tool path.**
 
-In `compress_into` (tools.rs:193-194), when `unwrap_hermes_result` returns `Some((c, t))`:
+In `compress_into` (tools.rs:193-194), when `unwrap_hermes_result` returns
+`Some((c, t))`:
 
 ```rust
 let (classify_content, eff_type) = if let Some((c, t)) = unwrap_hermes_result(content) {
@@ -62,24 +88,50 @@ let (classify_content, eff_type) = if let Some((c, t)) = unwrap_hermes_result(co
 };
 ```
 
-**Complementary - (b): remove the success-bool `"ok"` collapse (tools.rs:123-126).**
+**Complementary - (b): remove the success-bool `"ok"` collapse
+(tools.rs:123-126).**
 
-The `{"success":true} && obj.len() <= 2` branch is unreachable-by-design for every genuine envelope (output/exit_code, diff, error, total_count/matches, content/total_lines all fire above it) and only ever false-positives on user payloads - exactly the issue shape. Deleting it makes `{"success":true,"data":{...}}` fall through to `None` on **both** paths: the hook path (no hint) then classifies it as json with an honest full-content preview, and the explicit path falls into the `else` branch where the hint is honored.
+The `{"success":true} && obj.len() <= 2` branch is unreachable-by-design for
+every genuine envelope (output/exit_code, diff, error, total_count/matches,
+content/total_lines all fire above it) and only ever false-positives on user
+payloads - exactly the issue shape. Deleting it makes
+`{"success":true,"data":{...}}` fall through to `None` on **both** paths: the
+hook path (no hint) then classifies it as json with an honest full-content
+preview, and the explicit path falls into the `else` branch where the hint is
+honored.
 
 **Justification:**
 
-1. **Zero risk on the pinned suite for (a)** - it only changes behavior when a non-default hint is present, which no pinned test exercises; the no-hint envelope behavior (tools.rs:654 `terminal`, lib.rs:852 hook unwrap) is bit-identical.
-2. **(b) fixes the same bug on the hook path, where no hint exists** - this is the automatic-compression path every real JSON tool result flows through; without (b), `(a)` leaves the issue half-open for hook compressions.
-3. Both changes are local to `compress_into` / `unwrap_hermes_result`; `preview.rs`, `marker.rs`, `resolve.rs`, storage, and retrieval are untouched. `aphrodite_reclassify` (tools.rs:431-458) already recomputes type+preview from the full stored content, confirming the honest rendering exists and the fix aligns with it.
-4. The `(b)` pin that breaks (tools.rs:570) pins the buggy collapse itself; updating it to `None` is the test catching up with intent (ROOT-CAUSE §3 already flags this).
+1. **Zero risk on the pinned suite for (a)** - it only changes behavior when a
+   non-default hint is present, which no pinned test exercises; the no-hint
+   envelope behavior (tools.rs:654 `terminal`, lib.rs:852 hook unwrap) is
+   bit-identical.
+2. **(b) fixes the same bug on the hook path, where no hint exists** - this is
+   the automatic-compression path every real JSON tool result flows through;
+   without (b), `(a)` leaves the issue half-open for hook compressions.
+3. Both changes are local to `compress_into` / `unwrap_hermes_result`;
+   `preview.rs`, `marker.rs`, `resolve.rs`, storage, and retrieval are
+   untouched. `aphrodite_reclassify` (tools.rs:431-458) already recomputes
+   type+preview from the full stored content, confirming the honest rendering
+   exists and the fix aligns with it.
+4. The `(b)` pin that breaks (tools.rs:570) pins the buggy collapse itself;
+   updating it to `None` is the test catching up with intent (ROOT-CAUSE §3
+   already flags this).
 
-Optional hardening (not required to close the issue): (b') gate the success-string and priority-key branches with a `len<=1` guard so multi-key objects like `{"success":"ok","data":{...}}` or `{"result":"ok",...}` cannot collapse; keep priority keys for skill_view/aphrodite-tool shapes. `(a')` refinement: for JSON that matches a _known_ envelope shape, keep the extracted content for the preview but the hint for the type (`(c, hint)`) - full content only for non-envelope JSON.
+Optional hardening (not required to close the issue): (b') gate the
+success-string and priority-key branches with a `len<=1` guard so multi-key
+objects like `{"success":"ok","data":{...}}` or `{"result":"ok",...}` cannot
+collapse; keep priority keys for skill_view/aphrodite-tool shapes. `(a')`
+refinement: for JSON that matches a _known_ envelope shape, keep the extracted
+content for the preview but the hint for the type (`(c, hint)`) - full content
+only for non-envelope JSON.
 
 ---
 
 ## 3. Exact regression tests to add
 
-**3.1 tools.rs - explicit-path repro (the issue's shape, primary regression test):**
+**3.1 tools.rs - explicit-path repro (the issue's shape, primary regression
+test):**
 
 ```rust
 // ── ISSUE-11: JSON tool results must not collapse to a literal "ok"
@@ -119,9 +171,15 @@ fn test_compress_bare_success_object_is_json_not_ok() {
 }
 ```
 
-**3.3 tools.rs - update the pinned table (tools.rs:570):** change `("success bool only", json!({"success": true}), Some(("ok", "text")))` to expect `None`, and add `("success bool with data payload", json!({"success": true, "data": {"web": [{"title": "x"}]}}), None)` plus a success-string variant `("success string with data payload", json!({"success": "ok", "data": [1]}), None)`.
+**3.3 tools.rs - update the pinned table (tools.rs:570):** change
+`("success bool only", json!({"success": true}), Some(("ok", "text")))` to
+expect `None`, and add
+`("success bool with data payload", json!({"success": true, "data": {"web": [{"title": "x"}]}}), None)`
+plus a success-string variant
+`("success string with data payload", json!({"success": "ok", "data": [1]}), None)`.
 
-**3.4 lib.rs - hook path must preserve user JSON payloads (the automatic-compression path):**
+**3.4 lib.rs - hook path must preserve user JSON payloads (the
+automatic-compression path):**
 
 ```rust
 // ── ISSUE-11: transform_tool_result fires on EVERY tool result with no
@@ -149,29 +207,64 @@ fn test_call_hook_transform_tool_result_preserves_user_json_payload() {
 }
 ```
 
-**3.5 (Optional hardening, if (b') lands)** - table rows for priority/success-string multi-key shapes asserting `None`, and a hook-path case for `{"result": "ok", "items": [...large...]}`.
+**3.5 (Optional hardening, if (b') lands)** - table rows for
+priority/success-string multi-key shapes asserting `None`, and a hook-path case
+for `{"result": "ok", "items": [...large...]}`.
 
-All new tests must keep the existing `test_guard()` isolation and must not assert anything about retrieval other than losslessness (storage is out of scope of this fix).
+All new tests must keep the existing `test_guard()` isolation and must not
+assert anything about retrieval other than losslessness (storage is out of scope
+of this fix).
 
 ---
 
 ## 4. Preview-format coupling audit (does anything depend on tiny previews?)
 
-**Verdict: NO code depends on the preview format or its size. Longer JSON previews are safe.**
+**Verdict: NO code depends on the preview format or its size. Longer JSON
+previews are safe.**
 
-- **Plugin `plugins/aphrodite/__init__.py`** - thin registration shim (verified full read): forwards tool args/hook kwargs to the dylib via ctypes, zero parsing of previews or markers. No length assumptions.
-- **`plugins/aphrodite/tests/*`** - roundtrip/CCR-presence checks only (test_perf_probe.py asserts `<<<CCR:` in output and roundtrip equality); no preview-format parsing.
-- **`resolve.rs`** parses only the `<<<CCR:hash|type|size>>>` header (and tolerates a `hash|type|size` suffix in the _hash argument_, resolve.rs:55-61). The preview body after the header is inert LLM-facing content - never parsed.
-- **`marker.rs:93-95, 240`** - the only structural constraint is generation-side: `build_preview` must not re-wrap an already-bracketed preview (the `[text:[text:53L 1913B]]` doubling bug). The fix (a) passes raw content to `build_preview`, which renders a single bracket - no interaction.
-- **`hooks.rs:314-326`** (chain_split) merges per-segment error hints _inside_ the preview brackets by trimming the trailing `]` - tail-only string surgery; content-agnostic. Longer previews fine.
-- **`aphrodite_search`** (tools.rs:341-344) matches `preview.to_lowercase().contains(query)` - substring match on the text; a JSON preview is _more_ searchable, not less.
-- **`aphrodite_catalog` / `aphrodite_reclassify` / `aphrodite_diff`** - pass preview/type through as opaque strings; reclassify recomputes from full content (already produces the honest preview for the issue shape - a no-code workaround).
-- **The `type` field** is compared exactly in `aphrodite_search` type_filter and rendered in `<<<CCR:hash|type|size>>>`. `"tool_result"` is off the schema enum (schemas.rs:85) but accepted by the handler and fully searchable/round-trippable; the fix does not change type semantics, only which type wins.
-- **LLM-facing consumption** (flow.rs:25-31 directive text): the agent is instructed to read the marker's type/size and "skip when the preview or type/size already answers" - previews are prose for the model; longer, honest JSON previews are strictly better signal.
-- **Preview length is bounded anyway**: the generic `_` arm truncates the hint to 60 chars (preview.rs:294-304); verified empirically (VERIFY table: 18.9 KB JSON → `[tool_result:1L 18931B | {"items": [{"id": 0, "name": "item-0", ...]`).
-- **Docs** (README.md, docs/proxy/compression.md, plugins README) document preview formats as tables - documentation only; the "15 tokens of metadata" claim is descriptive, not contractual.
+- **Plugin `plugins/aphrodite/__init__.py`** - thin registration shim (verified
+  full read): forwards tool args/hook kwargs to the dylib via ctypes, zero
+  parsing of previews or markers. No length assumptions.
+- **`plugins/aphrodite/tests/*`** - roundtrip/CCR-presence checks only
+  (test_perf_probe.py asserts `<<<CCR:` in output and roundtrip equality); no
+  preview-format parsing.
+- **`resolve.rs`** parses only the `<<<CCR:hash|type|size>>>` header (and
+  tolerates a `hash|type|size` suffix in the _hash argument_, resolve.rs:55-61).
+  The preview body after the header is inert LLM-facing content - never parsed.
+- **`marker.rs:93-95, 240`** - the only structural constraint is
+  generation-side: `build_preview` must not re-wrap an already-bracketed preview
+  (the `[text:[text:53L 1913B]]` doubling bug). The fix (a) passes raw content
+  to `build_preview`, which renders a single bracket - no interaction.
+- **`hooks.rs:314-326`** (chain_split) merges per-segment error hints _inside_
+  the preview brackets by trimming the trailing `]` - tail-only string surgery;
+  content-agnostic. Longer previews fine.
+- **`aphrodite_search`** (tools.rs:341-344) matches
+  `preview.to_lowercase().contains(query)` - substring match on the text; a JSON
+  preview is _more_ searchable, not less.
+- **`aphrodite_catalog` / `aphrodite_reclassify` / `aphrodite_diff`** - pass
+  preview/type through as opaque strings; reclassify recomputes from full
+  content (already produces the honest preview for the issue shape - a no-code
+  workaround).
+- **The `type` field** is compared exactly in `aphrodite_search` type_filter and
+  rendered in `<<<CCR:hash|type|size>>>`. `"tool_result"` is off the schema enum
+  (schemas.rs:85) but accepted by the handler and fully
+  searchable/round-trippable; the fix does not change type semantics, only which
+  type wins.
+- **LLM-facing consumption** (flow.rs:25-31 directive text): the agent is
+  instructed to read the marker's type/size and "skip when the preview or
+  type/size already answers" - previews are prose for the model; longer, honest
+  JSON previews are strictly better signal.
+- **Preview length is bounded anyway**: the generic `_` arm truncates the hint
+  to 60 chars (preview.rs:294-304); verified empirically (VERIFY table: 18.9 KB
+  JSON →
+  `[tool_result:1L 18931B | {"items": [{"id": 0, "name": "item-0", ...]`).
+- **Docs** (README.md, docs/proxy/compression.md, plugins README) document
+  preview formats as tables - documentation only; the "15 tokens of metadata"
+  claim is descriptive, not contractual.
 
-The only "coupling" is the inverse: the _bug_ couples preview correctness to the fragment choice. Fixing the fragment restores the documented contract ("trusts the `type` hint", schemas.rs:68).
+The only "coupling" is the inverse: the _bug_ couples preview correctness to the
+fragment choice. Fixing the fragment restores the documented contract ("trusts
+the `type` hint", schemas.rs:68).
 
 ---
 
@@ -190,7 +283,8 @@ The only "coupling" is the inverse: the _bug_ couples preview correctness to the
 | lib.rs:778 hook telemetry (error event)                                     | ✔        | ✔      | ✔                       | ✔        | ✔      | ✔                       | ✔              | ✔        | ✔       |
 | tests/test_aphrodite_hermes_plugin.py (FFI roundtrips, list/schema/version) | ✔        | ✔      | ✔                       | ✔        | ✔      | ✔                       | ✔              | ✔        | ✔       |
 
-✔ = passes unchanged; ✘ = breaks (pin must be updated); * = depends on exact guard scope.
+✔ = passes unchanged; ✘ = breaks (pin must be updated); * = depends on exact
+guard scope.
 
 ## 6. Files
 

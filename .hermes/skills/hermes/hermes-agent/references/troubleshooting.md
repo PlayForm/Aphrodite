@@ -1,8 +1,8 @@
 # Troubleshooting
 
-Use when an Aphrodite dev session or the Hermes host misbehaves - voice,
-tools, models, stale behavior, or the CCR engine itself. Work the sections in
-order; the CCR section is specific to this repo.
+Use when an Aphrodite dev session or the Hermes host misbehaves - voice, tools,
+models, stale behavior, or the CCR engine itself. Work the sections in order;
+the CCR section is specific to this repo.
 
 ## Voice not working
 
@@ -19,25 +19,25 @@ order; the CCR section is specific to this repo.
 ## Model/provider issues
 
 1. `hermes doctor` - check config and dependencies
-2. `hermes auth` - re-authenticate OAuth providers (or `hermes auth add
-<provider>`)
+2. `hermes auth` - re-authenticate OAuth providers (or
+   `hermes auth add <provider>`)
 3. Check `.env` has the right API key
-4. **Copilot 403**: `gh auth login` tokens do NOT work for Copilot API. You
-   must use the Copilot-specific OAuth device code flow via `hermes model` →
-   GitHub Copilot.
+4. **Copilot 403**: `gh auth login` tokens do NOT work for Copilot API. You must
+   use the Copilot-specific OAuth device code flow via `hermes model` → GitHub
+   Copilot.
 
 ## CCR engine / compression
 
 In an Aphrodite-compressed session, tool output may come back as
 `<<<CCR:hash|type|size>>>` markers. Treat a marker as content:
 
-- **Resolve it** with `aphrodite_retrieve(hash)` before acting; never
-  re-read the source file you hold a marker for. If retrieval fails, fall
-  back to `read_file` for that one item.
-- **Stale dylib**: `aphrodite_rebuild` reports the dylib version + proxy
-  health. If the version is unchanged after `cargo build`, the process is
-  stale - restart Pane 1 (`hermes --profile dev-aphrodite`); the hot-reload
-  dir is `~/.hermes/aphrodite/hotreload/`.
+- **Resolve it** with `aphrodite_retrieve(hash)` before acting; never re-read
+  the source file you hold a marker for. If retrieval fails, fall back to
+  `read_file` for that one item.
+- **Stale dylib**: `aphrodite_rebuild` reports the dylib version + proxy health.
+  If the version is unchanged after `cargo build`, the process is stale -
+  restart Pane 1 (`hermes --profile dev-aphrodite`); the hot-reload dir is
+  `~/.hermes/aphrodite/hotreload/`.
 - **Unhealthy proxy**: `aphrodite_stats` shows session/proxy counters; a
   degraded state usually means `terminal.env_passthrough` is missing
   `APHRODITE_API_KEY`, or `aphrodite.toml` was found but is broken
@@ -59,21 +59,21 @@ In an Aphrodite-compressed session, tool output may come back as
 
 ## web_extract shows a stale page (result caching)
 
-`web_search`/`web_extract` cache results for 20 minutes (PR #94618) - a
-repeat fetch of the same URL within the TTL is served from cache, which
-can look like "my website changes aren't showing up."
+`web_search`/`web_extract` cache results for 20 minutes (PR #94618) - a repeat
+fetch of the same URL within the TTL is served from cache, which can look like
+"my website changes aren't showing up."
 
 Automatic carveouts (always fetched live, never cached):
 
-- localhost / 127.0.0.1 / `*.local` / `*.localhost` / single-label LAN
-  hostnames / private + link-local IP ranges (dev servers, hot-reload
-  builds, chat-GUI artifact previews)
+- localhost / 127.0.0.1 / `*.local` / `*.localhost` / single-label LAN hostnames
+  / private + link-local IP ranges (dev servers, hot-reload builds, chat-GUI
+  artifact previews)
 - URLs matched by `security.website_blocklist`
 - failed responses and keyless-rescue-served responses
 
-Developing a site tested over the PUBLIC internet (Vercel/Netlify
-preview, ngrok/cloudflared tunnel, staging domain)? Public DNS isn't
-auto-carved-out - list the host in config.yaml:
+Developing a site tested over the PUBLIC internet (Vercel/Netlify preview,
+ngrok/cloudflared tunnel, staging domain)? Public DNS isn't auto-carved-out -
+list the host in config.yaml:
 
 ```yaml
 web:
@@ -103,28 +103,28 @@ grep -i "failed to send\|error" ~/.hermes/logs/gateway.log | tail -20
 
 Common gateway problems:
 
-- **Gateway dies on SSH logout**: Enable linger: `sudo loginctl
-enable-linger $USER`
+- **Gateway dies on SSH logout**: Enable linger:
+  `sudo loginctl enable-linger $USER`
 - **Gateway dies on WSL2 close**: WSL2 requires `systemd=true` in
-  `/etc/wsl.conf` for systemd services to work. Without it, gateway falls
-  back to `nohup` (dies when session closes).
-- **Gateway crash loop**: Reset the failed state: `systemctl --user
-reset-failed hermes-gateway` (on macOS, check launchd: `launchctl list |
-grep -i hermes`)
+  `/etc/wsl.conf` for systemd services to work. Without it, gateway falls back
+  to `nohup` (dies when session closes).
+- **Gateway crash loop**: Reset the failed state:
+  `systemctl --user reset-failed hermes-gateway` (on macOS, check launchd:
+  `launchctl list | grep -i hermes`)
 
 ## Platform-specific issues
 
 - **Discord bot silent**: Must enable **Message Content Intent** in Bot →
   Privileged Gateway Intents.
-- **Slack bot only works in DMs**: Must subscribe to `message.channels`
-  event. Without it, the bot ignores public channels.
-- **Windows-specific issues** (`Alt+Enter` newline, WinError 10106, UTF-8
-  BOM config, line endings): see `references/windows-quirks.md`.
+- **Slack bot only works in DMs**: Must subscribe to `message.channels` event.
+  Without it, the bot ignores public channels.
+- **Windows-specific issues** (`Alt+Enter` newline, WinError 10106, UTF-8 BOM
+  config, line endings): see `references/windows-quirks.md`.
 
 ## Auxiliary models not working
 
-If `auxiliary` tasks (vision, compression, session_search) fail silently,
-the `auto` provider can't find a backend. Either set `OPENROUTER_API_KEY` or
+If `auxiliary` tasks (vision, compression, session_search) fail silently, the
+`auto` provider can't find a backend. Either set `OPENROUTER_API_KEY` or
 `GOOGLE_API_KEY`, or explicitly configure each auxiliary task's provider:
 
 ```bash
@@ -134,22 +134,22 @@ hermes config set auxiliary.vision.model <model_name>
 
 Note: CCR compression itself is performed by the Rust engine
 (`crates/aphrodite`), not the auxiliary model - if markers stop being
-produced/resolved, verify the engine with `aphrodite_stats` /
-`aphrodite_test`, don't chase the aux provider.
+produced/resolved, verify the engine with `aphrodite_stats` / `aphrodite_test`,
+don't chase the aux provider.
 
 ## "Reset permissions" / auto-approving everything
 
 See `references/security-privacy.md` - wipe the "Always allow" stores, don't
 touch yolo mode.
 
-**Stop if** a session shows raw CCR markers and the "fix" proposed is
-re-reading files or toggling auto-expand - retrieve, then rebuild/restart if
-the engine is stale.
+**Stop if** a session shows raw CCR markers and the "fix" proposed is re-reading
+files or toggling auto-expand - retrieve, then rebuild/restart if the engine is
+stale.
 
 **Recovery** - permitted: `aphrodite_retrieve(hash)`, `aphrodite_rebuild`,
 `aphrodite_stats`, restart Pane 1. Prohibited: re-reading a file you hold a
-marker for, or hand-editing `~/.hermes/aphrodite/aphrodite.toml` to "fix"
-the engine.
+marker for, or hand-editing `~/.hermes/aphrodite/aphrodite.toml` to "fix" the
+engine.
 
 ## Verification
 

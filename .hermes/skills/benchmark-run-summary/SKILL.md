@@ -1,6 +1,9 @@
 ---
 name: benchmark-run-summary
-description: "Use when summarizing an adversarial RED/BLUE/PURPLE/WHITE/BLACK benchmark run of the Aphrodite CCR engine. Reduce scattered artifacts to a scored, MEASURED-vs-SIMULATED report."
+description:
+    "Use when summarizing an adversarial RED/BLUE/PURPLE/WHITE/BLACK benchmark
+    run of the Aphrodite CCR engine. Reduce scattered artifacts to a scored,
+    MEASURED-vs-SIMULATED report."
 version: 1.1.0
 author: curator
 license: MIT
@@ -20,9 +23,9 @@ metadata:
 > `aphrodite-benchmarking` for current Aphrodite benchmark runs.
 
 Turn the adversarial benchmark's scattered machine artifacts into one human-
-readable dossier + report, with every figure labeled MEASURED or SIMULATED.
-In the Aphrodite repo this summarizes the adversarial benchmark runs of the
-CCR compression engine (see `aphrodite-benchmarking` for running them).
+readable dossier + report, with every figure labeled MEASURED or SIMULATED. In
+the Aphrodite repo this summarizes the adversarial benchmark runs of the CCR
+compression engine (see `aphrodite-benchmarking` for running them).
 
 ## When to Use
 
@@ -115,8 +118,8 @@ weight:
   rationale: A challenger that confirms everything is not testing anything.
 ```
 
-Statuses: ✅ met · ❌ not met · 🚧 untestable · ❔ unknown. **🚧 untestable is the
-important one** - a goal whose `blocked_by` prerequisite failed reports
+Statuses: ✅ met · ❌ not met · 🚧 untestable · ❔ unknown. **🚧 untestable is
+the important one** - a goal whose `blocked_by` prerequisite failed reports
 untestable, not failed. Under `--skip-live`, "RED discovers escapes" and "BLACK
 dissents" both become untestable, because offline they could not have been true
 either way.
@@ -207,13 +210,13 @@ measurements.
   confirms everything and proves nothing.
 - Watch for these harness defects the tool detects: seeded rather than observed
   escape ledgers; `verification.py`'s split-half instrument never applied
-  (`_challenge_remedies` reads `white['remedies_adopted']` but
-  `white-done.json` stores `adopted` with no per-case outcomes); reverse
-  deduction writing notes but pruning nothing (`brief_id` vs `claim_id`);
-  pattern `lift` always 1.0 (`(support/total) / base_rate` where `base_rate` is
-  itself `support/total`); control suite too small to support comparative
-  claims; tier suites hitting the 3600s orchestrator cap; `notes/` holding only
-  driver-shaped notes (the NOTES_PROTOCOL bus never ran).
+  (`_challenge_remedies` reads `white['remedies_adopted']` but `white-done.json`
+  stores `adopted` with no per-case outcomes); reverse deduction writing notes
+  but pruning nothing (`brief_id` vs `claim_id`); pattern `lift` always 1.0
+  (`(support/total) / base_rate` where `base_rate` is itself `support/total`);
+  control suite too small to support comparative claims; tier suites hitting the
+  3600s orchestrator cap; `notes/` holding only driver-shaped notes (the
+  NOTES_PROTOCOL bus never ran).
 - A narrative stage showing `skipped`/`unparsed` in `<fingerprint>-stages.json`
   means the narrative was written with less context than intended - say so
   rather than trusting it.

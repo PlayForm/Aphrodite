@@ -1,6 +1,9 @@
 # Negative tests (past failures -> permanent prevention)
 
-Every known past failure becomes a permanent negative test or lint rule. The goal is not recording lessons; it is ensuring they cannot silently recur. A prevention must be an automated test or a lint rule - a prose warning is not a prevention.
+Every known past failure becomes a permanent negative test or lint rule. The
+goal is not recording lessons; it is ensuring they cannot silently recur. A
+prevention must be an automated test or a lint rule - a prose warning is not a
+prevention.
 
 | Past failure                                          | Permanent prevention                                                                                                                    |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

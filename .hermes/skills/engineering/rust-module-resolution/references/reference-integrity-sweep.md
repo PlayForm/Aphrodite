@@ -1,8 +1,7 @@
 # Reference integrity sweep after a relocation
 
 Answers: which `crate::` references no longer resolve, how to tell a moved root
-from a moved middle segment, and which compile targets actually prove the
-sweep.
+from a moved middle segment, and which compile targets actually prove the sweep.
 
 ## Why the compiler's list is not the list
 
@@ -23,8 +22,8 @@ Treat the reported sites as the START of the sweep, never as its scope.
       echo "=== $p"; grep -rn "$p" crates/ --include=*.rs; done
     ```
 
-    Cover both crates plus `tests/`, `examples/` and `benches/`; a grep rooted at
-    `crates/` does all three.
+    Cover both crates plus `tests/`, `examples/` and `benches/`; a grep rooted
+    at `crates/` does all three.
 
 3. Judge each hit against the tree. A hit is a defect only when the named item
    no longer lives at that path. A context that still exists is not stale: a
@@ -51,8 +50,8 @@ Resolve segment by segment:
 ## The alias that shadows its own module
 
 A const or static aliased under its module's name is legal Rust (E0255 is a
-TYPE-namespace rule) and is the correct repair when the body uses the name
-BARE. It is wrong when the body walks a path through it:
+TYPE-namespace rule) and is the correct repair when the body uses the name BARE.
+It is wrong when the body walks a path through it:
 
 ```rust
 // broken: `Parameters` in scope is a const, so `Parameters::Const` cannot resolve
@@ -97,9 +96,9 @@ them into "reference integrity" hides which card still owns them.
 
 A doc comment naming a function that no longer exists anywhere is not a compile
 defect, but it is still a stale reference: it tells the next reader to call
-something that is gone. Name it in the handoff with the live path beside it,
-and leave the line unedited when the card scopes you to `use` repairs - a
-comment edit widens the diff into a file the card did not grant.
+something that is gone. Name it in the handoff with the live path beside it, and
+leave the line unedited when the card scopes you to `use` repairs - a comment
+edit widens the diff into a file the card did not grant.
 
 ## Anti-patterns
 

@@ -1,9 +1,9 @@
 # CI Troubleshooting Quick Reference
 
-Common CI failure patterns and how to diagnose them from the logs. Applies
-to the Aphrodite repos' `Build.yml` (and `Publish.yml` release checks).
-Scratch artifacts (downloaded logs, zips) belong under `~/.hermes/tmp/`,
-never in the repo tree.
+Common CI failure patterns and how to diagnose them from the logs. Applies to
+the Aphrodite repos' `Build.yml` (and `Publish.yml` release checks). Scratch
+artifacts (downloaded logs, zips) belong under `~/.hermes/tmp/`, never in the
+repo tree.
 
 ## Reading CI Logs
 
@@ -36,8 +36,8 @@ assertion `left == right` failed: left: 42, right: 43
 1. Find the test file and line number from the failure output
 2. Use `read_file` to read the failing test
 3. Check if it's a logic error in the code or a stale test assertion
-4. Look for compile errors (`error[E...]`) - usually a type or borrow
-   mismatch in the changed crate
+4. Look for compile errors (`error[E...]`) - usually a type or borrow mismatch
+   in the changed crate
 
 **Common fixes:**
 
@@ -106,8 +106,7 @@ The following warnings were emitted during compilation:
 
 **Diagnosis:**
 
-1. Check `Cargo.toml` / `Cargo.lock` for the missing or incompatible
-   dependency
+1. Check `Cargo.toml` / `Cargo.lock` for the missing or incompatible dependency
 2. Compare local vs CI Rust toolchain version (`rust-toolchain` file vs the
    pinned version in `Build.yml`)
 

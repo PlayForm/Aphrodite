@@ -4,9 +4,9 @@
 
 The PlayForm/Aphrodite monorepo contains a small number of nested git
 repositories plus large build-output trees. VSCode's Git extension recursively
-scans every nested `.git`, executing hundreds of `git rev-parse
---show-toplevel` calls, flooding the console and degrading performance. The
-scan also re-detects the three real submodules on every refresh.
+scans every nested `.git`, executing hundreds of `git rev-parse --show-toplevel`
+calls, flooding the console and degrading performance. The scan also re-detects
+the three real submodules on every refresh.
 
 ## What Is Actually Nested
 
@@ -31,10 +31,9 @@ instead with `git.repositoryScanMaxDepth` and `git.detectSubmodulesLimit`.
 
 Add only the _accidental_ nested repos to `git.ignoredRepositories` - the
 `.hermes` runtime home (when it carries a nested `.git` from a private config
-clone) and any generated dirs that contain checked-out clones. All paths use
-the public `<workspace>` placeholder - expand it to the absolute clone path in
-your local settings (VSCode requires absolute paths), never commit a personal
-path.
+clone) and any generated dirs that contain checked-out clones. All paths use the
+public `<workspace>` placeholder - expand it to the absolute clone path in your
+local settings (VSCode requires absolute paths), never commit a personal path.
 
 ```json
 {
@@ -76,14 +75,14 @@ them - silence the churn with the file watcher instead:
 }
 ```
 
-These preserve submodule detection for the three real submodules while
-avoiding deep recursion into generated/build trees.
+These preserve submodule detection for the three real submodules while avoiding
+deep recursion into generated/build trees.
 
 ## Notes
 
 - Settings live in VSCode user settings (`settings.json`) or workspace
   `.vscode/settings.json`; VSCode restart required for changes to take effect.
-- The paths listed are specific to this workspace; adjust if the monorepo
-  layout changes (new crates, new vendored submodules).
+- The paths listed are specific to this workspace; adjust if the monorepo layout
+  changes (new crates, new vendored submodules).
 - Regenerate the JSON snippet with
   `scripts/vscode-git-configuration/generate-aphrodite-settings.sh`.

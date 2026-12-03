@@ -1,9 +1,9 @@
 # Naming B2 - the proxy pipeline
 
 One word per item across `crates/aphrodite/Source/Proxy/**`, under
-`RUST-NAMING-DOCTRINE.md`. The path is the namespace; the identifier is the word.
-Behaviour is unchanged: this is a rename, and every emitted name is verified
-below.
+`RUST-NAMING-DOCTRINE.md`. The path is the namespace; the identifier is the
+word. Behaviour is unchanged: this is a rename, and every emitted name is
+verified below.
 
 ## What was done
 
@@ -12,12 +12,12 @@ below.
   §6 requires on the renamed items. Two files added
   (`Proxy/Request/Route/Chat/{mod,Const}.rs`) and one facade line added to
   `Proxy/Request/Route/mod.rs`.
-- 155 identifier pairs applied through per-file rules: a rule is either an
-  exact identifier token or an exact substring, and a rule that matches nothing
-  is reported, so a bad rule cannot land silently. Cross-partition field
-  accesses (`Compression.and_then(|Table| Table.Limit)`) were protected by
-  anchored rules rather than by a global token replace, which is why the
-  configuration fields another card renamed are untouched here.
+- 155 identifier pairs applied through per-file rules: a rule is either an exact
+  identifier token or an exact substring, and a rule that matches nothing is
+  reported, so a bad rule cannot land silently. Cross-partition field accesses
+  (`Compression.and_then(|Table| Table.Limit)`) were protected by anchored rules
+  rather than by a global token replace, which is why the configuration fields
+  another card renamed are untouched here.
 - `rustfmt --edition 2024 --check` over every touched file: clean. That parse is
   also the syntax proof for this card - no build was run.
 
@@ -72,8 +72,8 @@ repointed. The const's doc names the literal and the normalisation contract.
 `FillText`, `Update`, `Compute`, `Ratio`, `Backoff`, `Payload`, `Spawn`, `Lock`,
 `WithCCR`, `FailingCCR`, `WithLimit`, `FailingStore`.
 
-**Tests** - each `#[test] fn` lost the `Test` prefix its `Test/` path carries and
-the case-name prefix the module carries: `TestDetectContentTypeRustCode` →
+**Tests** - each `#[test] fn` lost the `Test` prefix its `Test/` path carries
+and the case-name prefix the module carries: `TestDetectContentTypeRustCode` →
 `Test::Detect::RustCode`, `TestCompressChatCompletionBelowThresholdIsNone` →
 `Test::Compress::Below`, `Regression07TokensSavedIncrementsOnCompress` →
 `Test::Regression::Case07` (the number is the identity; the defect is in the doc
@@ -152,10 +152,10 @@ under "Out-of-row repointing" compile. That is the first-build card's job.
 
 - `RequestBytes`/`ResponseBytes`, `UpstreamLatency`/`TotalLatency`,
   `CacheThreshold`/`TokenThreshold`/`InlineThreshold`, `RelayCalls`/
-  `RelaySuccess`/`RelayFailure`, `ConnectErrors`/`OtherErrors` - two tokens each.
-  One word would collide inside the same struct (§4): `Bytes`, `Latency`,
-  `Threshold`, `Relay`, `Errors` each name two or three different fields.
-  The qualifier that survived is the one naming the distinction.
+  `RelaySuccess`/`RelayFailure`, `ConnectErrors`/`OtherErrors` - two tokens
+  each. One word would collide inside the same struct (§4): `Bytes`, `Latency`,
+  `Threshold`, `Relay`, `Errors` each name two or three different fields. The
+  qualifier that survived is the one naming the distinction.
 - `TestState`, `TestRequest`, `HeaderValue`, `FailingCCR`, `InlineCCR` - two
   tokens, allowed; each is a fixture whose single word would shadow the type it
   builds.
@@ -168,17 +168,18 @@ Twelve renamed identifiers are referenced outside `Proxy/**`. Each needs the
 owning card (or the verification card) to repoint it; the new name is in
 brackets.
 
-- `AutoExpandLimit` [`ExpandLimit`] - 18 references:
-  `State/Struct.rs`, `State/Default.rs`,
+- `AutoExpandLimit` [`ExpandLimit`] - 18 references: `State/Struct.rs`,
+  `State/Default.rs`,
   `ConfigurationLoader/Configuration/Apply/Section/Runtime.rs`,
   `Debug/Summary/Fn.rs`, `Hook/AutoExpand/Applies/Fn.rs`,
   `Hook/Terminal/Policy/Struct.rs`, `Hook/ToolResult/Policy/Struct.rs`,
   `Hook/Test/{Live,Terminal,ToolResult}.rs`, and
   `aphrodite-hermes/Source/Hook/Call/Dispatch/PreTool/Fn.rs`.
-- `MaximumRequestBodySize` [`BodyLimit`] - `State/Struct.rs`, `State/Default.rs`,
+- `MaximumRequestBodySize` [`BodyLimit`] - `State/Struct.rs`,
+  `State/Default.rs`,
   `ConfigurationLoader/Configuration/Apply/Section/Runtime.rs`.
-- `UpstreamHealthCache` [`UpstreamHealth`] - `Boot/Route/Health/Upstream.rs`
-  (3 references, including a doc comment).
+- `UpstreamHealthCache` [`UpstreamHealth`] - `Boot/Route/Health/Upstream.rs` (3
+  references, including a doc comment).
 - `CacheCompressThreshold` [`CacheThreshold`], `TokenCompressThreshold`
   [`TokenThreshold`], `InlineCCRThreshold` [`InlineThreshold`],
   `CodeMultiplierX100` [`CodeMultiplier`] - all four in
@@ -187,8 +188,8 @@ brackets.
   `Retrieve/Handle/Lookup/Fn.rs`.
 - `HandleCCRCreate` [`Create`], `HandleCCRReload` [`Reload`] -
   `Boot/Route/CCR.rs` (alias and both `post(...)` sites).
-- `TestStateWithCCR` [`WithCCR`] - `Retrieve/Test/{Handler,Live}.rs`
-  (5 references, fully pathed).
+- `TestStateWithCCR` [`WithCCR`] - `Retrieve/Test/{Handler,Live}.rs` (5
+  references, fully pathed).
 
 Also repaired inside this row, because another card renamed the declaration and
 left the consumer: `Test/Threshold/Fn.rs` and `State/Build/Fn.rs` referenced
@@ -202,10 +203,10 @@ configuration struct actually has.
 
 ## What the doctrine does not cover
 
-1. **The acceptance regex cannot see acronym-headed compounds.** `[A-Z][a-z0-9]+`
-   does not match `CCR`, `SSE`, `JSON`, `API`, `URL`, so
-   `TestSSEResponseIsStreamedWithHeaderAndNotCached` and `InlineCCRHits` pass the
-   gate while being exactly the defect the doctrine forbids. Any sweep that
+1. **The acceptance regex cannot see acronym-headed compounds.**
+   `[A-Z][a-z0-9]+` does not match `CCR`, `SSE`, `JSON`, `API`, `URL`, so
+   `TestSSEResponseIsStreamedWithHeaderAndNotCached` and `InlineCCRHits` pass
+   the gate while being exactly the defect the doctrine forbids. Any sweep that
    relies on that regex alone will report a clean tree that is not clean. The
    doctrine should name a splitter (acronym runs stay together) rather than a
    regex.
@@ -214,19 +215,20 @@ configuration struct actually has.
    kept for a stated reason has nowhere to be recorded. The reasons are in the
    doc comments here; a machine-readable allowlist would be better.
 3. **Fields have no path to push into.** The doctrine's worked example moves
-   `PreviewMaximumChars`'s extra words into `Preview::State`, which works because
-   `State` is the struct's path. For a _field of a struct that already sits at its
-   own leaf_, there is no further path, so the words can only go into the doc
-   comment. The doctrine should say so, otherwise every field rename looks like
-   the failure mode the card warns about.
-4. **Multi-item leaves.** `Threshold/Const.rs` holds eight consts in one file, so
-   "the words move into the path" would require eight directories. This card
+   `PreviewMaximumChars`'s extra words into `Preview::State`, which works
+   because `State` is the struct's path. For a _field of a struct that already
+   sits at its own leaf_, there is no further path, so the words can only go
+   into the doc comment. The doctrine should say so, otherwise every field
+   rename looks like the failure mode the card warns about.
+4. **Multi-item leaves.** `Threshold/Const.rs` holds eight consts in one file,
+   so "the words move into the path" would require eight directories. This card
    treated that as restructuring, not renaming (the card's own "not a rewrite"
    rule), and put the words in the doc comments instead. If per-item paths are
    wanted for constants, that is a separate card.
 5. **Log field names are a fourth external surface.** `CCR/Reload/Fn.rs` emits
-   `tracing` fields named after the identifiers (`CacheCompressThreshold =
-Thresholds.Cache`), so this rename changed those log keys to
+   `tracing` fields named after the identifiers
+   (`CacheCompressThreshold = Thresholds.Cache`), so this rename changed those
+   log keys to
    `CacheThreshold`/`TokenThreshold`/`InlineThreshold`/`ExpandLimit`/`BodyLimit`.
    §5 lists serde, clap and ABI but not tracing field names; either they are a
    contract to pin or they are free, and the doctrine should say which.

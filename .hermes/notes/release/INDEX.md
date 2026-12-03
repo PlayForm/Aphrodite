@@ -1,8 +1,8 @@
 # release/ - Release Ceremony, Methodology & Sync-Back
 
 The dual-line release system: Development (workshop) pushes down to Current
-(distributed) in Phase A, Current syncs back selectively in Phase B, with the
-B4 branch-identity audit gate. Root entry point: `../CEREMONY.md`.
+(distributed) in Phase A, Current syncs back selectively in Phase B, with the B4
+branch-identity audit gate. Root entry point: `../CEREMONY.md`.
 
 | File                                                               | One-line description                                                                                                                                    |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |

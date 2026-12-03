@@ -2,19 +2,26 @@
 
 ## Overview
 
-Configure VSCode's Git extension for complex repositories, monorepos, and environments with nested git repositories. For the PlayForm/Aphrodite monorepo the nested repos are the three real submodules (`plugins/aphrodite`, `vendor/headroom`, `vendor/rtk`) plus accidental `.git` dirs in runtime/generated trees.
+Configure VSCode's Git extension for complex repositories, monorepos, and
+environments with nested git repositories. For the PlayForm/Aphrodite monorepo
+the nested repos are the three real submodules (`plugins/aphrodite`,
+`vendor/headroom`, `vendor/rtk`) plus accidental `.git` dirs in
+runtime/generated trees.
 
 ## Common Symptoms
 
-- Console shows `> git rev-parse --show-toplevel [XXms]` repeating hundreds of times
+- Console shows `> git rev-parse --show-toplevel [XXms]` repeating hundreds of
+  times
 - VSCode becomes sluggish on workspace open
 - Git output panel flooded with timing logs
 
 ## Root Causes
 
-1. Unlimited recursive scanning: `git.autoRepositoryDetection: "subFolders"`, `repositoryScanMaxDepth: -1`
+1. Unlimited recursive scanning: `git.autoRepositoryDetection: "subFolders"`,
+   `repositoryScanMaxDepth: -1`
 2. No command filtering: `git.commandsToLog` unset
-3. Missing exclusions: `git.ignoredRepositories` doesn't include nested git paths
+3. Missing exclusions: `git.ignoredRepositories` doesn't include nested git
+   paths
 
 ## Configuration Strategy
 
@@ -26,7 +33,11 @@ find /path/to/workspace -type d -name ".git" | grep -vE "(your|real|submodule|pa
 
 ### Step 2: Configure `git.ignoredRepositories`
 
-Use absolute paths to each `.git` directory's **parent folder**. Individual git roots, not parent folders. In the Aphrodite monorepo, keep the three real submodules OUT of this list (they must stay detected for the gitlink-bump workflow); ignore only accidental nested repos such as `.hermes` when it carries a private config clone.
+Use absolute paths to each `.git` directory's **parent folder**. Individual git
+roots, not parent folders. In the Aphrodite monorepo, keep the three real
+submodules OUT of this list (they must stay detected for the gitlink-bump
+workflow); ignore only accidental nested repos such as `.hermes` when it carries
+a private config clone.
 
 ### Step 3: Silence Command Logging
 
@@ -54,5 +65,7 @@ Use absolute paths to each `.git` directory's **parent folder**. Individual git 
 | Some repos still scan | Relative/glob paths         | Use absolute paths to .git parent folders |
 | Nothing changes       | VSCode not fully restarted  | Quit VSCode completely and relaunch       |
 
-See `references/vscode-git-configuration/` for Aphrodite monorepo-specific paths and complete settings catalog.
-See `scripts/vscode-git-configuration/generate-aphrodite-settings.sh` for generating `ignoredRepositories`.
+See `references/vscode-git-configuration/` for Aphrodite monorepo-specific paths
+and complete settings catalog. See
+`scripts/vscode-git-configuration/generate-aphrodite-settings.sh` for generating
+`ignoredRepositories`.

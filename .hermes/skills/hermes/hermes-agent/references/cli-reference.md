@@ -1,20 +1,23 @@
 # Hermes CLI Reference
 
-Live sources when anything looks stale: `hermes --help`, `hermes <command> --help`,
+Live sources when anything looks stale: `hermes --help`,
+`hermes <command> --help`,
 https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 
 ### Aphrodite usage
 
-- The repo's dev instance runs with `hermes --profile dev-aphrodite`
-  (plugin symlinked at `~/.hermes/profiles/dev-aphrodite/plugins/aphrodite`).
+- The repo's dev instance runs with `hermes --profile dev-aphrodite` (plugin
+  symlinked at `~/.hermes/profiles/dev-aphrodite/plugins/aphrodite`).
 - CCR state is inspected with the in-session `aphrodite_*` tools
   (`aphrodite_stats`, `aphrodite_rebuild`, `aphrodite_catalog`, ...) - they are
   session tools, not CLI subcommands.
-- Dev loop: `cargo watch -x 'build -p aphrodite -p aphrodite-hermes' -x 'run -p aphrodite'`
+- Dev loop:
+  `cargo watch -x 'build -p aphrodite -p aphrodite-hermes' -x 'run -p aphrodite'`
   rebuilds the proxy and the `libaphrodite_hermes.dylib` bridge on every save;
   the runtime home hot-reload dir (`~/.hermes/aphrodite/hotreload/`) picks the
   dylib up on mtime.
-- Proxy env: `hermes config set terminal.env_passthrough '["APHRODITE_API_KEY","PATH","HOME"]' --profile dev-aphrodite`
+- Proxy env:
+  `hermes config set terminal.env_passthrough '["APHRODITE_API_KEY","PATH","HOME"]' --profile dev-aphrodite`
     - without `env_passthrough` the proxy subprocesses start without their key.
 
 ### Global Flags
@@ -94,8 +97,12 @@ Details (transport, tool discovery, catalog): `references/native-mcp.md`.
 hermes gateway run|install|start|stop|restart|status|setup
 ```
 
-20+ platforms: Telegram, Discord, Slack, WhatsApp (Baileys + Business Cloud API), iMessage (Photon - `hermes photon setup`), Signal, Email, SMS, Matrix, Mattermost, Teams, LINE, SimpleX, ntfy, Google Chat, Home Assistant, DingTalk, Feishu, WeCom, Weixin, API Server, Webhooks. Open WebUI connects via the API Server adapter. Most adapters ship under `plugins/platforms/`.
-Docs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/
+20+ platforms: Telegram, Discord, Slack, WhatsApp (Baileys + Business Cloud
+API), iMessage (Photon - `hermes photon setup`), Signal, Email, SMS, Matrix,
+Mattermost, Teams, LINE, SimpleX, ntfy, Google Chat, Home Assistant, DingTalk,
+Feishu, WeCom, Weixin, API Server, Webhooks. Open WebUI connects via the API
+Server adapter. Most adapters ship under `plugins/platforms/`. Docs:
+https://hermes-agent.nousresearch.com/docs/user-guide/messaging/
 
 ### Sessions
 
@@ -120,8 +127,9 @@ hermes profile list|create NAME (--clone|--clone-all|--clone-from)|use|show|dele
 hermes profile rename A B | alias NAME | export NAME | import FILE
 ```
 
-The repo's dev profile is `dev-aphrodite`; `hermes --profile dev-aphrodite`
-is the documented dev session (see `.hermes/skills/aphrodite/aphrodite-development`).
+The repo's dev profile is `dev-aphrodite`; `hermes --profile dev-aphrodite` is
+the documented dev session (see
+`.hermes/skills/aphrodite/aphrodite-development`).
 
 ### Credentials & Pools
 
@@ -131,7 +139,8 @@ hermes auth add [PROVIDER]  Add OAuth or API-key credential (nous, openai-codex,
 hermes auth list|remove P IDX|reset PROVIDER|status
 ```
 
-Multiple credentials per provider form a pool that rotates automatically and skips exhausted keys.
+Multiple credentials per provider form a pool that rotates automatically and
+skips exhausted keys.
 
 ### Other
 
@@ -156,7 +165,8 @@ hermes completion bash|zsh|fish
 hermes update / uninstall / claw migrate
 ```
 
-Plugin- and provider-supplied subcommands (e.g. `hermes photon setup`) only appear once their plugin is installed/active.
+Plugin- and provider-supplied subcommands (e.g. `hermes photon setup`) only
+appear once their plugin is installed/active.
 
 ### Where to Find Things
 

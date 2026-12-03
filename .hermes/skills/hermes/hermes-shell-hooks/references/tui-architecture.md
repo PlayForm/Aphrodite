@@ -2,12 +2,14 @@
 
 ## Architecture Summary
 
-The Hermes TUI is an Ink (React) application in `ui-tui/`. It has NO plugin system for React
-components - overlays are hardcoded in `appLayout.tsx` with a boolean toggle in `$overlayState`.
+The Hermes TUI is an Ink (React) application in `ui-tui/`. It has NO plugin
+system for React components - overlays are hardcoded in `appLayout.tsx` with a
+boolean toggle in `$overlayState`.
 
-Aphrodite context: the agent grid is how parallel Aphrodite work is observed - subagent
-delegates running crate audits, compression probes, and benchmarking sweeps - with status
-glyphs, a Gantt timeline, and a footer that can surface the shell-hook pipeline status.
+Aphrodite context: the agent grid is how parallel Aphrodite work is observed -
+subagent delegates running crate audits, compression probes, and benchmarking
+sweeps - with status glyphs, a Gantt timeline, and a footer that can surface the
+shell-hook pipeline status.
 
 ### Key Files
 
@@ -174,4 +176,5 @@ A responsive grid of agent cards showing:
 - Progress bar for running agents
 - Footer showing hook pipeline status
 
-Cards wrap based on terminal width: `colCount = Math.max(1, Math.floor(cols / 52))`
+Cards wrap based on terminal width:
+`colCount = Math.max(1, Math.floor(cols / 52))`

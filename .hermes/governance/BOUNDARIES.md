@@ -1,26 +1,26 @@
 # Aphrodite Governance - BOUNDARIES.md
 
-The shared, non-negotiable boundary rules for the Aphrodite skill system.
-This file is the governance copy of the canonical owner skill
-`aphrodite-boundaries` (`.hermes/skills/aphrodite-boundaries/SKILL.md`). The
-skill is the owner; this file exists so governance audits can read the rules
-without loading a skill. **All other skills reference the owner skill; they
-never copy these rules into their own prose.**
+The shared, non-negotiable boundary rules for the Aphrodite skill system. This
+file is the governance copy of the canonical owner skill `aphrodite-boundaries`
+(`.hermes/skills/aphrodite-boundaries/SKILL.md`). The skill is the owner; this
+file exists so governance audits can read the rules without loading a skill.
+**All other skills reference the owner skill; they never copy these rules into
+their own prose.**
 
 Terminology (live, archived, owner, verify, stop, recovery, branch-owned
-identity), the branch-owned identity contract, and the Git repair taxonomy
-are defined in `aphrodite-boundaries`; the orientation gate is defined in
+identity), the branch-owned identity contract, and the Git repair taxonomy are
+defined in `aphrodite-boundaries`; the orientation gate is defined in
 `aphrodite-orientation`.
 
 ## Universal boundaries (state)
 
 - Never mutate a repository, plugin, release, remote, tag, or configuration
   until the relevant precondition has been verified.
-- Never infer a live behavior from a skill's prose; inspect the named source
-  or run the named probe when the behavior affects data safety, releases, or
+- Never infer a live behavior from a skill's prose; inspect the named source or
+  run the named probe when the behavior affects data safety, releases, or
   runtime correctness.
-- Never continue after a failed verification merely because a later step
-  might "fix it."
+- Never continue after a failed verification merely because a later step might
+  "fix it."
 - Treat an empty result as a valid state only where the workflow says it is
   valid, such as an already-contained cherry-pick or an intentionally empty
   sync-back.
@@ -39,8 +39,8 @@ are defined in `aphrodite-boundaries`; the orientation gate is defined in
 
 ## Universal boundaries (context)
 
-- Never compress a retrieval response or an Aphrodite diagnostic response;
-  doing so can turn the retrieval path into a marker-resolution loop.
+- Never compress a retrieval response or an Aphrodite diagnostic response; doing
+  so can turn the retrieval path into a marker-resolution loop.
 - Never split a tool call from its matching tool result when selecting a
   context-compression boundary.
 - Treat hook input structures as read-only unless the framework documents
@@ -51,17 +51,17 @@ are defined in `aphrodite-boundaries`; the orientation gate is defined in
 
 ## Universal boundaries (release)
 
-- Never bump `BINARYVERSION` before the referenced release assets exist and
-  are accessible.
-- Never reuse a claimed version; check the registry before publishing a
-  version that matters.
-- Never claim a release is complete based on a plugin banner or Git state
-  alone; use runtime probes plus artifact verification.
+- Never bump `BINARYVERSION` before the referenced release assets exist and are
+  accessible.
+- Never reuse a claimed version; check the registry before publishing a version
+  that matters.
+- Never claim a release is complete based on a plugin banner or Git state alone;
+  use runtime probes plus artifact verification.
 
 ## Secrets model
 
-- Verify only **presence**, source name, and redacted fingerprint-never print
-  an API key.
+- Verify only **presence**, source name, and redacted fingerprint-never print an
+  API key.
 - Precedence is defined and stable: environment overrides TOML; a credential
   store (if configured) sits below environment. State whether an empty value
   overrides a valid lower-precedence source.
@@ -78,8 +78,8 @@ are defined in `aphrodite-boundaries`; the orientation gate is defined in
 Technical readiness ("safe to release") never authorizes an external side
 effect. Each of the following pauses the workflow with an explicit
 `Ready for approval:` summary (current commit, proposed tag, plugin commit,
-expected triggered workflows, expected external publications, verification
-gates passed, known degraded conditions):
+expected triggered workflows, expected external publications, verification gates
+passed, known degraded conditions):
 
 - Commit creation
 - Push
@@ -106,8 +106,8 @@ labels:
 
 Format:
 
-> **Contract:** `<claim>` **Confidence:** `<label>` **Verify:** `<probe or
-source>` **If different:** `<update action>`
+> **Contract:** `<claim>` **Confidence:** `<label>` **Verify:**
+> `<probe or source>` **If different:** `<update action>`
 
 A live skill never presents an implementation property as an invariant.
 

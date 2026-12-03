@@ -1,6 +1,7 @@
 # Hooks CLI workflow - pruning hooks from config
 
-Hooks are declared under the `hooks:` key and are removed the same way as any other config block - via `hermes config`, never by editing the file:
+Hooks are declared under the `hooks:` key and are removed the same way as any
+other config block - via `hermes config`, never by editing the file:
 
 ```bash
 hermes config unset hooks.pre_tool_call # drop an event block entirely
@@ -11,10 +12,19 @@ hermes hooks list                                                               
 
 ## Pitfalls
 
-- `hermes hooks revoke <command>` only clears the ALLOWLIST consent entry - the hook stays in `config.yaml` and still fires; removal is `hermes config unset/set` on the hooks key.
-- Orphaned hook scripts left in `~/.hermes/agent-hooks/` are inert but confuse audits - delete them after unwiring.
-- A newly-wired hook shows `✗ not allowlisted` until approved; `hooks_auto_accept: true` lets it run anyway; `hermes hooks doctor` re-validates scripts whose approval mtime went stale after a copy/replace ("script modified since approval").
-- The Aphrodite plugin's own hooks (`on_session_start`, `transform_tool_result`, `pre_llm_call`, `transform_terminal_output`, `post_llm_call`) are declared inside the plugin, NOT under `hooks:` - never prune plugin-internal hooks from config.yaml.
+- `hermes hooks revoke <command>` only clears the ALLOWLIST consent entry - the
+  hook stays in `config.yaml` and still fires; removal is
+  `hermes config unset/set` on the hooks key.
+- Orphaned hook scripts left in `~/.hermes/agent-hooks/` are inert but confuse
+  audits - delete them after unwiring.
+- A newly-wired hook shows `✗ not allowlisted` until approved;
+  `hooks_auto_accept: true` lets it run anyway; `hermes hooks doctor`
+  re-validates scripts whose approval mtime went stale after a copy/replace
+  ("script modified since approval").
+- The Aphrodite plugin's own hooks (`on_session_start`, `transform_tool_result`,
+  `pre_llm_call`, `transform_terminal_output`, `post_llm_call`) are declared
+  inside the plugin, NOT under `hooks:` - never prune plugin-internal hooks from
+  config.yaml.
 
 ## Claim-to-test
 

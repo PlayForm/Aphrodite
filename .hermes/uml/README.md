@@ -1,16 +1,16 @@
 # Aphrodite UML - Runtime Flow Traces (v1.4.6)
 
 Mermaid UML diagrams tracing every runtime flow of Aphrodite (CCR compression
-proxy + Hermes plugin), anchored to real modules/functions with `file:line`.
-Two runtime worlds are covered: the **proxy binary** (dual loopback listeners,
-HTTP response compression) and the **Hermes plugin** (Python shim → C-ABI dylib
-→ shared core crate). They share marker/CCR concepts but run in separate
-processes with separate state. The plugin is now a **pure loader**: skills are
-dev-side (`.hermes/skills/`, never shipped), directives are embedded in the
-binary (`builtin_directives/`) and materialized into
-`~/.hermes/aphrodite/directives/` at startup, and the dylib/binary live in the
-canonical runtime home `~/.hermes/aphrodite/binaries/` with layout self-heal
-(`layout_check.py` + `layout_schema.json`).
+proxy + Hermes plugin), anchored to real modules/functions with `file:line`. Two
+runtime worlds are covered: the **proxy binary** (dual loopback listeners, HTTP
+response compression) and the **Hermes plugin** (Python shim → C-ABI dylib →
+shared core crate). They share marker/CCR concepts but run in separate processes
+with separate state. The plugin is now a **pure loader**: skills are dev-side
+(`.hermes/skills/`, never shipped), directives are embedded in the binary
+(`builtin_directives/`) and materialized into `~/.hermes/aphrodite/directives/`
+at startup, and the dylib/binary live in the canonical runtime home
+`~/.hermes/aphrodite/binaries/` with layout self-heal (`layout_check.py` +
+`layout_schema.json`).
 
 | #   | File                                               | What it traces                                                                                                                                                                                                                                     |
 | --- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,10 +29,11 @@ canonical runtime home `~/.hermes/aphrodite/binaries/` with layout self-heal
 ## Cross-cutting findings noted while tracing
 
 - The **HTTP proxy path and the Hermes FFI path are two separate compression
-  pipelines**. The proxy uses `proxy_detect_content_type` + `proxy_build_preview`
-  and never calls `transforms::detect` / `stage2` / `struct_extract`; those run
-  only on the FFI hook path (`hooks::transform_*_inner`). They share `compute_key`
-  (BLAKE3) and the marker wire format but nothing else.
+  pipelines**. The proxy uses `proxy_detect_content_type` +
+  `proxy_build_preview` and never calls `transforms::detect` / `stage2` /
+  `struct_extract`; those run only on the FFI hook path
+  (`hooks::transform_*_inner`). They share `compute_key` (BLAKE3) and the marker
+  wire format but nothing else.
 - **Two marker layouts** exist for the same `<<<CCR:hash|type|size>>>` token:
   `render_marker` (marker.rs, FFI path) puts the marker line **first**;
   `proxy_format_ccr_output` (proxy.rs, proxy path) puts it **last**.
@@ -45,5 +46,5 @@ canonical runtime home `~/.hermes/aphrodite/binaries/` with layout self-heal
   has a `Finalize` asset-completeness job.
 - **Removed in the 1.4.6 cycle:** shipped skills (dev-side only),
   `aphrodite_hermes_list_skills` FFI, S2 navigation (`s2-probe`/`s2-navigate`
-  crates, `aphrodite_navigate` tool, `navigation` feature), the install
-  scripts (`Maintain/install.sh/.ps1/.bat`), `profiles/`, and `.githooks/`.
+  crates, `aphrodite_navigate` tool, `navigation` feature), the install scripts
+  (`Maintain/install.sh/.ps1/.bat`), `profiles/`, and `.githooks/`.

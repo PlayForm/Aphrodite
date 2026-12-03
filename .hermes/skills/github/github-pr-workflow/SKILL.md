@@ -1,6 +1,8 @@
 ---
 name: github-pr-workflow
-description: "Use when driving the GitHub PR lifecycle. Branch, commit, open, monitor CI, merge via gh or REST for the Aphrodite monorepo."
+description:
+    "Use when driving the GitHub PR lifecycle. Branch, commit, open, monitor CI,
+    merge via gh or REST for the Aphrodite monorepo."
 version: 1.3.0
 author: Hermes Agent
 license: MIT
@@ -31,9 +33,9 @@ supersedes: []
 
 # GitHub Pull Request Workflow
 
-Manage the full PR lifecycle: branch, commit, open, monitor CI, fix
-failures, merge. Each section shows `gh` first, then the `git` + `curl`
-fallback. Base branch for the Aphrodite monorepo is `Development`.
+Manage the full PR lifecycle: branch, commit, open, monitor CI, fix failures,
+merge. Each section shows `gh` first, then the `git` + `curl` fallback. Base
+branch for the Aphrodite monorepo is `Development`.
 
 ## When to Use
 
@@ -90,12 +92,12 @@ gh pr create \
 
 Options: `--draft`, `--reviewer user1,user2`, `--label "enhancement"`,
 `--base Development`. Use `templates/pr-body-feature.md` /
-`templates/pr-body-bugfix.md` for bodies; `Closes #42` auto-closes the
-linked issue on merge.
+`templates/pr-body-bugfix.md` for bodies; `Closes #42` auto-closes the linked
+issue on merge.
 
-Without gh: `POST /repos/{o}/{r}/pulls` with `{"title", "body", "head":
-"<branch>", "base": "Development"}` (`"draft": true` for draft). The response
-contains the PR `number` - save it for later commands.
+Without gh: `POST /repos/{o}/{r}/pulls` with
+`{"title", "body", "head": "<branch>", "base": "Development"}` (`"draft": true`
+for draft). The response contains the PR `number` - save it for later commands.
 
 ## 4. Monitor CI
 
@@ -104,10 +106,10 @@ gh pr checks         # one-shot
 gh pr checks --watch # poll until all checks finish
 ```
 
-The Aphrodite repos run their CI from `Build.yml` (4-target matrix, 12
-release assets) and release checks from `Publish.yml` (publish chain
-headroom-core → aphrodite → aphrodite-hermes, tags `Aphrodite/v*`); failed
-runs appear under the workflow name in `gh pr checks`.
+The Aphrodite repos run their CI from `Build.yml` (4-target matrix, 12 release
+assets) and release checks from `Publish.yml` (publish chain headroom-core →
+aphrodite → aphrodite-hermes, tags `Aphrodite/v*`); failed runs appear under the
+workflow name in `gh pr checks`.
 
 Without gh: `GET /repos/{o}/{r}/commits/<sha>/status` (combined status) and
 `/check-runs` (Actions runs). Poll loop: check `state` every 30s, break on
@@ -121,9 +123,8 @@ gh run view < RUN_ID > --log-failed
 ```
 
 Without gh: `GET /repos/{o}/{r}/actions/runs?branch=<b>&per_page=5` to list
-runs, then download failed logs via
-`GET /repos/{o}/{r}/actions/runs/<id>/logs` (zip - unzip and read). See
-`references/ci-troubleshooting.md`.
+runs, then download failed logs via `GET /repos/{o}/{r}/actions/runs/<id>/logs`
+(zip - unzip and read). See `references/ci-troubleshooting.md`.
 
 Auto-fix loop: check status -> read failing logs -> fix with
 `patch`/`write_file` -> `git add` + commit + push -> wait for CI -> re-check.
@@ -137,16 +138,14 @@ gh pr merge --auto --squash --delete-branch # merge when all checks pass
 ```
 
 Without gh: `PUT /repos/{o}/{r}/pulls/<n>/merge` with
-`{"merge_method": "squash", "commit_title": "..."}` (methods: `merge`,
-`squash`, `rebase`), then delete the remote branch
-(`git push origin --delete <b>`), checkout Development, pull, and delete the
-local branch.
+`{"merge_method": "squash", "commit_title": "..."}` (methods: `merge`, `squash`,
+`rebase`), then delete the remote branch (`git push origin --delete <b>`),
+checkout Development, pull, and delete the local branch.
 
 Auto-merge requires GraphQL - REST lacks it: get the PR node ID from
 `GET /repos/{o}/{r}/pulls/<n>` (`node_id`), then `POST /graphql` with
-`mutation { enablePullRequestAutoMerge(input: {pullRequestId: "...",
-mergeMethod: SQUASH}) { clientMutationId } }`. The repo must have auto-merge
-enabled in settings.
+`mutation { enablePullRequestAutoMerge(input: {pullRequestId: "...", mergeMethod: SQUASH}) { clientMutationId } }`.
+The repo must have auto-merge enabled in settings.
 
 ## Quick Reference
 
@@ -163,24 +162,24 @@ enabled in settings.
 
 Full procedure in `github-batch-pr-merge`; the essentials:
 
-1. Enumerate: `gh api 'search/issues?q=is:pr+is:open+org:ORG&per_page=100&page=N'`
+1. Enumerate:
+   `gh api 'search/issues?q=is:pr+is:open+org:ORG&per_page=100&page=N'`
     - paginate; **always check `.total_count`** (results cap at 100/page and
       truncation is silent). `gh search prs` uses `--owner`, NOT `--org`.
 2. Build the list as `OWNER/REPO<TAB>number` and parse with
-   `IFS=$'\t' read -r repo num`. **Never `IFS=/`** on `OWNER/REPO/N` - it
-   splits into wrong fields and every `gh pr merge` fails with "expected the
-   [HOST/]OWNER/REPO format" (the whole batch fails without touching
-   anything).
-3. Mergeability is stale-able: a PR can report MERGEABLE/CLEAN in the list
-   yet the merge attempt fails with "Pull Request has merge conflicts". The
-   **merge attempt itself is the authoritative check** - try
-   `gh pr merge --squash --delete-branch`; on failure, close only if the
-   error mentions merge conflict; log-and-skip anything else (don't close
-   PRs that failed for other reasons).
+   `IFS=$'\t' read -r repo num`. **Never `IFS=/`** on `OWNER/REPO/N` - it splits
+   into wrong fields and every `gh pr merge` fails with "expected the
+   [HOST/]OWNER/REPO format" (the whole batch fails without touching anything).
+3. Mergeability is stale-able: a PR can report MERGEABLE/CLEAN in the list yet
+   the merge attempt fails with "Pull Request has merge conflicts". The **merge
+   attempt itself is the authoritative check** - try
+   `gh pr merge --squash --delete-branch`; on failure, close only if the error
+   mentions merge conflict; log-and-skip anything else (don't close PRs that
+   failed for other reasons).
 4. Run big sweeps (100+ PRs) as a background script with
    `notify_on_complete=true` - a few hundred API calls takes minutes.
-5. Re-verify with the same search query; expect `total_count` 0. Dependabot
-   may open new PRs mid-sweep - re-check and handle stragglers.
+5. Re-verify with the same search query; expect `total_count` 0. Dependabot may
+   open new PRs mid-sweep - re-check and handle stragglers.
 6. Scratch list/log/script go under `~/.hermes/tmp/` and stay there.
 
 ## Pitfalls
@@ -191,29 +190,29 @@ Full procedure in `github-batch-pr-merge`; the essentials:
 - Auto-merge via GraphQL requires TWO preconditions: (1) the repo setting
   `allow_auto_merge` must be true, AND (2) the base branch must have branch
   protection rules requiring >=1 status check or review. Without protection,
-  `enablePullRequestAutoMerge` fails with `Pull request Protected branch
-rules not configured for this branch (enablePullRequestAutoMerge)`.
+  `enablePullRequestAutoMerge` fails with
+  `Pull request Protected branch rules not configured for this branch (enablePullRequestAutoMerge)`.
 - `gh pr merge --auto` only calls the auto-merge mutation when the PR is NOT
-  immediately mergeable - gh CLI merges directly (no auto-merge, no
-  protection needed) when mergeStateStatus is CLEAN/UNSTABLE/HAS_HOOKS (see
-  `isImmediatelyMergeable` in gh source). So the failure only surfaces when
-  the PR is BEHIND/BLOCKED - e.g. the 2nd dependabot PR in a batch whose
-  sibling merged first.
-- Dependabot batch PRs: the first PR direct-merges; later siblings go BEHIND
-  -> auto-merge path -> fails on any unprotected branch. Symptom: Approve
-  job green, Merge job red with the enablePullRequestAutoMerge error.
+  immediately mergeable - gh CLI merges directly (no auto-merge, no protection
+  needed) when mergeStateStatus is CLEAN/UNSTABLE/HAS_HOOKS (see
+  `isImmediatelyMergeable` in gh source). So the failure only surfaces when the
+  PR is BEHIND/BLOCKED - e.g. the 2nd dependabot PR in a batch whose sibling
+  merged first.
+- Dependabot batch PRs: the first PR direct-merges; later siblings go BEHIND ->
+  auto-merge path -> fails on any unprotected branch. Symptom: Approve job
+  green, Merge job red with the enablePullRequestAutoMerge error.
 - Branch protection on PRIVATE repos is 403-blocked on GitHub's Free plan
-  (`Upgrade to GitHub Pro or make this repository public to enable this
-feature`) - public repos only, or paid plan.
-- When enabling branch protection batch-wide: require a check that actually
-  runs on that repo. Requiring a check context that never runs (e.g.
-  `Assign` on a repo without the Build.yml workflow) permanently locks all
-  merges. Repos without the workflow -> use a 1-review requirement instead;
-  both satisfy the auto-merge precondition.
+  (`Upgrade to GitHub Pro or make this repository public to enable this feature`) -
+  public repos only, or paid plan.
+- When enabling branch protection batch-wide: require a check that actually runs
+  on that repo. Requiring a check context that never runs (e.g. `Assign` on a
+  repo without the Build.yml workflow) permanently locks all merges. Repos
+  without the workflow -> use a 1-review requirement instead; both satisfy the
+  auto-merge precondition.
 - Auto-merge is impossible via REST - use the GraphQL mutation or `gh`.
-- Transient API failures (HTTP 401/429/5xx) surface on long batch runs -
-  retry the failed item individually with backoff, and re-dispatch failed
-  clusters in smaller chunks rather than re-running the whole sweep.
+- Transient API failures (HTTP 401/429/5xx) surface on long batch runs - retry
+  the failed item individually with backoff, and re-dispatch failed clusters in
+  smaller chunks rather than re-running the whole sweep.
 - After merging, delete the branch remotely and locally to avoid stale refs.
 - Draft PRs skip reviewers until marked ready - mark ready before requesting
   review.

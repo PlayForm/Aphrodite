@@ -1,11 +1,11 @@
 # Proxy Architecture (context)
 
-- **Token proxy** (token listener - port is a config property, default
-  `:9798`; read live from `aphrodite.toml` `ports`, never assume) -
-  token-level compression; management endpoints require an API key.
-- **Cache proxy** (cache listener - port is a config property, default
-  `:9797`; read live) - cache-mode compression; management endpoints accept
-  any loopback caller.
+- **Token proxy** (token listener - port is a config property, default `:9798`;
+  read live from `aphrodite.toml` `ports`, never assume) - token-level
+  compression; management endpoints require an API key.
+- **Cache proxy** (cache listener - port is a config property, default `:9797`;
+  read live) - cache-mode compression; management endpoints accept any loopback
+  caller.
 - Both share the CCR database at `~/.hermes/aphrodite/ccr.db`.
 - Binary: `~/.hermes/aphrodite/binaries/aphrodite` (CLAIM: auto-updated - no
   probe in the source).

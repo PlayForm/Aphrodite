@@ -16,9 +16,8 @@ Systematic comment-quality renovation across `crates/aphrodite-hermes/src/`
 ## Files transformed
 
 64 files modified across 10 categories (proxy stubs, CCR store, retrieval,
-search, directives, context engine, telemetry, update, commands,
-environment). The scan script enumerates candidates rather than a static
-list.
+search, directives, context engine, telemetry, update, commands, environment).
+The scan script enumerates candidates rather than a static list.
 
 ## Pattern distilled
 
@@ -52,8 +51,7 @@ For stub command handlers:
 - `grep -rn '//! TODO:' crates/` → 0 hits
 - `grep -rn $'[\u2013\u2014]' crates/` → 0 hits after dash replacement
 - Manual spot-check of 20+ files confirmed structural integrity
-- `cargo check -p aphrodite-hermes` passed (pre-existing vendor warnings
-  only)
+- `cargo check -p aphrodite-hermes` passed (pre-existing vendor warnings only)
 
 ## Tools used
 
@@ -63,19 +61,19 @@ For stub command handlers:
   `.hermes/skills/engineering/rust-comment-quality/scripts/scan-module-todos.py`
 - **Passive:** a `post_tool_call` normalize-dashes.sh hook may run in some
   environments on every `write_file`/`patch`, automatically replacing any
-  residual typographic Unicode dashes. The hook caught ~5-10 incidental
-  dash characters across the 43 edited files that were missed by the
-  primary pass. The mtime-change warning on the next `read_file` call is
-  the observable signature of the hook firing.
+  residual typographic Unicode dashes. The hook caught ~5-10 incidental dash
+  characters across the 43 edited files that were missed by the primary pass.
+  The mtime-change warning on the next `read_file` call is the observable
+  signature of the hook firing.
 
 ## Takeaway for future passes
 
-1. Always survey first: classify TODO locations (module vs inline) and
-   character issues
+1. Always survey first: classify TODO locations (module vs inline) and character
+   issues
 2. Batch-replace typographic dashes with a simple global find-replace after
    confirming no legitimate use
-3. Distinguish module-level docs (can be 20+ lines) from inline bloat
-   (rarely justified)
+3. Distinguish module-level docs (can be 20+ lines) from inline bloat (rarely
+   justified)
 4. Keep inline `// TODO:` markers - they are implementation-site next-steps
 5. No rebuild until all comment/doc phases are done; verification via grep +
    spot-read

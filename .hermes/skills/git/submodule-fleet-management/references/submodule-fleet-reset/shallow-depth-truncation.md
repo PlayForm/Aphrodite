@@ -1,8 +1,8 @@
 # Truncating a fleet to shallow depth N (verified recipe)
 
-Goal: documentation-reference mirrors keep only the last N commits. Full
-history is dead weight. Verified on a 33-repo fleet: **5.4G → 4.1G**
-(RooCode `.git` 623M→174M, oxc 207M→14M, roto 4.5M→936K).
+Goal: documentation-reference mirrors keep only the last N commits. Full history
+is dead weight. Verified on a 33-repo fleet: **5.4G → 4.1G** (RooCode `.git`
+623M→174M, oxc 207M→14M, roto 4.5M→936K).
 
 ## The trap that makes this look done when it isn't
 
@@ -17,8 +17,8 @@ stays alive as long as _any_ ref reaches it. Fetching
 anchors its full ancestry. Tags anchor commits independently. Reflogs pin
 unreachable commits so `gc` frees zero bytes.
 
-So shallowness is not one flag — it is: **narrow the refs, drop the tags,
-expire the reflogs, then gc.**
+So shallowness is not one flag — it is: **narrow the refs, drop the tags, expire
+the reflogs, then gc.**
 
 ## Correct order (order is load-bearing)
 
@@ -59,8 +59,8 @@ Deleting the other remote refs **after** the fetch (instead of before) deleted
 `rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'` exits 128.
 Delete-then-fetch, so the fetch recreates the one ref you want.
 
-Related: a `grep -v` filter that matches nothing silently deletes everything
-it was supposed to protect. Anchor the pattern (`^...$`) and prefer an explicit
+Related: a `grep -v` filter that matches nothing silently deletes everything it
+was supposed to protect. Anchor the pattern (`^...$`) and prefer an explicit
 `[ "$r" = "refs/remotes/origin/$default" ] && continue`.
 
 ## Fresh clones
@@ -106,7 +106,7 @@ Only a sparse checkout excludes those — no depth setting will.
 ## Progress monitoring during a parallel run
 
 The driver buffers each module's output to `$LOGDIR/<slug>.log` and replays it
-only at the end, so `grep '    ok:' <log>` returns 0 for the whole run and
-looks stalled. `gc` on multi-hundred-MB repos takes minutes. Track progress
-with `du -sh <fleet-dir>` (the number falls as repacks land) rather than
-tailing the log, and let `notify_on_complete` deliver the exit code.
+only at the end, so `grep '    ok:' <log>` returns 0 for the whole run and looks
+stalled. `gc` on multi-hundred-MB repos takes minutes. Track progress with
+`du -sh <fleet-dir>` (the number falls as repacks land) rather than tailing the
+log, and let `notify_on_complete` deliver the exit code.

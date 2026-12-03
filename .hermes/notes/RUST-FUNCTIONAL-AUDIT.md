@@ -1,40 +1,45 @@
 # Rust functional-style audit
 
-This is a read-only inventory of the two Rust crates at HEAD `a98bd3b7`: 983 `.rs` files / 34,400
-lines in `crates/aphrodite/Source` (823 production, 160 test) and 250 files / 7,062 lines in
-`crates/aphrodite-hermes/Source` (200 production, 50 test). `vendor/**` and `Maintain/dynamic_hooks`
-are excluded; test code is counted but reported separately, so a "prod" number below never includes a
-`Test/` directory or a `Test*.rs` file. Every count is produced by the command printed above it, run
-against the tree exported from the commit so that uncommitted working-tree edits cannot change a
-number mid-audit:
+This is a read-only inventory of the two Rust crates at HEAD `a98bd3b7`: 983
+`.rs` files / 34,400 lines in `crates/aphrodite/Source` (823 production, 160
+test) and 250 files / 7,062 lines in `crates/aphrodite-hermes/Source` (200
+production, 50 test). `vendor/**` and `Maintain/dynamic_hooks` are excluded;
+test code is counted but reported separately, so a "prod" number below never
+includes a `Test/` directory or a `Test*.rs` file. Every count is produced by
+the command printed above it, run against the tree exported from the commit so
+that uncommitted working-tree edits cannot change a number mid-audit:
 
 ```sh
 mkdir -p .hermes/tmp/audit/head
 git archive HEAD crates/aphrodite/Source crates/aphrodite-hermes/Source | tar -x -C .hermes/tmp/audit/head
 ```
 
-Every probe runs through `.hermes/tmp/audit/measure.py`, a scratch script that blanks comments and
-string literals while preserving offsets, then matches braces to find real `match` blocks, arms and
-function bodies. Grep cannot see arm structure, and it overcounts every probe that touches code,
-because a `//` comment or a `"stream":true` literal reads as code to it. So the harness command is the
-reproducible one for every measurement, and where a plain grep reproduces a harness number exactly,
-both commands are printed. The instrument proves itself, and the note with it, in one command:
+Every probe runs through `.hermes/tmp/audit/measure.py`, a scratch script that
+blanks comments and string literals while preserving offsets, then matches
+braces to find real `match` blocks, arms and function bodies. Grep cannot see
+arm structure, and it overcounts every probe that touches code, because a `//`
+comment or a `"stream":true` literal reads as code to it. So the harness command
+is the reproducible one for every measurement, and where a plain grep reproduces
+a harness number exactly, both commands are printed. The instrument proves
+itself, and the note with it, in one command:
 
 ```sh
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py selftest
 ```
 
-That selftest checks blanking against 1,233 files, brace matching, the arm splitter against a fixture
-with one known no-op arm, probe/grep parity for the three probes a grep can reproduce, that probe 9
-resolves D1 and nothing else, and that every headline count below still matches a fresh run. The
-file/line figures quoted elsewhere for these trees do not reproduce at HEAD; the numbers below are the
-measured ones.
+That selftest checks blanking against 1,233 files, brace matching, the arm
+splitter against a fixture with one known no-op arm, probe/grep parity for the
+three probes a grep can reproduce, that probe 9 resolves D1 and nothing else,
+and that every headline count below still matches a fresh run. The file/line
+figures quoted elsewhere for these trees do not reproduce at HEAD; the numbers
+below are the measured ones.
 
-The question each count answers is how much of a given shape exists and where, not whether the shape
-is wrong. The rule the rewrite enforces is: turn control flow into values and lazy composition
-(`Option` for absence, `Result` for failure, domain enums for decisions, iterators for sequences,
-`ControlFlow` for non-error termination), interpret those values with `match`, and preserve evaluation
-order, ownership, lock lifetimes and enclosing-function exits.
+The question each count answers is how much of a given shape exists and where,
+not whether the shape is wrong. The rule the rewrite enforces is: turn control
+flow into values and lazy composition (`Option` for absence, `Result` for
+failure, domain enums for decisions, iterators for sequences, `ControlFlow` for
+non-error termination), interpret those values with `match`, and preserve
+evaluation order, ownership, lock lifetimes and enclosing-function exits.
 
 ## Counts by module
 
@@ -42,8 +47,9 @@ order, ownership, lock lifetimes and enclosing-function exits.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py summary
 ```
 
-Module is the first path component under `Source/`; `(root)` is `Library.rs` and `Main.rs`. "Findings"
-is the total hit count across all thirteen measurements for that module.
+Module is the first path component under `Source/`; `(root)` is `Library.rs` and
+`Main.rs`. "Findings" is the total hit count across all thirteen measurements
+for that module.
 
 ### `crates/aphrodite` - 983 files, 34,400 lines
 
@@ -105,9 +111,10 @@ AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p1 --exam
 grep -rnE 'match (\(\)|true|false) *\{' .hermes/tmp/audit/head/crates --include='*.rs' | wc -l
 ```
 
-**20 total - 18 production, 2 test. All 20 are `match ()`; there is no `match true` or `match false`
-scrutinee in either crate.** The shape is a guard chain with no value to interpret: the scrutinee
-carries nothing and every arm is `_ if <condition>`.
+**20 total - 18 production, 2 test. All 20 are `match ()`; there is no
+`match true` or `match false` scrutinee in either crate.** The shape is a guard
+chain with no value to interpret: the scrutinee carries nothing and every arm is
+`_ if <condition>`.
 
 | Location                              | What is there                                         |
 | ------------------------------------- | ----------------------------------------------------- |
@@ -128,12 +135,13 @@ carries nothing and every arm is `_ if <condition>`.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p2 --examples 10
 ```
 
-**430 total - 407 production (379 `aphrodite`, 28 `aphrodite-hermes`), 23 test.** Split of the
-production hits: 243 have a boolean scrutinee (a comparison, `is_*`, `matches!`, `!`), 164 interpret
-an `Option`/`Result` and throw one variant away. This is the dominant shape in the tree, and it is
-the residue of an earlier statement-level conversion: `if cond { work }` became
-`match cond { true => { work }, false => {} }`, which is the same control flow with a value
-introduced only to be discarded. For scale:
+**430 total - 407 production (379 `aphrodite`, 28 `aphrodite-hermes`), 23
+test.** Split of the production hits: 243 have a boolean scrutinee (a
+comparison, `is_*`, `matches!`, `!`), 164 interpret an `Option`/`Result` and
+throw one variant away. This is the dominant shape in the tree, and it is the
+residue of an earlier statement-level conversion: `if cond { work }` became
+`match cond { true => { work }, false => {} }`, which is the same control flow
+with a value introduced only to be discarded. For scale:
 
 ```sh
 grep -rnE '^\s*(true|false) => ' .hermes/tmp/audit/head/crates --include='*.rs' | wc -l # 956
@@ -160,12 +168,13 @@ so a no-op arm is present in just under half of all boolean matches.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p3 --examples 10
 ```
 
-**40 total - 39 production (34 `aphrodite`, 5 `aphrodite-hermes`), 1 test.** Production split:
-`Err(())` appears 18 times, `Ok::<(), ()>` once, and 18 `try_for_each` closures carry a
-`Result<(), ()>`/`Err(())` payload used only as a `break`. The clearest instance is the language
-scanners, where the comment states the intent: "`Err(())` is the spent-budget sentinel: it stops the
-scan exactly where the `break` did, and the result is discarded because the budget, not the walk, is
-the outcome."
+**40 total - 39 production (34 `aphrodite`, 5 `aphrodite-hermes`), 1 test.**
+Production split: `Err(())` appears 18 times, `Ok::<(), ()>` once, and 18
+`try_for_each` closures carry a `Result<(), ()>`/`Err(())` payload used only as
+a `break`. The clearest instance is the language scanners, where the comment
+states the intent: "`Err(())` is the spent-budget sentinel: it stops the scan
+exactly where the `break` did, and the result is discarded because the budget,
+not the walk, is the outcome."
 
 | Location                       | What is there                                                        |
 | ------------------------------ | -------------------------------------------------------------------- |
@@ -186,8 +195,9 @@ the outcome."
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p4 --examples 10
 ```
 
-**28 total - all production (19 `aphrodite`, 9 `aphrodite-hermes`), 0 test.** Each is exactly one
-`if`-guard arm plus a catch-all: the guard is an `if` wearing match syntax.
+**28 total - all production (19 `aphrodite`, 9 `aphrodite-hermes`), 0 test.**
+Each is exactly one `if`-guard arm plus a catch-all: the guard is an `if`
+wearing match syntax.
 
 | Location                            | What is there                                   |
 | ----------------------------------- | ----------------------------------------------- |
@@ -208,9 +218,10 @@ AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p4 --exam
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p5 --examples 10
 ```
 
-**17 total - 16 production (2 `aphrodite`, 14 `aphrodite-hermes`), 1 test.** Every one is `match (`
-over a comma tuple, i.e. alternatives computed before the match. `aphrodite-hermes` carries 14 of the
-16, all in the hook dispatch path where a `(flag, payload)` pair decides the arm.
+**17 total - 16 production (2 `aphrodite`, 14 `aphrodite-hermes`), 1 test.**
+Every one is `match (` over a comma tuple, i.e. alternatives computed before the
+match. `aphrodite-hermes` carries 14 of the 16, all in the hook dispatch path
+where a `(flag, payload)` pair decides the arm.
 
 | Location                                     | What is there                                                 |
 | -------------------------------------------- | ------------------------------------------------------------- |
@@ -231,11 +242,12 @@ over a comma tuple, i.e. alternatives computed before the match. `aphrodite-herm
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p6 --examples 10
 ```
 
-**2 total - 2 production (1 per crate), 0 test. Expression-position `if` is at zero in both crates;**
-both hits are statement-position `if` in a chain, and the audit's `= if `/`(if `/`, if `/`=> if `
-predicates match nothing. `#[cfg]`, `cfg!()`, match guards, comments and string literals are excluded
-by the harness, and a match-guard line is rejected explicitly (a guard is `pattern if cond =>`, not an
-`if` expression).
+**2 total - 2 production (1 per crate), 0 test. Expression-position `if` is at
+zero in both crates;** both hits are statement-position `if` in a chain, and the
+audit's `= if `/`(if `/`, if `/`=> if ` predicates match nothing. `#[cfg]`,
+`cfg!()`, match guards, comments and string literals are excluded by the
+harness, and a match-guard line is rejected explicitly (a guard is
+`pattern if cond =>`, not an `if` expression).
 
 | Location                     | What is there                                        |
 | ---------------------------- | ---------------------------------------------------- |
@@ -250,12 +262,14 @@ by the harness, and a match-guard line is rejected explicitly (a guard is `patte
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p7a --examples 10
 ```
 
-**30 total - 27 production (26 `aphrodite`, 1 `aphrodite-hermes`), 3 test.** One site is documented as
-an unlimited sentinel within three lines of the comparison (`Preview/Builder/Cap.rs:15` - "`0` means
-no cap - not \"truncate to nothing\""); the rest are ordinary zero comparisons. Where a zero sentinel
-meets an `Option`, the mapping is consistent: `0` → `None` → `usize::MAX`
-(`ConfigurationLoader/.../Global/Preview.rs:20` and `Proxy/Body/Capped/Struct.rs:39`), so the sentinel is
-read the same way on both sides.
+**30 total - 27 production (26 `aphrodite`, 1 `aphrodite-hermes`), 3 test.** One
+site is documented as an unlimited sentinel within three lines of the comparison
+(`Preview/Builder/Cap.rs:15` - "`0` means no cap - not \"truncate to
+nothing\""); the rest are ordinary zero comparisons. Where a zero sentinel meets
+an `Option`, the mapping is consistent: `0` → `None` → `usize::MAX`
+(`ConfigurationLoader/.../Global/Preview.rs:20` and
+`Proxy/Body/Capped/Struct.rs:39`), so the sentinel is read the same way on both
+sides.
 
 | Location                                       | What is there                                                    |
 | ---------------------------------------------- | ---------------------------------------------------------------- |
@@ -278,9 +292,9 @@ AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p7b --exa
 grep -rn 'Option<usize>' .hermes/tmp/audit/head/crates --include='*.rs' | wc -l
 ```
 
-**13 total - 13 production, 0 test, all in `aphrodite`.** Seven are configuration fields where `None`
-means "unbounded" and a sibling `usize` field would mean "bounded by N"; none of them is paired with a
-mode enum.
+**13 total - 13 production, 0 test, all in `aphrodite`.** Seven are
+configuration fields where `None` means "unbounded" and a sibling `usize` field
+would mean "bounded by N"; none of them is paired with a mode enum.
 
 | Location                                                | What is there                              |
 | ------------------------------------------------------- | ------------------------------------------ |
@@ -301,9 +315,10 @@ mode enum.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p7c --examples 10
 ```
 
-**16 total - 16 production (14 `aphrodite`, 2 `aphrodite-hermes`), 0 test.** Each is a `match` on a
-`&str`/`String` with two or more string-literal arms selecting behaviour. Three of them carry more
-than ten literal arms, which is a domain enum expressed as text.
+**16 total - 16 production (14 `aphrodite`, 2 `aphrodite-hermes`), 0 test.**
+Each is a `match` on a `&str`/`String` with two or more string-literal arms
+selecting behaviour. Three of them carry more than ten literal arms, which is a
+domain enum expressed as text.
 
 | Location                                | What is there                                            |
 | --------------------------------------- | -------------------------------------------------------- |
@@ -326,9 +341,10 @@ AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p7d --exa
 grep -rn '&mut Vec<String>' .hermes/tmp/audit/head/crates --include='*.rs' | wc -l
 ```
 
-**15 total - 15 production, 0 test, all in `aphrodite`.** Thirteen are the metadata extractors, each
-`Fn(Content:&str, ..., Parts:&mut Vec<String>)`: a function that appends strings to a caller-owned vector
-instead of returning a typed value.
+**15 total - 15 production, 0 test, all in `aphrodite`.** Thirteen are the
+metadata extractors, each `Fn(Content:&str, ..., Parts:&mut Vec<String>)`: a
+function that appends strings to a caller-owned vector instead of returning a
+typed value.
 
 | Location                        | What is there                              |
 | ------------------------------- | ------------------------------------------ |
@@ -349,11 +365,12 @@ instead of returning a typed value.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p8 --examples 10
 ```
 
-**86 total - 77 production (68 `aphrodite`, 9 `aphrodite-hermes`), 9 test.** 77 of the 86 are a
-`.clone()` inside a combinator closure (`map`, `and_then`, `for_each`, `or_else`, `filter_map`,
-`try_for_each`); 8 are `.to_vec()` calls, and one function serialises the same body twice
-(`Proxy/Handle/Proxy/Respond/Fn.rs:41`, `serde_json::to_vec` ×2). `.iter().cloned()` does not appear
-anywhere in either crate.
+**86 total - 77 production (68 `aphrodite`, 9 `aphrodite-hermes`), 9 test.** 77
+of the 86 are a `.clone()` inside a combinator closure (`map`, `and_then`,
+`for_each`, `or_else`, `filter_map`, `try_for_each`); 8 are `.to_vec()` calls,
+and one function serialises the same body twice
+(`Proxy/Handle/Proxy/Respond/Fn.rs:41`, `serde_json::to_vec` ×2).
+`.iter().cloned()` does not appear anywhere in either crate.
 
 | Location                                      | What is there                            |
 | --------------------------------------------- | ---------------------------------------- |
@@ -374,12 +391,14 @@ anywhere in either crate.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p9 --examples 10
 ```
 
-**1 total - 1 production (`aphrodite-hermes`), 0 test.** The probe resolves each `.lock()` site's
-enclosing function, finds calls of the form `Module::Leaf::Fn(...)` after the lock, resolves the callee
-through its module path, and asks whether the callee locks the same static. Exactly one site survives
-that test, and it is D1: `Debug/Session/Record/Fn.rs:54` holds `SESSION_PARENTS` and calls
-`Debug/Chain/Fn.rs:22`, which locks `SESSION_PARENTS` again. Every other `.lock()` site in the two
-crates either scopes the guard in a block or calls nothing that locks the same static.
+**1 total - 1 production (`aphrodite-hermes`), 0 test.** The probe resolves each
+`.lock()` site's enclosing function, finds calls of the form
+`Module::Leaf::Fn(...)` after the lock, resolves the callee through its module
+path, and asks whether the callee locks the same static. Exactly one site
+survives that test, and it is D1: `Debug/Session/Record/Fn.rs:54` holds
+`SESSION_PARENTS` and calls `Debug/Chain/Fn.rs:22`, which locks
+`SESSION_PARENTS` again. Every other `.lock()` site in the two crates either
+scopes the guard in a block or calls nothing that locks the same static.
 
 | Location                        | What is there                                                 |
 | ------------------------------- | ------------------------------------------------------------- |
@@ -391,10 +410,10 @@ crates either scopes the guard in a block or calls nothing that locks the same s
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p10 --examples 10
 ```
 
-**8 total - 7 production, 1 test, all in `aphrodite`.** Two are a `len() < N` test before an append:
-one grows by a variable amount (the 256KB accumulator, D4) and one appends a single element, where the
-bound does hold. Two collect a line into `Vec<char>`; four collect a whole input with
-`lines().collect()`.
+**8 total - 7 production, 1 test, all in `aphrodite`.** Two are a `len() < N`
+test before an append: one grows by a variable amount (the 256KB accumulator,
+D4) and one appends a single element, where the bound does hold. Two collect a
+line into `Vec<char>`; four collect a whole input with `lines().collect()`.
 
 | Location                        | What is there                                                           |
 | ------------------------------- | ----------------------------------------------------------------------- |
@@ -413,11 +432,12 @@ bound does hold. Two collect a line into `Vec<char>`; four collect a whole input
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p11 --examples 10
 ```
 
-**33 total - 33 production (`aphrodite`), 0 test.** 19 are unguarded: neither the slice expression nor
-the enclosing function carries a boundary helper. 11 sit in a function that does consult
-`is_char_boundary`/`char_indices`/`TruncateCharSafe` somewhere, and 3 clamp the index with
-`.min(...len())`. The guard test is per-function, so a `GUARDED` hit is a triage hint, not a proof: the
-site still has to be read.
+**33 total - 33 production (`aphrodite`), 0 test.** 19 are unguarded: neither
+the slice expression nor the enclosing function carries a boundary helper. 11
+sit in a function that does consult
+`is_char_boundary`/`char_indices`/`TruncateCharSafe` somewhere, and 3 clamp the
+index with `.min(...len())`. The guard test is per-function, so a `GUARDED` hit
+is a triage hint, not a proof: the site still has to be read.
 
 | Location                        | What is there                                        |
 | ------------------------------- | ---------------------------------------------------- |
@@ -438,9 +458,10 @@ site still has to be read.
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p12 --examples 10
 ```
 
-**4 total - 3 production (`aphrodite`), 1 test.** Three `for` loops contain an `.await` in the body;
-no `.await` appears inside a synchronous `for_each`/`try_for_each` closure anywhere in either crate,
-which would not compile on a non-`Send` guard but is worth stating as a measured zero.
+**4 total - 3 production (`aphrodite`), 1 test.** Three `for` loops contain an
+`.await` in the body; no `.await` appears inside a synchronous
+`for_each`/`try_for_each` closure anywhere in either crate, which would not
+compile on a non-`Send` guard but is worth stating as a measured zero.
 
 | Location                              | What is there                              |
 | ------------------------------------- | ------------------------------------------ |
@@ -455,15 +476,16 @@ which would not compile on a non-`Send` guard but is worth stating as a measured
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p13 --examples 100
 ```
 
-**40 total - 38 production (35 `aphrodite`, 3 `aphrodite-hermes`), 2 test.** The full list, with line
-counts and the natural split, is in **Separation candidates** below.
+**40 total - 38 production (35 `aphrodite`, 3 `aphrodite-hermes`), 2 test.** The
+full list, with line counts and the natural split, is in **Separation
+candidates** below.
 
 ## Defect register
 
-Each row was settled by reading the line at HEAD and by the probe named in it; no claim is taken from a
-review. `D6` and `D7` are defects this sweep added to the five supplied. Verdicts are against the same
-exported tree as the counts, so an uncommitted working-tree edit at one of these sites is not reflected
-here.
+Each row was settled by reading the line at HEAD and by the probe named in it;
+no claim is taken from a review. `D6` and `D7` are defects this sweep added to
+the five supplied. Verdicts are against the same exported tree as the counts, so
+an uncommitted working-tree edit at one of these sites is not reflected here.
 
 | Id  | `path:line`                                                   | What breaks                                                                                                                                                                                                             | Probe                                                                                                                                                                                                                         | Consequence                                                                                                                                                                                                                                                                                | Verdict   |
 | --- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
@@ -477,7 +499,8 @@ here.
 
 ## Separation candidates
 
-Every function over 80 lines, grouped by module, with the split that its own stage comments name.
+Every function over 80 lines, grouped by module, with the split that its own
+stage comments name.
 
 ```sh
 AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p13 --examples 100
@@ -572,11 +595,13 @@ AUDIT_ROOT=.hermes/tmp/audit/head python3 .hermes/tmp/audit/measure.py p13 --exa
 
 Modules with zero production findings, so a rewrite package can skip them:
 
-- `crates/aphrodite`: `(root)` - `Library.rs` and `Main.rs`, 119 lines, no hit in any measurement.
-- `crates/aphrodite-hermes`: `Schema` (35 files, 652 lines - the three findings there are all in
-  `Schema/Test/Shape.rs`), `Health` (5 files, 90 lines), `Guard` (2 files, 69 lines), `Bin` (1 file, 32
-  lines), `(root)` (1 file, 75 lines).
+- `crates/aphrodite`: `(root)` - `Library.rs` and `Main.rs`, 119 lines, no hit
+  in any measurement.
+- `crates/aphrodite-hermes`: `Schema` (35 files, 652 lines - the three findings
+  there are all in `Schema/Test/Shape.rs`), `Health` (5 files, 90 lines),
+  `Guard` (2 files, 69 lines), `Bin` (1 file, 32 lines), `(root)` (1 file, 75
+  lines).
 
-Every other module has at least one production finding; the two with the highest density per line are
-`StructExtract` (61 findings over 870 lines) and `Boot` (54 over 1,429), both dominated by the
-no-op-arm shape of measurement 2.
+Every other module has at least one production finding; the two with the highest
+density per line are `StructExtract` (61 findings over 870 lines) and `Boot` (54
+over 1,429), both dominated by the no-op-arm shape of measurement 2.

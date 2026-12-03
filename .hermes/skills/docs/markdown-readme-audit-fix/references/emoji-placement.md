@@ -1,7 +1,7 @@
 # Emoji placement matrices
 
-Worked matrices for §5 of `markdown-readme-audit-fix`. All four types must
-read back as zero via `scripts/emoji-scanner.py` before the pass is complete.
+Worked matrices for §5 of `markdown-readme-audit-fix`. All four types must read
+back as zero via `scripts/emoji-scanner.py` before the pass is complete.
 
 ## Type matrix
 
@@ -14,9 +14,8 @@ read back as zero via `scripts/emoji-scanner.py` before the pass is complete.
 
 ## TYPE D - emoji-left-of-text (most widespread)
 
-Universal rule: every emoji is preceded by an em-quad and appears **at the
-end** of a heading, sentence, or labeled item - never before the prose it
-decorates.
+Universal rule: every emoji is preceded by an em-quad and appears **at the end**
+of a heading, sentence, or labeled item - never before the prose it decorates.
 
 | Sub-pattern         | Before (wrong)                                   | After (correct)                                  |
 | ------------------- | ------------------------------------------------ | ------------------------------------------------ |
@@ -26,8 +25,8 @@ decorates.
 
 Manual TYPE-D fix - always the same two-step rewrite:
 
-1. Pick up the emoji and any preceding em-quad from wherever it sits before
-   the prose.
+1. Pick up the emoji and any preceding em-quad from wherever it sits before the
+   prose.
 2. Place it at the right end of the text, preceded by a single em-quad.
 
 ```
@@ -37,7 +36,8 @@ Right: <text> <more_text> <em-quad> <emoji>
 
 ## NOT errors - leave as-is
 
-- Table cell status rows: `| Status | 📝 Specified ...` (status icon inside cell).
+- Table cell status rows: `| Status | 📝 Specified ...` (status icon inside
+  cell).
 - Ecosystem heading combos: `&#x2001;🍃 + &#x2001;🌐` - the _second_ emoji is
   furthest-right; reorganize so all decorative emoji are after the text.
 - Lines where the emoji is the entire content: `<h3>&#x2001;💋</h3>` or
@@ -57,5 +57,5 @@ is quoted.
 | Node label     | `"&#x2001;🚀 Bootstrap/..."`   | `"Bootstrap/&#x2001;🚀"`      |
 
 The em-quad is still meaningful inside mermaid quotes - it separates label text
-from the emoji decoration. Do not omit it. The only forbidden placement is
-emoji on the LEFT of the text it decorates.
+from the emoji decoration. Do not omit it. The only forbidden placement is emoji
+on the LEFT of the text it decorates.

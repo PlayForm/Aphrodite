@@ -10,8 +10,9 @@ uncommitted because each submodule is a separate working tree with its own
 
 ## Solution
 
-Extend the watcher to discover all repos under a root, skip excluded directories,
-then iterate each repo independently for both staging and committing.
+Extend the watcher to discover all repos under a root, skip excluded
+directories, then iterate each repo independently for both staging and
+committing.
 
 ### Discovery Function
 
@@ -40,10 +41,9 @@ find_repos() {
 ```
 
 **Key detail:** Submodules store `.git` as a _file_ containing `gitdir: ...`,
-not as a directory. Guard with both `-f` and `-d` to handle bare repos too.
-Note that the parent's `.githooks` auto-bump submodule gitlinks on
-post-commit - the watcher's parent pass must tolerate that (commit with
-`|| true`).
+not as a directory. Guard with both `-f` and `-d` to handle bare repos too. Note
+that the parent's `.githooks` auto-bump submodule gitlinks on post-commit - the
+watcher's parent pass must tolerate that (commit with `|| true`).
 
 ### Staging Loop
 
@@ -97,6 +97,6 @@ if git diff --name-only | grep -q '^'; then
 fi
 ```
 
-The parent's `.githooks/post-commit` bumps gitlinks for real mode-160000
-entries (`git ls-tree` records the parent's pointer); if the auto-committer
-holds the index, the bump converges on the next git action.
+The parent's `.githooks/post-commit` bumps gitlinks for real mode-160000 entries
+(`git ls-tree` records the parent's pointer); if the auto-committer holds the
+index, the bump converges on the next git action.

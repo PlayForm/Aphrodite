@@ -1,7 +1,7 @@
 # Review Output Template
 
-Use this as the structure for PR review summary comments. Copy and fill in
-the sections. For Aphrodite PRs, reference paths by their monorepo location
+Use this as the structure for PR review summary comments. Copy and fill in the
+sections. For Aphrodite PRs, reference paths by their monorepo location
 (`crates/aphrodite/...`, `crates/aphrodite-hermes/...`, `plugins/aphrodite/...`)
 and check crate changes against `cargo test` / `cargo clippy` at the workspace
 root before approving.
@@ -11,11 +11,11 @@ root before approving.
 ```markdown
 ## Code Review Summary
 
-**Verdict: [Approved ✅ | Changes Requested 🔴 | Reviewed 💬]** ([N] issues, [N] suggestions)
+**Verdict: [Approved ✅ | Changes Requested 🔴 | Reviewed 💬]** ([N] issues, [N]
+suggestions)
 
-**PR:** #[number] - [title]
-**Author:** @[username]
-**Files changed:** [N] (+[additions] -[deletions])
+**PR:** #[number] - [title] **Author:** @[username] **Files changed:** [N]
+(+[additions] -[deletions])
 
 ### 🔴 Critical
 
@@ -59,7 +59,8 @@ _Reviewed by Hermes Agent_
 
 - **Approved ✅** - Zero critical/warning items. Only suggestions or all clear.
 - **Changes Requested 🔴** - Any critical or warning item exists.
-- **Reviewed 💬** - Observations only (draft PRs, uncertain findings, informational).
+- **Reviewed 💬** - Observations only (draft PRs, uncertain findings,
+  informational).
 
 ## For Inline Comments
 
@@ -84,4 +85,6 @@ Prefix inline comments with the severity icon so they're scannable:
 
 ## For Local (Pre-Push) Review
 
-When reviewing locally before push, use the same structure but present it as a message to the user instead of a PR comment. Skip the PR metadata header and just start with the severity sections.
+When reviewing locally before push, use the same structure but present it as a
+message to the user instead of a PR comment. Skip the PR metadata header and
+just start with the severity sections.

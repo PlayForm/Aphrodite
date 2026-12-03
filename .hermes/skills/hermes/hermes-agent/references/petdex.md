@@ -1,11 +1,11 @@
 # Petdex - Animated Pet Mascots
 
 Use when the user wants an animated "pet" mascot in the Hermes CLI, TUI, or
-desktop app - including inside an Aphrodite dev session (`hermes --profile
-dev-aphrodite`). Browse, install, and select pets from the public
-[petdex](https://github.com/crafter-station/petdex) gallery. An installed pet
-reacts to agent activity (idle, running a tool, reviewing, error, done) across
-every surface. This reference drives the `hermes pets` CLI and the
+desktop app - including inside an Aphrodite dev session
+(`hermes --profile dev-aphrodite`). Browse, install, and select pets from the
+public [petdex](https://github.com/crafter-station/petdex) gallery. An installed
+pet reacts to agent activity (idle, running a tool, reviewing, error, done)
+across every surface. This reference drives the `hermes pets` CLI and the
 `display.pet` config - it does not generate sprites.
 
 ## When to Use
@@ -19,8 +19,8 @@ every surface. This reference drives the `hermes pets` CLI and the
 - Network access to `petdex.dev` for the gallery/manifest (read-only, no auth).
 - Pillow (a core Hermes dependency) for sprite decoding - already installed.
 - For full-fidelity terminal rendering: a graphics-capable terminal (kitty,
-  Ghostty, WezTerm, iTerm2, or sixel). Otherwise a truecolor Unicode
-  half-block fallback is used automatically.
+  Ghostty, WezTerm, iTerm2, or sixel). Otherwise a truecolor Unicode half-block
+  fallback is used automatically.
 
 ## How to Run
 
@@ -59,7 +59,8 @@ Under `display.pet` in `config.yaml`:
 
 - `enabled` (bool) - master on/off.
 - `slug` (str) - active pet; empty = first installed.
-- `render_mode` - `auto` (detect) | `kitty` | `iterm` | `sixel` | `unicode` | `off`.
+- `render_mode` - `auto` (detect) | `kitty` | `iterm` | `sixel` | `unicode` |
+  `off`.
 - `scale` (float) - on-screen size of the native 192×208 frames (default 0.33,
   clamped 0.1-3.0). One knob resizes every surface; set it with
   `hermes pets scale <factor>`, the `/pet scale` slash command, or the desktop

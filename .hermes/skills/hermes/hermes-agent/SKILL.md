@@ -1,6 +1,9 @@
 ---
 name: hermes-agent
-description: "Use when operating, configuring, theming, extending, or orchestrating Hermes Agent inside the Aphrodite monorepo. Hub skill: routing table to references, docs index, and hard invariants."
+description:
+    "Use when operating, configuring, theming, extending, or orchestrating
+    Hermes Agent inside the Aphrodite monorepo. Hub skill: routing table to
+    references, docs index, and hard invariants."
 version: 3.4.0
 author: Hermes Agent
 license: MIT
@@ -10,7 +13,17 @@ category_taxonomy: hermes/hermes-agent
 date: 2026-09-25
 metadata:
     hermes:
-        tags: [hermes, operating, configuring, theming, extending, orchestrating, spawning, routing]
+        tags:
+            [
+                hermes,
+                operating,
+                configuring,
+                theming,
+                extending,
+                orchestrating,
+                spawning,
+                routing,
+            ]
         related_skills:
             - hermes-config-maintenance
             - hermes-cron-scheduling
@@ -26,7 +39,8 @@ scope:
         - Development
 owns:
     - The routing table (which reference answers which task)
-    - Hard invariants (prompt caching, role alternation, secrets placement, CCR marker discipline)
+    - Hard invariants (prompt caching, role alternation, secrets placement, CCR
+      marker discipline)
 depends_on:
     - aphrodite-orientation
     - aphrodite-operations
@@ -54,19 +68,19 @@ What makes Hermes different:
 - **Self-improving through skills** - reusable procedures load into future
   sessions (the repo's dev skills live in `.hermes/skills/`, Development branch
   only, never shipped with the plugin).
-- **Persistent memory across sessions** - remembers user identity,
-  preferences, environment details, and lessons learned. Pluggable memory
-  backends.
-- **Multi-platform gateway** - the same agent runs on Telegram, Discord,
-  Slack, WhatsApp, iMessage, Signal, Matrix, Teams, Email, and more, with full
-  tool access, not just chat.
-- **Many surfaces** - the same agent core drives the CLI, the Ink TUI, a
-  native desktop app, a web dashboard, and an ACP server for IDEs.
+- **Persistent memory across sessions** - remembers user identity, preferences,
+  environment details, and lessons learned. Pluggable memory backends.
+- **Multi-platform gateway** - the same agent runs on Telegram, Discord, Slack,
+  WhatsApp, iMessage, Signal, Matrix, Teams, Email, and more, with full tool
+  access, not just chat.
+- **Many surfaces** - the same agent core drives the CLI, the Ink TUI, a native
+  desktop app, a web dashboard, and an ACP server for IDEs.
 - **Provider-agnostic + profiles** - swap models and providers mid-workflow;
   `hermes --profile dev-aphrodite` runs the repo's isolated dev instance with
   the Aphrodite plugin installed via the loader (see Key Paths).
 
-The capability list above is CLAIM: probe with `hermes --help` or the docs index at `llms.txt` (see Scope & Verification).
+The capability list above is CLAIM: probe with `hermes --help` or the docs index
+at `llms.txt` (see Scope & Verification).
 
 **This skill is a hub.** The body covers identity, quick start, CCR-aware
 operation, a spawning pointer, and hard invariants. Everything else lives in
@@ -80,10 +94,12 @@ not answer detail questions from the body alone.
 Use this skill when the task involves Hermes Agent itself, as it hosts the
 Aphrodite plugin:
 
-- Operating it: install, setup, model/provider selection, health checks, surfaces.
+- Operating it: install, setup, model/provider selection, health checks,
+  surfaces.
 - Configuring it: settings, providers, MCP, webhooks, cron, themes.
 - Extending it: plugins, desktop UI plugins, TUI widgets, skins, pet mascots.
-- Orchestrating it: spawning additional instances, session resume, multi-agent coordination.
+- Orchestrating it: spawning additional instances, session resume, multi-agent
+  coordination.
 - Answering "can Hermes do X?" capability questions.
 
 Pick the matching reference from the Routing Table; for anything not listed,
@@ -101,15 +117,20 @@ answer.
 
 Good verification targets, cheapest first:
 
-- **Every shipped feature, one line each: https://hermes-agent.nousresearch.com/docs/llms.txt.** Start here for any "can Hermes do X?" or "how do I do X?" - it indexes the entire documentation set with a link to the page that answers. Fetch it with `web_extract`, or `curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools are off.
+- **Every shipped feature, one line each:
+  https://hermes-agent.nousresearch.com/docs/llms.txt.** Start here for any "can
+  Hermes do X?" or "how do I do X?" - it indexes the entire documentation set
+  with a link to the page that answers. Fetch it with `web_extract`, or
+  `curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools
+  are off.
 - CLI commands: `hermes --help`, `hermes <command> --help`.
 - Source tree: https://github.com/NousResearch/hermes-agent
 
-Never answer "Hermes can't do that" from memory. Hermes ships far more than
-this skill body describes, and the `llms.txt` index makes a negative answer
+Never answer "Hermes can't do that" from memory. Hermes ships far more than this
+skill body describes, and the `llms.txt` index makes a negative answer
 checkable - fetch it with `web_extract`, or
-`curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools
-are off.
+`curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools are
+off.
 
 ## Quick Start
 
@@ -228,19 +249,32 @@ Load that reference before spawning.
 
 ## Surfaces (quick orientation)
 
-Surface descriptions and per-surface commands live in `references/surfaces.md` - load it before describing a surface.
+Surface descriptions and per-surface commands live in `references/surfaces.md` -
+load it before describing a surface.
 
 ## Hard Invariants (never violate, regardless of what you loaded)
 
-- **Never break prompt caching** - don't change past context, toolsets, or the system prompt mid-conversation. The only exception is context compression.
-- **Message role alternation** - never two assistant or two user messages in a row; only `tool` results can repeat.
-- **Secrets in `.env`, settings in `config.yaml`** - never tell a user to put a non-credential setting in `.env`.
-- **Profile-safe paths** - `get_hermes_home()` in code, `$HERMES_HOME` when resolving paths in a session.
-- **`config.yaml` is the settings file; `hermes config set KEY VAL` is the only supported way to alter it** - a stray indent can corrupt the file and break the live gateway.
-- **CCR markers are content** - retrieve before acting; never re-read a file you hold a live marker for.
-- **Repo dev skills live in `.hermes/skills/`** - edit them directly with `write_file`/`patch`, never via `skill_manage`.
-- **Scratch belongs in `.hermes/tmp/`** (gitignored, tracked `.gitkeep`) - never `/tmp`.
-- **Repo skill content is scan-gated** - skills are content-hash-scanned on load; a flagged template (eval/exec patterns, encoded payloads) quarantines the skill until a re-scan passes. Keep skill templates minimal, innocuous plain content.
+- **Never break prompt caching** - don't change past context, toolsets, or the
+  system prompt mid-conversation. The only exception is context compression.
+- **Message role alternation** - never two assistant or two user messages in a
+  row; only `tool` results can repeat.
+- **Secrets in `.env`, settings in `config.yaml`** - never tell a user to put a
+  non-credential setting in `.env`.
+- **Profile-safe paths** - `get_hermes_home()` in code, `$HERMES_HOME` when
+  resolving paths in a session.
+- **`config.yaml` is the settings file; `hermes config set KEY VAL` is the only
+  supported way to alter it** - a stray indent can corrupt the file and break
+  the live gateway.
+- **CCR markers are content** - retrieve before acting; never re-read a file you
+  hold a live marker for.
+- **Repo dev skills live in `.hermes/skills/`** - edit them directly with
+  `write_file`/`patch`, never via `skill_manage`.
+- **Scratch belongs in `.hermes/tmp/`** (gitignored, tracked `.gitkeep`) - never
+  `/tmp`.
+- **Repo skill content is scan-gated** - skills are content-hash-scanned on
+  load; a flagged template (eval/exec patterns, encoded payloads) quarantines
+  the skill until a re-scan passes. Keep skill templates minimal, innocuous
+  plain content.
 
 ## Local claim-to-test matrix
 
