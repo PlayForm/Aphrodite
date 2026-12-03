@@ -95,14 +95,17 @@ this: rust-semantic-migration's `scripts/check-use-paths.py` reports it as
 `e0583`, which is why that resolver runs before the handoff.
 
 Use a pure inline namespace only when there is no canonical atomic item for it
-and the node is small. A node with several children and a substantive doc takes
-the named declaration-only `Node.rs` beside its `Node/` directory - the landed
-tree's shape (`Content.rs`, `Runtime.rs`, `Content/Prepared.rs`) - which keeps
-the doc out of the shared root and gives review one file to read; inlining that
-doc would put it inside a declaration index another card also edits. A node
-with ONE child and no definition of its own is usually better collapsed into
-the subject file (`Outcome/Record/Fn.rs` -> `Outcome.rs`) than materialized at
-all. Do not generate code or create thousands of lines in Library.rs simply to
+and the node is small. A namespace-only node is inlined in its nearest owning
+file whatever its child count or doc length: `Runtime.rs` holds
+`pub mod Debug { ... }` with a dozen children and a long module doc, and
+`Debug/` keeps the leaves. A named declaration-only `Node.rs` beside `Node/` is
+the exception, not the default - it is for a node that ALSO owns a definition
+(`Content/Prepared.rs` holds the `Struct`), or a documented review/tooling
+exception - and inlining a substantive doc is not the harm it looks like: the
+doc moves with the block verbatim, and the owning file is the one file a
+reviewer reads. A node with ONE child and no definition of its own is usually
+better collapsed into the subject file (`Outcome/Record/Fn.rs` -> `Outcome.rs`)
+than materialized at all. Do not generate code or create thousands of lines in Library.rs simply to
 meet a count. Keep the module order deterministic and
 preserve cfg annotations, docs and visibility. Which doc survives a collapse
 depends on its shape: a namespace-only facade keeps its doc verbatim on the
@@ -110,15 +113,41 @@ inline block, re-addressing only the path references it names; a facade whose
 module gains a canonical file moves its doc onto that file, above the file's
 own module doc; and a unary kind directory drops the facade's one-line summary,
 because the leaf already carries a superset and keeping both leaves two
-paragraphs saying the same thing. There is a third shape the first two miss:
+paragraphs saying the same thing. A multi-child facade whose flattened text is
+a PREFIX of its leaf's block (`//! Re-applying a document to a live session.`
+above `//! Re-applying a document to a live session - every section it has
+authority over.`) is that same duplicate one level up: keep only the leaf
+block, or the two-or-more-modules rule below emits the same sentence twice.
+The test is `leaf.startswith(facade.rstrip("."))` on the whitespace-stripped
+`//!` text, applied BEFORE the family rule - and run it BOTH ways. A one-line
+leaf doc that the facade repeats as its own opening sentence
+(`facade.startswith(leaf)`, the shape a handler file takes when its `//!` is
+just the tool's summary) is the same duplicate, and the two-or-more-modules
+rule below will emit it a second time without noticing. Keep the facade block
+alone there, and after every facade+leaf join read the opening two paragraphs
+to confirm the sentence appears once. There is a third shape the first two miss:
 the facade doc is the leaf's one-line summary PLUS a rationale the leaf lacks
 (the two halves fail differently, so they are split). Keep the facade doc alone
 and drop the leaf's duplicate line - keeping both repeats the same sentence
 twice, and dropping the facade loses the only statement of why the split
-exists. A scripted assembler can encode the whole choice as: emit exactly ONE
-block, the longer of facade and leaf, ties keeping the facade - and print the
-dropped block beside the kept one, so a paragraph that carried unique rationale
-is visible in the batch output instead of silently gone. When one `//!` block describes a pair of
+exists. The choice is made by SHAPE, not by length. A facade that declares two or more
+modules describes the FAMILY, and its doc is kept above the leaf's own `//!`
+(joined with a `//!` separator line) - deciding that pair by byte length
+silently drops a module-policy paragraph whenever a function's doc happens to
+be longer. Only a unary kind facade is decided by length - after the stale-pointer shape
+is excluded: a facade whose `//!` block is the leaf's own first sentence
+truncated mid-word plus `The item lives in `Kind.rs`; this facade only declares
+it.` is LONGER by line count and carries nothing, because the leaf completes the
+sentence and the pointer is false once the kind file is gone. Drop that block by
+SHAPE whatever its length; the length test applies only to a facade doc that is
+a real summary. Emit exactly ONE block, the longer of facade and leaf, ties
+keeping the facade - and print the dropped block beside the kept one, so a
+paragraph that carried unique rationale is visible in the batch output instead
+of silently gone. When the facade declares exactly one kind module and the leaf
+IS the definition file, the collapse is a pure RENAME - `mv X/Kind.rs X.rs`,
+delete `X/mod.rs`, `rmdir X` - with no doc assembly and no declaration to
+re-home; assemble a merged file only when the facade also holds child
+declarations or a unique paragraph. When one `//!` block describes a pair of
 consts that must split into two files, the block stays on the first file and the
 second takes a one-line module doc lifted from its own item doc; do not invent a
 second paragraph and do not duplicate the shared one into both files.
@@ -126,7 +155,10 @@ second paragraph and do not duplicate the shared one into both files.
 Merging a facade's declaration index with its single leaf into one definition
 file has one legal assembly order: every `//!` module doc first (the facade's
 above the file's own), then the child `mod` declarations, then the imports,
-then the item. Inner docs must stay above the first item or the merge is E0753,
+then the item. A `//!` BLANK line separates the facade block from the leaf block
+- joining them with a bare newline concatenates the last facade sentence and the
+first leaf sentence into one paragraph, which reads as a typo and silently
+rewrites both docs. Inner docs must stay above the first item or the merge is E0753,
 and declarations-before-imports-before-item is the shape the landed ARRT files
 use (`State.rs`, `Vars.rs`), so a reader meets the subtree before its body.
 Appending a declaration below an inner doc is safe; appending an inner doc
@@ -153,7 +185,16 @@ old component. A trailing `/` in prose means a directory: drop it where the node
 became a file (`Set/` -> `Set`, `Render/` -> `Render`), keep it where a child
 directory still exists (`State/`, `Vars/`, `Extract/`, `Family/` while they own
 children). A doc describing the file it now lives in names the item (`Fn`) or
-the file, not a directory that no longer exists. Do not add a path attribute
+the file, not a directory that no longer exists.
+
+A rename invalidates the old ITEM name in prose too, not only the path: once
+`Guarded` becomes `Fn`, `` `Guarded` adds its own `catch_unwind` `` and
+"inside `Guarded`'s closure" survive every path sweep because they are bare
+identifiers with no `::` in them. Grep the old item name after the path pass and
+re-address each hit, past-tense narrative included - a name the tree no longer
+contains cannot be resolved by the reader.
+
+Do not add a path attribute
 to compensate for a broken plan. Existing intentional path/include mechanisms
 must be inventoried separately, not silently deleted.
 
@@ -181,6 +222,18 @@ Read Cargo.toml, explicit target paths and module declarations before moving
 anything. The same filesystem path can be included by two targets; inspect
 each target's graph. Do not move a core type into a proxy-only or scripting-only
 module when the bridge consumes the core without default features.
+
+A context that has no root file yet takes the shape its siblings already have.
+When every landed context root is a named `Context.rs` beside its folder - even
+a pure declaration index with no item of its own, such as `Content.rs` or
+`Session.rs` - create the named file instead of inlining a long doc into
+`Library.rs`; the crate root stays a flat index of `pub mod Context;` lines. A
+`mv Context/mod.rs Context.rs` is byte-preserving and resolves identically, so
+it is the zero-risk materialization for a 50-line facade doc with sixteen
+children. Inline only when the owner already holds a block of that shape or the
+node is small. When a card body says "inline into Library.rs", follow the landed
+tree and record the deviation in the handoff instead of making one context the
+only inline root in the crate.
 
 Before moving a subtree, establish WHICH root declares it:
 `grep -n "mod <Name>;" crates/<crate>/Source/Library.rs crates/<crate>/Source/Main.rs`.
@@ -211,7 +264,18 @@ Claims, Prepare and Segment all live under it), which is strictly narrower than
 the old context-wide reach and therefore satisfies never-widen. Enumerate the
 consumers from the code before choosing the ancestor; `pub(crate)` is a
 fallback, never the default. Check private fields,
-impls, sealed traits and nested test access. Inlining a `#[cfg(test)] mod Test;`
+impls, sealed traits and nested test access.
+
+A `pub(super)` on a struct's FIELDS widens when the struct's own file collapses
+onto its parent. `X/Struct.rs` declaring `pub(super) Field:` is visible in `X`;
+merged into `X.rs` the same token is visible in `X`'s PARENT, which now also
+holds every sibling module the collapse just created. Translate it to
+`pub(in crate::...::X)` - `pub(in path)` accepts the item's own containing
+module, so that is exactly the old reach - and leave `pub(super)` untouched in
+the sibling impl files whose module path did not change (`X/Allocate.rs` is
+still `X::Allocate`, so its `pub(super)` still means `X`).
+
+Inlining a `#[cfg(test)] mod Test;`
 facade is a visibility decision too: the block and every child stay private
 (`mod Test { mod Expand; }`), so a generator helper that always emits `pub mod`
 widens the whole battery - emit `mod` for that one block and `pub mod` for the
@@ -239,7 +303,20 @@ the member root with a lookbehind that excludes both a segment separator and
 the new prefix (`(?<![\w:])Prefetch::` -> `Runtime::Prefetch::`, applied AFTER
 the `crate::Prefetch` pass), and cover the multi-line member form
 (`use crate::{\n\tPrefetch::{...},\n\tSession::...,\n};`) where the member
-begins a line and no `crate::` precedes it at all. Resolve self/super, nested use trees, glob imports, local aliases,
+begins a line and no `crate::` precedes it at all.
+
+A kind-tail collapse is a SUBSTRING rewrite and misses a brace group's FIRST
+member for the same reason: `use crate::Guard::Cstr::{Fn::Fn as Cstr,
+Optional::Fn::Fn as Optional};` has no `::` before the group's first `Fn`, so
+`text.replace("::Fn::Fn", "::Fn")` collapses the second member and leaves
+`{Fn::Fn as Cstr}` standing. The stale path still parses, and the resolver
+reports it as a plain `FAIL <file> <old path>` on every file that imports
+through such a group - which reads like a broken module rather than an
+unreplaced string. Sweep kind-tails with a lookbehind
+(`re.sub(r'(?<![\w:])(Fn|Enum|Struct)::\1\b', r'\1', text)`) and re-grep
+`(?<![\w:])(Fn|Enum|Struct)::\1` for zero hits before calling the rename done.
+
+Resolve self/super, nested use trees, glob imports, local aliases,
 associated paths, type positions and macro paths. Keep a local import alias
 when needed to distinguish two Fn/Struct imports; local use aliases are not
 public re-exports. An alias may NOT equal a module declared in the same file
@@ -281,7 +358,13 @@ IS the parent module's name (`Registration/Const.rs` holding
 for the VALUE's subject instead (`Registration/Published.rs` holding `Static`),
 and call sites read `Registration::Published::Static as Registration`. A static
 or const alias may reuse the module's name because it lives in the value
-namespace, so this choice costs no body edit. The same rule catches a
+namespace, so this choice costs no body edit. When the old body spelled the
+const THROUGH its module (`Const::SAMPLES`, the shape an `X/Const.rs` leaf
+forces on every caller), the alias goes on the ITEM instead: 
+`use ...::Sample::Const as SAMPLES;` and the body drops the `Const::` prefix -
+the one edit no alias can avoid. Name the file for the value's subject in the
+singular (`Sample`), keep the old plural identifier at the site, and do not
+rename the body variable to match the file. The same rule catches a
 leaf that gained children during a collapse - a merged `Nudge/Push.rs` must
 declare `pub mod Maximum;`, a merged `Retrieval/Guidance.rs` must declare
 `Standard` and `Verbose` - so before moving on, grep each new leaf's parent for
@@ -311,6 +394,12 @@ fix the unrelated error and re-run before concluding anything.
 No permanent facade pub use aliases or forwarding wrappers
 merely to conceal a duplicate key. An external compatibility contract is a
 separate reviewed exception, not permission to change public paths silently.
+A `use X::{self, Y};` group is legal Rust and imports `X` plus `X::Y`, but the
+wave's `check-use-paths.py` reads the `self` member as the segment
+`crate::X::self` and prints it as `FAIL`. That is a resolver blind spot, not a
+broken path - confirm by reading the line - and the cheap way past it is to
+write the group as `X, X::Y` (two members, same root) when the resolver is the
+gate the handoff cites.
 
 Example: use crate::Content::Parse::Record::Git::Fn as ParseRecord; is a local
 binding. A sibling crate uses aphrodite::Content::Parse::Record::Git::Fn if the
@@ -324,6 +413,40 @@ Relative imports move only when the logical depth does. A file collapsing from
 `X/Fn.rs` to `X.rs` loses one level, so a former sibling module that is now its
 child is reached as `self::Sibling`: `use super::Line::Fn::Fn as Line;` becomes
 `use self::Line::Fn as Line;`.
+
+The same arithmetic governs every `use super::` in the moved body, and the
+NESTED unary collapse is the case that slips: `X/Y/Fn.rs` -> `X/Y.rs` removes
+the `Fn` module level, so `use super::super::Struct::Struct` (the struct lives
+in `X`) becomes `use super::Struct` - one `super` fewer, not the same count
+with the kind tail dropped. Keeping the old level still names a real module in
+most trees, so the import compiles and the failure surfaces at the item, far
+from the edit. After a batch collapse, list every `use super::` / `use self::`
+in the new files beside its derived module path and re-derive each target from
+the NEW path (`relpath.with_suffix("").parts()`, kind-named segment included).
+Only the files whose own kind segment vanished lose a level; a file whose path
+is unchanged (`X/Y/Child.rs` where `Y` merely became an inline block) keeps its
+`super` count byte-identical, and that is the majority of them.
+
+That re-anchor is for an ITEM reached THROUGH a sibling module. An import of the
+MODULE ITSELF must be DELETED, not re-anchored: after the collapse the file
+declares `pub mod Sibling;`, so `use self::Sibling;` in that same file is E0252 -
+the name is defined twice - and so is the crate-rooted form
+`use crate::Setup::Execute::{Apply, Failure};` inside the file that became
+`Execute.rs`. Three shapes, one rule:
+
+- `use super::{Await, Capture, Outcome};` -> delete the statement; the children
+  are in scope by declaration.
+- `use super::{super::Download, Install, Locate};` -> split it: keep
+  `use super::Download;` for the name that is still a SIBLING of the new file,
+  drop the members that became children.
+- `use crate::X::{Moved::{A, B}, Stayed};` -> keep `Stayed`, drop the
+  `Moved::{..}` member.
+
+The tell is mechanical: list the file's new `pub mod` names and grep its `use`
+lines for those names. A name on both sides is a statement to delete; a name
+imported from a path that is no longer an ancestor is the `super` -> `self`
+re-anchor. Applied as a blanket `super::` -> `self::` substitution, the module
+import becomes a duplicate definition that no anchor assertion catches.
 
 Count `super` from the MODULE PATH, not from the directory: `X/Y/Fn.rs` is the
 module `X::Y::Fn` (the kind-named file is itself a module), so `super::super`

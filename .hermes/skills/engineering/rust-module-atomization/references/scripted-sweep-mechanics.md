@@ -176,12 +176,18 @@ Join with a `//!` separator line:
 
 Which facade doc survives follows rust-module-resolution: a unary kind facade
 drops its one-line summary (the leaf's `///` is a superset); a substantive
-facade doc is kept above the leaf's own `//!`; a facade whose first line is
-verbatim the leaf's title is dropped entirely rather than duplicated. In a tree
+facade doc is kept above the leaf's own `//!`; a facade whose flattened text is
+a PREFIX of the leaf's block is dropped entirely rather than duplicated. The
+prefix case includes the near-verbatim one the first-line heuristic misses - a
+facade one-liner ending in `.` where the leaf continues with ` - ...`
+(`//! Re-applying a document to a live session.` above `//! Re-applying a
+document to a live session - every section it has authority over.`) - so test
+`leaf.startswith(facade.rstrip("."))` on the whitespace-stripped `//!` text,
+not string equality on the first line. In a tree
 whose facades are one-line summaries that the leaves already carry, the common
-answer is DROP - decide it by comparing the two first lines, not by defaulting
-to "keep both", or every merged file ends up with two paragraphs saying the
-same thing.
+answer is DROP - decide it by comparing the two flattened blocks, not by
+defaulting to "keep both", or every merged file ends up with two paragraphs
+saying the same thing.
 
 A file that also gains child declarations puts a blank line between the doc
 block and the first `pub mod`, and another between the last declaration and the
@@ -274,6 +280,14 @@ declares a file that does not exist, and the declaration resolver is the only
 gate that reports it (`missing=1` on a line you skim past in a 1,400-line
 check). Read the facade's list, then delete the entry naming the leaf you
 merged.
+
+Do that subtraction INSIDE the helper that renders the declaration list - skip
+any facade line whose module name equals the merged leaf's basename - not in a
+per-row override table. A table subtracts only the rows you remembered to fill
+in, so the childless facades (the majority of a collapse wave) each carry a
+`pub mod Fn;` into the file that just became `Fn.rs`, and the declaration
+resolver reports one `missing=` line per collapse: a batch of 35 E0583s that
+reads like a broken plan instead of one skipped filter.
 
 ## A renamed module at the HEAD of a brace group is a different string
 

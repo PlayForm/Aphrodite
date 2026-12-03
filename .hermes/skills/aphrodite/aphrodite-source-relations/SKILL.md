@@ -56,7 +56,18 @@ the authority for current paths. Read definitions before assigning ownership.
 These are candidate ownership contexts, not mechanical directory moves.
 Hook responsibilities should be classified by the contract and lifecycle they
 observe; retain an explicit adapter boundary if it is independently meaningful.
-Home paths split by configuration/runtime ownership. Guard is not one
+Home paths split by configuration/runtime ownership - but `Configuration`,
+`ConfigurationLoader` and `Home` are one ownership family across THREE feature
+boundaries, not one context. `Source/Library.rs` declares `Configuration` under
+`#[cfg(feature = "proxy")]` and the other two ungated, because
+`aphrodite-hermes` depends on `aphrodite` with `default-features = false` and
+calls `aphrodite::ConfigurationLoader::Configuration::...` and
+`aphrodite::Home::Runtime::...` from its own ungated modules. Folding the
+loader into `Configuration/Load` or Home into `Configuration/Home` therefore
+deletes the bridge's config and home access from the no-proxy build, so each
+keeps its own top-level ungated context and is ARRT-ified in place. Read the
+declaration line in `Library.rs` before applying any row that merges contexts:
+the gate, not the semantic argument, decides that row. Guard is not one
 universal policy: authentication, ABI validation and content guards differ.
 Boot contains binary-owned modules; never move them under the library simply
 to fit a diagram. Runtime can own worker scheduling without taking ownership

@@ -56,6 +56,22 @@ For each subtree in scope record WHICH crate root declares it
 a binary-root subtree that the map sends into a library context changes crate
 ownership, visibility and the feature gate it compiles under, and that belongs
 in the ledger as a decision rather than surfacing as a surprise during the move.
+
+A map row that FOLDS one top-level context into another merges their feature
+gates, so read the declaration line itself rather than the module name.
+`#[cfg(feature = "proxy")] pub mod Configuration;` beside a bare
+`pub mod ConfigurationLoader;` means the two compile under different feature
+sets, and moving the ungated one under the gated one deletes it from every
+no-default build - the bridge crate that depends on this one with
+`default-features = false` then loses a module it calls by path, and no
+resolver reports it because the declaration it would check is itself gated
+away. Confirm against the consumer's `Cargo.toml` dependency line before
+accepting the row. When the row is crossed, keep both contexts top-level,
+ARRT-ify each in place, and record the deviation in the handoff instead of the
+merge. The same probe decides a leaf that has two plausible homes
+(`Configuration/Home` vs `Runtime/Home`): they are not interchangeable when
+only one of the candidate parents is ungated, so the gate picks the owner and
+the semantic argument is secondary.
 Use .hermes/tmp for scratch. Never restore an unrelated dirty workspace or
 rewind Development to undo a partial migration.
 
@@ -232,6 +248,17 @@ broken proof from the other end. Collect the candidate set as `walk(dir)` PLUS
 `dir + ".rs"` for each node, print the new file count beside the old, and treat
 an empty `new - old` as a broken candidate baseline.
 
+An empty `new - old` is only the loudest form of that failure. A wave that also
+renamed items or collapsed kind tails keeps `new - old` non-empty, so the
+shortfall hides behind legitimate rewrites and the proof reads as a long
+`old - new` of lines you never edited. The tell is CONTENT, not emptiness:
+`old - new` containing the moved item's own unchanged body - its `use`
+statements, its `fn` signature, the literal it returns - means the candidate set
+is missing that item's file, not that the item was lost. Check the arithmetic
+before the content: print `len(old_files)` beside `len(new_files)` and compare
+both with the planned inventory, because a scope walk that reports one new file
+fewer than the plan has already told you which file it dropped.
+
 Scope the doc multiset to the same file set as the code multiset and expect
 false drops. A namespace-only facade's `//!` block lands in no moved leaf - it
 lands in the parent declaration index (`Source/Transport.rs`) as an inline
@@ -272,7 +299,12 @@ HEAD` then shows only the deletions and `git status --short` collapses the whole
 `Source/Content/` directory into a single `??` line, so a scope filter such as
 `git status --short -- Source/Content/Parse` reports nothing and the work looks
 lost. Confirm with `git ls-files -v <path>` (empty output = untracked) and
-`git status --short -uall` before concluding a file was left unchanged.
+`git status --short -uall` before concluding a file was left unchanged. A
+pathspec that names the DIRECTORY never matches the sibling file either:
+`git status --short -uall -- Source/Tool/Register` lists the leaves under
+`Register/` and omits `Source/Tool/Register.rs`, so the new root file looks
+uncreated while its children are all there. Pass the file path as well, or
+filter the unscoped `-uall` output.
 
 The same applies to the shared root you just edited: a context root file created
 by an earlier card (`Source/Transport.rs`) is untracked, so `git diff -- <root>`
@@ -285,7 +317,10 @@ A reference sweep must find nothing, so a shell search that exits 1 means no
 matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1
 as clean, 0 as a hit to repair, 2 as a real error - never invert them. Use
 `search_files` for interactive lookup; use the shell sweep only where its exit
-status is itself the evidence.
+status is itself the evidence, and scope it to `crates/ bench/ Maintain/` - a
+`grep -rn` from the repository root walks `vendor/`, `Site/` and `.hermes/tmp/`
+and hits the command timeout before it prints anything, which costs a turn and
+proves nothing.
 
 A sweep for the old module name still hits preserved test names and a prose
 family name, and that is the PASS state, not a leftover: test identities are a
@@ -338,6 +373,17 @@ the counter as well as the report, so `fail=0` there is a vacuous pass that
 proves nothing - never cite it as evidence. Read the `FAIL` lines by owner: a
 path in another card's family is that card's in-flight work, name it in the
 handoff and leave it alone; a path in your subtree is yours to repair.
+
+A `FAIL` whose path ends at an item the module never literally declares is a
+third blind spot, not a break: a `macro_rules!` export generator (a
+`stateful!`-style shape) produces the `fn` at expansion time, so the scanner
+resolves the module and then finds no such item in it. Confirm by grepping the
+module file for the symbol and finding it as an invocation argument
+(`grep -n '<Symbol>' <Module>.rs` -> `\t<Symbol>,`) before treating it as a
+stale path; name it in the handoff as a macro-generated export rather than
+"fixing" the import, because the symbol is real to the compiler, to cbindgen
+and to every host that calls it.
+
 `INLINE` lines are expected for ARRT namespace blocks - read them, do not treat
 them as failures, but do not read the label as a pass either: it only says the
 path resolved THROUGH an inline module, and a genuinely broken path lands in the
@@ -370,9 +416,10 @@ collisions among declarations it resolves. It does NOT report a surviving
 pair is E0761, a compile-only error, and a deferred-build wave reaches the
 handoff with it intact (measured: `checked=1397 missing=0` while fifteen
 `X.rs`/`X/mod.rs` pairs still stood). End every facade-collapse pass with the
-inventory assertion that `find <scope> -name mod.rs` lists only the context
-roots you deliberately kept (`Hook/mod.rs`); the file count, not the resolver,
-is that gate. Pass the crate root alone, not a subtree: the
+inventory assertion that `find <scope> -name mod.rs` lists nothing, or only a
+context root you deliberately kept as `mod.rs` (the landed tree keeps none - a
+namespace-only root is `Hook.rs` beside `Hook/`); the file count, not the
+resolver, is that gate. Pass the crate root alone, not a subtree: the
 subtree form filters out the named node files that sit beside their
 directories, so its `checked` count reads like a pass while those declarations
 go unchecked. Run it at the CRATE ROOT: a named node file (`Context/Flow.rs`) sits BESIDE its directory, so a
@@ -448,3 +495,7 @@ was lost; every `-` line must be a rewrite you can name.
   of a carded wave: scope, target map, the no-commit/no-build prohibitions,
   reference repairs, ownership of shared roots, and a structural definition of
   done. Copy it per family; keep the shared block byte-identical across cards.
+- [Crate-root finish](references/crate-root-finish.md) - the last card of a
+  wave: confirming you are last from the board DB, the crate-root invariants,
+  named-root vs inline, "empty" asset directories, leftover legacy test
+  pockets, the test-harness exception, and the no-cargo verification set.

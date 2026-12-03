@@ -150,7 +150,11 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   beside them no longer reaches its callers. The structural resolvers report the
   missed split only as a stale item path in a `use` (`Entry::Fn::After` once the
   module collapsed to `Entry`), which reads like an import bug rather than a
-  missing file.
+  missing file. The exception is the TEST battery: when the leaf's items are
+  mostly `#[test]` functions plus one private helper, they are one cohesive
+  harness, and splitting them changes every test's module path and discovery
+  name. Keep the battery whole in `X.rs`, drop the unary facade, and record it -
+  scan for `#[test]` before counting items as definitions.
 - A module-level `const` or private helper that only its own item uses is an
   implementation detail of that item, not a new independent definition: keep
   it in the same file when relocating. The landed cards of this wave already
@@ -158,6 +162,12 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   imports for a value that never leaves the file. "Private independent helpers
   need their own semantic key" (step 3) is about helpers several items share,
   not about an item's own constants.
+  Sharing is decided by CONSUMERS, not by the `pub` keyword: a `pub(crate)`
+  helper imported by a second module is an independent definition even though
+  it is not public, so it moves to `<Parent>/<Name>.rs` holding `fn Fn` (its
+  own private helpers travel with it) and both call sites read `Name::Fn(..)`.
+  Leaving it inside one consumer makes the other import a path through a
+  module that does not own it.
 - A facade whose children disperse to different relations never becomes an
   inline block; its module doc moves verbatim onto the item that inherits the
   role - the entry file, or the shared record both producers return. Drop a

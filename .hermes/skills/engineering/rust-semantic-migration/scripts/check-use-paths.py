@@ -122,6 +122,8 @@ def main(argv):
             for raw in flatten(body):
                 raw = re.sub(r"\s+as\s+.*$", "", raw.strip())
                 segs = tuple(s.strip() for s in raw.split("::") if s.strip())
+                if segs and segs[-1] == "self":
+                    segs = segs[:-1]
                 if not segs or segs == ("self",):
                     continue
                 checked += 1

@@ -88,6 +88,14 @@ line onto the last replaced line, and when that last line is a `#` comment
 the glued code is silently swallowed into the comment: **py_compile still
 passes**. Regions followed by a blank line are safe without it.
 
+The same discipline applies at EOF. A read-modify-write round trip through a
+text API that normalises the tail (`read_file` -> `write_file`, an
+`execute_code` read-then-write) silently drops the file's final newline, so the
+rewritten file differs from every sibling at the last byte only. After any such
+round trip, assert `open(p,'rb').read().endswith(b'\n')` across the whole set
+you touched and restore the missing one before the pass is called done - a byte
+sweep over the touched set is cheaper than reading a diff nobody asked for.
+
 ### 5. Verify beyond the compiler
 
 After any multi-region edit:
