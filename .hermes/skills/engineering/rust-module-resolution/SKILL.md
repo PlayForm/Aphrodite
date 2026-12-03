@@ -98,7 +98,14 @@ Use a pure inline namespace only when there is no canonical atomic item for it
 and the node is small. A namespace-only node is inlined in its nearest owning
 file whatever its child count or doc length: `Runtime.rs` holds
 `pub mod Debug { ... }` with a dozen children and a long module doc, and
-`Debug/` keeps the leaves. A named declaration-only `Node.rs` beside `Node/` is
+`Debug/` keeps the leaves. The named declaration-only file is a CONTEXT-ROOT
+shape, never a mid-tree one: `Source/<Context>.rs` declared by `Library.rs` may
+be a pure index (`Directive.rs`, `Hook.rs`), and that licenses nothing for
+`<Context>/Family.rs` one level down. Read the context's own root for the
+mid-tree answer - a landed `Source/Session.rs` inlines its namespace-only nodes
+(`pub mod Registry { ... }`, `pub mod With { ... }`) - and give a named file
+beside its folder only to a node that also owns a definition. A named
+declaration-only `Node.rs` beside `Node/` is
 the exception, not the default - it is for a node that ALSO owns a definition
 (`Content/Prepared.rs` holds the `Struct`), or a documented review/tooling
 exception - and inlining a substantive doc is not the harm it looks like: the

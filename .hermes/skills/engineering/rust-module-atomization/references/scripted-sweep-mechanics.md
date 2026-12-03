@@ -21,6 +21,13 @@ per file with the anchor it matched.
   the facades still standing - which is the one state that reads as success in
   a directory listing and is not.  Delete the facades in the same pass, and make
   that leftover check a pre-write inventory assertion, not a post-write one.
+  Build the input set from the PLAN - every legacy path - not from the files the
+  pass happened to read: a unary facade whose one-line summary you deliberately
+  discard is neither read nor renamed, so a `consumed` set collected from reads
+  leaves it unclassified and the assert fires once per forgotten facade, each
+  iteration costing a full restore-and-rerun. Keep an explicit `dropped` set
+  beside `consumed`, and report the WHOLE unclassified set in one message
+  instead of stopping at the first hit.
 - A teardown that walks the scope directories and deletes every file deletes
   your own output. The pass writes the merged targets first, and they sit under
   the same directories the legacy leaves came from (`Terminal/Entry.rs` beside
@@ -60,7 +67,21 @@ per file with the anchor it matched.
   so a truncated assembly is visible in the batch output.
 - A `patch` call that errors while decoding its own response may still have
   applied the edit. Re-read the target before re-applying, or the retry inserts
-  the replacement twice - a duplicate `use` line is E0252.
+  the  replacement twice - a duplicate `use` line is E0252.
+
+## The context root goes one level up
+
+A `put(rel)` helper that joins the subtree path writes the family root to
+`Source/<Context>/<Context>.rs`. The root sits BESIDE its folder
+(`Source/Debug.rs` beside `Source/Debug/`), so special-case it against the crate
+`Source` path and assert the output set holds no `<Context>/<Context>.rs`.
+
+The resolver signature of that one misplaced file is three symptoms at once:
+`E0583 Library.rs mod <Context>; -> missing <Context>.rs`, a second `E0583`
+naming `<Context>/<Context>.rs` as though the root were a module of itself, and
+an orphan report listing every child of the family. Each reads like a broken
+module graph and none of them is, so verify the root's own path before repairing
+a single declaration.
 
 ## Nested brace groups: match depth, not `[^}]*`
 
@@ -193,6 +214,15 @@ Join with a `//!` separator line:
 //!
 //! ...leaf doc...
 ```
+
+Join doc BLOCKS, never doc lines. The obvious implementation - flatten each
+`split_doc` result into a list of `//!` lines, extend one shared list, then
+`"\n//!\n".join(lines)` - inserts a separator between EVERY line, producing a
+double-spaced doc block that is still legal Rust, still writes cleanly, and
+still prints the byte count you expected. Keep each source's block as ONE
+joined string and join the blocks. No anchor, count or compile gate sees the
+difference, so read the first twenty lines of a single assembled merge before
+the batch runs rather than after.
 
 Which facade doc survives follows rust-module-resolution: a unary kind facade
 drops its one-line summary (the leaf's `///` is a superset); a substantive
