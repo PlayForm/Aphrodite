@@ -121,6 +121,16 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   AND the bare `Struct::Struct` sweep for type positions and struct literals.
   Then check each hit belongs to your family: an unmigrated family legitimately
   still reads `Verified::Struct::Struct`, and rewriting it is a cross-card edit.
+  The `X::K::K` -> `X::K` rewrite is valid ONLY where `X/K.rs` was collapsed
+  into `X.rs`. Enumerate the `<dir>/<Kind>.rs` files still present under your
+  scope BEFORE the sweep: each surviving one is a pair the rewrite must not
+  touch, because there `X::K::K` is module -> module -> item and the rewrite
+  silently retargets the call at the module. Resolve such a pair by collapsing
+  it, not by skipping it: the value takes the subject (`Subject.rs` holding
+  `Enum`) and the producer takes the verb (`Subject/Classify.rs` holding `Fn`),
+  so call sites become `Subject::Classify::Fn` while `Subject::Enum::Variant`
+  loses one segment. A blanket regex cannot tell the two cases apart, so scope
+  it to the module names you actually collapsed.
 - A module-level `const` or private helper that only its own item uses is an
   implementation detail of that item, not a new independent definition: keep
   it in the same file when relocating. The landed cards of this wave already

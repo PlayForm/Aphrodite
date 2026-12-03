@@ -226,7 +226,12 @@ status is itself the evidence.
 A sweep for the old module name still hits preserved test names and a prose
 family name, and that is the PASS state, not a leftover: test identities are a
 contract, so report "only the preserved test name and one prose mention"
-instead of renaming a test to make the grep clean.
+instead of renaming a test to make the grep clean. The same holds for
+comment-only path references in files outside your scope: when the card permits
+import-line edits only, a stale `Resolve::Expand::Fn` in another family's `///`
+or `//` is not yours to fix - enumerate the files in the handoff so the next
+pass can sweep them, and say plainly that none of them affects compilation.
+Editing them is a scope violation, not thoroughness.
 
 Compile and test separately (root of the actual checkout; record command,
 cwd, commit/tree, feature set, exit status, test count and blocked dependencies):
@@ -270,7 +275,15 @@ proves nothing - never cite it as evidence. Read the `FAIL` lines by owner: a
 path in another card's family is that card's in-flight work, name it in the
 handoff and leave it alone; a path in your subtree is yours to repair.
 `INLINE` lines are expected for ARRT namespace blocks - read them, do not treat
-them as failures. `e0583` is advisory, never the pass criterion: the scanner
+them as failures, but do not read the label as a pass either: it only says the
+path resolved THROUGH an inline module, and a genuinely broken path lands in the
+same bucket. Re-rooting a brace group is the usual cause - rewriting
+`use crate::{Resolve::X, Session::State::Struct}` into `use crate::Session::{...}`
+without stripping the member's own `Session::` produces
+`crate::Session::Session::State::Struct`, which the scanner prints as `INLINE`.
+Read every INLINE line that names your subtree and check each segment against
+the module graph; a repeated segment is a real break even though it is not a
+`FAIL`. `e0583` is advisory, never the pass criterion: the scanner
 keys the crate root (`Library.rs`) as a module instead of the root, so every
 top-level `mod X;` in it is reported missing, and it omits inline parents when
 checking an out-of-line `mod X;` inside a `pub mod Y { ... }` block. Read each
@@ -287,7 +300,10 @@ subtree filter never sees the declarations inside it and returns a small
 subtree run reported `checked=15` for a family whose root file declares ten
 modules, and the crate-root run that actually covered them reported
 `checked=1832`. Read the report lines that name your paths, whatever the
-subtree form would have printed. Neither resolver substitutes for a compiler -
+subtree form would have printed. A `missing=` line is not only a lost file: it
+is also how a forgotten inline-block conversion surfaces, when a `pub mod
+Render;` survives in the file that was supposed to absorb `Render` as an inline
+block - the fix is to write the block, not to restore `Render.rs`. Neither resolver substitutes for a compiler -
 run them, then report the cargo matrix as deferred, never as passed. A resolver
 that dies on a `SyntaxError` is a broken skill script, not a clean gate: patch
 the script with `skill_manage` and re-run rather than reporting the check as

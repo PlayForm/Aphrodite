@@ -104,7 +104,12 @@ inline block, re-addressing only the path references it names; a facade whose
 module gains a canonical file moves its doc onto that file, above the file's
 own module doc; and a unary kind directory drops the facade's one-line summary,
 because the leaf already carries a superset and keeping both leaves two
-paragraphs saying the same thing. When one `//!` block describes a pair of
+paragraphs saying the same thing. There is a third shape the first two miss:
+the facade doc is the leaf's one-line summary PLUS a rationale the leaf lacks
+(the two halves fail differently, so they are split). Keep the facade doc alone
+and drop the leaf's duplicate line - keeping both repeats the same sentence
+twice, and dropping the facade loses the only statement of why the split
+exists. When one `//!` block describes a pair of
 consts that must split into two files, the block stays on the first file and the
 second takes a one-line module doc lifted from its own item doc; do not invent a
 second paragraph and do not duplicate the shared one into both files.
@@ -182,13 +187,23 @@ Claims, Prepare and Segment all live under it), which is strictly narrower than
 the old context-wide reach and therefore satisfies never-widen. Enumerate the
 consumers from the code before choosing the ancestor; `pub(crate)` is a
 fallback, never the default. Check private fields,
-impls, sealed traits and nested test access.
+impls, sealed traits and nested test access. Inlining a `#[cfg(test)] mod Test;`
+facade is a visibility decision too: the block and every child stay private
+(`mod Test { mod Expand; }`), so a generator helper that always emits `pub mod`
+widens the whole battery - emit `mod` for that one block and `pub mod` for the
+domain namespaces.
 
 ## Imports and names
 
 Rewrite the full logical path, not strings containing the old component.
 A semantic map must identify the target crate/root, module path and item
-namespace. Resolve self/super, nested use trees, glob imports, local aliases,
+namespace. When a brace group's ROOT changes rather than one member, rewrite
+the members too: turning `use crate::{Resolve::X, Session::State::Struct}` into
+`use crate::Session::{Resolve::X, State::Struct}` means every member loses its
+own leading `Session::`; leaving it in produces `crate::Session::Session::...`,
+which still parses as a path and so surfaces late and far from the edit. Use
+the single-root form only when all members really do share the new root;
+otherwise split into one `use` per root. Resolve self/super, nested use trees, glob imports, local aliases,
 associated paths, type positions and macro paths. Keep a local import alias
 when needed to distinguish two Fn/Struct imports; local use aliases are not
 public re-exports. An alias may NOT equal a module declared in the same file

@@ -148,3 +148,35 @@ members lose one kind segment. A repo-wide bare `::Kind::Kind` grep is useless
 as a signal - it returns thousands of lines from families other cards have not
 migrated yet - so scope it to your subtree plus the call sites you enumerated,
 and read the count per file, never repo-wide.
+
+## A failed anchor aborts before any write - and never via `SystemExit`
+
+Stage every rewrite in memory, assert every anchor, and write only after the
+whole batch has passed. When the pass runs inside `execute_code`, a
+`raise SystemExit` (or `sys.exit`) kills the kernel: the call returns empty
+output, the files already written stay on disk, and the tree is left neither old
+nor new. Raise a normal `Exception`, catch it per file, collect the messages,
+print them, and stop; the kernel survives and the half-applied batch is visible
+instead of silent.
+
+## A `grep` for `Proxy::Family` misses brace-grouped outside references
+
+An outside consumer reaches a moved family through
+`use crate::Proxy::{ ... Family::X ... }`, where the family name is not preceded
+by `Proxy::`. A sweep keyed on `Proxy::Family` reports clean while those sites
+stay stale, and the compile error lands in a file outside the card's scope. Run
+`check-use-paths.py` at the CRATE ROOT and repair every `FAIL` that names a
+module you moved, even when your own grep exits 1; the resolver reads the
+`use` tree, the grep reads a string.
+
+## Splitting a multi-const `Const.rs` in the same pass
+
+Parse the file into its leading `//!` block and one `(doc, def)` item per
+`pub(crate) const` / `pub(crate) const fn`. Emit one file per item: the shared
+`//!` block stays on the first (alphabetical) file, every other file takes a
+one-line `//!` lifted from its own `///` doc, and the item is renamed to `Const`
+(or `Fn` for a `const fn`). A `const fn` that reads a sibling const imports it
+`use super::<Name>::Const as <Name>;`. In the same pass, emit the parent's
+`pub mod <Name>;` declarations and rewrite every call site to
+`...::<Name>::Const as <Name>` (value namespace, so the old spelling keeps
+working) - the parent-only half is E0583, the site-only half is E0433.
