@@ -1,0 +1,229 @@
+{
+  "status": "illustrative",
+  "positive": [
+    {
+      "profile": "native",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check"
+      }
+    },
+    {
+      "profile": "native_plus",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check",
+        "view": "auto"
+      }
+    },
+    {
+      "profile": "native_plus",
+      "tool": "terminal",
+      "args": {
+        "command": "printf '42\\n'",
+        "view": "full"
+      }
+    },
+    {
+      "profile": "native_plus",
+      "tool": "search_files",
+      "args": {
+        "pattern": "AphroditeState",
+        "path": "crates",
+        "file_glob": "*.rs",
+        "output_mode": "files_only",
+        "view": "auto"
+      }
+    },
+    {
+      "profile": "native_plus",
+      "tool": "read_file",
+      "args": {
+        "path": "src/lib.rs",
+        "view": "signature"
+      }
+    },
+    {
+      "profile": "native_plus",
+      "tool": "aphrodite_retrieve",
+      "args": {
+        "hash": "0123456789abcdef",
+        "fields": [
+          "diagnostics"
+        ],
+        "budget": 500,
+        "exact": true
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "search",
+      "args": {
+        "domain": "symbol",
+        "query": "AphroditeState",
+        "path": "crates",
+        "fields": [
+          "path",
+          "signature"
+        ],
+        "limit": 20
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "read",
+      "args": {
+        "ref": "r_fixture_1",
+        "view": "diagnostics",
+        "budget": 500
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "read",
+      "args": {
+        "path": "src/lib.rs",
+        "view": "full",
+        "offset": 1,
+        "limit": 50
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "apply",
+      "args": {
+        "op": "replace",
+        "path": "src/lib.rs",
+        "old_string": "a()",
+        "new_string": "b()",
+        "view": "diff"
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "run",
+      "args": {
+        "kind": "shell",
+        "command": "cargo test",
+        "background": true,
+        "notify": true,
+        "view": "auto"
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "state",
+      "args": {
+        "domain": "process",
+        "action": "poll",
+        "session_id": "proc_fixture_1"
+      }
+    },
+    {
+      "profile": "relational",
+      "tool": "state",
+      "args": {
+        "domain": "evidence",
+        "action": "catalog",
+        "mode": "toc"
+      }
+    },
+    {
+      "profile": "code_mode",
+      "tool": "discover",
+      "args": {
+        "query": "read source file",
+        "limit": 5
+      }
+    },
+    {
+      "profile": "code_mode",
+      "tool": "describe",
+      "args": {
+        "name": "read_file"
+      }
+    },
+    {
+      "profile": "code_mode",
+      "tool": "execute_code",
+      "args": {
+        "code": "from hermes_tools import read_file\nr = read_file(path='src/lib.rs')\nprint(r.get('content', ''))"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "profile": "native_plus",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check",
+        "view": "silent"
+      },
+      "reason": "unknown view"
+    },
+    {
+      "profile": "relational",
+      "tool": "read",
+      "args": {
+        "ref": "r1",
+        "scope": "other"
+      },
+      "reason": "scope cannot be supplied by model"
+    },
+    {
+      "profile": "relational",
+      "tool": "run",
+      "args": {
+        "kind": "shell"
+      },
+      "reason": "conditional command missing (host validation)"
+    },
+    {
+      "profile": "relational",
+      "tool": "read",
+      "args": {
+        "path": "src/lib.rs",
+        "ref": "r1"
+      },
+      "reason": "two targets (host validation)"
+    },
+    {
+      "profile": "relational",
+      "tool": "apply",
+      "args": {
+        "op": "replace",
+        "path": "src/lib.rs",
+        "new_string": "b()"
+      },
+      "reason": "missing old_string (host validation)"
+    },
+    {
+      "profile": "relational",
+      "tool": "state",
+      "args": {
+        "domain": "process",
+        "action": "catalog"
+      },
+      "reason": "incompatible domain/action (host validation)"
+    },
+    {
+      "profile": "relational",
+      "tool": "state",
+      "args": {
+        "domain": "process",
+        "action": "kill"
+      },
+      "reason": "missing process ID (host validation)"
+    },
+    {
+      "profile": "relational",
+      "tool": "run",
+      "args": {
+        "kind": "python",
+        "code": "print(1)",
+        "background": true
+      },
+      "reason": "shell-only argument (host validation)"
+    }
+  ]
+}

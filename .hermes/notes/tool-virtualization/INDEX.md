@@ -41,3 +41,9 @@ and request-context layer. Keep the existing CCR protocol readable during migrat
 Evidence labels: **observed** = inspected committed code; **risk** = plausible failure path,
 not reproduced; **proposal** = design to test; **gate** = required before promotion. No live
 benchmark or security exploit was executed. External results are comparative research only.
+
+## Code and schema orientation
+
+See [examples/INDEX.md](examples/INDEX.md) for before/after tool schemas, synthetic transcripts,
+Python and Rust integration sketches, reference dataflow, machine-readable fixtures, and offline
+validation examples. These remain proposals, not live captures or active implementation instructions.
