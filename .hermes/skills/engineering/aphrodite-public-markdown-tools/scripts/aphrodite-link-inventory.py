@@ -15,22 +15,28 @@ PROJECT = "PlayForm/Aphrodite"
 REF = "Development"
 REPO = Path(__file__).resolve().parents[5]
 
+
 def git(*args):
     return subprocess.run(
         ["git", "-C", REPO, *args],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
+
 
 def tree_files():
     return set(git("ls-tree", "-r", "--name-only", REF).splitlines())
 
+
 files_of_interest = [
-    "README.md", "CHANGELOG.md", "aphrodite.toml.example",
-    "crates/aphrodite/README.md", "crates/aphrodite-hermes/README.md",
+    "README.md",
+    "CHANGELOG.md",
+    "aphrodite.toml.example",
+    "crates/aphrodite/README.md",
+    "crates/aphrodite-hermes/README.md",
 ]
-files_of_interest += sorted(
-    f for f in tree_files() if f.startswith("docs/") and f.endswith(".md")
-)
+files_of_interest += sorted(f for f in tree_files() if f.startswith("docs/") and f.endswith(".md"))
 
 link_re = re.compile(r"\]\(([^)]+)\)")
 tree = tree_files()
@@ -74,7 +80,9 @@ for path in files_of_interest:
         exists = "OK " if resolved in tree else "MISSING"
         rows.append((path, target, resolved, exists))
 
-print(f"total relative links: {rel_count} | abs tree/Current: {abs_tree_count} | abs other: {abs_other_count}")
+print(
+    f"total relative links: {rel_count} | abs tree/Current: {abs_tree_count} | abs other: {abs_other_count}"
+)
 print(f"{'file':<45} {'link':<55} {'resolved':<45} {'status'}")
 for path, target, resolved, exists in rows:
     print(f"{path:<45} {target:<55} {resolved:<45} {exists}")

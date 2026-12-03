@@ -6,6 +6,7 @@ Insert the rust-analyzer.rustfmt.overrideCommand block (from Current's
 settings) right before the "[rust]" section, preserving CRLF endings.
 Repo root derived from this script's location.
 """
+
 import pathlib
 
 p = pathlib.Path(__file__).resolve().parents[5] / ".vscode/settings.json"

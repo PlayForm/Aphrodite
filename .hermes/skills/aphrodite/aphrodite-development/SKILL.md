@@ -221,6 +221,25 @@ echo "PIN:$?"
   loader, writes the `BINARY_VERSION` pin, registers via
   `hermes plugins enable`, and prints both locations - there is no `ln -s`
   step anymore).
+- `aphrodite setup` **returns**: since 1.9.0 it spawns the installed binary as
+  a detached process (own process group, nulled streams, stderr appended to
+  `~/.hermes/aphrodite/proxy-stderr.log`) instead of continuing as the proxy
+  in-process. Before that, `setup | tail` hung forever because the installer
+  became the proxy and kept the pipe open - a hanging setup was never a slow
+  build.
+- A proxy already answering on both ports is left alone ("not starting a
+  second"); restart it yourself (`pkill -f binaries/aphrodite`, then run
+  `setup` again or start the binary) to load a freshly installed build.
+- Setup marks the plugin directory it wrote with `.aphrodite-setup`. Without
+  that marker a second run classifies its own install as a `download.sh`
+  catalog install and silently stops refreshing the loader - an upgrade that
+  leaves a shim older than the dylib. A directory with `download.sh` /
+  `SHA256SUMS.txt` and no marker is still report-only, by design.
+- An existing `aphrodite.toml` is preserved; `--force` backs it up to
+  `aphrodite.toml.bak-<epoch>` before rewriting, and a preserved file is
+  audited against the shipped template ("N spec key(s) missing") so an upgrade
+  that adds a key is visible instead of silent. The audit compares keys, not
+  values - a tuned file is expected to differ.
 
 **Recovery**
 
@@ -283,6 +302,15 @@ Page` (crash at `mach_o::Universal::isUniversal`). After copying the binary +
   `codesign --verify --deep --strict` - never re-copy a linker-signed blob
   after signing (2026-10-13 incident: fresh 1.7.0 dylib killed the smoke
   session at dlopen).
+- **Verify an install before calling it installed** - four cheap probes:
+  `codesign --verify --strict` on the binary and both dylibs; a fresh-process
+  `ctypes.CDLL` of `libaphrodite_hermes.dylib` (a linker-signed blob SIGKILLs
+  at dlopen, and `codesign --verify` alone does not prove it loads);
+  `cat ~/.hermes/aphrodite/BINARY_VERSION` and
+  `grep ^version ~/.hermes/plugins/aphrodite/plugin.yaml` equal to the built
+  crate; `/health` on both proxy ports reporting that version.
+  `aphrodite_rebuild` reports the dylib the **running** process holds - a
+  mismatch there is the restart signal, not an install failure.
 
 **Stop if**
 
@@ -487,6 +515,21 @@ inventory consistent with Check.yml.` It fails on a CI step the mirror table
 
 - Evidence that the local tree passes the same gates CI will run.
 
+## Configuration surface
+
+`~/.hermes/aphrodite/aphrodite.toml` is written by `aphrodite setup` from
+`crates/aphrodite/templates/aphrodite.toml` - the template is the spec, and an
+installed file's comments can be older than the tree (paths such as
+`src/flow.rs` that no longer exist). Tuning it to a stated goal, the values
+whose `0` means the opposite of what the name suggests, and the reload/verify
+step: `references/compression-tuning.md`.
+
+Two rules hold for every tune: an existing file is preserved unless `--force`
+(which backs it up first), so a reinstall never silently resets tuning; and the
+proxy half hot-reloads via `POST /reload` while the dylib half
+(`terminal_threshold`, `engine_threshold_pct`, `preview_max_chars`) is read at
+dylib load and needs the gateway restarted.
+
 ## Retrieve-first doctrine
 
 In a compressed session every read returns `<<<CCR:hash|type|size>>>`. When a
@@ -555,8 +598,10 @@ gates). The per-mode lists are the worked criteria in
 ## Build/test/CI gates
 
 - Build: `cargo build --release -p aphrodite -p aphrodite-hermes`.
-- Tests: `cargo test -p aphrodite --lib setup::tests` (and module-scoped
-  variants).
+- Tests: `cargo test -p aphrodite --lib 'Setup::'` (module-scoped filter).
+  The filter is a case-sensitive substring, so `setup::tests` matches nothing
+  and the run prints `0 tests ... 553 filtered out` with exit 0 - a green line
+  that proved nothing. Read the `running N tests` line, not the exit code.
 - CI: `Build.yml` (4-target matrix, 12 assets) + `Publish.yml` (cargo publish
   chain: headroom-core → aphrodite → aphrodite-hermes); release tags use the
   `Aphrodite/v*` scheme.
@@ -580,5 +625,6 @@ uncertainty (Validate). On any stop, recover per `aphrodite-boundaries`
 | Auto-expand is inert (C-001)      | `aphrodite-auto-expand-testing`            | Fixture test in `references/auto-expand-fixture.md` | Marker appears; retrieval required                | Reactivation gate in the owner skill  |
 | env_passthrough reaches proxy     | `aphrodite_stats`                          | Step 4                                              | Proxy healthy, no key error                       | Set passthrough; restart session      |
 | Stale process does not mask edits | `aphrodite_rebuild`                        | Step 5                                              | Version matches fresh build                       | Fresh-process restart                 |
+| Install is loadable               | codesign + ctypes + `/health`              | Step 3 install checklist                            | All four probes report the built version          | Re-copy, re-sign, re-run `setup`      |
 | Scratch stays hermetic            | `git status --short`                       | Step 6                                              | No probe artifacts outside `.hermes/tmp/`         | Move artifacts; edit directly         |
 | Local gate == CI (same channel)   | `.cargo/config.toml` + `Maintain/Check.sh` | `python3 Maintain/CheckParity.py`                   | `OK: N check(s) passed`                           | Update SPEC + alias + runner together |

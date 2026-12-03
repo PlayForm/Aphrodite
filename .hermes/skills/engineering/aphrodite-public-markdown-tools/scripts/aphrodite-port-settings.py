@@ -37,7 +37,9 @@ with open(PATH, encoding="utf-8") as f:
 
 hits = text.count(OLD)
 if hits != 1:
-    print(f"REFUSE: anchor matched {hits} times (expected exactly 1); file untouched", file=sys.stderr)
+    print(
+        f"REFUSE: anchor matched {hits} times (expected exactly 1); file untouched", file=sys.stderr
+    )
     sys.exit(1)
 
 text = text.replace(OLD, NEW)

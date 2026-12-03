@@ -101,19 +101,20 @@ and the reason in the config header.
   list with `find` instead and keep ONE blanket directory entry, so neither
   the glob nor the ignore file has to be trusted alone:
 
-  ```sh
-  find . -path ./Module -prune -o -type f -name "*.sh" \
-      -not -path "./node_modules/*" -exec ./node_modules/.bin/prettier --write {} +
-  ```
+    ```sh
+    find . -path ./Module -prune -o -type f -name "*.sh" \
+    	-not -path "./node_modules/*" -exec ./node_modules/.bin/prettier --write {} +
+    ```
 
-  Settle "is this file actually ignored?" with
-  `prettier --file-info <path>` (`"ignored": true`), never by reading the
-  ignore file - and prefer `find`+`-exec ... {} +` over `| xargs`, which runs
-  the formatter once with no arguments on an empty file set.
+    Settle "is this file actually ignored?" with
+    `prettier --file-info <path>` (`"ignored": true`), never by reading the
+    ignore file - and prefer `find`+`-exec ... {} +` over `| xargs`, which runs
+    the formatter once with no arguments on an empty file set.
+
 - **A shell guard may refuse to execute a `node_modules/.bin/*` shim.** When
   that happens the formatter is not broken and the gate script is not wrong:
   invoke the CLI entry directly (`node node_modules/prettier/bin/prettier.cjs
-  --check .`) to get the verdict, and leave the script calling the local
+--check .`) to get the verdict, and leave the script calling the local
   binary, which is what a normal shell and CI run.
 - **Latest ruff formats Python blocks inside .md files** - a `ruff format
 --check .` at the repo root flags doc/note files (and vendored wikis)
@@ -215,5 +216,5 @@ install` from inside it.** Repos living under a parent workspace root that
   indentation, so the prettier overrides that keep `*.{yml,yaml}`,
   `*.json` and `*.toml` on two spaces are load-bearing, not leftovers -
   removing one makes the parser fail with `Tabs are not allowed as
-  indentation`. Say so when the request is "tabs everywhere" instead of
+indentation`. Say so when the request is "tabs everywhere" instead of
   flattening the override.

@@ -9,12 +9,12 @@ gitdirs, or every path dependency that names them.
 A submodule is four linked records. Renaming only the directory leaves the tree
 in a state where `git submodule status` and `git status` both fail:
 
-| Record | Location | Symptom when stale |
-|---|---|---|
-| index gitlink | `.git/index`, mode `160000` | `fatal: no submodule mapping found in .gitmodules for path <old>` |
-| working tree | `<path>/` | empty directory, or files at the old name |
-| gitdir | `.git/modules/<path>/` | `fatal: not a git repository` |
-| `core.worktree` | inside that gitdir's `config` | `git -C <path> ...` cannot chdir to the old path |
+| Record          | Location                      | Symptom when stale                                                |
+| --------------- | ----------------------------- | ----------------------------------------------------------------- |
+| index gitlink   | `.git/index`, mode `160000`   | `fatal: no submodule mapping found in .gitmodules for path <old>` |
+| working tree    | `<path>/`                     | empty directory, or files at the old name                         |
+| gitdir          | `.git/modules/<path>/`        | `fatal: not a git repository`                                     |
+| `core.worktree` | inside that gitdir's `config` | `git -C <path> ...` cannot chdir to the old path                  |
 
 Move all four, then `git submodule sync` **and** `git submodule init`.
 
@@ -36,11 +36,11 @@ Move all four, then `git submodule sync` **and** `git submodule init`.
 4. **Move the gitlink by index surgery, not `git mv`.** `git mv` needs the
    working tree to exist, and an uninitialised submodule has none:
 
-   ```sh
-   sha=$(git ls-files -s "$old" | awk '$1==160000{print $2}')
-   git rm --cached -q "$old"
-   git update-index --add --cacheinfo "160000,$sha,$new"
-   ```
+    ```sh
+    sha=$(git ls-files -s "$old" | awk '$1==160000{print $2}')
+    git rm --cached -q "$old"
+    git update-index --add --cacheinfo "160000,$sha,$new"
+    ```
 
 5. **Move the directory, the gitdir, and rewrite the pointer.**
    `mv <old> <new>`, `mv .git/modules/<old> .git/modules/<new>`, then rewrite
@@ -49,33 +49,34 @@ Move all four, then `git submodule sync` **and** `git submodule init`.
 6. **Rewrite `.gitmodules` whole**, with `[submodule "<new>"]`, `path = <new>`,
    and the URL unchanged, then:
 
-   ```sh
-   git submodule sync --recursive   # updates config for EXISTING entries
-   git submodule init               # CREATES the config entries
-   ```
+    ```sh
+    git submodule sync --recursive # updates config for EXISTING entries
+    git submodule init             # CREATES the config entries
+    ```
 
-   `sync` alone leaves every entry `-` in `git submodule status`, because it
-   edits `submodule.<name>.url` only where the section already exists.
+    `sync` alone leaves every entry `-` in `git submodule status`, because it
+    edits `submodule.<name>.url` only where the section already exists.
+
 7. **Repoint every reference.** Path dependencies (`Cargo.toml`), the spike and
    gallery manifests, the fleet driver script, `.prettierignore` (it often lists
    every submodule path), and prose in the docs. Grep for the old owner prefix
    after the per-entry replacements: `Module/ZedIndustries/` still appears bare
    in files that name a directory rather than a leaf.
 
-   Include the files that enumerate modules as data - a selection/roster set
-   (`Module/Selection/<Group>.txt`), a module manifest, a CI matrix. They are
-   not source and no compiler reads them, so a stale entry survives every gate
-   and only shows up when the driver that consumes it selects nothing:
+    Include the files that enumerate modules as data - a selection/roster set
+    (`Module/Selection/<Group>.txt`), a module manifest, a CI matrix. They are
+    not source and no compiler reads them, so a stale entry survives every gate
+    and only shows up when the driver that consumes it selects nothing:
 
-   ```sh
-   # every roster entry must still be a real submodule path
-   git config -f .gitmodules --get-regexp '\.path$' | awk '{print $2}' | sort > /tmp/real
-   cat Module/Selection/*.txt | sort -u | comm -23 - /tmp/real   # must print nothing
-   ```
+    ```sh
+    # every roster entry must still be a real submodule path
+    git config -f .gitmodules --get-regexp '\.path$' | awk '{print $2}' | sort > /tmp/real
+    cat Module/Selection/*.txt | sort -u | comm -23 - /tmp/real # must print nothing
+    ```
 
-   A roster line that survives only because the map already spelled it the new
-   way (an entry renamed before the mapping was built) is the usual single
-   straggler - fix it by hand and re-run the check.
+    A roster line that survives only because the map already spelled it the new
+    way (an entry renamed before the mapping was built) is the usual single
+    straggler - fix it by hand and re-run the check.
 
 ## Case-insensitive filesystems silently no-op a case-only rename
 
@@ -104,10 +105,10 @@ repository: <path>` inside a submodule is this symptom.
 ## Verify
 
 ```sh
- git submodule status                 # rc 0, one line per entry, no fatal
- git status --short                   # rc 0; ' m' lines are content, not path errors
- git -C <new-path> rev-parse --short HEAD   # the pointer resolves
- cargo metadata --no-deps             # path dependencies still resolve
+git submodule status                       # rc 0, one line per entry, no fatal
+git status --short                         # rc 0; ' m' lines are content, not path errors
+git -C --short HEAD < new-path > rev-parse # the pointer resolves
+cargo metadata --no-deps                   # path dependencies still resolve
 ```
 
 Then grep the whole tree for every old path prefix and expect zero hits. Count
@@ -124,7 +125,7 @@ from the raw output or from `--porcelain`.
   (see step 7) as part of the rename, not when someone next runs `Init`.
 - **Do not "repair" a half-renamed `.gitmodules` by editing it again.** When the
   name is new but the gitlink is old, every submodule command dies with `no
-  submodule mapping`; the repair is moving the gitlink to the new path.
+submodule mapping`; the repair is moving the gitlink to the new path.
 - **Never assume the fleet was consistently named before you arrived.** One entry
   already converted and 60 not is the normal state of an interrupted attempt.
   Inventory first, and treat "the tool says there is no mapping" as a fact about

@@ -61,10 +61,10 @@ survey to reach the same four names.
 
 ```sh
 cd ~/Developer && find . -maxdepth 8 \
-    \( -name node_modules -o -name .git -o -name target -o -name Module -o -name .venv \) -prune -o \
-    -type f \( -name "prettier.config.*" -o -name ".prettierrc*" -o -name package.json \
-              -o -name "biome.json*" \) -print \
-    > "$SCRATCH/prettier-files.txt"
+	\( -name node_modules -o -name .git -o -name target -o -name Module -o -name .venv \) -prune -o \
+	-type f \( -name "prettier.config.*" -o -name ".prettierrc*" -o -name package.json \
+	-o -name "biome.json*" \) -print \
+	> "$SCRATCH/prettier-files.txt"
 ```
 
 Parse with `json.load` per `package.json` for dependency keys containing

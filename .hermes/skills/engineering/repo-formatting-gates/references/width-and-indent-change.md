@@ -6,11 +6,11 @@ a whole-tree reformat.
 
 ## Width is declared once per formatter, never once per repo
 
-| Declaration | Owns |
-|---|---|
-| `rustfmt.toml` → `max_width` | Rust (`hard_tabs`, `tab_spaces = 4`) |
-| `prettier.config.mjs` → `printWidth` | Markdown, JSON, YAML, TOML, shell |
-| `.editorconfig` → `indent_style` / `indent_size` | editors, not the formatters |
+| Declaration                                      | Owns                                 |
+| ------------------------------------------------ | ------------------------------------ |
+| `rustfmt.toml` → `max_width`                     | Rust (`hard_tabs`, `tab_spaces = 4`) |
+| `prettier.config.mjs` → `printWidth`             | Markdown, JSON, YAML, TOML, shell    |
+| `.editorconfig` → `indent_style` / `indent_size` | editors, not the formatters          |
 
 A change to one of these is a partial change. Rustfmt at 80 with prettier at
 100 leaves Markdown tables and shell scripts wrapping at 100 while Rust wraps
@@ -74,15 +74,15 @@ A green `cargo fmt -- --check` does NOT mean "no line exceeds max_width". Two
 kinds of line survive a width change, and hand-wrapping either is a mistake:
 
 - **Comments.** `comment_width` only applies when `wrap_comments = true`; with
-the default (`false`) rustfmt never reflows a comment, so doc comments,
-provenance headers (`// @Lineage ...`), tables and diagram blocks keep their
-authored width. That is deliberate - rewrapping them destroys the layout the
-reader depends on.
+  the default (`false`) rustfmt never reflows a comment, so doc comments,
+  provenance headers (`// @Lineage ...`), tables and diagram blocks keep their
+  authored width. That is deliberate - rewrapping them destroys the layout the
+  reader depends on.
 - **Files rustfmt never visits.** `cargo fmt` formats only files reachable
-from a crate root. Specs pulled in with `include!` (a `verify!`-style macro
-emitting `mod __framework_verification { include!(...) }`) are compiled but
-never formatted, so they keep the authored compressed style whatever
-`max_width` says.
+  from a crate root. Specs pulled in with `include!` (a `verify!`-style macro
+  emitting `mod __framework_verification { include!(...) }`) are compiled but
+  never formatted, so they keep the authored compressed style whatever
+  `max_width` says.
 
 State the claim the gate supports: "`cargo fmt -- --check` and
 `prettier --check .` are green", never "every line is <= 80". If one specific

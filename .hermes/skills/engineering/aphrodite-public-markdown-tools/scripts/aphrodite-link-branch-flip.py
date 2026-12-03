@@ -16,15 +16,21 @@ REPO = Path(__file__).resolve().parents[5]
 OLD = f"github.com/{PROJECT}/tree/Current/"
 NEW = f"github.com/{PROJECT}/tree/Development/"
 
+
 def git(*args):
     return subprocess.run(
         ["git", "-C", REPO, *args], capture_output=True, text=True, check=True
     ).stdout
 
+
 dev_tree = set(git("ls-tree", "-r", "--name-only", "Development").splitlines())
 
-files = ["README.md", "CHANGELOG.md",
-         "crates/aphrodite/README.md", "crates/aphrodite-hermes/README.md"]
+files = [
+    "README.md",
+    "CHANGELOG.md",
+    "crates/aphrodite/README.md",
+    "crates/aphrodite-hermes/README.md",
+]
 files += sorted(f for f in dev_tree if f.startswith("docs/") and f.endswith(".md"))
 
 total = 0

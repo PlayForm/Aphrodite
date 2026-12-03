@@ -71,7 +71,7 @@ or the proc-macro crate) and keep what it asserts:
   the caller looks the tool up by that spelling;
 - a diagnostics-style derive that forwards only unconditional unit variants
   rejects a `///` on a variant (`diagnostics currently supports non-generic
-  unconditional unit variants`) - move the meaning into the enum's own doc.
+unconditional unit variants`) - move the meaning into the enum's own doc.
 
 Record each carve-out in the style document with the owner that fixes it
 (`snake_case` because the SDK derives the name), or the next pass "repairs" it

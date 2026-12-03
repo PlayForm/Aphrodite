@@ -31,10 +31,12 @@ REPO = Path(__file__).resolve().parents[5]
 DEV = "Development"
 BASE = f"https://github.com/{PROJECT}/tree/{DEV}/"
 
+
 def git(*args):
     return subprocess.run(
         ["git", "-C", REPO, *args], capture_output=True, text=True, check=True
     ).stdout
+
 
 dev_tree = set(git("ls-tree", "-r", "--name-only", DEV).splitlines())
 
@@ -42,6 +44,7 @@ files = ["README.md", "CHANGELOG.md"]
 files += sorted(f for f in dev_tree if f.startswith("docs/") and f.endswith(".md"))
 
 link_re = re.compile(r"\]\(([^)]+)\)")
+
 
 def resolve(rel, base_dir):
     """Resolve a relative link to a repo-root path; anchor kept separately."""
@@ -71,6 +74,7 @@ def resolve(rel, base_dir):
         else:
             stack.append(p)
     return "/".join(stack), anchor
+
 
 total_changed = 0
 total_files = 0
