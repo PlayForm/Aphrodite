@@ -74,6 +74,17 @@ Rewrite the statement as a tree, not as a string.
    LookupCache}` comes back as one group while `crate::Proxy::Metadata::...`
    returns to its own statement.
 
+5. Post-condition: grep the OLD ROOT SEGMENT, not the old leaf path, and read
+   the exit status. A group that factors its shared prefix out of the members
+   (`use crate::Proxy::Cache::{Entry::Struct::Struct as CacheEntry, ...}`) has no
+   member whose text equals `Proxy::Cache::Entry::Struct::Struct`, so every
+   leaf-level string rule misses it while the root segment survives in the file.
+   `grep -rn 'Proxy::(State|Storage|Cache|Metadata|Measurement)\b'` must exit 1;
+   a hit in a file you just assembled is this shape, not a stale import, and is
+   repaired by rewriting the whole group. Run it over the tree before any claim
+   of a clean sweep - the module resolvers report a surviving path only when it
+   resolves through an inline module (`INLINE`), never as `FAIL`.
+
 Splitting the alias is where naive implementations break. `str.partition(' as ')`
 on a member finds the FIRST occurrence, which inside
 `Request::{Context::Struct::Struct as RequestContext, Route::Enum::Enum as

@@ -173,6 +173,21 @@ anything. The same filesystem path can be included by two targets; inspect
 each target's graph. Do not move a core type into a proxy-only or scripting-only
 module when the bridge consumes the core without default features.
 
+Before moving a subtree, establish WHICH root declares it:
+`grep -n "mod <Name>;" crates/<crate>/Source/Library.rs crates/<crate>/Source/Main.rs`.
+A subtree declared by the binary root (`Main.rs: mod Guard;`, absent from
+`Library.rs`) is binary-private; a target map that sends it into a library
+context (`Transport/Guard/`) moves it across the crate boundary, and three edits
+follow together: drop `mod <Name>;` from the binary root, re-root every binary
+consumer to `aphrodite::<Context>::<Name>::...` (the binary's `crate::` never
+reaches the library), and record that the subtree now inherits the library
+module's feature gate (`#[cfg(feature = "proxy")] pub mod Transport;`). A
+`use crate::{A::X, B::Y}` group whose members now split across the binary root
+and the library crate root cannot stay one statement - split it into one `use`
+per root. Never silently convert a binary-only module into public library API to
+satisfy a diagram: say in the handoff that the map crossed the boundary and what
+became reachable because of it.
+
 Keep the narrowest legal visibility. Preserve pub for real cross-crate
 consumers and published API, pub(crate) for crate consumers, pub(super) or
 private for local use. A transposed operation may lose its previous ancestor
@@ -231,6 +246,9 @@ const alias is safe
 beside `use self::Templates::Static as Templates;`) because those items live in
 the value namespace while the module occupies the type namespace. E0255 is a
 TYPE-namespace rule; a module name may be reused by an item that is not a type.
+In expression position the alias is also what a call binds to
+(`Allowed.contains(..)` resolves to the const, not to the sibling module), so
+the body identifier survives untouched.
 
 A collapsed const leaf is that same pair, emitted together: `X/Const.rs` holding
 one named const becomes `X/<Name>.rs` holding `Const`, so the parent file gains
@@ -246,13 +264,24 @@ namespace, so this choice costs no body edit. The same rule catches a
 leaf that gained children during a collapse - a merged `Nudge/Push.rs` must
 declare `pub mod Maximum;`, a merged `Retrieval/Guidance.rs` must declare
 `Standard` and `Verbose` - so before moving on, grep each new leaf's parent for
-`pub mod <Name>;` for every child directory you created. The authoritative
-crate-root resolver reports it as `missing=`, which is why that check runs at
-the crate root.
+`pub mod <Name>;` for every child directory you created. **The declaration
+resolver cannot catch this one**: it validates declarations that exist, so a
+file nothing declares is never compiled and the tree reports `missing=0`. A
+hand-built merged file that gains `Middleware.rs` but not `pub mod Middleware;`
+is invisible to every resolver and to a `cargo check` of the parent. Run
+`python3 rust-semantic-migration/scripts/check-orphan-modules.py <dir>` after a
+scripted merge pass; a surviving `pub mod Child;` in the line multiset's
+`old - new` is the same finding.
 Verify a borderline case with a standalone
-`rustc --edition 2021 -o /dev/null probe.rs` instead of guessing from memory,
-and when a sandboxed rustc cannot create its temp dir, point `TMPDIR` at a
-writable scratch directory rather than abandoning the probe.
+`rustc --edition 2021 --crate-type lib --out-dir <scratch> probe.rs` instead of
+guessing from memory. `-o /dev/null` alone is not enough on a sandboxed host:
+`couldn't create a temp dir: Operation not permitted` comes from rustc's own
+temp-dir creation, and exporting `TMPDIR` does not always satisfy it - passing
+`--out-dir` at a writable scratch path does. Read the warnings, not just the
+error count: a correct probe emits only the house-style `non_snake_case` /
+`non_upper_case_globals` lints, and an `unused import` line reported beside an
+unrelated unresolved symbol is not a verdict on the alias you are testing -
+fix the unrelated error and re-run before concluding anything.
 No permanent facade pub use aliases or forwarding wrappers
 merely to conceal a duplicate key. An external compatibility contract is a
 separate reviewed exception, not permission to change public paths silently.

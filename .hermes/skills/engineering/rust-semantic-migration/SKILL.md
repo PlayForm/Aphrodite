@@ -51,6 +51,11 @@ are unavailable rather than calling a remote edit a tested migration.
 Record target roots, Cargo metadata, supported features, public Rust paths,
 C ABI exports, serialized fixtures, generated bindings, test names/counts,
 fixture/asset inclusion paths, and line/file/directory/path-length metrics.
+For each subtree in scope record WHICH crate root declares it
+(`grep -n "mod <Name>;" crates/<crate>/Source/Library.rs crates/<crate>/Source/Main.rs`):
+a binary-root subtree that the map sends into a library context changes crate
+ownership, visibility and the feature gate it compiles under, and that belongs
+in the ledger as a decision rather than surfacing as a surprise during the move.
 Use .hermes/tmp for scratch. Never restore an unrelated dirty workspace or
 rewind Development to undo a partial migration.
 
@@ -185,6 +190,14 @@ unexplained function body or string literal in `old - new` is a lost
 definition. This catches what a per-file `cmp` cannot, because after a wave the
 files no longer correspond one-to-one (46 legacy files became 26), so there is
 no pair left to compare.
+
+A surviving declaration line in `old - new` is a defect, not a rename.
+`pub mod Child;` with no counterpart in `new - old` means a child declaration
+was dropped rather than dissolved: the new leaf is orphaned, no resolver
+reports it, and the parent still compiles because the file is simply absent
+from the graph. A hand-built merged file that gains `Middleware.rs` but not
+`pub mod Middleware;` is the common case, and the multiset is the only gate in
+a deferred-build wave that sees it.
 
 The multiset deliberately drops comment lines, so it proves bodies and string
 literals and is BLIND to docs: a merge that drops a whole `//!` facade paragraph
@@ -393,6 +406,10 @@ change per wave and follow the repo's publication boundaries.
   out-of-line `mod X;` against the logical module directory, carrying inline
   `mod Y { ... }` ancestors, so the E0583 question gets an exact answer instead
   of a judgement call about the other resolver's advisory noise.
+- [Orphan module finder](scripts/check-orphan-modules.py) - list every `.rs` file
+  that no ancestor module file declares, the silent failure a merged `X.rs`
+  produces when it gains a `Child.rs` but not `pub mod Child;`; the declaration
+  resolver cannot see it because it validates declarations that exist.
 - [Line multiset diff](scripts/line-multiset-diff.py) - snapshot a tree before
 the move and diff its meaningful-line multiset against the new tree afterwards,
 so a wave that turned 46 files into 26 can still prove no body or string literal
