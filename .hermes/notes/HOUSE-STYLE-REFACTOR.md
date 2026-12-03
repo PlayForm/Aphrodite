@@ -160,11 +160,14 @@ The active taxonomy skill owns file/directory placement. Identifier style contin
 
 ### 4.2 `pub use` removed everywhere
 
-No new permanent internal facade re-exports. Consumers use the canonical
-semantic path (e.g. proposed `Content::Preview::Build::Fn`). Local import
-aliases remain legal. Preserve externally pinned paths unless a separate
-compatibility decision authorizes change. The historical phase-2 aliases
-were removed; do not recreate them as a migration strategy.
+No `pub use` in the tree, at any visibility: `pub(crate) use` and
+`pub(super) use` are the same statement with a narrower audience, and a
+test-support module gets no shim beside its `pub mod`. Consumers use the
+canonical semantic path (e.g. proposed `Content::Preview::Build::Fn`). Local
+import aliases remain legal. An external compatibility contract is a separate
+reviewed exception; preserve externally pinned paths unless that decision
+authorizes change. The historical phase-2 aliases were removed; do not
+recreate them as a migration strategy.
 
 ### 4.3 Branching becomes `match`; iteration becomes combinators
 

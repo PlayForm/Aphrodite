@@ -458,9 +458,12 @@ error count: a correct probe emits only the house-style `non_snake_case` /
 `non_upper_case_globals` lints, and an `unused import` line reported beside an
 unrelated unresolved symbol is not a verdict on the alias you are testing -
 fix the unrelated error and re-run before concluding anything.
-No permanent facade pub use aliases or forwarding wrappers
-merely to conceal a duplicate key. An external compatibility contract is a
-separate reviewed exception, not permission to change public paths silently.
+No `pub use` at all - not a facade alias, not a forwarding wrapper, and not a
+`pub(crate)`/`pub(super)` shim beside a test-support module; the restricted forms
+are the same statement with a narrower audience. A consumer is repointed at the
+leaf path in the same wave. Never introduce one merely to conceal a duplicate
+key. An external compatibility contract is a separate reviewed exception, not
+permission to change public paths silently.
 A `use X::{self, Y};` group is legal Rust and imports `X` plus `X::Y`, but the
 wave's `check-use-paths.py` reads the `self` member as the segment
 `crate::X::self` and prints it as `FAIL`. That is a resolver blind spot, not a

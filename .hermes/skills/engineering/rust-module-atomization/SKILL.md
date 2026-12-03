@@ -73,8 +73,10 @@ rust-semantic-migration and for compiler mechanics rust-module-resolution.
    legal and preserve their names. Private independent helpers need their
    own semantic key. Review actual visibility, target roots and scope;
    do not indiscriminately widen. Rebuild resolved imports and references
-   for all consumers, including tests and the sibling crate. No new
-   permanent re-export aliases. Preserve pinned external names.
+   for all consumers, including tests and the sibling crate. No `pub use` of
+   any visibility - `pub(crate) use` and `pub(super) use` included - so each
+   consumer is repointed at the leaf path in the same wave. Preserve pinned
+   external names.
 4. Materialize the module graph with named files or inline namespace-only
    blocks. Remove obsolete declarations only after their replacements are
    present. One active module owner, no duplicate file/mod.rs, no orphan

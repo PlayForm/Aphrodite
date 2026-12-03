@@ -114,6 +114,12 @@ auto-load (trusted project dir) and are edited in place.
 
 ## Standing rules
 
+- No `pub use` anywhere in `crates/` - `pub(crate) use` and `pub(super) use`
+  are the same statement with a narrower audience, and a test-support module
+  is not an exemption. The tree is the API: a consumer names the leaf path
+  (`Support::WithCCR::Fn`), a facade only declares `pub mod`. A reviewed
+  external compatibility contract is the sole exception, and it is written
+  down as one. Every card and skill that touches Rust carries this rule.
 - Never commit/tag/push unasked; the auto-committer sweeps - verify with
   `git log` / `git submodule status`, not `git status`.
 - Development accumulates (never rewritten); tags live ONLY on Current;

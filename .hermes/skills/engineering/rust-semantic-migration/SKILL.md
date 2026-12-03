@@ -216,9 +216,11 @@ the deviation from the map row goes in the handoff. Merging is what keeps the
 occupant's own imports repairable instead of forcing a second address for the
 same domain. Move the complete dependency closure, including
 associated impls, tests, consumers and module declarations. Cross-crate
-consumers must be part of the same transactional wave. Maintain no new
-permanent pub use aliases. Preserve existing published compatibility until
-the migration's API policy explicitly permits removal.
+consumers must be part of the same transactional wave. Introduce no `pub use`
+of any visibility - `pub(crate) use` and `pub(super) use` are the same
+statement - and repoint each consumer at the leaf path in the same wave.
+Preserve existing published compatibility until the migration's API policy
+explicitly permits removal.
 
 ## Phase 4 - Validate and publish only when authorized
 

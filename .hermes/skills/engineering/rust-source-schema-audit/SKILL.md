@@ -74,8 +74,28 @@ valid workspace checkout. Record unavailable probes honestly.
    structural index. Inspect before calling it removable.
 2. Definition atomicity: count independent item definitions and indivisible
    trait impls, note local helpers, test harnesses and named external symbols.
-   Distinguish item count from file count. Flag multi-independent-item files
-   with a reasoned split recommendation; do not flag enum variants or fields.
+   Distinguish item count from file count. Triage every multi-item file into
+   exactly one class, decided by CONSUMERS, not by the `pub` keyword:
+   - inseparable - leave whole: a type and its impls (trait impls whole;
+     inherent impls only when the methods are one API), enum variants, struct
+     fields, and several `#[cfg]` arms of one item (only one arm exists per
+     target);
+   - implementation detail - document: a const, static, type alias or private
+     helper with no consumer outside its own file. It stays, and the file's
+     `//!` doc gains one line beginning `Implementation detail:` naming each
+     item and what uses it. An undocumented one is a violation;
+   - genuine violation - extract: a named item with consumers in other files
+     or in child modules, sitting beside a definition it does not belong to.
+     It gets its own `<Parent>/<Name>.rs` holding the kind name (`Fn`, `Const`);
+     the parent only declares `pub mod Name;`, and every call site is repointed
+     at `Name::Fn` in the same pass. Never a `use self::Name::Fn as Name;`
+     shim - a re-export is a second name for one thing, at any visibility.
+   An unnamed `const _: () = assert!(..)` is an assertion on its entry, not a
+   definition. A facade doc's "one file per family" is a grouping claim, not a
+   definition boundary: a family of public helpers with separate consumers is
+   still N definitions. The converse holds - when the family root's doc
+   enumerates the methods as one API ("the rest are its terms"), keep them
+   whole; that doc is the layout constraint.
 3. Semantic address: resolve the context, operation/relation and subject.
    Look for repeated owner words, kind-stutter, transposed parallel families,
    ambiguous subjects and generic catch-alls. Evaluate whether the relation
@@ -112,6 +132,11 @@ Do not state percentages for a proposed move until counted.
 
 - A path can be read as a semantic query, not as Rust syntax.
 - One independent item has one canonical fully qualified address.
+- Every multi-item file sits in the triage table with one class, and every
+  class-2 file carries its `Implementation detail:` doc line; the grep count
+  equals the class-2 row count.
+- An extracted file holds exactly one item under the kind name and every call
+  site names the leaf path (`Name::Fn`) - no shim keeps the old spelling alive.
 - File sits beside its subordinate directory; no duplicate namespace owner.
 - Pure namespaces are inline where practical, with documented exceptions.
 - No arbitrary abbreviations, needless aliases, generated facades or new

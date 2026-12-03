@@ -21,8 +21,8 @@ first and use the query result only when the expected card ids appear in it.
 
 ## Crate root invariants
 
-- `Library.rs` keeps crate docs, the lint gates, the module declarations and
-any re-export the tree still needs. Nothing else.
+- `Library.rs` keeps crate docs, the lint gates and the module declarations -
+  no `pub use`, not even `pub(crate)`/`pub(super)`. Nothing else.
 - Count the lint gates that are actually there; do not restore a number from
 the card prose. The tree carries four `#![allow]` gates; deleting one is a lint
 behavior change.

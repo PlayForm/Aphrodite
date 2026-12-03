@@ -50,6 +50,10 @@ the product ownership map. Read them before the first edit.
   nearest owning module file; a `mod.rs` that also holds a definition becomes the
   sibling `Node.rs`.
 - No kind-only directories (`Fn/`, `Struct/`, `Impl/`, `Common/`, `Helper/`).
+- No `pub use`, at any visibility: `pub(crate) use` and `pub(super) use` are
+  re-exports too, and a test-support module gets no shim beside its `pub mod`.
+  A consumer names the leaf path (`Support::WithCCR::Fn`); a local
+  `use ... as ...` alias inside the consumer is the only permitted shortening.
 - Preserve exactly: item bodies, `#[cfg]` and feature gates, visibility (never
   widen), doc comments (update only a path reference the move invalidated), every
   string literal, every exported symbol, `#[no_mangle]` / `export_name`, serde
