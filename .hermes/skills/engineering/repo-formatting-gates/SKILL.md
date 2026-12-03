@@ -76,8 +76,8 @@ output lies about its size.
   `cargo` aborts the remaining targets once the first one fails, so a run that
   stops in one crate's lib test never reaches its bins, examples, integration
   tests, benches or the other workspace crates. Fix the visible batch, re-run,
-  and expect the next batch; scope a card, an estimate or a claim from the
-  FINAL count, never from the first one.
+  and expect the next batch; scope a card, an estimate or a claim from the FINAL
+  count, never from the first one.
 - **Cargo caches lint verdicts per target.** After edits, a re-run that prints
   only `Finished` can be reporting cached results for targets you never
   re-linted. Force the package's whole target set with
@@ -92,9 +92,9 @@ output lies about its size.
   `#[allow]` and never by renaming the code to satisfy it.** Crate-root inner
   attributes do not reach `examples/`, `tests/` or `benches/`: each is its own
   crate, so it needs the same block. `#[expect(lint)]` is not a workaround when
-  the lint fires in some targets and not others - `unfulfilled_lint_expectations`
-  turns the expectation into an error under `-D warnings`; make the value
-  actually read (destructure it) instead.
+  the lint fires in some targets and not others -
+  `unfulfilled_lint_expectations` turns the expectation into an error under
+  `-D warnings`; make the value actually read (destructure it) instead.
 
 ## Pitfalls
 
@@ -258,3 +258,10 @@ output lies about its size.
   `*.toml` on two spaces are load-bearing, not leftovers - removing one makes
   the parser fail with `Tabs are not allowed as indentation`. Say so when the
   request is "tabs everywhere" instead of flattening the override.
+- **Markdown that "is not formatted" is usually `proseWrap: "preserve"`.** With
+  `preserve`, Prettier only normalises tables and lists and leaves long prose
+  lines exactly as authored, so a saved file looks untouched. Set
+  `proseWrap: "always"` (the shared `~/Developer` base does) so prose reflows to
+  `printWidth` - that is what makes `.hermes/**/*.md` visibly formatted. The
+  repo config is `prettier.config.mjs`, not `.prettierrc`; the shared base lives
+  at `Application/NikolaRHristov/DotFile/.config/base/prettier.config.mjs`.
