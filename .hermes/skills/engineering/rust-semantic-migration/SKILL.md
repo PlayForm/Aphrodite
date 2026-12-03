@@ -54,6 +54,43 @@ fixture/asset inclusion paths, and line/file/directory/path-length metrics.
 Use .hermes/tmp for scratch. Never restore an unrelated dirty workspace or
 rewind Development to undo a partial migration.
 
+### The corpus, measured - "all Rust files" is not `find -name '*.rs'`
+
+A `find . -name '*.rs'` on this repo answers ~6,900 where the real scope is
+~2,460, because most of the difference is not source:
+
+| Root | Files | Why it is not in scope |
+| --- | --- | --- |
+| `crates/aphrodite/Source` | 2,057 | core crate - in scope |
+| `crates/aphrodite-hermes/Source` | 400 | adapter crate - in scope |
+| `.hermes/tmp/*` | ~3,400 | scratch backups of earlier `Source/` trees |
+| `Site/Module/Aphrodite` | 478 | a stale snapshot of this same repo (pre-`Source/` `src/` layout) vendored for the website module |
+| `bench/corpus` | 1 | a benchmark fixture, not a definition |
+| `vendor/` | - | vendored dependency tree - never |
+| `plugins/aphrodite` | - | generated bindings loader, not Rust |
+| `target/`, `node_modules/` | - | build output |
+
+Count per root and print that table, exclusions named, before a card exists.
+Relocating a stale snapshot or a scratch backup is damage wearing a migration's
+name: the snapshot's paths are what the site renders, and the backups are the
+rollback material for the wave you are about to run. "Except vendor" means "the
+source tree" - naming the other exclusions lets the person overrule one instead
+of finding it in a diff.
+
+Then histogram the basenames, because that table is the real work estimate and it
+is not the one the tree suggests:
+
+```sh
+find crates/*/Source -name '*.rs' -exec basename {} \; | sort | uniq -c | sort -rn
+```
+
+Measured on the baseline: 1,097 `mod.rs`, 670 `Fn.rs`, 141 `Struct.rs`, 96
+`Enum.rs`, 59 `Const.rs`. A tree in that shape is already atomic at the leaf - the
+wave is facade dissolution (`mod.rs` to inline `mod`, `X/Fn.rs` to `X.rs`) plus
+kind-renaming of items and their call sites, NOT wholesale family transposition.
+Size and card the phases from the histogram, not from the directory listing: it
+tells you where the edits actually are.
+
 ## Phase 1 - Classify before moving
 
 Inventory definitions rather than counting files. Identify free functions,
@@ -124,6 +161,16 @@ cargo fmt --all -- --check
 python3 Maintain/check_ffi_contract.py
 ```
 
+**An instruction not to build does not delete this phase - it defers it.** When
+the person says the wave must not commit, build or verify, every card carries
+that prohibition verbatim, the wave ends structurally consistent but UNVERIFIED,
+and the handoff says so instead of letting a clean board imply a green tree.
+Phase 4 then belongs to one named follow-up card (or the next session) that runs
+the matrix above and reports before anything else touches the tree. A migration
+of a few thousand files without a compile is not a smaller migration, it is a
+larger debt: the first `cargo check` is where the slips surface, and it must be
+run by someone who expects to find them.
+
 Run the repo's real packaging tests, bindings regeneration/drift checks,
 plugin tests and live round-trip through the actual loader per
 aphrodite-testing-discipline. Inspect script arguments and current CI before
@@ -155,3 +202,12 @@ change per wave and follow the repo's publication boundaries.
 | No test silently lost | Test discovery baseline | Compare normalized names and counts | Equal set or approved delta | Restore declarations |
 | Consumer contracts intact | Cargo/ABI/wire baseline | Full target matrix and real plugin tests | Same contracts and passing gates | Repair or block |
 | No uncontrolled mutation | Git baseline | Compare changed paths | Only approved scope | Stop and reconcile |
+
+## Map
+
+- [Move ledger](references/move-ledger.md) - one row per independent item, the
+  identity-to-address mapping that survives every phase, and the collision checks.
+- [Migration card](templates/migration-card.md) - the body skeleton for one card
+  of a carded wave: scope, target map, the no-commit/no-build prohibitions,
+  reference repairs, ownership of shared roots, and a structural definition of
+  done. Copy it per family; keep the shared block byte-identical across cards.
