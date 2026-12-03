@@ -170,6 +170,20 @@ Test identifiers are not mechanically renamed to Fn: preserve discovery and
 test-name sets. Prefer atomic new test cases and retain cohesive existing
 harnesses where splitting would disturb test identity or fixture behavior.
 
+An exported symbol is the one leaf whose item does not take the kind name. A
+`#[no_mangle]` / `#[export_name]` item IS the wire contract - cbindgen, the
+generated bindings and every host that binds the name by string read the
+identifier, not the path - so the FILE takes the domain name and the item keeps
+its real spelling: `ABI/Hooks.rs` holding `pub extern "C" fn aphrodite_hooks`,
+`ABI/FreeString.rs` holding `aphrodite_free_string`, one file per symbol. The
+same holds when the symbol is snake_case in a small standalone dylib crate:
+the file name carries the semantics, the identifier stays untouched. State the
+exception in the context root's own doc (`ABI.rs`), because a reviewer who sees
+a named item in a kind-named tree will otherwise "repair" it into `Fn` and
+silently move the symbol. Never add `#[export_name]` to a differently-named
+item merely to reach the house-style identifier: the rename buys a cosmetic
+path and puts the contract one attribute typo away from a missing export.
+
 ## File over directory
 
 ```text

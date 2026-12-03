@@ -240,6 +240,27 @@ anything. The same filesystem path can be included by two targets; inspect
 each target's graph. Do not move a core type into a proxy-only or scripting-only
 module when the bridge consumes the core without default features.
 
+`Source/Library.rs` is a Cargo target-path convention, not a rule the layout
+can impose. A package whose `[lib]` table has no `path` key keeps `src/lib.rs`
+as its crate root, and a relocation card that forbids a `Cargo.toml` edit
+cannot rename it: the root IS `src/lib.rs`, holding the crate docs, the lint
+gates, the `mod` declarations and the test battery, while the definitions move
+into `src/<Context>.rs` beside `src/<Context>/`. Read the target's `Cargo.toml`
+before planning a root move, and grep the same files you would in the big
+crates (`src/lib.rs`, `src/main.rs`) to learn which root declares a subtree.
+
+Moving items out of the root breaks its test battery's `use super::*`: the
+items are no longer root children, so every unqualified call in a test body
+becomes E0425. Add one `use crate::<Context>::...::Fn as <old_name>;` line per
+moved item inside the test module and leave every test name and body
+byte-identical - and keep the battery in the root rather than promoting it to
+`Test.rs`, because a new module path renames every test's discovery identity.
+
+A crate that gains its first kind-named leaves needs `#![allow(non_snake_case)]`
+at the root - after the `//!` docs, before the first item - or the new `Fn`
+functions warn on every build. Take the gate from the crate root you are
+mirroring instead of silencing individual items.
+
 A context that has no root file yet takes the shape its siblings already have.
 When every landed context root is a named `Context.rs` beside its folder - even
 a pure declaration index with no item of its own, such as `Content.rs` or

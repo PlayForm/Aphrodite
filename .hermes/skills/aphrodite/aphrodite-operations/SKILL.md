@@ -91,10 +91,18 @@ compressed marker. The full tool-API doctrine lives in
    reachable by the prefetch/retrieve workflow.
 4. **Do other work while waiting** - dispatch prefetches and independent
    tasks, then poll readiness.
-5. **Issue tracked-edit tools directly, not through a loop** - `execute_code`'s
-   `hermes_tools.*` helpers `json.loads` the tool response, so a response
-   replaced by a `<<<CCR:...>>>` marker raises a decode error mid-loop. Batch
-   `patch`/`read_file` calls in one assistant turn instead. If such a loop
+5. **Issue ANY tool call directly when its output can be compressed, not through
+   `execute_code`** - the `hermes_tools.*` helpers `json.loads` the tool
+   response, so a response replaced by a `<<<CCR:...>>>` marker raises
+   `JSONDecodeError: Expecting value: line 1 column 1` before your code sees a
+   field. The threshold is output SIZE, not the tool: a single `terminal()`
+   whose output crosses it (a board dump, a long directory listing, a wide
+   grep) fails the
+   same way as a `patch` in a loop, and the traceback points at
+   `hermes_tools.py` rather than at the command, so it reads as a broken helper.
+   Call the tool itself - `terminal`, `read_file`, `patch` - and let the marker
+   come back to you, where it is content you can retrieve. Batch
+   `patch`/`read_file` calls in one assistant turn instead of looping. If such a loop
    dies, the calls before the crash point already applied: verify those files
    before re-issuing the same edit, because a blind retry either double-edits
    or reports "no change" and hides the edit that landed.
