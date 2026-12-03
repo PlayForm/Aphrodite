@@ -160,12 +160,37 @@ handoff, instead of building the stutter and defending it later.
 First remove unary kind directories with their canonical atomic file, e.g.
 Path/Classify/Fn.rs -> Path/Classify.rs. Preserve body, docs, cfg, visibility
 and external identifiers; rewrite references, child declarations and file
-includes. Do not split one trait impl. Move named module files beside their
+includes. Before planning a depth recomputation, confirm the family actually
+OWNS the `include_str!` / `include_bytes!` / `#[path]` the card attributes to it:
+a card that says a module embeds payloads may be describing the sibling crate
+(`aphrodite::Context::Directive::Builtin::Fn()` reading `.md` files compiled into
+`crates/aphrodite/Source/`, with no `include_str!` anywhere in the hermes family
+that provisions them). Grep the scope for the macro first; if it is not there,
+record the stale note in the handoff instead of inventing a path to recompute.
+Do not split one trait impl. Move named module files beside their
 child folders where needed. For a namespace-only facade, move its declarations
 and attributes into an inline module in the nearest logical owner when
 practical; preserve documentation. Delete the old file only when every
 declaration is represented exactly once. Verify the structural delta and
 build the affected target plus consumers before the next wave.
+
+A scripted pass must write the CONTEXT ROOT one directory higher than its
+children: `Source/Session.rs` sits BESIDE `Source/Session/`. A helper handed the
+subtree path and told to join `"Session.rs"` lands the root at
+`Source/Session/Session.rs`, and the declaration resolver then reports the root
+itself missing (`E0583 Library.rs  mod Session; -> missing Session.rs`) while
+every child reads as an orphan - the same report a genuinely broken graph
+produces. Derive the root from the crate `Source` path, and `test -f`
+`Source/<Context>.rs` before running the resolvers.
+
+Order the sweep list so an ALIAS rule runs before the generic one it feeds. A
+generic `Registry::State::Store -> Registry::Store::Static` also matches the
+`Registry::State::Store,` inside a brace group, so a later
+`State::Store, -> Store::Static as Store,` rule finds nothing left to match and
+the file imports `Static` while the body still calls `Store.` - an E0425 no
+resolver can see, because the path they check is valid. Put the aliasing form
+first, or verify every `X::Store::Static` / `X::Const` site carries
+`as <OldName>` wherever the old name survives in a body.
 
 ## Phase 3 - Transpose semantic families
 
@@ -246,7 +271,11 @@ directory (`Terminal.rs`, `ToolResult.rs`), so the new counter is short and the
 verdict reads as a large `old - new` against an EMPTY `new - old` - the same
 broken proof from the other end. Collect the candidate set as `walk(dir)` PLUS
 `dir + ".rs"` for each node, print the new file count beside the old, and treat
-an empty `new - old` as a broken candidate baseline.
+an empty `new - old` as a broken candidate baseline. `scripts/line-multiset-diff.py`
+already adds the sibling node file to both its dump and its tree read, so run it
+instead of hand-rolling the walk - a hand-rolled `os.walk` is exactly the
+short-candidate-set failure, and it fails silently because the only symptom is a
+`-` list of lines you know you never edited.
 
 An empty `new - old` is only the loudest form of that failure. A wave that also
 renamed items or collapsed kind tails keeps `new - old` non-empty, so the
@@ -439,6 +468,15 @@ skipped. Reconcile the count too:
 `git status --short | grep -c '^ D <your-subtree>'` must equal the definitions
 you moved plus the facades you deleted, because a shortfall is a file overwritten
 rather than relocated.
+
+Read the orphan report by owner before treating a line as your break. A BINARY
+root file is always listed - `Bin/SetupHelper.rs` is declared by the binary's own
+`Main.rs`, which the scan does not treat as an ancestor module file - so it is a
+structural entry, not a finding, and it survives every card of the wave
+unchanged. Likewise read the summary's `legacy_mod_rs=N` as the WAVE's remaining
+facades, not your card's: it counts the whole crate, so a card that dissolved its
+own facades still sees a number in the dozens from the families no card has
+reached yet. Only a line naming a path under your scope is yours.
 
 Run the repo's real packaging tests, bindings regeneration/drift checks,
 plugin tests and live round-trip through the actual loader per

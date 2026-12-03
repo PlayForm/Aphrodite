@@ -41,7 +41,15 @@ HEADER = "//===FILE=== "
 
 
 def walk(root: str) -> list[tuple[str, str]]:
-    """Every `.rs` file under `root`, as (relative path, absolute path), sorted."""
+    """Every `.rs` file under `root`, as (relative path, absolute path), sorted.
+
+    Includes the node file that sits BESIDE `root` (`Source/Directive.rs` next to
+    `Source/Directive/`): the file-over-directory shape puts a context root
+    outside the directory it owns, so a walk that starts at the directory misses
+    it and the candidate set is short by exactly the root file. That reads as a
+    large `gone` against a small `added` - a lost definition - when the file is
+    simply not being counted.
+    """
     found: list[tuple[str, str]] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames.sort()
@@ -49,6 +57,9 @@ def walk(root: str) -> list[tuple[str, str]]:
             if name.endswith(".rs"):
                 path = os.path.join(dirpath, name)
                 found.append((os.path.relpath(path, root), path))
+    node = root.rstrip(os.sep) + ".rs"
+    if os.path.isfile(node):
+        found.append((os.path.basename(root.rstrip(os.sep)) + ".rs", node))
     return found
 
 

@@ -134,7 +134,17 @@ exists. The choice is made by SHAPE, not by length. A facade that declares two o
 modules describes the FAMILY, and its doc is kept above the leaf's own `//!`
 (joined with a `//!` separator line) - deciding that pair by byte length
 silently drops a module-policy paragraph whenever a function's doc happens to
-be longer. Only a unary kind facade is decided by length - after the stale-pointer shape
+be longer. That family rule assumes the two blocks say DIFFERENT things. When
+the facade block is fully SUBSUMED by the leaf's - its opening sentence a
+paraphrase of the leaf's opening (`Non-destructive write of the embedded set
+into a resolved directory.` over `Non-destructive write of the embedded
+directive set into one directory.`) and its remaining paragraph restating the
+leaf's own Layout sentence - keep the leaf block alone. The two-or-more-modules
+rule is about a facade that describes the family in words the leaf does not
+use; applied to a paraphrase it ships two paragraphs describing one module,
+which is the failure the prefix test above exists to prevent. Compare the two
+flattened blocks before applying the family rule, and name in the handoff which
+facade sentence you judged subsumed. Only a unary kind facade is decided by length - after the stale-pointer shape
 is excluded: a facade whose `//!` block is the leaf's own first sentence
 truncated mid-word plus `The item lives in `Kind.rs`; this facade only declares
 it.` is LONGER by line count and carries nothing, because the leaf completes the

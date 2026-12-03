@@ -30,7 +30,27 @@ per file with the anchor it matched.
   table and skip it explicitly (`if rel in targets: continue`), or delete the
   legacy files BEFORE writing any target. Snapshot the legacy inventory first
   and assert `removed == len(legacy)` so an over-match stops the pass instead
-  of shrinking the tree silently.
+  of shrinking the tree silently. The DIRECTORY form of the same over-match is
+  `shutil.rmtree(X)` where `X/` is both the legacy facade's directory and the
+  parent of a target you just wrote (`Directive/Test/Expected.rs` under the
+  `Directive/Test/` that is about to be removed): the file-level skip list does
+  not apply because the delete names a directory, and 17 written targets vanish
+  while the batch still prints one WROTE line each. Delete every legacy
+  directory FIRST and write into the emptied tree, or write the children only
+  after the `rmtree` calls. Recover by re-running ONLY the target-assembly
+  stage from the pre-move dump - `git` cannot restore a file it never tracked,
+  and the dump is the only copy of the legacy bytes that still exists.
+- A "carry the unchanged files forward" step is the same over-match from the
+  other side. Seeding every original path that is not consumed by a rename or an
+  assembly re-creates each unary `mod.rs` facade at its own address, because a
+  facade is neither renamed nor assembled - it is DELETED. Exclude every
+  `mod.rs` under the scope from the carry set, not only the four an assembly
+  consumes: the pass then reports success with the facades restored, the file
+  count above the plan, and `find <scope> -name mod.rs` non-zero. Assert the
+  post-pass file count against the move table (`leaves + roots kept`) before
+  trusting the batch output, and if the facades did land, delete them and re-run
+  the empty-directory prune - do not re-run the whole pass, whose originals are
+  already gone.
 - Prune the emptied tree bottom-up and never sort the walk. `sorted(os.walk(d,
   topdown=False))` restores parent-before-child, so the first `rmdir` of a
   parent hits a non-empty directory, raises, and aborts the teardown with files
@@ -177,7 +197,16 @@ Join with a `//!` separator line:
 Which facade doc survives follows rust-module-resolution: a unary kind facade
 drops its one-line summary (the leaf's `///` is a superset); a substantive
 facade doc is kept above the leaf's own `//!`; a facade whose flattened text is
-a PREFIX of the leaf's block is dropped entirely rather than duplicated. The
+a PREFIX of the leaf's block is dropped entirely rather than duplicated.
+
+Take the facade's `//!` BLOCK, never the facade file whole. `mod.rs` is doc plus
+a declaration index, so `read(X/mod.rs)` used as "the facade doc" carries every
+`pub mod Child;` line into the assembled file and then the rendered declaration
+list emits each of them a second time - E0428 on a file that reads as a clean
+merge in the batch output, because the WROTE line and the byte count are both
+what you expected. Always run the same `split_doc` helper over the facade that
+you run over the leaf, and assert the facade variable starts with `//!` before
+joining it. The
 prefix case includes the near-verbatim one the first-line heuristic misses - a
 facade one-liner ending in `.` where the leaf continues with ` - ...`
 (`//! Re-applying a document to a live session.` above `//! Re-applying a
