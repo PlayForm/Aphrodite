@@ -61,7 +61,15 @@ def main(argv):
         for d in [f.parent, *f.parent.parents]:
             if root not in d.parents and d != root:
                 break
-            if any(stem in declarations(p, cache) for p in sorted(d.glob("*.rs"))):
+            # Module `d` is declared by `d.rs` beside `d/` or by `d/mod.rs` - not
+            # by any `.rs` file that happens to live in `d/`. Scanning the whole
+            # directory lets a same-named child in a sibling subtree mask a real
+            # orphan (measured: `Unwrap/Read.rs` was hidden by
+            # `Unwrap/Matcher/Read.rs`).
+            candidates = [d.with_suffix(".rs"), d / "mod.rs"]
+            if d == root:
+                candidates += [root / name for name in CRATE_ROOTS]
+            if any(p.exists() and stem in declarations(p, cache) for p in candidates):
                 reachable = True
                 break
         if not reachable:

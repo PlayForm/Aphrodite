@@ -327,6 +327,21 @@ nor new. Raise a normal `Exception`, catch it per file, collect the messages,
 print them, and stop; the kernel survives and the half-applied batch is visible
 instead of silent.
 
+## A doc anchor is ONE line, never a sentence
+
+A `//!` sentence wraps at the comment margin, so an anchor written as the full
+sentence (`"because `Schema/Test/` is this module's own unit-test tree"`) matches
+0 times while the same words are visibly in the file - the break sits between
+`own` and `//! unit-test tree`. Anchor the single line the replacement actually
+changes (`"`Schema/Test/`"` -> `"`Tool/Schema/Test/`"`) and assert its count.
+When the anchor does fail, the pass must still leave the tree in ONE state: do
+the relocations and the reference rewrites as separate stages (relocate, assert
+zero leftovers; then rewrite, stage-and-assert before writing), or a mid-pass
+assert stops with every file already moved and no import repaired. A resume
+script that starts at the failed step must assert the earlier steps landed
+rather than replaying them - `shutil.move` on a missing source raises, and
+re-running the move half is not idempotent.
+
 ## A `grep` for `Proxy::Family` misses brace-grouped outside references
 
 An outside consumer reaches a moved family through
