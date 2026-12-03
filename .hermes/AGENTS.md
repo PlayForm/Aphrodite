@@ -92,16 +92,25 @@ absent rather than carried over from an older date; run the plugin Python gates
 | `python3 Maintain/tests/test_check_ffi_contract.py`                                                               | 14/14 cases, 55 asserts                      |
 | `python3 crates/aphrodite-hermes/codegen/test_finalize_bindings.py`                                               | 23 tests, OK                                 |
 | `cargo run --manifest-path Maintain/SourceSchema/Cargo.toml -- --audit declaration,collision,import,reachability` | 1,442 files, 2,055 definitions; 0 violations |
-| `cargo clippy --workspace --all-targets -- -D warnings`                                                           | **exit 101** - 10 diagnostics                |
-| `cargo fmt --all --check`                                                                                         | **exit 1** - 5 files                         |
+| `cargo clippy --workspace --all-targets -- -D warnings`                                                           | exit 0 - clean                               |
+| `cargo fmt --all --check`                                                                                         | exit 0 - clean                               |
 | `npx prettier --check '.hermes/**/*.md'`                                                                          | exit 0                                       |
 
-Two gates are red and neither is cosmetic. All five `cargo fmt` diffs and all
-ten clippy diagnostics sit in files the migration rewrote, so they are migration
-debt rather than old noise: an unused `Guarded` import in
-`Configuration/Test/Apply/Template.rs`, a collapsible `if` in
-`Hook/ToolResult/Select.rs`, and five `use crate::{...}` ordering diffs. Fixing
-them is the next repair card, not a release claim.
+Both gates are green after the A8 repair card. That card's "10 diagnostics" was
+a truncated count: `cargo` aborts the remaining targets once the first one
+fails, so the ten in `aphrodite`'s lib test hid 190 more in `aphrodite-hermes`
+and in the example/test crate roots `cargo` never reached - 181
+`non_snake_case`, 4 `non_upper_case_globals`, 3 `single_match`, 1
+`collapsible_if` and 1 `dead_code`. The naming lints are the house style the
+library root already switches off crate-wide, so every example and
+integration-test root now carries the same block. `single_match` joins it for
+the same reason: every branch is a `match`, even with an empty arm, so a debug
+statement can be added there without restructuring the decision. The three
+collapsible `if`s became `if` + `match`, and the two `cmp_owned` sites compare
+against `Path::new(".")` instead of allocating a `PathBuf`. The `dead_code` site
+is the `Report` the `Failed` variant of `Session/Watcher/Outcome` carries: the
+keep-watching policy now destructures it, so the reach is a real read rather
+than an `allow`.
 
 Release claims are backed by the gate output recorded above.
 

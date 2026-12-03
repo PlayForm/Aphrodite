@@ -2,24 +2,25 @@
 
 Aphrodite compresses context before it hits the LLM.
 
-It is the reason there are two integration paths: a reverse proxy
-for any OpenAI-compatible client, or a native Hermes plugin with hook-level interception.
+It is the reason there are two integration paths: a reverse proxy for any
+OpenAI-compatible client, or a native Hermes plugin with hook-level
+interception.
 
-CCR (Compress-Cache-Retrieve) storage, a 30-type classifier, context engine,
-and prefetch pipeline - all under 1ms.
+CCR (Compress-Cache-Retrieve) storage, a 30-type classifier, context engine, and
+prefetch pipeline - all under 1ms.
 
 This tree documents the current binary and plugin pairing.
 
 The version numbers are not repeated here - they live in
-`crates/aphrodite/Cargo.toml`, `plugins/aphrodite/plugin.yaml`, and the newest `CHANGELOG` entry,
-so a release never leaves this page advertising an older one.
+`crates/aphrodite/Cargo.toml`, `plugins/aphrodite/plugin.yaml`, and the newest
+`CHANGELOG` entry, so a release never leaves this page advertising an older one.
 
 ## Getting Started
 
 - [Installing Aphrodite](install/README.md) - which artifact you need (proxy
   binary vs. Hermes plugin), with a decision tree
-- [Windows Install](install/windows.md) - fast path with `download.ps1`
-  (native PowerShell, no `bash` needed)
+- [Windows Install](install/windows.md) - fast path with `download.ps1` (native
+  PowerShell, no `bash` needed)
 - [macOS/Linux Install](install/macos-linux.md) - `download.sh`,
   `aphrodite setup`, building from source
 - [Troubleshooting](install/troubleshooting.md) - proxy not auto-launching,
@@ -33,10 +34,10 @@ so a release never leaves this page advertising an older one.
 
 ## CCR (Compress-Cache-Retrieve)
 
-- [Marker Format](ccr/marker-format.md) - `<<<CCR:hash|type|size>>>` schema
-  with BLAKE3 hash, 30 content types, TOML-driven preview templates
-- [Lifecycle](ccr/lifecycle.md) - the 6-phase flow: compress, retrieve,
-  expire (TTL+LRU+debounce), with threshold tables per type and mode
+- [Marker Format](ccr/marker-format.md) - `<<<CCR:hash|type|size>>>` schema with
+  BLAKE3 hash, 30 content types, TOML-driven preview templates
+- [Lifecycle](ccr/lifecycle.md) - the 6-phase flow: compress, retrieve, expire
+  (TTL+LRU+debounce), with threshold tables per type and mode
 - **Backends**
     - [SQLite](ccr/backends/sqlite.md) - schema, WAL mode, lazy TTL purge
     - [In-Memory](ccr/backends/in-memory.md) - DashMap + VecDeque, capacity
@@ -55,8 +56,8 @@ so a release never leaves this page advertising an older one.
 - [aphrodite.toml](config/aphrodite-toml.md) - full schema: `[[proxies]]`,
   `[defaults]`, `[compression]`, `[previews]`, `[templates.*]`, `[flow]`,
   precedence rules, config reload
-- [Environment Variables](config/env-vars.md) - the `APHRODITE_*` registry
-  with the documented-but-inactive list
+- [Environment Variables](config/env-vars.md) - the `APHRODITE_*` registry with
+  the documented-but-inactive list
 
 ## Proxy
 
@@ -100,12 +101,13 @@ so a release never leaves this page advertising an older one.
 
 ## Roadmap
 
-- [Centers](centers.md) - AI-conversation memory annotations; shipped vs.
-  sketch items labeled
+- [Centers](centers.md) - AI-conversation memory annotations; shipped vs. sketch
+  items labeled
 
 ## Style Guide
 
-Every doc in this tree follows one style, the same one this page and the root `README.md` use:
+Every doc in this tree follows one style, the same one this page and the root
+`README.md` use:
 
 | Rule                      | What it means                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

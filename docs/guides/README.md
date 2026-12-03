@@ -1,10 +1,10 @@
 # Guides
 
-Guides are walkthrough-style pages: they connect the parts of Aphrodite the way you use them,
-rather than document a single component.
+Guides are walkthrough-style pages: they connect the parts of Aphrodite the way
+you use them, rather than document a single component.
 
-Reference pages (architecture, proxy, plugin, classification) describe what each part does;
-guides explain how those parts fit into a running Hermes Agent.
+Reference pages (architecture, proxy, plugin, classification) describe what each
+part does; guides explain how those parts fit into a running Hermes Agent.
 
 ## Contents
 

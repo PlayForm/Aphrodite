@@ -4,7 +4,7 @@ description:
     "Use when designing, naming, reviewing, or placing atomic Rust definitions
     in the reverse-relational Source tree. Canonical owner of the source schema,
     nameless exports, and file-directory pairing."
-version: 1.1.0
+version: 1.1.1
 author: Hermes Agent
 license: MIT
 platforms: [macos, linux, windows]
@@ -106,6 +106,28 @@ The map is conceptual; verify definitions, imports and contracts before
 assigning paths. For example, Git status and Git log are different subjects if
 they have independent formats; use Status/Git and Log/Git only where the
 ownership actually matches. Do not infer identity merely from a shared word.
+
+## Branching and the lint gates
+
+A decision is a `match`, never an `if let`: every branch keeps a named arm -
+including an empty `_` / `None` arm - so a debug statement can be added to that
+arm later without restructuring the decision. `clippy::single_match` is
+therefore allowed crate-wide in every crate root (`Source/Library.rs`,
+`Source/Main.rs`, each `examples/*.rs` and `tests/*.rs`), beside the
+`non_snake_case` / `non_upper_case_globals` gates the PascalCase house style
+needs. Each root carries all of them: an example or an integration test is its
+own crate, so a library root's allow does not reach it, and
+`cargo clippy --workspace --all-targets` lints them separately. A nested `if`
+whose only body is a binding (`if Cond { if let Some(X) = Y { ... } }`) is the
+one place the rule reshapes code: keep the outer `if` and make the inner
+decision a `match`, so the arm still exists to grow into.
+
+A clippy count is not the size of the debt. `cargo` aborts the remaining targets
+once the first one fails, so a run that stops inside `aphrodite`'s lib test
+never reaches the examples, the integration tests or `aphrodite-hermes` - a
+measured "10 diagnostics" became 190 plus three more roots on the next pass. Fix
+the visible batch, re-run, and expect the next batch before claiming the gate is
+close.
 
 ## Atomicity and nameless exports
 

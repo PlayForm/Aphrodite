@@ -7,13 +7,14 @@ Flow traces of every runtime path in Aphrodite:
 - the CI/release pipeline
 - and the data model underneath.
 
-Two runtime worlds run in separate processes with separate state:
-the **proxy binary** (HTTP response compression) and the **Hermes plugin**
-(hook-level interception).
+Two runtime worlds run in separate processes with separate state: the **proxy
+binary** (HTTP response compression) and the **Hermes plugin** (hook-level
+interception).
 
-The plugin is a pure loader - directives are embedded in the binary and materialized
-into `~/.hermes/aphrodite/directives/` at startup, and the dylib/binary live
-in the canonical runtime home `~/.hermes/aphrodite/binaries/` with layout self-heal.
+The plugin is a pure loader - directives are embedded in the binary and
+materialized into `~/.hermes/aphrodite/directives/` at startup, and the
+dylib/binary live in the canonical runtime home `~/.hermes/aphrodite/binaries/`
+with layout self-heal.
 
 | #   | File                                               | What it traces                                                                                                                                                                                                                                   |
 | --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -31,7 +32,18 @@ in the canonical runtime home `~/.hermes/aphrodite/binaries/` with layout self-h
 
 ## Cross-cutting notes
 
-- The **HTTP proxy path and the Hermes FFI path are two separate compression pipelines**. The proxy classifies via `proxy_detect_content_type` and builds previews via `proxy_build_preview`; the staged transform pipeline (`transforms::detect`, `stage2`, `struct_extract`) runs only on the hook path. They share the BLAKE3 `compute_key` and the marker wire format, but nothing else.
-- **Two marker layouts** exist for the same `<<<CCR:hash|type|size>>>` token: the FFI path renders the marker line first, the proxy path renders it last.
-- `flow::build_turn_context` is the single directive choke point that all `pre_llm_call` entry points converge on, so directive injection cannot fork between paths.
-- The proxy and the plugin run in separate processes: each carries its own `AppState` / `AphroditeState`, its own inline store, and its own CCR backend - the dylib is loaded once per process, so a session restart starts a fresh plugin-side store.
+- The **HTTP proxy path and the Hermes FFI path are two separate compression
+  pipelines**. The proxy classifies via `proxy_detect_content_type` and builds
+  previews via `proxy_build_preview`; the staged transform pipeline
+  (`transforms::detect`, `stage2`, `struct_extract`) runs only on the hook path.
+  They share the BLAKE3 `compute_key` and the marker wire format, but nothing
+  else.
+- **Two marker layouts** exist for the same `<<<CCR:hash|type|size>>>` token:
+  the FFI path renders the marker line first, the proxy path renders it last.
+- `flow::build_turn_context` is the single directive choke point that all
+  `pre_llm_call` entry points converge on, so directive injection cannot fork
+  between paths.
+- The proxy and the plugin run in separate processes: each carries its own
+  `AppState` / `AphroditeState`, its own inline store, and its own CCR backend -
+  the dylib is loaded once per process, so a session restart starts a fresh
+  plugin-side store.

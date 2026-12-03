@@ -1,7 +1,7 @@
 # Installing Aphrodite
 
-"How do I install this" has four correct answers depending on your platform
-and setup. This page picks the right one for you before you touch a terminal.
+"How do I install this" has four correct answers depending on your platform and
+setup. This page picks the right one for you before you touch a terminal.
 
 ## Which artifact do you need?
 
@@ -13,30 +13,33 @@ to conflate them once you're past the happy path:
 | `aphrodite` (`.exe` on Windows)      | A standalone proxy binary. Runs as a subprocess and listens on `:9797` (cache) and `:9798` (token). Works with or without Hermes.                                                                     | Only when invoked **without** an `aphrodite.toml`: CLI mode requires `--api-key` or `APHRODITE_API_KEY`. With a config file present, the same [resolution chain](../config/aphrodite-toml.md#api-key-resolution) applies as a runtime check, not a required flag. |
 | `libaphrodite_hermes.{dylib,so,dll}` | A dylib, **loaded in-process** by the Python plugin shim - not launched as a subprocess, has no CLI, takes no `--api-key`. The Hermes session that loads it already has its own model/API-key config. | No - it isn't a process, it can't take CLI args at all.                                                                                                                                                                                                           |
 
-If you install via the Hermes plugin, the explicit setup step (`bash download.sh`
-on macOS/Linux, `pwsh ./download.ps1` on Windows - or `aphrodite setup`)
-fetches the binary + dylib for you, so you don't need this table.
+If you install via the Hermes plugin, the explicit setup step
+(`bash download.sh` on macOS/Linux, `pwsh ./download.ps1` on Windows - or
+`aphrodite setup`) fetches the binary + dylib for you, so you don't need this
+table.
 
-It matters the moment you skip that step and start following a generic "run the binary
-manually" instruction - at that point, `aphrodite.exe --api-key sk-...` is a real,
-correct command for the proxy binary, but running anything manually is never required just
-to make the Hermes plugin work.
+It matters the moment you skip that step and start following a generic "run the
+binary manually" instruction - at that point, `aphrodite.exe --api-key sk-...`
+is a real, correct command for the proxy binary, but running anything manually
+is never required just to make the Hermes plugin work.
 
-There's also a **third, distinct config file** worth naming up front:
-Hermes Agent's own `config.yaml` (`providers.*`, `plugins.enabled`, `context.engine`, ...) is
-not the same file as Aphrodite's `aphrodite.toml` (`[[proxies]]`, `[compression]`,
-`[previews]`, `[prompts]`, ...).
+There's also a **third, distinct config file** worth naming up front: Hermes
+Agent's own `config.yaml` (`providers.*`, `plugins.enabled`, `context.engine`,
+...) is not the same file as Aphrodite's `aphrodite.toml` (`[[proxies]]`,
+`[compression]`, `[previews]`, `[prompts]`, ...).
 
 Different processes, no shared keys.
 
-See [Troubleshooting: two config files](troubleshooting.md#two-separate-config-files).
+See
+[Troubleshooting: two config files](troubleshooting.md#two-separate-config-files).
 
 ## Four ways to install
 
 Only the plugin path ships native setup scripts: `download.sh` for macOS/Linux
 and `download.ps1` for native Windows PowerShell.
 
-Both live in the plugin, auto-detect the version and your platform, and fetch the binary
+Both live in the plugin, auto-detect the version and your platform, and fetch
+the binary
 
 - dylib into the canonical runtime home `~/.hermes/aphrodite/binaries/`,
   validated against the in-tree `SHA256SUMS.txt`. This is an **explicit setup
@@ -56,9 +59,9 @@ Both live in the plugin, auto-detect the version and your platform, and fetch th
 > plugin catalog, do **not** run `aphrodite setup` against the plugin
 > directory - setup rewrites `~/.hermes/plugins/aphrodite` (hooks-only loader
 >
-> - symlink), which the catalog manages. Fetch the binaries from the
->   installed plugin directory with `bash download.sh` (or
->   `pwsh ./download.ps1` on Windows) instead.
+> - symlink), which the catalog manages. Fetch the binaries from the installed
+>   plugin directory with `bash download.sh` (or `pwsh ./download.ps1` on
+>   Windows) instead.
 
 ## Guides
 
