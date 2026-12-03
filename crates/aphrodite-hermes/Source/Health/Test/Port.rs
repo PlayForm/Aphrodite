@@ -5,11 +5,7 @@
 //! unsafe for a reason the mutex cannot fix: `setenv` races `getenv` against
 //! every other thread in the harness, and the harness owns those threads.
 
-use crate::Health::Port::{
-	Cache::Const as Cache,
-	Resolve,
-	Token::Const as Token,
-};
+use crate::Health::Port::{Cache::Const as Cache, Resolve, Token::Const as Token};
 
 // ── T9 (F11/F15): a malformed override must fall back to the default, not
 // propagate a parse failure or silently pick something else - and it must not

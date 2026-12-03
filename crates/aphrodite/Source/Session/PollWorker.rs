@@ -27,4 +27,11 @@ pub struct Struct {
 	/// receive lifecycle nudges and expiry). Default true. Env:
 	/// `APHRODITE_POLL_WORKER`, TOML: `[compression] poll_worker`.
 	pub Enable:bool,
+	/// Background EVERY terminal command, not only the known-slow
+	/// prefixes in `Should::Command::Prefix::Const`. Default false:
+	/// the prefix table is the safe mode, because backgrounding a
+	/// command that already finished hands the agent a handle to poll
+	/// for work that is done. Env: `APHRODITE_POLL_WORKER_ALL`,
+	/// TOML: `[compression] poll_worker_all`.
+	pub All:bool,
 }

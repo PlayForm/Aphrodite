@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use crate::Session::Entry::Marker::Entry::Struct as Entry;
+use crate::Session::Catalog::Marker::Entry::Struct as Entry;
 
 /// The marker half of the catalog summary: what this turn added, or a stable
 /// "no change" line.

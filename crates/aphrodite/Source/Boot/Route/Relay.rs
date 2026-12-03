@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Transport::State::Struct as AppState, Transport::Relay::Handle::Fn as Handle};
+use aphrodite::Transport::{Relay::Handle::Fn as Handle, State::Struct as AppState};
 use axum::{Router, routing::post};
 
 /// `/tool/relay` - a tool call the plugin hands to a client and waits on.

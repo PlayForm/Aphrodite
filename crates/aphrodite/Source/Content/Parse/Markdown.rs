@@ -1,7 +1,10 @@
 //! Markdown heading parsing - aggregate headings into the document summary.
 
-use crate::Content::{Input::Struct as Input, Parse::Record::Markdown::Fn as Heading};
-use crate::Content::Summary::Markdown::Struct as Summary;
+use crate::Content::{
+	Input::Struct as Input,
+	Parse::Record::Markdown::Fn as Heading,
+	Summary::Markdown::Struct as Summary,
+};
 
 /// Parse a document into its per-level heading counts and its first heading.
 ///

@@ -4,10 +4,12 @@
 //! line reports an error. Those are usually different lines. This arm prefers the error and
 //! falls back to the tail. It is not a log parser: levels are not interpreted and nothing is
 //! aggregated.
+//!
+//! Implementation detail: `HintShown` (constant) used only by `Fn`.
 
-use crate::{
-	Content::Input::Struct as Input,
-	Content::Line::{Error, Failure},
+use crate::Content::{
+	Input::Struct as Input,
+	Line::{Error, Failure},
 };
 
 /// Characters of the hint the preview shows: sixty.

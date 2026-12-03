@@ -26,5 +26,3 @@ pub struct Struct {
 	/// The marker plus the rendered offload prompt.
 	pub Prompt:String,
 }
-
-pub mod Build;

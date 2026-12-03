@@ -27,20 +27,15 @@ pub mod Send;
 
 use bytes::Bytes;
 
-use crate::Transport::Request::{
-	Context::Struct as RequestContext,
-	Delivery::Enum as RequestDelivery,
-};
-use crate::Transport::Handle::Proxy::Forward::{
-	Decide::Fn as DecideRetry,
-	Decision::Enum as RetryDecision,
-	Failure::{
-		Build::Fn as ForwardFailure,
-		Kind::Classify::Fn as ClassifyFailure,
-		Struct as FailureStruct,
+use crate::Transport::{
+	Handle::Proxy::Forward::{
+		Decide::Fn as DecideRetry,
+		Decision::Enum as RetryDecision,
+		Failure::{Build::Fn as ForwardFailure, Kind::Classify::Fn as ClassifyFailure, Struct as FailureStruct},
+		Policy::Shipped::Const as RetryPolicy,
+		Send::Fn as SendOnce,
 	},
-	Policy::Shipped::Const as RetryPolicy,
-	Send::Fn as SendOnce,
+	Request::{Context::Struct as RequestContext, Delivery::Enum as RequestDelivery},
 };
 
 /// Send the request, retrying connect-phase failures.

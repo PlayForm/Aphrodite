@@ -3,11 +3,7 @@
 use std::os::raw::c_char;
 
 use crate::{
-	Guard::{
-		FromC::Fn as cstr_to_string,
-		Panic::Fn as guarded,
-		ToJSON,
-	},
+	Guard::{FromC::Fn as cstr_to_string, Panic::Fn as guarded, ToJSON},
 	Tool,
 };
 

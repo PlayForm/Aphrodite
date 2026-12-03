@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Transport::State::Struct as AppState, Transport};
+use aphrodite::{Transport, Transport::State::Struct as AppState};
 use axum::{Router, routing::get};
 
 /// `/health` - a liveness answer with no credentials and no loopback requirement.

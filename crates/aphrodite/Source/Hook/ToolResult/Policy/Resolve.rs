@@ -17,5 +17,6 @@ pub(crate) fn Fn(State:&AphroditeState, Content:&str) -> Struct {
 		AutoExpand:Applies(State, Content),
 		Threshold:State.Configuration.ToolThreshold,
 		Live:State.Configuration.LiveContainer,
+		ChainSplit:State.ChainSplit.Enable,
 	}
 }

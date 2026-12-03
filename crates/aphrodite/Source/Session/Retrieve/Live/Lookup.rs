@@ -2,8 +2,7 @@
 
 use std::ops::ControlFlow;
 
-use crate::Transport::State::Struct as AppState;
-use crate::Session::Retrieve::Live::Container;
+use crate::{Session::Retrieve::Live::Container, Transport::State::Struct as AppState};
 
 /// Look up a live container's metadata envelope and reassemble its content.
 ///

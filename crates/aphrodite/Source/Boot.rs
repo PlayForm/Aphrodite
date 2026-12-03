@@ -8,7 +8,7 @@
 //! `Listen`, `Route` and `State`; [`Fn`] is the entry the binary calls.
 //!
 //! `Request` is the command line read once as a value, and `Worker` is the
-//! runtime those two paths share. Nothing here is a second copy of `crate::Proxy`
+//! runtime those two paths share. Nothing here is a second copy of `crate::Transport`
 //! - that module is the request-handling engine, and this tree only decides when
 //!   and where it runs.
 //!
@@ -24,6 +24,8 @@
 //! precedence between the four requests lives in `Request::Read::Fn` and nowhere else.
 //! The same holds one level down: whether a completed `setup` starts the proxy is
 //! `--no-launch` read once, as a value, not a branch between two statements.
+//!
+//! Implementation detail: `AfterSetup` (private helper) used only by `Fn`; `Serve` (private helper) used only by `Fn`.
 
 pub mod Banner;
 pub mod Configuration {
@@ -93,30 +95,7 @@ pub mod Route {
 		pub mod Upstream;
 	}
 	pub mod Management;
-	pub mod Metrics {
-		//! `/metrics` - the Prometheus text exposition, as one ordered table.
-		//!
-		//! The document is a table of `Piece` values: each piece is either one counter
-		//! `Entry` (a name, a path into the stats document, and the shape of the number)
-		//! or the latency histogram. `Body` renders the table in order, so the set of
-		//! metrics this endpoint exposes is one list rather than a sequence of branches.
-		//!
-		//! Nothing here branches on a value: an absent member of the stats document
-		//! contributes no line, which is what the `Option` in `Entry::Line` carries.
-
-		pub mod Body;
-		pub mod Entry;
-		pub mod Histogram;
-		pub mod Kind;
-		pub mod Label;
-		pub mod Node {
-			pub mod Find;
-			pub mod Read;
-		}
-		pub mod Piece;
-		pub mod Route;
-		pub mod Table;
-	}
+	pub mod Metrics;
 	pub mod Relay;
 	pub mod Retrieve;
 }

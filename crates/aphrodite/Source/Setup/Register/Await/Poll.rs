@@ -1,4 +1,6 @@
 //! Waiting for a child process until a deadline, never past it.
+//!
+//! Implementation detail: `Poll` (constant) used only by `Fn`.
 
 use std::{
 	process::Child,

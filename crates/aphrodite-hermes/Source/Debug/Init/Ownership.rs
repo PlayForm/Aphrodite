@@ -1,6 +1,6 @@
 //! Who owns the process-global `tracing` dispatcher, as this crate recorded it.
 
-pub mod Fn;
+pub mod Read;
 
 /// The logging ownership decision, made once at install time.
 ///

@@ -3,8 +3,7 @@
 //! A grep result is a majority of `path:line:match` lines. This detector votes on
 //! that majority. It is not a match reader: the text of a match is never parsed.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::Grep::Hit;
+use crate::Content::{Input::Struct as Input, Line::Grep::Hit};
 
 /// True when the content looks like grep/ripgrep output.
 ///

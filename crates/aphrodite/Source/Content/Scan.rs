@@ -4,7 +4,11 @@
 
 use std::ops::ControlFlow;
 
-use crate::Content::{Budget::Remainder::Struct as Budget, Recognize::Recognizer::Type as Recognize, Render::Declaration::Fn as Render};
+use crate::Content::{
+	Budget::Remainder::Struct as Budget,
+	Recognize::Recognizer::Type as Recognize,
+	Render::Declaration::Fn as Render,
+};
 
 /// Collect the signatures one category's recognisers find, until the budget is spent.
 ///

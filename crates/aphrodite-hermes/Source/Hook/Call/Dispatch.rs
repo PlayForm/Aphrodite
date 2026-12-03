@@ -13,10 +13,7 @@ pub mod ToolResult;
 
 use aphrodite::Session::State::Struct as AphroditeState;
 
-use crate::{
-	Hook::Call::Input::Struct,
-	Session::With::Session::Fn as with_session,
-};
+use crate::{Hook::Call::Input::Struct, Session::With::Session::Fn as with_session};
 
 /// Dispatch one hook call against its session's state.
 ///

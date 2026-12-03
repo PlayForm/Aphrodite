@@ -1,9 +1,6 @@
 //! Binding every listener, in order, before any of them serves.
 
-use aphrodite::Configuration::{
-	CLI::Struct as CLI,
-	Proxy::Compression::Struct as CompressionConfiguration,
-};
+use aphrodite::Configuration::{CLI::Struct as CLI, Proxy::Compression::Struct as CompressionConfiguration};
 use futures::{StreamExt, TryStreamExt};
 
 use super::{super::super::State::Listener::Struct as Bound, One};

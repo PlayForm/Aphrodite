@@ -8,7 +8,6 @@
 
 pub mod Table;
 
-use self::Table;
 use crate::Session::State::Struct as AphroditeState;
 
 /// Format the catalog as a markdown table (for LLM consumption).

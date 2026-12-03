@@ -10,6 +10,8 @@
 //! listening on that port. A proxy that is already serving is never restarted
 //! from under a live session, because a second listener would only add a
 //! `failed to bind` line to its log.
+//!
+//! Implementation detail: `Spawn` (private helper) used only by `Fn`.
 
 mod Probe;
 
@@ -24,11 +26,8 @@ use anyhow::Context;
 
 use crate::{
 	Configuration::CLI::Setup::Struct as SetupArgs,
-	Home,
-	Setup::{
-		Launch::Probe::Fn as Probe,
-		Write::BinaryName,
-	},
+	Runtime::Home,
+	Setup::{Launch::Probe::Fn as Probe, Write::BinaryName},
 };
 
 /// Start the installed proxy unless both ports already answer.
@@ -42,14 +41,16 @@ use crate::{
 /// `aphrodite setup | tail` hang forever: the pipe stayed open for as long as
 /// the proxy ran, which was forever.
 pub fn Fn(Args:&SetupArgs) -> anyhow::Result<()> {
-	let RuntimeHome = Home::Runtime::Opt::Fn().context(
-		"no runtime home resolvable (set APHRODITE_HOME, HERMES_HOME, or HOME)",
-	)?;
+	let RuntimeHome =
+		Home::Runtime::Opt::Fn().context("no runtime home resolvable (set APHRODITE_HOME, HERMES_HOME, or HOME)")?;
 	let Binary = RuntimeHome.join("binaries").join(BinaryName::Const);
 
 	match [Args.Cache, Args.Token].iter().all(|Port| Probe(*Port)) {
 		true => {
-			println!("proxy already answering on {} / {} - not starting a second", Args.Cache, Args.Token);
+			println!(
+				"proxy already answering on {} / {} - not starting a second",
+				Args.Cache, Args.Token
+			);
 			println!("  restart the gateway (or `pkill -f binaries/aphrodite`) to load the binary just installed");
 
 			Ok(())

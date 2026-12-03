@@ -4,8 +4,7 @@
 //! the log markers a compiler prints. This detector applies both rules. It is not
 //! a YAML parser: values are never read.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::YAMLKey;
+use crate::Content::{Input::Struct as Input, Line::YAMLKey};
 
 /// True when the content looks like YAML.
 ///

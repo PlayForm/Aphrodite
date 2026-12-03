@@ -4,6 +4,11 @@
 //! `MarkerDelta`, `Archived`, `FileDelta`, `Workers`, `Intent`. A section
 //! that has nothing to report answers `None`, so the join never leaves a stray
 //! separator and the model never reads a section that says nothing.
+//!
+//! `Marker` is the stored side of the same catalog - the bounded ring of
+//! recorded markers and its entry type - which the sections above read. The
+//! remaining families are generation: they render the catalog, they do not
+//! own its data.
 
 //! Catalog generation - port of plugins/aphrodite/_hooks/catalog.py
 //!
@@ -16,7 +21,8 @@
 //! for, parsed once at the boundary. The table's columns and the JSON's keys are
 //! consumed outside this crate, so they are a wire contract, not presentation.
 //!
-//! The generation families are declared here and define nothing. A consumer names the leaf
+//! The generation families are declared here and define nothing; `Marker` is
+//! the stored catalog they read. A consumer names the leaf
 //! (`Session::Catalog::Build::Fn`), so the file that defines an item is the only place it is
 //! defined and there is exactly one way to spell it.
 
@@ -25,20 +31,21 @@ pub mod Build;
 pub mod FileDelta;
 pub mod Format;
 pub mod Intent;
+pub mod Marker;
 pub mod MarkerDelta;
 pub mod Mode;
 pub mod Size;
 pub mod Workers;
 
-use crate::{
-	Session::Catalog::{
+use crate::Session::{
+	Catalog::{
 		Archived::Fn as Archived,
 		FileDelta::Fn as FileDelta,
 		Intent::Fn as Intent,
 		MarkerDelta::Fn as MarkerDelta,
 		Workers::Fn as Workers,
 	},
-	Session::State::Struct as AphroditeState,
+	State::Struct as AphroditeState,
 };
 
 /// Per-turn catalog summary - delta-only emission for markers AND files

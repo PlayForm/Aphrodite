@@ -1,7 +1,6 @@
 //! Recognise one `git status` line.
 
-use crate::Content::Record::Git::Struct as Record;
-use crate::Content::Line::Git::Status as Predicate;
+use crate::Content::{Line::Git::Status as Predicate, Record::Git::Struct as Record};
 
 /// Reduce a status line to its code and path, or `None` when it is not one.
 ///

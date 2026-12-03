@@ -13,8 +13,7 @@
 
 pub mod Classified;
 
-use aphrodite::Session::Entry::Marker::Entry::Struct as MarkerEntry;
-use aphrodite::Session::State::Struct as AphroditeState;
+use aphrodite::Session::{Catalog::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState};
 
 /// Store content in the session's inline store and record a catalog marker.
 /// `Center` is an optional caller-supplied string that travels with the

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Transport::State::Struct as AppState, Session::Retrieve};
+use aphrodite::{Session::Retrieve, Transport::State::Struct as AppState};
 use axum::{Router, routing::post};
 
 /// `/retrieve` - expand a marker back to its stored content.

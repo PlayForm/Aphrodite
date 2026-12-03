@@ -1,4 +1,6 @@
 //! The `git status` tally.
+//!
+//! Implementation detail: `PathsShown` (constant) used only by `Push`; `Order` (constant) used only by `Codes`.
 
 use std::collections::BTreeMap;
 

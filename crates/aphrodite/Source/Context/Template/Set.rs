@@ -1,6 +1,6 @@
 //! Registering the `[templates]` section.
 
-use crate::{Session::Template::Struct as TemplatesConfiguration, Context::Template::State::Fn as State};
+use crate::{Context::Template::State::Fn as State, Session::Template::Struct as TemplatesConfiguration};
 
 /// Register the `[templates]` config (None = hardcoded builders remain the
 /// default). Returns the previous value so callers (tests, hot-reload) can

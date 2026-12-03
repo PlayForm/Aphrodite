@@ -5,7 +5,7 @@
 /// An empty value counts as UNSET. `std::env::var(...).ok()` cannot express that: a
 /// shell profile exporting `APHRODITE_API_URL=` answers `Some("")`, which then wins the
 /// precedence chain over the document and produces a proxy pointed at no upstream - a
-/// configuration that looks applied and cannot serve a request. `Home::Environment::Path`
+/// configuration that looks applied and cannot serve a request. `Runtime::Home::Environment::Path`
 /// already applies this rule to paths; this is the same rule for the string knobs.
 ///
 /// The distinction this keeps is the one that matters to a resolution chain: "the

@@ -2,14 +2,12 @@
 
 use std::sync::Arc;
 
-use aphrodite::{
-	Transport::State::Struct as AppState,
-	Transport::{
-		Delete::CCR::Fn as HandleCCRDelete,
-		Handle::Create::Fn as HandleCCRCreate,
-		List::CCR::Fn as HandleCCRList,
-		Reload::Configuration::Fn as HandleCCRReload,
-	},
+use aphrodite::Transport::{
+	Delete::CCR::Fn as HandleCCRDelete,
+	Handle::Create::Fn as HandleCCRCreate,
+	List::CCR::Fn as HandleCCRList,
+	Reload::Configuration::Fn as HandleCCRReload,
+	State::Struct as AppState,
 };
 use axum::{
 	Router,

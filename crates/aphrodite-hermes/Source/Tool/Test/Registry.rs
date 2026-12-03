@@ -56,7 +56,7 @@ fn test_test_tool_roundtrips() {
 #[test]
 fn test_prefetch_real_file() {
 	let _g = crate::Session::Guard::Fn();
-	let src = concat!(env!("CARGO_MANIFEST_DIR"), "/Source/Tool/mod.rs");
+	let src = concat!(env!("CARGO_MANIFEST_DIR"), "/Source/Tool.rs");
 	let r = dispatch("aphrodite_prefetch", &serde_json::json!({"paths": [src]}).to_string());
 	assert_eq!(r["loaded"], 1, "prefetch should load this source file: {:?}", r);
 }

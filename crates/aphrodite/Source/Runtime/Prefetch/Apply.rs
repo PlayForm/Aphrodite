@@ -14,7 +14,7 @@
 
 use crate::{
 	Runtime::Prefetch::{Arrival::Struct as Arrival, Prepared::Struct as Prepared, Record::Enum as Record},
-	Session::{Entry::Marker::Entry::Struct as Entry, State::Struct as AphroditeState},
+	Session::{Catalog::Marker::Entry::Struct as Entry, State::Struct as AphroditeState},
 };
 
 /// Put the content in the store, record its marker and file entry, report it loaded.

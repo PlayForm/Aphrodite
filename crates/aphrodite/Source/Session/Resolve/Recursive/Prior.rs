@@ -33,4 +33,3 @@ pub(crate) enum Enum {
 	/// Nothing is known: resolve, scan and substitute.
 	Fresh,
 }
-

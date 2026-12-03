@@ -12,10 +12,7 @@ pub mod Resolve;
 
 use std::sync::Mutex;
 
-use crate::Debug::{
-	Runtime,
-	Session::Current::Static as Current,
-};
+use crate::Debug::{Runtime, Session::Current::Static as Current};
 
 /// Record session -> parent from a `pre_llm_call` invocation. Empty or
 /// self-referential pairs are ignored (a root session has no parent).

@@ -10,10 +10,7 @@
 
 use std::time::Duration;
 
-use crate::Transport::Handle::Proxy::Forward::{
-	Decision::Enum as RetryDecision,
-	Policy::Struct as ForwardPolicy,
-};
+use crate::Transport::Handle::Proxy::Forward::{Decision::Enum as RetryDecision, Policy::Struct as ForwardPolicy};
 
 /// Decide whether to retry, and how long to wait.
 ///

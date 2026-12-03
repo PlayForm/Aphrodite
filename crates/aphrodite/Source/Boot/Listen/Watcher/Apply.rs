@@ -4,8 +4,8 @@ use std::sync::{Arc, atomic::Ordering};
 
 use aphrodite::{
 	Configuration::Proxy::Multi::Struct as MultiConfiguration,
-	Transport::State::Struct as AppState,
 	Transport,
+	Transport::State::Struct as AppState,
 };
 
 use crate::Boot::Listen::Watcher::Target;

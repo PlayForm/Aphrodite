@@ -83,7 +83,7 @@ ccr_ttl_seconds = 3600
 # store_max_entries / store_max_bytes retention caps (read when the store is
 # opened, so a change there takes effect on the next restart).
 # Dylib path consumes: context_engine, engine_* (load-bearing),
-# terminal_threshold, poll_worker, auto_reload, chain_split,
+# terminal_threshold, poll_worker, poll_worker_all, auto_reload, chain_split,
 # chain_split_min/max_segments, live_container, recursive_depth.
 # Only catalog_mode and classifier_poll in this section are parsed-but-unwired
 # (see the per-key annotations below).
@@ -127,6 +127,7 @@ context_engine = true       # dylib-path only (aphrodite_stats/config_get/set,
 # proxy (main.rs/proxy.rs) never reads it and has
 # no gated behavior tied to this key
 poll_worker = true          # dylib-path: enable auto-backgrounding of slow tool calls
+poll_worker_all = false     # dylib-path: background EVERY terminal command, not only the known-slow prefixes (launch-and-poll instead of blocking; env APHRODITE_POLL_WORKER_ALL)
 auto_reload = true          # dylib-path: watch aphrodite.toml and re-apply config fields on change (session CCR state is never touched - only config fields)
 chain_split = false         # dylib-path: opt-in fine-grained command splitting (SEG_MARKER segments); OFF by default (markers pollute redirected stdout)
 chain_split_min_segments = 2 # dylib-path: floor for the adaptive chain-split threshold (min 2)

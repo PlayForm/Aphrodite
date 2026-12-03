@@ -27,7 +27,9 @@ pub(crate) fn Fn() -> anyhow::Result<Register::Outcome::Enum> {
 		Register::Outcome::Enum::NonZero { Stderr, Code } => {
 			let Status = Code.map_or_else(|| "killed by a signal".to_string(), |Code| format!("exit {Code}"));
 
-			crate::Runtime::Logging::Stderr::Fn(&format!("warning: hermes plugins enable aphrodite ({Status}): {Stderr}"));
+			crate::Runtime::Logging::Stderr::Fn(&format!(
+				"warning: hermes plugins enable aphrodite ({Status}): {Stderr}"
+			));
 		},
 		Register::Outcome::Enum::TimedOut { Seconds, Stderr } => {
 			// Not an install failure: the loader, the pin and the binaries are on
@@ -36,7 +38,10 @@ pub(crate) fn Fn() -> anyhow::Result<Register::Outcome::Enum> {
 			crate::Runtime::Logging::Stderr::Fn(&format!(
 				"warning: `hermes plugins enable aphrodite` did not answer in {Seconds}s and was stopped: {Stderr}"
 			));
-			println!("  everything is installed; run `hermes plugins enable aphrodite` yourself if Hermes does not list the plugin");
+			println!(
+				"  everything is installed; run `hermes plugins enable aphrodite` yourself if Hermes does not list \
+				 the plugin"
+			);
 		},
 		Register::Outcome::Enum::Zero => {
 			println!("plugin registered with hermes");

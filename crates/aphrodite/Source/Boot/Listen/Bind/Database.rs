@@ -1,4 +1,6 @@
 //! Resolving and preparing one listener's CCR database path.
+//!
+//! Implementation detail: `ExeDirectory` (private helper) used only by `Fn`.
 
 use anyhow::Context;
 use aphrodite::Configuration::CLI::Struct as CLI;

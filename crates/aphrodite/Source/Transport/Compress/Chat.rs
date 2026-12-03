@@ -22,13 +22,14 @@ pub mod Plan;
 pub mod Rewrite;
 pub mod Sizing;
 
-use crate::Transport::Log::Dev::Fn as DevLog;
-use crate::Transport::Request::Context::Struct as RequestContext;
-use crate::Transport::Compress::Chat::{
-	Apply::Fn as ApplyRewrites,
-	Outcome::Struct as CompressOutcome,
-	Outcome::Summary::Enum as RewriteSummary,
-	Plan::Fn as PlanRewrites,
+use crate::Transport::{
+	Compress::Chat::{
+		Apply::Fn as ApplyRewrites,
+		Outcome::{Struct as CompressOutcome, Summary::Enum as RewriteSummary},
+		Plan::Fn as PlanRewrites,
+	},
+	Log::Dev::Fn as DevLog,
+	Request::Context::Struct as RequestContext,
 };
 
 /// Rewrite the completion's oversized tool output.

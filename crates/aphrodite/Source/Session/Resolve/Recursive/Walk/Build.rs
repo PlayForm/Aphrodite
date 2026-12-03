@@ -6,6 +6,8 @@
 //! while `Fn` owns the document and never touches the path itself.
 //!
 //! The expansion itself: load, scan, resolve each occurrence, build the output.
+//!
+//! Implementation detail: `Replace` (private helper) used only by `Fn`.
 
 pub mod Writer;
 
@@ -25,10 +27,7 @@ use crate::Session::Resolve::{
 /// (F1); one that ran out of budget abandons the whole walk, because inlining a
 /// document that still carries a marker is what the budget exists to prevent.
 fn Replace(Traversal:&mut Traversal, Occurrence:&Occurrence::Struct<'_>, Depth:usize) -> Nested::Enum {
-	let Cached = Traversal
-		.Cached(Occurrence.Hash)
-		.map(Expansion::Enum::Text)
-		.map(str::to_owned);
+	let Cached = Traversal.Cached(Occurrence.Hash).map(Expansion::Enum::Text).map(str::to_owned);
 
 	match Cached {
 		Some(Cached) => Nested::Enum::Replaced(Cached),
@@ -98,4 +97,3 @@ pub(crate) fn Fn(Traversal:&mut Traversal, Hash:&str, Depth:usize) -> Result<Exp
 
 	Ok(Expansion::Enum::Complete(Out))
 }
-

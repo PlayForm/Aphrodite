@@ -16,9 +16,9 @@
 
 pub mod Summary;
 
-use crate::{
-	Transport::Measurement::Content::Struct as ContentAccounting,
-	Transport::Compress::Chat::Outcome::Summary::Enum as RewriteSummary,
+use crate::Transport::{
+	Compress::Chat::Outcome::Summary::Enum as RewriteSummary,
+	Measurement::Content::Struct as ContentAccounting,
 };
 
 /// The rewritten response and what each choice became.

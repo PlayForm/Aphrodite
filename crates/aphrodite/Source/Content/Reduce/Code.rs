@@ -7,6 +7,8 @@
 //! The lowercase form of each line is computed ONCE per line and carried with it in a `Normalised`
 //! value, which is why the matcher takes one argument instead of a line and its lowercase form as two
 //! loosely-related strings.
+//!
+//! Implementation detail: `SignaturesShown` (constant) used only by `Fn`; `SignatureShown` (constant) used only by `Fn`.
 
 pub mod Match;
 pub mod Normalised;

@@ -13,12 +13,11 @@ use std::{sync::atomic::Ordering, time::Instant};
 
 use axum::{body::Body, http::StatusCode, response::Response};
 
-use crate::Transport::Cache::{Get::Fn as Get, Lookup::Enum as CacheLookup};
-use crate::Transport::Log::Dev::Fn as DevLog;
-use crate::Transport::Measurement::Encoded::Struct as EncodedAccounting;
-use crate::Transport::Request::{
-	Cacheability::Enum as RequestCacheability,
-	Context::Struct as RequestContext,
+use crate::Transport::{
+	Cache::{Get::Fn as Get, Lookup::Enum as CacheLookup},
+	Log::Dev::Fn as DevLog,
+	Measurement::Encoded::Struct as EncodedAccounting,
+	Request::{Cacheability::Enum as RequestCacheability, Context::Struct as RequestContext},
 };
 
 /// Answer the request from the response cache when it may be, and say which of

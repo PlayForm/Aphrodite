@@ -25,12 +25,11 @@ pub mod Python;
 pub mod Rust;
 pub mod Text;
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::ContentType::Family::{
-	Classify::Fn as ClassifyFamily,
-	Enum as ContentFamily,
+use crate::Transport::{
+	Analysis::Struct as ContentAnalysis,
+	ContentType::Family::{Classify::Fn as ClassifyFamily, Enum as ContentFamily},
+	Metadata::Field::Struct as MetadataField,
 };
-use crate::Transport::Metadata::Field::Struct as MetadataField;
 
 /// The marker's metadata block: `;`-separated `key=value`, at most 400 chars.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> String {

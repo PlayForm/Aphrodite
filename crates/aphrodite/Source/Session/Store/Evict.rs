@@ -1,4 +1,6 @@
 //! The one eviction pass both inline-store bounds share.
+//!
+//! Implementation detail: `OverBudget` (private helper) used only by `Step`; `Step` (private helper) used only by `Evict`.
 
 use std::ops::ControlFlow;
 

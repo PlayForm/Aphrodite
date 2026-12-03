@@ -5,8 +5,8 @@
 //! recognised here, so a run without a summary still previews as a test run. It
 //! is not a verdict: nothing is executed and no result is inferred.
 
-use crate::Content::Input::Struct as Input;
-use crate::Preview::{
+use crate::Content::{
+	Input::Struct as Input,
 	Line::Test::{NumberAfter, NumberBefore, Result, Running},
 };
 

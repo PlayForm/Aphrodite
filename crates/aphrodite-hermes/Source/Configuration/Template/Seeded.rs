@@ -4,6 +4,8 @@
 //! is a clone of the resulting template, so the load happens once per process and
 //! a subagent spawn inherits the parent's thresholds, directives and templates
 //! without touching the filesystem again.
+//!
+//! Implementation detail: `Notice` (constant) used only by `Fn`.
 
 use aphrodite::Session::State::Struct as AphroditeState;
 
@@ -15,8 +17,8 @@ use crate::{
 /// The config-seeded template state, built once per process.
 ///
 /// Initializes from `aphrodite.toml` (report 07 F3/T16) via
-/// `ConfigurationLoader::Config` - previously this crate always ran on
-/// hardcoded `AphroditeState::default()` values; `Config::load()`/
+/// `Configuration::Document::Struct::Load` - previously this crate always ran on
+/// hardcoded `AphroditeState::default()` values; `Document::Struct::Load`/
 /// `apply_compression` were the only implementation of the advertised
 /// env>TOML>default resolution for this path but had zero call sites anywhere
 /// in the repo. Every new session state is a clone of this template, so a
@@ -30,7 +32,7 @@ use crate::{
 /// otherwise look exactly like `auto_reload = false` for the life of the process.
 pub(crate) fn Fn() -> AphroditeState {
 	let mut State = AphroditeState::default();
-	let Configuration = aphrodite::ConfigurationLoader::Configuration::Struct::Load();
+	let Configuration = aphrodite::Configuration::Document::Struct::Load();
 
 	Configuration.Startup(&mut State);
 	// One publication for the whole process: the preview cap, the marker grammar

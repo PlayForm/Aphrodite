@@ -1,4 +1,6 @@
 //! Classify a tool call into its predicted compression path.
+//!
+//! Implementation detail: `ESSENTIAL` (constant) used only by `Fn`.
 
 use aphrodite::Session::State::Struct as AphroditeState;
 

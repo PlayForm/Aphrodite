@@ -1,4 +1,6 @@
 //! `let` / `const` / `static` assignment predicate.
+//!
+//! Implementation detail: `Keywords` (constant) used only by `Fn`.
 
 /// The binding keywords a `let`-style assignment may open with.
 const Keywords:[&str; 3] = ["let ", "const ", "static "];

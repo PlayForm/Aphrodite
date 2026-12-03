@@ -9,5 +9,7 @@ use crate::{
 ///
 /// Used by the `pre_tool_call` hook to decide whether to auto-inject
 /// `background=true`; the shape is the same pair `After` answers, so the two hooks
-/// cannot disagree about which command is backgroundable.
-pub fn Fn(command:Option<&str>) -> Option<(Command, String)> { Match(command).map(Pair) }
+/// cannot disagree about which command is backgroundable. `All` is the
+/// `poll_worker_all` switch: true backgrounds every non-empty command, false only
+/// the known-slow prefixes.
+pub fn Fn(command:Option<&str>, All:bool) -> Option<(Command, String)> { Match(command, All).map(Pair) }

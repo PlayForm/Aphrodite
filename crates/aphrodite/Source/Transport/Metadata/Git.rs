@@ -6,8 +6,7 @@
 //! fallback runs only when the first search found nothing, which is what
 //! `or_else` guarantees.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// The branch, when one can be named, then how many commits are in view.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

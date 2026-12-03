@@ -24,9 +24,11 @@ use std::sync::atomic::Ordering;
 use axum::{body::Body, response::Response};
 use futures::StreamExt;
 
-use crate::Transport::Log::Dev::Fn as DevLog;
-use crate::Transport::Request::Context::Struct as RequestContext;
-use crate::Transport::Upstream::{Head::Struct as UpstreamHead, Headers::Fn as CopyHeaders};
+use crate::Transport::{
+	Log::Dev::Fn as DevLog,
+	Request::Context::Struct as RequestContext,
+	Upstream::{Head::Struct as UpstreamHead, Headers::Fn as CopyHeaders},
+};
 
 /// Relay the upstream stream to the client.
 pub(crate) fn Fn(Context:&RequestContext<'_>, Head:UpstreamHead, Response:reqwest::Response) -> Response {

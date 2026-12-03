@@ -16,7 +16,7 @@ use crate::{
 ///
 /// The load is the CALLER's, so this leaf is a function of a supplied
 /// configuration and can be exercised without a file on disk.
-pub(crate) fn Fn(Configuration:&aphrodite::ConfigurationLoader::Configuration::Struct) -> Outcome::Enum {
+pub(crate) fn Fn(Configuration:&aphrodite::Configuration::Document::Struct) -> Outcome::Enum {
 	match Configuration.ParseFailure.clone() {
 		Some(Failure) => {
 			Outcome::Enum::Failed(Broadcast::Fn(|State| State.Configuration.Error = Some(Failure.clone())))

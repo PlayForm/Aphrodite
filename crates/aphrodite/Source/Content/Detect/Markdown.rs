@@ -4,8 +4,8 @@
 //! looks identical. This detector therefore requires structure or body prose
 //! alongside the headings. It is not a markdown renderer: nothing is formatted.
 
-use crate::Content::Input::Struct as Input;
-use crate::Preview::{
+use crate::Content::{
+	Input::Struct as Input,
 	Line::Markdown::{Heading, Structure},
 };
 

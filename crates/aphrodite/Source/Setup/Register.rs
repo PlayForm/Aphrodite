@@ -5,6 +5,8 @@
 //! loader up on its next start. Everything the plugin needs is already on disk by
 //! the time this runs, which is what makes a failure here a registration problem
 //! rather than an install problem.
+//!
+//! Implementation detail: `Limit` (constant) used only by `Fn`.
 
 pub mod Await;
 pub mod Capture;
@@ -67,6 +69,8 @@ pub(crate) fn Fn() -> Outcome::Enum {
 
 			Outcome::Enum::TimedOut { Seconds:Limit.as_secs(), Stderr:Capture::Fn(&mut Process) }
 		},
-		Await::Enum::Failed => Outcome::Enum::NotStarted { Cause:"the registration process could not be waited on".to_string() },
+		Await::Enum::Failed => {
+			Outcome::Enum::NotStarted { Cause:"the registration process could not be waited on".to_string() }
+		},
 	}
 }

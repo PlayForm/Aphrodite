@@ -1,5 +1,7 @@
 //! Writing `aphrodite.toml` from the embedded template, or upgrading the copy
 //! that is already installed.
+//!
+//! Implementation detail: `Write` (private helper) used only by `Fn`.
 
 pub mod Backup;
 pub mod Existing;

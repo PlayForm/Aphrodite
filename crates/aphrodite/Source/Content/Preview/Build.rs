@@ -5,10 +5,12 @@
 //! line-shaped evidence. It is not a compiler and it resolves no diagnostics - it counts
 //! the lines a compiler printed, so its honesty depends entirely on counting whole lines
 //! rather than substrings.
+//!
+//! Implementation detail: `MessageShown` (constant) used only by `Fn`.
 
-use crate::{
-	Content::Input::Struct as Input,
-	Content::Line::{Error, Failure, Warning},
+use crate::Content::{
+	Input::Struct as Input,
+	Line::{Error, Failure, Warning},
 };
 
 /// Characters of a diagnostic message the preview shows: sixty.

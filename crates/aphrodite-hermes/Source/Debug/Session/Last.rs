@@ -33,12 +33,13 @@ use crate::Debug::{Runtime, Session::Current::Static as Current};
 /// straight through to the persisted file instead of blocking - the same
 /// fallback a fresh process uses, and it answers with the same id.
 pub(crate) fn Fn() -> String {
-	let InProcess = aphrodite::Runtime::Sync::Bounded::Fn(Current.get_or_init(|| Mutex::new(String::new()))).and_then(|Guard| {
-		match Guard.as_str() {
-			"" => None,
-			Session => Some(Session.to_string()),
-		}
-	});
+	let InProcess =
+		aphrodite::Runtime::Sync::Bounded::Fn(Current.get_or_init(|| Mutex::new(String::new()))).and_then(|Guard| {
+			match Guard.as_str() {
+				"" => None,
+				Session => Some(Session.to_string()),
+			}
+		});
 
 	// Reload fallback: read the persisted session id from the runtime home.
 	InProcess.unwrap_or_else(|| {

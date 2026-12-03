@@ -11,7 +11,7 @@ pub mod Sample;
 
 use crate::{
 	Health::Proxy::Fn as proxy_health,
-	Tool::{Execute::Compress, Execute::Dispatch::Handler::Type as Handler},
+	Tool::Execute::{Compress, Dispatch::Handler::Type as Handler},
 };
 
 /// The `aphrodite_test` handler.

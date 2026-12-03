@@ -4,9 +4,7 @@
 //! repository query: the text git printed is all that is read, so nothing is stat'ed and
 //! an empty listing previews as a bare line count.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Parse;
-use crate::Content::Render;
+use crate::Content::{Input::Struct as Input, Parse, Render};
 
 /// Build a preview of `git status` output.
 ///

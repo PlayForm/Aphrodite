@@ -8,25 +8,29 @@
 //! caller gets: `/tool_relay` puts `format!("{e:#}")` straight into its `error`
 //! field, so an error that does not name the missing parameter or the unknown
 //! tool name leaves the client with nothing to act on.
+//!
+//! Implementation detail: `Retrieve` (private helper) used only by `Fn`; `Compress` (private helper) used only by `Fn`; `List` (private helper) used only by `Fn`.
 
 use std::sync::atomic::Ordering;
 
 use anyhow::Context;
 use headroom_core::ccr::compute_key;
 
-use crate::Configuration::Proxy::Mode::Enum as ProxyMode;
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::State::{
-	CCR::Get::Fn as CCRGet,
-	CCR::Length::Fn as CCRLength,
-	Struct as AppState,
+use crate::{
+	Configuration::Proxy::Mode::Enum as ProxyMode,
+	Transport::{
+		Analysis::Struct as ContentAnalysis,
+		Marker::Fn as SmartMarker,
+		State::{
+			CCR::{Get::Fn as CCRGet, Length::Fn as CCRLength},
+			Struct as AppState,
+		},
+		Storage::{
+			Put::Fn as PutContent,
+			Target::{Classify::Fn as ClassifyTarget, Enum as StorageTarget},
+		},
+	},
 };
-use crate::Transport::Storage::{
-	Put::Fn as PutContent,
-	Target::Classify::Fn as ClassifyTarget,
-	Target::Enum as StorageTarget,
-};
-use crate::Transport::Marker::Fn as SmartMarker;
 
 /// Dispatch a single tool-relay call by name.
 pub(crate) async fn Fn(State:&AppState, Tool:&str, Params:&serde_json::Value) -> anyhow::Result<serde_json::Value> {

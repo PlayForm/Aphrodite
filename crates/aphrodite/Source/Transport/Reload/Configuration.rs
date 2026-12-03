@@ -13,7 +13,7 @@ use axum::{
 	response::{IntoResponse, Json},
 };
 
-use crate::{Transport::State::Struct as AppState, Transport::Threshold::Resolve::Fn as ResolveThresholds};
+use crate::Transport::{State::Struct as AppState, Threshold::Resolve::Fn as ResolveThresholds};
 
 /// Hot-reload aphrodite.toml and apply compression config changes.
 /// POST /reload - returns the newly loaded compression settings.

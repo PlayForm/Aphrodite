@@ -40,4 +40,3 @@ pub(crate) fn Fn(Mode:&Mode, Container:&Container, Served:usize) -> Progress {
 		Complete:Arrived >= Container.Size,
 	}
 }
-

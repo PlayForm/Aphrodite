@@ -75,7 +75,8 @@ fn test_call_hook_transform_tool_result_unwraps_hermes_wrapper() {
 		"recorded preview must reflect the unwrapped payload: {preview}"
 	);
 
-	let retrieved = crate::Tool::Execute::Dispatch::Fn("aphrodite_retrieve", &serde_json::json!({"hash": hash}).to_string());
+	let retrieved =
+		crate::Tool::Execute::Dispatch::Fn("aphrodite_retrieve", &serde_json::json!({"hash": hash}).to_string());
 	assert_eq!(retrieved["found"], true);
 	assert_eq!(
 		retrieved["content"].as_str().unwrap(),

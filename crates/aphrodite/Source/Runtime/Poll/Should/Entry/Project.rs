@@ -1,9 +1,6 @@
 //! The public pair shape, projected from the plan.
 
-use crate::{
-	Runtime::Poll::Should::Plan::Struct as Background,
-	Session::Identity::Command::Struct as Command,
-};
+use crate::{Runtime::Poll::Should::Plan::Struct as Background, Session::Identity::Command::Struct as Command};
 
 /// The public pair shape, projected from the plan.
 ///

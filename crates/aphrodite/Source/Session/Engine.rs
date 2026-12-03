@@ -13,13 +13,9 @@ pub mod Assessment;
 pub mod Gate;
 pub mod Plan;
 
-use crate::{
-	Session::Engine::{
-		Apply::Fn as ApplyPlan,
-		Assessment::Enum as Assessment,
-		Assess::Fn as Assess,
-	},
-	Session::State::Struct as AphroditeState,
+use crate::Session::{
+	Engine::{Apply::Fn as ApplyPlan, Assess::Fn as Assess},
+	State::Struct as AphroditeState,
 };
 
 /// Context-engine archiving entry (pre-Rust port of `_engine.py`
@@ -41,12 +37,12 @@ use crate::{
 /// disabled, because the refusal is decided before the plan is applied.
 pub fn Fn(State:&mut AphroditeState) -> Option<String> {
 	match Assess(State) {
-		Assessment::Skip(Reason) => {
+		Assessment::Enum::Skip(Reason) => {
 			// DEV-ONLY debug instrumentation (crate::debug): engine decision.
 			crate::Runtime::Debug::Engine::Skip::Fn(State, Reason.Text());
 
 			None
 		},
-		Assessment::Archive(Plan) => ApplyPlan(State, &Plan),
+		Assessment::Enum::Archive(Plan) => ApplyPlan(State, &Plan),
 	}
 }

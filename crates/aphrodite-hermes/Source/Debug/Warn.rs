@@ -32,7 +32,7 @@ pub(crate) fn Fn(Message:&str) {
 
 	// `eprintln!` is the fallback for a dispatcher this crate does not own, so it
 	// must not also fire when this crate installed one.
-	let Reported = matches!(Ownership::Fn(), None | Some(Ownership::Enum::Host));
+	let Reported = matches!(Ownership::Read::Fn(), None | Some(Ownership::Enum::Host));
 
 	Reported
 		.then_some(Message)

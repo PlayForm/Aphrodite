@@ -3,7 +3,10 @@
 use crate::{
 	Runtime::Poll::{
 		Insert::Fn as Insert,
-		Task::{Maximum::Const as Maximum, Status::{Enum as Status, Stored::Struct as Payload}},
+		Task::{
+			Maximum::Const as Maximum,
+			Status::{Enum as Status, Stored::Struct as Payload},
+		},
 	},
 	Session::{
 		Identity::{Command::Struct as Command, Content::Struct as Digest},

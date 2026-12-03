@@ -1,7 +1,8 @@
 //! Build output: OK/FAIL, the files compiled, the first error.
+//!
+//! Implementation detail: `FailureMarkers` (constant) used only by `Fn`.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// The markers that make a build log a failure.
 const FailureMarkers:[&str; 2] = ["error", "aborting"];

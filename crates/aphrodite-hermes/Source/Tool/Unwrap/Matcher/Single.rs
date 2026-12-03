@@ -1,4 +1,6 @@
 //! Extract the first meaningful priority field of a single-key object.
+//!
+//! Implementation detail: `PRIORITY` (constant) used only by `Fn`.
 
 use serde_json::{Map, Value};
 

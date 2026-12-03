@@ -15,8 +15,7 @@ use axum::{
 };
 use bytes::Bytes;
 
-use crate::Transport::State::Struct as AppState;
-use crate::Transport::Body::TooLarge::Struct as TooLarge;
+use crate::Transport::{Body::TooLarge::Struct as TooLarge, State::Struct as AppState};
 
 /// Request-body extractor enforcing [`AppState::max_request_body_size`].
 ///

@@ -4,11 +4,7 @@ use std::os::raw::c_char;
 
 use crate::{
 	Directive,
-	Guard::{
-		FromC::Fn as cstr_to_string,
-		Panic::Fn as guarded,
-		ToJSON,
-	},
+	Guard::{FromC::Fn as cstr_to_string, Panic::Fn as guarded, ToJSON},
 };
 
 /// Materialize the embedded behavioral directives into

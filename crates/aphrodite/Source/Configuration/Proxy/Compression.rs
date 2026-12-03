@@ -6,7 +6,7 @@
 /// (`ResolveThresholds`) and by the Hermes dylib (`Apply::Startup::Fn`), and
 /// the two must agree on the key names or a knob silently applies to only one
 /// of them. That drift is why the engine's tool threshold was once keyed
-/// `tool_threshold` alone - see the F3 note in `ConfigurationLoader`'s engine
+/// `tool_threshold` alone - see the F3 note in `Configuration`'s engine
 /// applier.
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct Struct {

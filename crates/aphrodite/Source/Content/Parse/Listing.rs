@@ -1,10 +1,12 @@
 //! Directory-listing line parsing - aggregate entries into the listing summary.
+//!
+//! Two relations: `Keep` decides which listing lines are entries at all, and `Kind`
+//! decides what one listing entry is.
 
-use crate::Content::{
-	Input::Struct as Input,
-	Parse::{Keep::Listing::Fn as Keep, Record::Listing::Fn as Entry},
-};
-use crate::Content::Summary::Listing::Struct as Summary;
+pub mod Keep;
+pub mod Kind;
+
+use crate::Content::{Input::Struct as Input, Parse::Record::Listing::Fn as Entry, Summary::Listing::Struct as Summary};
 
 /// Parse a directory listing into its file and directory counts and its extensions.
 ///
@@ -14,7 +16,7 @@ use crate::Content::Summary::Listing::Struct as Summary;
 pub(crate) fn Fn(Inp:&Input<'_>) -> Summary {
 	Inp.raw
 		.lines()
-		.filter(|Line| Keep(Line))
+		.filter(|Line| Keep::Fn(Line))
 		.map(Entry)
 		.fold(Summary::new(), |mut Summary, Entry| {
 			Summary.Push(Entry);

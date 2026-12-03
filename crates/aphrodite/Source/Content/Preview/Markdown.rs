@@ -4,9 +4,7 @@
 //! them. It is not a renderer: inline formatting, code fences and link targets are not
 //! interpreted.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Parse;
-use crate::Content::Render;
+use crate::Content::{Input::Struct as Input, Parse, Render};
 
 /// Build a preview of a markdown document.
 ///

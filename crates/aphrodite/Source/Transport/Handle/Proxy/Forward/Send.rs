@@ -21,6 +21,8 @@
 //! `HeaderName` is already lowercase by construction, so the comparisons are
 //! against `Key.as_str()` directly - the old `.to_lowercase()` allocated on
 //! every header of every attempt to reach the same answer.
+//!
+//! Implementation detail: `Forwardable` (private helper) used only by `Fn`.
 
 use axum::http::{HeaderMap, Method};
 use bytes::Bytes;

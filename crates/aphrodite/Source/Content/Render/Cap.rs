@@ -1,4 +1,6 @@
 //! The one truncation every preview passes through.
+//!
+//! Implementation detail: `Floor` (constant) used only by `Cut`; `Reserve` (constant) used only by `Cut`; `Cut` (private helper) used only by `Fn`.
 
 use std::num::NonZeroUsize;
 

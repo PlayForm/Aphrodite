@@ -1,7 +1,6 @@
 //! Python source: functions, classes, imports and decorators.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// Language, the definitions, then the line count.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

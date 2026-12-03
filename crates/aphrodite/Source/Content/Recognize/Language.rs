@@ -4,6 +4,8 @@
 //! module decides. It is a keyword heuristic over a sample of non-comment lines - not a tokenizer, not
 //! a file-extension lookup, and not an authoritative answer: content that matches no family is reported
 //! as unknown, and the preview then carries no structure rather than guessing one.
+//!
+//! Implementation detail: `Lines` (constant) used only by `Comment` and `Fn`; `Window` (constant) used only by `Fn`; `Comment` (private helper) used only by `Fn`.
 
 use crate::Content::Format::Floor::Fn as FloorBoundary;
 

@@ -1,4 +1,6 @@
 //! Adding the spec keys an installed configuration is missing.
+//!
+//! Implementation detail: `Copy` (private helper) used only by `Fn`.
 
 use std::{fs, path::Path};
 
@@ -29,8 +31,7 @@ use crate::Setup::{
 /// failure and says so on the next start, and rewriting a file setup could not
 /// read is how tuning gets destroyed.
 pub(crate) fn Fn(Directory:&Path, Path:&Path) -> anyhow::Result<()> {
-	let Existing = fs::read_to_string(Path)
-		.with_context(|| format!("read the configuration {}", Path.display()))?;
+	let Existing = fs::read_to_string(Path).with_context(|| format!("read the configuration {}", Path.display()))?;
 	let Missing = Difference::Fn(Template, &Existing);
 
 	match Missing.is_empty() {
@@ -88,15 +89,33 @@ pub(crate) fn Fn(Directory:&Path, Path:&Path) -> anyhow::Result<()> {
 /// without overwriting what is there, so it is reported instead - `false`.
 fn Copy(Spec:&DocumentMut, Document:&mut DocumentMut, Key:&str) -> bool {
 	match Key.split_once('.') {
-		Some((Section, Leaf)) => match Document.get_mut(Section) {
-			Some(Target) => Spec
-				.get(Section)
-				.and_then(|Source| Source.get(Leaf))
-				.cloned()
-				.map(|Item| Target.as_table_mut().map(|Table| Table.insert(Leaf, Item).is_some()).unwrap_or(false))
-				.unwrap_or(false),
-			None => Spec.get(Section).cloned().map(|Item| Document.insert(Section, Item).is_some()).unwrap_or(false),
+		Some((Section, Leaf)) => {
+			match Document.get_mut(Section) {
+				Some(Target) => {
+					Spec.get(Section)
+						.and_then(|Source| Source.get(Leaf))
+						.cloned()
+						.map(|Item| {
+							Target
+								.as_table_mut()
+								.map(|Table| Table.insert(Leaf, Item).is_some())
+								.unwrap_or(false)
+						})
+						.unwrap_or(false)
+				},
+				None => {
+					Spec.get(Section)
+						.cloned()
+						.map(|Item| Document.insert(Section, Item).is_some())
+						.unwrap_or(false)
+				},
+			}
 		},
-		None => Spec.get(Key).cloned().map(|Item| Document.insert(Key, Item).is_some()).unwrap_or(false),
+		None => {
+			Spec.get(Key)
+				.cloned()
+				.map(|Item| Document.insert(Key, Item).is_some())
+				.unwrap_or(false)
+		},
 	}
 }

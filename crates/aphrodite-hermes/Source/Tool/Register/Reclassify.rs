@@ -1,4 +1,6 @@
 //! `aphrodite_reclassify` - re-detect type and preview for stored markers.
+//!
+//! Implementation detail: `Reclassify` (private helper) used only by `Fn`.
 
 use crate::Tool::Execute::Dispatch::Handler::Type as Handler;
 

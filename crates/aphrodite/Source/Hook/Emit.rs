@@ -5,8 +5,11 @@ use crate::{
 		AutoExpand::Content::Fn as ResolveInline,
 		Classify::{Fn as Classification, Hint::Enum as Hint},
 	},
-	Session::Marker::Format::Fn as CCRMarker,
-	Session::{Entry::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
+	Session::{
+		Catalog::Marker::Entry::Struct as MarkerEntry,
+		Marker::Format::Fn as CCRMarker,
+		State::Struct as AphroditeState,
+	},
 };
 
 /// Store the content, record the marker, and build the payload the bridge hands

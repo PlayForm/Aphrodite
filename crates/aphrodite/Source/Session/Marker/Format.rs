@@ -44,7 +44,7 @@ use std::collections::BTreeMap;
 
 use self::{
 	Block::Fn as Block,
-	Budget::{Truncation::Enum as Limit, Fn as Budget},
+	Budget::{Fn as Budget, Truncation::Enum as Limit},
 };
 
 /// Build a CCR output block.

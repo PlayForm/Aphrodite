@@ -13,14 +13,7 @@ pub mod Hinted;
 pub mod Refine;
 pub mod Source;
 
-use self::{
-	Classified::Struct,
-	Detect::Fn as Detect,
-	Hint::Enum as Hint,
-	Hinted::Fn as Hinted,
-	Refine::Fn as Refine,
-	Source::Enum as Source,
-};
+use self::{Classified::Struct, Detect::Fn as Detect, Hinted::Fn as Hinted, Refine::Fn as Refine};
 
 /// Resolve the reported `type`, the content the preview is built from, and how
 /// the type was decided.
@@ -39,10 +32,10 @@ use self::{
 /// `Hint` names the path: the terminal path allows the shell-shape override,
 /// the tool path does not. It is a value rather than a boolean so a call site
 /// reads `Hint::Terminal` instead of a `true` whose meaning lives in the callee.
-pub(crate) fn Fn<'a>(Content:&'a str, Classify:Option<(&'a str, &'a str)>, Hint:Hint) -> Struct<'a> {
+pub(crate) fn Fn<'a>(Content:&'a str, Classify:Option<(&'a str, &'a str)>, Hint:Hint::Enum) -> Struct<'a> {
 	Classify
 		.map(|(ClassifyContent, Type)| {
-			Struct { Type:Type.to_string(), Content:ClassifyContent, Source:Source::Supplied }
+			Struct { Type:Type.to_string(), Content:ClassifyContent, Source:Source::Enum::Supplied }
 		})
 		.or_else(|| Hinted(Content, Hint))
 		.unwrap_or_else(|| Refine(Detect(Content)))

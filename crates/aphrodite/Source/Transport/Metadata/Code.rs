@@ -1,7 +1,6 @@
 //! Code of unknown language: any signature-looking line, labelled `gen`.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// Language, then the signatures found, then the line count.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

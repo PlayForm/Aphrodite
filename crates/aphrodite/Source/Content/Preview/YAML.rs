@@ -3,9 +3,10 @@
 //! A YAML document is described by its top-level keys - how many and which. This arm
 //! renders those. It is not a YAML parser: anchors, aliases and multi-line scalars are not
 //! resolved, and nested keys are deliberately not reported.
+//!
+//! Implementation detail: `KeysShown` (constant) used only by `Fn`.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::YAMLKey;
+use crate::Content::{Input::Struct as Input, Line::YAMLKey};
 use super::More::Fn as More;
 
 /// Keys the preview names: five.

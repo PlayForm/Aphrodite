@@ -14,8 +14,6 @@ pub mod Cache;
 pub mod Resolve;
 pub mod Token;
 
-use self::{Cache::Const as Cache, Token::Const as Token};
-
 /// Resolve the cache/token proxy ports for this process.
 ///
 /// Reads `APHRODITE_CACHE_PORT` / `APHRODITE_TOKEN_PORT` from the environment

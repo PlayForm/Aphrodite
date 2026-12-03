@@ -16,14 +16,14 @@ const PROBE_SESSION:&str = "probe-apply";
 ///
 /// `Configuration::Load::File::Read` takes a path, so the probe writes one and
 /// removes it immediately: the point is the PARSED document, not the file.
-fn Load(Toml:&str) -> aphrodite::ConfigurationLoader::Configuration::Struct {
+fn Load(Toml:&str) -> aphrodite::Configuration::Document::Struct {
 	let Stamp = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.unwrap()
 		.as_nanos();
 	let Path = std::env::temp_dir().join(format!("aphrodite-watcher-apply-{Stamp}.toml"));
 	std::fs::write(&Path, Toml).unwrap();
-	let Configuration = aphrodite::ConfigurationLoader::Configuration::Struct::Read(Path.to_str().unwrap());
+	let Configuration = aphrodite::Configuration::Document::Struct::Read(Path.to_str().unwrap());
 	let _ = std::fs::remove_file(&Path);
 
 	Configuration

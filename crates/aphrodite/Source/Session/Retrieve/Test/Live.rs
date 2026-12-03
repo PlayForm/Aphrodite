@@ -9,8 +9,10 @@ use axum::{
 	response::{IntoResponse, Json},
 };
 
-use crate::Transport::State::Struct as AppState;
-use crate::Session::Retrieve::{Handle::Fn as Handle, Request::Struct as Request};
+use crate::{
+	Session::Retrieve::{Handle::Fn as Handle, Request::Struct as Request},
+	Transport::State::Struct as AppState,
+};
 
 // ── Live containers (pre-Rust port of _hooks/live.py): the retrieve
 // path serves container content progressively - chunk count /
@@ -50,7 +52,7 @@ fn Seed(state:&AppState, hash:&str, Content:&str) -> usize {
 // content and marks the container complete.
 #[test]
 fn TestRetrieveLiveContainerChunkedProgressThenFullContent() {
-	let state = crate::Proxy::Test::Support::State::WithCCR();
+	let state = crate::Transport::Test::Support::State::WithCCR();
 	let hash = "livehash_abc123";
 	let Content = (0..40)
 		.map(|i| format!("container line {i:02} - payload content\n"))
@@ -119,7 +121,7 @@ fn TestRetrieveLiveContainerChunkedProgressThenFullContent() {
 // no `Live` field appears in the response (byte-identical shape).
 #[test]
 fn TestRetrievePlainEntryHasNoLiveField() {
-	let state = crate::Proxy::Test::Support::State::WithCCR();
+	let state = crate::Transport::Test::Support::State::WithCCR();
 	{
 		let mut Map = state.InlineCCR.lock().unwrap();
 		Map.put("plain1".to_string(), "plain content".to_string());
@@ -152,7 +154,7 @@ fn TestRetrievePlainEntryHasNoLiveField() {
 // (warn + degrade) instead of panicking or 500ing.
 #[test]
 fn TestRetrieveLiveContainerMalformedEnvelopeDegradesToPlain() {
-	let state = crate::Proxy::Test::Support::State::WithCCR();
+	let state = crate::Transport::Test::Support::State::WithCCR();
 	{
 		let mut Map = state.InlineCCR.lock().unwrap();
 		Map.put("livehash_malformed".to_string(), "the plain content".to_string());

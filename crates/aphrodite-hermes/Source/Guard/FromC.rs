@@ -1,9 +1,6 @@
 //! Convert a caller-supplied C string pointer into an owned `String`.
 
-use std::{
-	ffi::CStr,
-	os::raw::c_char,
-};
+use std::{ffi::CStr, os::raw::c_char};
 
 /// Convert a caller-supplied C string pointer into an owned `String`, or an
 /// empty string if `ptr` is null. Invalid UTF-8 is replaced lossily rather

@@ -3,7 +3,7 @@
 
 use crate::Content::{
 	Format::{Cap::Fn as Cap, Floor::Fn as FloorBoundary, Parameters::Fn as Params, Signature::Fn as Sig},
-	Maximum::{Parameters::Const as Parameters, Signature::Const as Signature},
+	Maximum::{Parameters, Signature},
 };
 
 #[test]

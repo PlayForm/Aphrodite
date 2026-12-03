@@ -8,11 +8,7 @@
 //! any content is not appended either: a trailing newline would be a byte spent
 //! to say nothing.
 
-use crate::Runtime::Poll::Output::{
-	Outcome::Enum as Append,
-	Prefix::Fn as Prefix,
-	Struct as Accumulator,
-};
+use crate::Runtime::Poll::Output::{Outcome::Enum as Append, Prefix::Fn as Prefix, Struct as Accumulator};
 
 /// Append `Content`, reporting how much of it was kept.
 pub(crate) fn Fn(This:&mut Accumulator, Content:&str) -> Append {

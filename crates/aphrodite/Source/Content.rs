@@ -236,53 +236,12 @@ pub mod Parse {
 	//! collection and never names a wire category: those are the renderer's job, which is
 	//! what lets the acceptance rule and the output shape change independently.
 
-	pub mod Classify {
-		//! Classify one git-log line into the event the record machine reads.
-
-		pub mod GitLog;
-	}
-
-	pub mod Event {
-		//! The classified line the git-log record machine consumes.
-
-		pub mod GitLog;
-	}
-
-	pub mod Flush {
-		//! Close the open git-log record.
-
-		pub mod GitLog;
-	}
-
 	pub mod Git;
 	pub mod GitLog;
 
-	pub mod Grep {
-		//! The grep acceptance rule over `path:line:` output.
-
-		pub mod Search;
-	}
-
-	pub mod Keep {
-		//! Which listing lines are entries at all.
-
-		pub mod Listing;
-	}
-
-	pub mod Kind {
-		//! What one listing entry is.
-
-		pub mod Listing;
-	}
-
 	pub mod Listing;
+
 	pub mod Markdown;
-
-	pub mod Plain {
-		//! The plain acceptance rule over `path:line:` output.
-
-		pub mod Search;
-	}
 
 	pub mod Record {
 		//! One record per content shape, recognised line by line.
@@ -292,16 +251,11 @@ pub mod Parse {
 		pub mod Markdown;
 	}
 
-	pub mod State {
-		//! Where the git-log record machine is.
+	pub mod Search {
+		//! The `path:line:` acceptance rules, one per producer.
 
-		pub mod GitLog;
-	}
-
-	pub mod Transition {
-		//! Advance the git-log record machine by one event.
-
-		pub mod GitLog;
+		pub mod Grep;
+		pub mod Plain;
 	}
 }
 
@@ -476,6 +430,7 @@ pub mod Test {
 	//! tree so a failing gate and a failing reducer never share a file.
 
 	mod Compress;
+	mod Preview;
 	mod Reduce;
 	mod Split;
 }

@@ -8,7 +8,10 @@ use crate::{
 		Event::Struct as Wire,
 		Insert::Fn as Insert,
 		Registry::{Complete::Fn as Complete, From::Fn as Registry},
-		Task::Status::{Enum as Status, Stored::{Read::Fn as Stored, Struct as Payload}},
+		Task::Status::{
+			Enum as Status,
+			Stored::{Read::Fn as Stored, Struct as Payload},
+		},
 		Update::Fn as Update,
 	},
 	Session::State::Struct as AphroditeState,

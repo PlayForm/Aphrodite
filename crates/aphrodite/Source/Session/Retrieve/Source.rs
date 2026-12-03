@@ -26,4 +26,3 @@ pub enum Enum {
 	/// No usable hash was supplied.
 	Absent,
 }
-

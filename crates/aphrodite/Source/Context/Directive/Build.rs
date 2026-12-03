@@ -1,4 +1,6 @@
 //! Context-string construction for `PreLLMCall` injection.
+//!
+//! Implementation detail: `Section` (private helper) used only by `Fn`.
 
 use std::collections::HashMap;
 

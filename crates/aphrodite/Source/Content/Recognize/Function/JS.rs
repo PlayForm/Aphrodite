@@ -1,4 +1,6 @@
 //! `function` declarations.
+//!
+//! Implementation detail: `Prefixes` (constant) used only by `Fn`.
 
 use crate::Content::Declaration::{Enum as Declaration, Reason::Enum as Reason};
 

@@ -1,7 +1,6 @@
 //! Go source: `func` names and the line count.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// Language, the function names, then the line count.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

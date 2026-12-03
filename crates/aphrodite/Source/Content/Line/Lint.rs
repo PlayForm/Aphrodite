@@ -3,6 +3,8 @@
 //! ruff, flake8, eslint and clippy all print issues in recognisable shapes. The lint arm needs
 //! one predicate that covers them, and it must include genuine compiler errors and warnings
 //! because a clippy run interleaves them.
+//!
+//! Implementation detail: `LintPrefix` (private helper) used only by `Fn`; `LintCode` (private helper) used only by `Fn`.
 
 use crate::Content::Line::{Error, Warning};
 

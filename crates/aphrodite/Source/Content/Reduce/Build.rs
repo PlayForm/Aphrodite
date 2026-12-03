@@ -4,12 +4,10 @@
 //! around a handful of lines that matter. The reduction classifies each line once and emits the
 //! three groups with their counts, each group bounded so a pathological log cannot produce a
 //! "reduced" output longer than the input.
+//!
+//! Implementation detail: `SummariesShown` (constant) used only by `Fn`; `ErrorsShown` (constant) used only by `Fn`; `WarningsShown` (constant) used only by `Fn`; `LineShown` (constant) used only by `Fn`.
 
-use crate::Content::{
-	Class::Build::Enum as Class,
-	Classify::Build::Fn as Classify,
-	Reduce::Sample::Struct as Sample,
-};
+use crate::Content::{Class::Build::Enum as Class, Classify::Build::Fn as Classify, Reduce::Sample::Struct as Sample};
 
 /// Summary lines the reduction shows: ten.
 const SummariesShown:usize = 10;

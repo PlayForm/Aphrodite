@@ -1,4 +1,6 @@
 //! The watcher thread body: come up, report readiness, then loop.
+//!
+//! Implementation detail: `Step` (private helper) used only by `Fn`.
 
 use std::{
 	path::PathBuf,
@@ -23,17 +25,12 @@ use crate::Session::Watcher::{Apply, Continue, Event, Outcome, Ready, Source, Wa
 /// `Receiver` is the event channel (the notifier's filter feeds it), `Stop` is
 /// the handle's stop flag, and `Wake` is a sender into that same channel so the
 /// handle can produce a wake without a filesystem event.
-pub(crate) fn Fn(
-	Receiver:Receiver<()>,
-	Stop:Arc<AtomicBool>,
-	Wake:Sender<()>,
-	ReadySender:SyncSender<Ready::Enum>,
-) {
+pub(crate) fn Fn(Receiver:Receiver<()>, Stop:Arc<AtomicBool>, Wake:Sender<()>, ReadySender:SyncSender<Ready::Enum>) {
 	// Watch the working directory first and the runtime home second - the same
 	// precedence `Config::load()` resolves (issue 40: under a non-default
 	// Hermes home the config lives in `<hermes-home>/aphrodite`, never in a
 	// shadow `$HOME/.hermes/aphrodite`).
-	let Paths:[PathBuf; 2] = [PathBuf::from("."), aphrodite::Home::Runtime::Fn()];
+	let Paths:[PathBuf; 2] = [PathBuf::from("."), aphrodite::Runtime::Home::Runtime::Fn()];
 
 	// Bound, not discarded: dropping the notifier stops delivery, so it has to
 	// live for as long as the loop does.
@@ -89,7 +86,7 @@ pub(crate) fn Fn(
 fn Step(Receiver:&Receiver<()>, Stop:&Arc<AtomicBool>) -> Option<Outcome::Enum> {
 	match Wait::Fn(Receiver, Stop) {
 		Event::Enum::Tick => {
-			let Pass = Apply::Fn(&aphrodite::ConfigurationLoader::Configuration::Struct::Load());
+			let Pass = Apply::Fn(&aphrodite::Configuration::Document::Struct::Load());
 
 			Continue::Fn(&Pass).then_some(Pass)
 		},

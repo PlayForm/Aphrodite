@@ -15,10 +15,10 @@ use std::collections::HashMap;
 use crate::Content::{
 	Budget::{Remainder::Struct as Budget, Total::Const as Floor},
 	Policy::Order::Fn as Categories,
+	Recognize::Language::Fn as AutoDetect,
 	Scan::Fn as Scan,
+	Summary::Structure::Struct as Summary,
 };
-use crate::Content::Recognize::Language::Fn as AutoDetect;
-use crate::Content::Summary::Structure::Struct as Summary;
 
 pub mod Arrow {
 	pub mod JS;

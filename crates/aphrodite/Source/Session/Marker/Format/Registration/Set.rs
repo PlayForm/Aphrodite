@@ -11,7 +11,7 @@ use crate::Session::Marker::Format::{
 /// .marker] format`, `[templates.marker] hint`, and the `[prompts]
 /// ccr_marker_hint` knob - and this is the only place they are interpreted. Set
 /// by the engine binary right after its configuration load, by the proxy's
-/// `/reload` handler, and by `ConfigurationLoader`'s `apply_compression` at
+/// `/reload` handler, and by `Configuration`'s `apply_compression` at
 /// dylib init.
 ///
 /// Two collapses happen here, both of them about states nothing downstream can

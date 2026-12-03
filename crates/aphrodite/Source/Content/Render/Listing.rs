@@ -1,4 +1,6 @@
 //! Render the directory-listing tally.
+//!
+//! Implementation detail: `ExtensionsShown` (constant) used only by `Body`; `Body` (private helper) used only by `Fn`.
 
 use crate::Content::Summary::Listing::Struct as Summary;
 

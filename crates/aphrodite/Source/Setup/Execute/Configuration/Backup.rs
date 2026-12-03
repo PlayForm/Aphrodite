@@ -19,11 +19,12 @@ use anyhow::Context;
 /// "before" is the first run's template, and keeping a chain of identical
 /// templates helps nobody.
 pub(crate) fn Fn(Existing:&Path, Directory:&Path) -> anyhow::Result<PathBuf> {
-	let Stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |Elapsed| Elapsed.as_secs());
+	let Stamp = SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map_or(0, |Elapsed| Elapsed.as_secs());
 	let Backup = Directory.join(format!("aphrodite.toml.bak-{Stamp}"));
 
-	fs::copy(Existing, &Backup)
-		.with_context(|| format!("back up {} to {}", Existing.display(), Backup.display()))?;
+	fs::copy(Existing, &Backup).with_context(|| format!("back up {} to {}", Existing.display(), Backup.display()))?;
 
 	println!("backing up config -> {}", Backup.display());
 

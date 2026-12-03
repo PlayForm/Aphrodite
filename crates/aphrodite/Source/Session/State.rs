@@ -14,7 +14,7 @@
 //! - `Directive/` - loaded/active/ephemeral directives and the manual latch.
 //! - `Event/` - the per-tool-call telemetry ring.
 //! - `File/` - the referenced-files list.
-//! - `Entry/Marker/` - the recent-marker catalog.
+//! - `Catalog/Marker/` - the recent-marker catalog.
 //! - `PollWorker/` - the background-task deque and its master switch.
 //! - `Store/` - the inline content store: LRU order and byte budget.
 //! - `Turn/` - the turn counter, the scan cursor and the conversation index.
@@ -72,9 +72,9 @@ use crate::Session::{
 	ChainSplit::Struct as ChainSplit,
 	Configuration::Struct as Configuration,
 	Directive::Struct as Directive,
+	Catalog::Marker::Struct as Marker,
 	Event::Struct as Event,
 	File::Struct as File,
-	Entry::Marker::Struct as Marker,
 	PollWorker::Struct as PollWorker,
 	Store::Struct as Store,
 	Turn::Struct as Turn,
@@ -89,7 +89,7 @@ use crate::Session::{
 ///
 /// `Default` is the seed every session starts from - the state a session has
 /// before `Apply::Startup::Fn` runs over it. Each domain seeds itself
-/// (`Store::Default`, `Entry::Marker::Default`, ...), so a domain's defaults live with
+/// (`Store::Default`, `Catalog::Marker::Default`, ...), so a domain's defaults live with
 /// the domain that owns them and this type stays a composition, not a second
 /// copy of the field list. Two values are deliberately NOT the shipped
 /// configuration: `ChainSplit::Enable` and `Configuration::AutoExpand` start

@@ -1,6 +1,9 @@
 //! `aphrodite_compress` - store content, return a resolvable marker.
 
-use crate::Tool::{Arg, Execute::{Compress, Dispatch::Handler::Type as Handler}};
+use crate::Tool::{
+	Arg,
+	Execute::{Compress, Dispatch::Handler::Type as Handler},
+};
 
 /// The `aphrodite_compress` handler.
 ///

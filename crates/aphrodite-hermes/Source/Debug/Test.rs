@@ -38,7 +38,7 @@ fn probe_subscriber_install_is_idempotent() {
 	let First = Fn();
 
 	assert!(
-		Ownership::Fn().is_some(),
+		Ownership::Read::Fn().is_some(),
 		"the install must record who owns the dispatcher, not merely perform it"
 	);
 	assert!(
@@ -133,10 +133,7 @@ fn probe_flag_read_tolerates_a_fused_log_line() {
 fn probe_flag_read_distinguishes_off_from_absent() {
 	let Off = Scratch("off", "off\n");
 
-	assert!(
-		matches!(Read::Fn(&Off), State::Enum::Off),
-		"an explicit off must read as off"
-	);
+	assert!(matches!(Read::Fn(&Off), State::Enum::Off), "an explicit off must read as off");
 
 	let _ = std::fs::remove_file(&Off);
 

@@ -7,16 +7,11 @@
 
 use headroom_core::ccr::compute_key;
 
-use crate::{
-	Transport::Measurement::Estimate::Fn as Estimate,
-	Transport::{
-		Command::Create::Struct as CreateCommand,
-		Decode::Create::Body::Enum as DecodedBody,
-		Notification::{
-			Build::Fn as BuildNotification,
-			Event::Struct as NotificationEvent,
-		},
-	},
+use crate::Transport::{
+	Command::Create::Struct as CreateCommand,
+	Decode::Create::Body::Enum as DecodedBody,
+	Measurement::Estimate::Fn as Estimate,
+	Notification::{Build::Fn as BuildNotification, Event::Struct as NotificationEvent},
 };
 
 /// Build the command for a decoded body.

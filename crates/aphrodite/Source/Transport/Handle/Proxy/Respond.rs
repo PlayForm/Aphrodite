@@ -20,10 +20,12 @@ pub mod Upstream;
 
 use axum::response::Response;
 
-use crate::Transport::Request::Context::Struct as RequestContext;
-use crate::Transport::Handle::Proxy::{
-	Forward::Failure::Struct as FailureStruct,
-	Respond::{Failure::Fn as RespondFailure, Upstream::Fn as RespondUpstream},
+use crate::Transport::{
+	Handle::Proxy::{
+		Forward::Failure::Struct as FailureStruct,
+		Respond::{Failure::Fn as RespondFailure, Upstream::Fn as RespondUpstream},
+	},
+	Request::Context::Struct as RequestContext,
 };
 
 /// Render the client response from the upstream outcome.

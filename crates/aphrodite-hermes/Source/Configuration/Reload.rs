@@ -15,6 +15,4 @@ use aphrodite::Session::State::Struct as AphroditeState;
 /// document's opinion about the whole process, so they belong to the caller that
 /// performs one reload - publishing them per session made the number of publications
 /// depend on how many session locks happened to be free.
-pub(crate) fn Fn(cfg:&aphrodite::ConfigurationLoader::Configuration::Struct, state:&mut AphroditeState) {
-	cfg.Reload(state);
-}
+pub(crate) fn Fn(cfg:&aphrodite::Configuration::Document::Struct, state:&mut AphroditeState) { cfg.Reload(state); }

@@ -8,6 +8,11 @@
 //! narrower than the original call - never rewrite a call the feature does not
 //! cover.
 //!
+//! The two COMPOSE: one `modify` can carry both, so `poll_worker_all` does not
+//! silently disable chain splitting by taking the branch first. The background
+//! predicate reads the ORIGINAL command - its label is model-facing, and the
+//! rewrite contains segment markers - while the rewritten command is what runs.
+//!
 //! `process(action='poll')` is deliberately excluded from backgrounding: it is
 //! already a check call, and backgrounding it would replace a cheap poll with a
 //! process handle.
@@ -44,16 +49,44 @@ pub(crate) fn Fn(State:&mut AphroditeState, Input:&Struct) -> serde_json::Value 
 		],
 	);
 
+	// ── Fine-grained chain splitting: rewrite chained commands ──
+	// Computed FIRST because backgrounding must see the command that will
+	// actually run: with `poll_worker_all` on, the rewritten command is the one
+	// that gets a handle, and the segment markers are what transform_tool_result
+	// splits when the poll result comes back. LLMs chain
+	// (`cd x && cargo build && cargo test`) into one call; rewriting with
+	// segment markers lets the transform split the output into per-segment CCR
+	// entries (N compact previews).
+	// Tier 1 teaching loop: only chains with at least
+	// `chain_split_min_segments` segments are rewritten - the
+	// threshold adapts from retrieval consequences (invisible).
+	let Command = Input
+		.Parsed
+		.get("args")
+		.and_then(|Args| Args.get("command"))
+		.and_then(|v| v.as_str());
+	let Chain = match (State.ChainSplit.Enable, Tool) {
+		(true, "terminal") => {
+			Command.and_then(|Command| {
+				aphrodite::Content::Split::Fn(Command)
+					.filter(|Segments| Segments.len() >= State.ChainSplit.Minimum)
+					.map(|Segments| (Segments.len(), aphrodite::Content::Marked::Command::Fn(&Segments)))
+					.filter(|(_, Rewritten)| Rewritten != Command)
+			})
+		},
+		_ => None,
+	};
+
 	// ── Auto-backgrounding: intercept BEFORE execution ──
 	// Returns {"action":"modify","args":{"background":true,"notify_on_complete":true}}
-	// so Hermes runs the tool in background instead of blocking.
+	// so Hermes runs the tool in background instead of blocking. The predicate
+	// sees the ORIGINAL command, not the split-rewritten one: its label is what
+	// the model reads, and the rewritten command carries segment markers - the
+	// mechanism's own vocabulary, which must never reach the transcript. The
+	// decision is unchanged, because a split preserves the first segment, so a
+	// prefix that matched the original still matches the rewrite.
 	let Background = match (State.PollWorker.Enable, Tool) {
 		(true, "terminal" | "process") => {
-			let Command = Input
-				.Parsed
-				.get("args")
-				.and_then(|Args| Args.get("command"))
-				.and_then(|v| v.as_str());
 			// For `process(action='poll')`, don't background - it's a check call.
 			let Poll = Tool == "process"
 				&& Input
@@ -65,67 +98,42 @@ pub(crate) fn Fn(State:&mut AphroditeState, Input:&Struct) -> serde_json::Value 
 					.unwrap_or(false);
 
 			(!Poll)
-				.then(|| aphrodite::Runtime::Poll::Should::Entry::Before::Fn(Command))
+				.then(|| aphrodite::Runtime::Poll::Should::Entry::Before::Fn(Command, State.PollWorker.All))
 				.flatten()
 				.map(|(_, Summary)| {
 					// We don't create a BgTask here - Hermes handles the
 					// process lifecycle. We'll track completion via
 					// transform_tool_result when the agent polls.
-					serde_json::json!({
-						"action": "modify",
-						"args": {
-							"background": true,
-							"notify_on_complete": true,
-						},
-						"message": format!("aphrodite: auto-backgrounding `{}`", Summary),
-					})
+					Summary
 				})
 		},
 		_ => None,
 	};
 
-	// ── Fine-grained chain splitting: rewrite chained commands ──
-	// LLMs chain (`cd x && cargo build && cargo test`) into one call;
-	// rewriting with segment markers lets transform_tool_result split
-	// the output into per-segment CCR entries (N compact previews).
-	// Tier 1 teaching loop: only chains with at least
-	// `chain_split_min_segments` segments are rewritten - the
-	// threshold adapts from retrieval consequences (invisible).
-	let Chain = match (State.ChainSplit.Enable, Tool) {
-		(true, "terminal") => {
-			Input
-				.Parsed
-				.get("args")
-				.and_then(|Args| Args.get("command"))
-				.and_then(|v| v.as_str())
-				.and_then(|Command| {
-					aphrodite::Content::Split::Fn(Command)
-						.filter(|Segments| Segments.len() >= State.ChainSplit.Minimum)
-						.map(|Segments| (Command, Segments))
-				})
-				.map(|(Command, Segments)| {
-					let Rewritten = aphrodite::Content::Marked::Command::Fn(&Segments);
+	// One `modify` carries both rewrites: each is a value resolved before the
+	// decision to use one, and merging them is what keeps a chained command
+	// split AND backgrounded rather than whichever branch is tested first.
+	match (Chain, Background) {
+		(None, None) => serde_json::Value::Null,
+		(Chain, Background) => {
+			let mut Args = Input.Parsed.get("args").cloned().unwrap_or_else(|| serde_json::json!({}));
+			let mut Notes:Vec<String> = Vec::new();
 
-					(Command, Segments, Rewritten)
-				})
-				.filter(|(Command, _, Rewritten)| Rewritten != Command)
-				.map(|(_, Segments, Rewritten)| {
-					let mut Args = Input.Parsed.get("args").cloned().unwrap_or_else(|| serde_json::json!({}));
-					Args["command"] = serde_json::Value::String(Rewritten);
+			if let Some((Segments, Rewritten)) = Chain.as_ref() {
+				Args["command"] = serde_json::Value::String(Rewritten.clone());
+				Notes.push(format!("split chained command into {} segments (fine-grained CCR)", Segments));
+			}
+			if let Some(Summary) = Background.as_ref() {
+				Args["background"] = serde_json::Value::Bool(true);
+				Args["notify_on_complete"] = serde_json::Value::Bool(true);
+				Notes.push(format!("auto-backgrounding `{}`", Summary));
+			}
 
-					serde_json::json!({
-						"action": "modify",
-						"args": Args,
-						"message": format!(
-							"aphrodite: split chained command into {} segments (fine-grained CCR)",
-							Segments.len()
-						),
-					})
-				})
+			serde_json::json!({
+				"action": "modify",
+				"args": Args,
+				"message": format!("aphrodite: {}", Notes.join("; ")),
+			})
 		},
-		_ => None,
-	};
-
-	// Pass through when neither rewrite applies.
-	Background.or(Chain).unwrap_or(serde_json::Value::Null)
+	}
 }

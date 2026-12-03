@@ -4,8 +4,7 @@
 //! a line contains, so a line carrying both `ERROR` and `WARN` reports `error` -
 //! the order is the contract, not the spelling.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// The worst level in view, the last line, then the line count.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

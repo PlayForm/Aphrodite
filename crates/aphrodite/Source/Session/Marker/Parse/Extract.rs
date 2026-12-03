@@ -16,6 +16,8 @@
 //! once, at first use, instead of on every call (report 05 F7). Missing the
 //! `⫷` opener (previously accepted `⫸` as a closer but never `⫷` as an opener)
 //! meant the Unicode-glyph marker style was silently never extracted at all.
+//!
+//! Implementation detail: `Pattern` (static) used only by `Fn`.
 
 static Pattern:std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
 	regex::Regex::new(r"(?:<<<|\[|\u{2af7})CCR:([0-9a-fA-F:i]{6,64})(?:\|[^\]>\n]*?)?(?:\]|>>>|\u{2af8})").unwrap()

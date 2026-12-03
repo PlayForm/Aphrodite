@@ -4,11 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::Runtime::Debug::{
 	Count::{Counters::Static as Counters, Enum as Counter},
-	Timing::{
-		Enum as TimingCat,
-		Samples::Static as TimingN,
-		Sum::Static as TimingSum,
-	},
+	Timing::{Enum as TimingCat, Samples::Static as TimingN, Sum::Static as TimingSum},
 };
 
 /// Snapshot the cumulative counters + timing averages as JSON (emitted on

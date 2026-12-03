@@ -16,10 +16,7 @@ fn probe_debounce_reports_a_closed_channel() {
 	let (Sender, Receiver) = channel::<()>();
 	drop(Sender);
 
-	assert!(
-		!Debounce::Fn(&Receiver),
-		"a closed channel must end the watch, not block on it"
-	);
+	assert!(!Debounce::Fn(&Receiver), "a closed channel must end the watch, not block on it");
 }
 
 // ── A burst is ONE tick, and the events that arrived during the settle window

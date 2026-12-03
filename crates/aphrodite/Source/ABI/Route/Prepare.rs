@@ -11,7 +11,9 @@ use super::{Command::Enum as Command, Prepared::Enum as Prepared};
 /// and passes through as `Ready`.
 pub(crate) fn Fn(Command:Command<'_>) -> Prepared<'_> {
 	match Command {
-		Command::Prefetch { Paths } => Prepared::Prefetch { Outcomes:crate::Runtime::Prefetch::Read::Entry::Fn(&Paths) },
+		Command::Prefetch { Paths } => {
+			Prepared::Prefetch { Outcomes:crate::Runtime::Prefetch::Read::Entry::Fn(&Paths) }
+		},
 		Other => Prepared::Ready(Other),
 	}
 }

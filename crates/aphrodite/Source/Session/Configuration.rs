@@ -2,7 +2,7 @@
 //!
 //! Split out of `State::Struct` so the config readers take
 //! `&Configuration::Struct` instead of the whole session state: every one of
-//! these values is written once by `ConfigurationLoader::Configuration::Apply`
+//! these values is written once by `Configuration::Apply`
 //! and read many times by the hooks, the proxy and the flow assembler, and none
 //! of them touches a store, a ring or a counter.
 //!

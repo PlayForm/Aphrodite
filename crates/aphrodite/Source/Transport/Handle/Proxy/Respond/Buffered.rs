@@ -20,23 +20,20 @@ use std::sync::atomic::Ordering;
 
 use axum::{body::Body, response::Response};
 
-use crate::Transport::Log::Dev::Fn as DevLog;
-use crate::Transport::Request::{
-	Cacheability::Enum as RequestCacheability,
-	Context::Struct as RequestContext,
-	Route::Enum as RequestRoute,
-};
 use crate::Transport::{
+	Compress::Chat::Fn as Compress,
 	Handle::Proxy::Respond::{
 		BadGateway::Fn as BadGateway,
 		FinalBody::{Enum as FinalBody, Select::Fn as Select},
 	},
-	Upstream::{Body::Fn as AccumulateBody, Head::Struct as UpstreamHead, Headers::Fn as CopyHeaders},
-};
-
-use crate::Transport::{
-	Compress::Chat::Fn as Compress,
+	Log::Dev::Fn as DevLog,
+	Request::{
+		Cacheability::Enum as RequestCacheability,
+		Context::Struct as RequestContext,
+		Route::Enum as RequestRoute,
+	},
 	Threshold::{CacheCap::Const as CacheCap, ResponseCap::Const as ResponseCap},
+	Upstream::{Body::Fn as AccumulateBody, Head::Struct as UpstreamHead, Headers::Fn as CopyHeaders},
 };
 
 /// Render a buffered upstream response.

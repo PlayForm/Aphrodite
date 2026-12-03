@@ -6,12 +6,36 @@
 /// names: they are surfaced to the model and addressed by
 /// `aphrodite_directive("add", ...)`, so they stay lowercase and unchanged while the
 /// directory around them is PascalCase.
+///
+/// The bodies are addressed from the crate root rather than from this file's directory,
+/// so relocating this module cannot break the include.
 pub(crate) const Const:[(&str, &str); 7] = [
-	("focus", include_str!("../../../BuiltinDirective/focus.md")),
-	("foresight", include_str!("../../../BuiltinDirective/foresight.md")),
-	("ccr-handling", include_str!("../../../BuiltinDirective/ccr-handling.md")),
-	("cleanup", include_str!("../../../BuiltinDirective/cleanup.md")),
-	("explore", include_str!("../../../BuiltinDirective/explore.md")),
-	("lazy", include_str!("../../../BuiltinDirective/lazy.md")),
-	("lazy-eval", include_str!("../../../BuiltinDirective/lazy-eval.md")),
+	(
+		"focus",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/focus.md")),
+	),
+	(
+		"foresight",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/foresight.md")),
+	),
+	(
+		"ccr-handling",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/ccr-handling.md")),
+	),
+	(
+		"cleanup",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/cleanup.md")),
+	),
+	(
+		"explore",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/explore.md")),
+	),
+	(
+		"lazy",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/lazy.md")),
+	),
+	(
+		"lazy-eval",
+		include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/lazy-eval.md")),
+	),
 ];

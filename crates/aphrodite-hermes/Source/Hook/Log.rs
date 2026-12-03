@@ -6,6 +6,8 @@
 //! call that carries a real session id wins; the `last_session()` fallback is
 //! NOT acceptable here (it can point at a stale persisted root from another
 //! process and write the line into the wrong debug file).
+//!
+//! Implementation detail: `EMITTED` (static) used only by `Fn`.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

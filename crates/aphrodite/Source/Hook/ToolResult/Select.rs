@@ -1,32 +1,37 @@
 //! Select a tool-result plan.
 
-use crate::Hook::{
-	Reason::Enum as Reason,
-	Tool::Const as Essential,
-	ToolResult::{Input::Struct as Input, Plan::Enum as Plan, Policy::Struct as Policy},
+use crate::{
+	Content::{Prepared::Prepare::Fn as PrepareChain, Segment::Marker::Const as Marker},
+	Hook::{
+		Reason::Enum as Reason,
+		Tool::Const as Essential,
+		ToolResult::{Input::Struct as Input, Plan::Enum as Plan, Policy::Struct as Policy},
+	},
 };
 
 /// Choose the plan from the policy and the input, in the contract's order.
 ///
 /// The order is the contract, not an implementation detail: empty → essential
-/// tool → Aphrodite's own tools → the unmarked threshold → the live container →
-/// ordinary compression. It is expressed as one ordered table rather than a
-/// chain of statements so the precedence is visible as data - the first matching
-/// row wins, and the default is the last gate.
+/// tool → Aphrodite's own tools → the chain split → the unmarked threshold → the
+/// live container → ordinary compression. The first three gates are one ordered
+/// table of pure predicates, so the precedence is visible as data; the split is
+/// a statement because it carries a PREPARED batch, and a batch that failed to
+/// prepare is not a plan. Everything after it is a gate again.
 ///
-/// Every row is a pure predicate over the input and the snapshotted policy. The
-/// rows themselves are fieldless passthroughs, and the two rows that carry an
-/// operand carry a COPY of the borrowed input - so building the whole table costs
-/// a few moves and cannot skip work that a later row would have needed. No row has
-/// an effect, which is what makes it safe to evaluate them all.
+/// The chain-split gate sits BEFORE the threshold gate for the reason the
+/// terminal path documents: below-threshold marked output would otherwise pass
+/// through with the segment markers still in it, and the model would read
+/// `__APHRODITE_SEG__` as if it were output. Preparation is pure, so a failed
+/// split simply falls through to the gates that follow.
 ///
-/// The auto-expand gate is a POLICY, not a row: it does not choose a plan, it
-/// removes the threshold and live-container rows, so that under auto-expand the
-/// content reaches the compress path (which returns it inline) and no marker can
-/// leak.
+/// The auto-expand gate is a POLICY, not a gate: it does not choose a plan, it
+/// removes the threshold, split and live-container paths, so that under
+/// auto-expand the content reaches the compress path (which returns it inline)
+/// and no marker can leak.
 ///
 /// Every plan built here carries the input it will execute, so the executor is
-/// never handed an input of its own choosing.
+/// never handed an input of its own choosing. `Input` is moved exactly once, on
+/// the single path that reaches it.
 pub(crate) fn Fn<'a>(Policy:&Policy, Input:Input<'a>) -> Plan<'a> {
 	let Content = Input.Content;
 	let Tool = Input.Tool;
@@ -36,15 +41,28 @@ pub(crate) fn Fn<'a>(Policy:&Policy, Input:Input<'a>) -> Plan<'a> {
 	let BelowThreshold = Unmarked && Policy.Threshold > 0 && Content.len() < Policy.Threshold;
 	let Live = Policy.Live && Unmarked;
 
-	[
-		(Content.is_empty(), Plan::Passthrough(Reason::Empty)),
-		(Bypass, Plan::Passthrough(Reason::EssentialTool)),
-		(Own, Plan::Passthrough(Reason::SelfTool)),
-		(BelowThreshold, Plan::Passthrough(Reason::BelowThreshold)),
-		(Live, Plan::Live { Input }),
+	let Passthrough = [
+		(Content.is_empty(), Reason::Empty),
+		(Bypass, Reason::EssentialTool),
+		(Own, Reason::SelfTool),
 	]
 	.into_iter()
 	.find(|(Hit, _)| *Hit)
-	.map(|(_, Plan)| Plan)
-	.unwrap_or(Plan::Compress { Input, AutoExpand:Policy.AutoExpand })
+	.map(|(_, Reason)| Reason);
+
+	if let Some(Reason) = Passthrough {
+		return Plan::Passthrough(Reason);
+	}
+	if Unmarked && Policy.ChainSplit && Content.contains(Marker) {
+		if let Some(Prepared) = PrepareChain(Content) {
+			return Plan::Split(Prepared);
+		}
+	}
+	if BelowThreshold {
+		return Plan::Passthrough(Reason::BelowThreshold);
+	}
+	if Live {
+		return Plan::Live { Input };
+	}
+	Plan::Compress { Input, AutoExpand:Policy.AutoExpand }
 }

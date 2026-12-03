@@ -8,9 +8,7 @@
 //! marker cannot show a preview arm for one content family and a metadata block
 //! for another.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Format::Fn as Format;
-use crate::Transport::Metadata::Fn as GenerateMetadata;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Format::Fn as Format, Metadata::Fn as GenerateMetadata};
 
 /// Render the marker the model reads.
 pub(crate) fn Fn(hash:&str, Analysis:&ContentAnalysis<'_>, Center:Option<&str>) -> String {

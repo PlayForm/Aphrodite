@@ -11,8 +11,7 @@
 pub mod Classify;
 pub mod Document;
 
-use crate::Content::Detect::XML::{Classify::Fn as Classify, Document::Enum as Document};
-use crate::Content::Input::Struct as Input;
+use crate::Content::{Detect::XML::Classify::Fn as Classify, Input::Struct as Input};
 
 /// Classify a tag document as `html`, `xml`, or nothing.
 ///
@@ -21,8 +20,8 @@ use crate::Content::Input::Struct as Input;
 /// `Classify`.
 pub(crate) fn Fn(Inp:&Input<'_>) -> Option<&'static str> {
 	match Classify(Inp) {
-		Document::Html => Some("html"),
-		Document::Xml => Some("xml"),
-		Document::Neither => None,
+		Document::Enum::Html => Some("html"),
+		Document::Enum::Xml => Some("xml"),
+		Document::Enum::Neither => None,
 	}
 }

@@ -1,4 +1,6 @@
 //! The exposition, in the order it is written.
+//!
+//! Implementation detail: `PLAIN` (constant) used only by `Counter`; `MODE` (constant) used only by `Counter`; `Counter` (private helper) used only by `Counter`.
 
 use crate::Boot::Route::Metrics::{Entry, Kind, Label, Piece};
 
@@ -10,12 +12,7 @@ const PLAIN:Label::Enum = Label::Enum::Plain;
 const MODE:Label::Enum = Label::Enum::Document { Key:"mode", Path:&["mode"], Fallback:"unknown" };
 
 /// One counter piece, spelled out once.
-const fn Counter(
-	Name:&'static str,
-	Path:&'static [&'static str],
-	Kind:Kind::Enum,
-	Label:Label::Enum,
-) -> Piece::Enum {
+const fn Counter(Name:&'static str, Path:&'static [&'static str], Kind:Kind::Enum, Label:Label::Enum) -> Piece::Enum {
 	Piece::Enum::Entry(Entry::Struct { Name, Path, Kind, Label })
 }
 
@@ -26,32 +23,17 @@ const fn Counter(
 /// document's own history - counters first, then the histogram, then the
 /// per-section breakdowns - and is kept so a scrape diff stays empty.
 pub const Const:[Piece::Enum; 27] = [
-	Counter(
-		"aphrodite_requests_total",
-		&["requests", "total"],
-		Kind::Enum::Shown,
-		MODE,
-	),
+	Counter("aphrodite_requests_total", &["requests", "total"], Kind::Enum::Shown, MODE),
 	Counter(
 		"aphrodite_requests_compressed_total",
 		&["requests", "compressed"],
 		Kind::Enum::Shown,
 		MODE,
 	),
-	Counter(
-		"aphrodite_tokens_saved_total",
-		&["tokens_saved"],
-		Kind::Enum::Shown,
-		PLAIN,
-	),
+	Counter("aphrodite_tokens_saved_total", &["tokens_saved"], Kind::Enum::Shown, PLAIN),
 	Counter("aphrodite_ccr_hits_total", &["ccr", "hits"], Kind::Enum::Shown, PLAIN),
 	Counter("aphrodite_ccr_misses_total", &["ccr", "misses"], Kind::Enum::Shown, PLAIN),
-	Counter(
-		"aphrodite_ccr_created_total",
-		&["ccr", "created"],
-		Kind::Enum::Shown,
-		PLAIN,
-	),
+	Counter("aphrodite_ccr_created_total", &["ccr", "created"], Kind::Enum::Shown, PLAIN),
 	Counter(
 		"aphrodite_tool_relay_calls_total",
 		&["tool_relay_calls"],
@@ -59,12 +41,7 @@ pub const Const:[Piece::Enum; 27] = [
 		PLAIN,
 	),
 	Counter("aphrodite_cache_hits_total", &["cache", "hits"], Kind::Enum::Count, PLAIN),
-	Counter(
-		"aphrodite_cache_misses_total",
-		&["cache", "misses"],
-		Kind::Enum::Count,
-		PLAIN,
-	),
+	Counter("aphrodite_cache_misses_total", &["cache", "misses"], Kind::Enum::Count, PLAIN),
 	Piece::Enum::Histogram,
 	Counter(
 		"aphrodite_compression_ratio_ema",

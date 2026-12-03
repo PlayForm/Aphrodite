@@ -5,11 +5,7 @@
 //! were given - a hash that loses a character is unresolvable, and the marker's
 //! hash is the model's only handle on the content.
 
-use crate::Session::Identity::{
-	Command::Struct as Command,
-	Content::Struct as Digest,
-	Execution::Struct as Execution,
-};
+use crate::Session::Identity::{Command::Struct as Command, Content::Struct as Digest, Execution::Struct as Execution};
 
 #[test]
 fn RoundTrip() {

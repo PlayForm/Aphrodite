@@ -1,4 +1,6 @@
 //! Collapsing a burst of events into one settled moment.
+//!
+//! Implementation detail: `Quiet` (constant) used only by `Fn`; `Ceiling` (constant) used only by `Fn`.
 
 pub mod Outcome;
 

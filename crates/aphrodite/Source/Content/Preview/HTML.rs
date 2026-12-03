@@ -4,6 +4,8 @@
 //! markup. This arm renders those. It is not an HTML parser and it does not execute
 //! anything - the tags are read as text, so a `<title>` inside a script string would be
 //! found too.
+//!
+//! Implementation detail: `TitleShown` (constant) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 

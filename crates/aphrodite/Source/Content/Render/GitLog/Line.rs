@@ -1,4 +1,6 @@
 //! Render one log endpoint.
+//!
+//! Implementation detail: `HashShown` (constant) used only by `Fn`; `SubjectShown` (constant) used only by `Fn`.
 
 use crate::Content::Record::GitLog::Struct as Record;
 

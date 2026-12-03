@@ -2,11 +2,7 @@
 
 pub mod Keys;
 
-use crate::Hook::Path::{
-	Argument::Keys::Const as Keys,
-	Resolved::Struct as Resolved,
-	Source::Enum as Source,
-};
+use crate::Hook::Path::{Argument::Keys::Const as Keys, Resolved::Struct as Resolved, Source::Enum as Source};
 
 /// The first argument key that carries a non-empty path, in `Keys` order.
 ///

@@ -1,9 +1,10 @@
 //! Serving one bound listener until shutdown.
+//!
+//! Implementation detail: `MGMT_NOTICE` (constant) used only by `Fn`.
 
 use std::net::SocketAddr;
 
-use aphrodite::Configuration::Proxy::Mode::Enum as ProxyMode;
-use aphrodite::Transport::Guard::Token::Fn as MgmtToken;
+use aphrodite::{Configuration::Proxy::Mode::Enum as ProxyMode, Transport::Guard::Token::Fn as MgmtToken};
 
 use crate::Boot::{Route, State::Listener::Struct as Bound};
 

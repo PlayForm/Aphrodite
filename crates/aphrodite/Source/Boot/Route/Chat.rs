@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use aphrodite::{Transport::State::Struct as AppState, Transport};
+use aphrodite::{Transport, Transport::State::Struct as AppState};
 use axum::{Router, extract::DefaultBodyLimit, routing::any};
 
 /// `/{*path}` - everything no management route claimed goes upstream.

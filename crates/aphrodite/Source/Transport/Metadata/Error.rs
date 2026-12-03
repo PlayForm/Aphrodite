@@ -5,8 +5,7 @@
 //! ASCII patterns), but the offsets around it are arbitrary byte positions and
 //! can land mid-codepoint on non-ASCII lines.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// Where it happened, what it said, and how many of them there are.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

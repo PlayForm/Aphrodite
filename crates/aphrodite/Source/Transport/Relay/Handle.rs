@@ -16,8 +16,7 @@ use axum::{
 use tracing::Instrument;
 
 use self::Route::Fn as Route;
-use crate::Transport::State::Struct as AppState;
-use crate::Transport::Relay::Request::Struct as RelayRequest;
+use crate::Transport::{Relay::Request::Struct as RelayRequest, State::Struct as AppState};
 
 /// `POST /tool_relay` - dispatches a Hermes-side tool call (see
 /// [`crate::Transport::Relay::Execute::Fn`]). Runs synchronously unless the

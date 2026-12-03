@@ -55,7 +55,7 @@ that forwards its arguments to the dylib and hands the JSON reply back to Hermes
 | Hook                        | When it fires                  | What Aphrodite does                                                         |
 | --------------------------- | ------------------------------ | --------------------------------------------------------------------------- |
 | `on_session_start`          | A Hermes session starts        | Reset per-session state: turn counter, conversation index, markers, nudges  |
-| `pre_tool_call`             | Before a tool executes         | Auto-background long-running calls; split chained commands (opt-in)         |
+| `pre_tool_call`             | Before a tool executes         | Auto-background long-running calls (prefix table, or every command under `poll_worker_all`); split chained commands (opt-in) |
 | `transform_tool_result`     | After every tool call          | Classify the result, compress above threshold, replace it with a CCR marker |
 | `transform_terminal_output` | After every terminal execution | Same pipeline for shell stdout/stderr                                       |
 | `pre_llm_call`              | Before each LLM request        | Inject directives, nudges, and the recall catalog under a hard byte budget  |

@@ -3,6 +3,8 @@
 //! A table is described by its width, its height and its header cells. This arm renders
 //! those. It is not a grid reader: cell contents beyond the header are not shown, so a
 //! table's data previews as its shape.
+//!
+//! Implementation detail: `CellsShown` (constant) used only by `Fn`; `Separator` (private helper) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 use super::More::Fn as More;

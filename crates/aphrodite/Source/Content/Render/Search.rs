@@ -1,4 +1,6 @@
 //! Render the result tally for either result arm.
+//!
+//! Implementation detail: `LocationShown` (constant) used only by `Fn`.
 
 use crate::Content::Summary::Search::Struct as Summary;
 

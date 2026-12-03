@@ -2,7 +2,7 @@
 //! budget truncation, and the pathological-preview cases.
 //!
 //! Every test that renders a marker holds `Registration::Guard::Fn`: the
-//! registered templates are process-global and `ConfigurationLoader`'s
+//! registered templates are process-global and `Configuration`'s
 //! `Apply::Startup::Fn` tests mutate them concurrently under `cargo test`.
 //!
 //! Each test is named for the one case it covers; the module path names the

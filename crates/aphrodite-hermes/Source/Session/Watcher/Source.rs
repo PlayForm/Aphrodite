@@ -28,21 +28,14 @@ use crate::Session::Watcher::Select;
 /// the loop must not wake for.
 pub(crate) fn Fn(Wake:Sender<()>, Paths:&[PathBuf]) -> Result<notify::RecommendedWatcher, String> {
 	let mut Notifier = notify::recommended_watcher(move |Result:Result<notify::Event, notify::Error>| {
-		Result
-			.ok()
-			.filter(Select::Fn)
-			.map(|_| Wake.send(()))
-			.into_iter()
-			.for_each(drop);
+		Result.ok().filter(Select::Fn).map(|_| Wake.send(())).into_iter().for_each(drop);
 	})
 	.map_err(|e| format!("config auto-reload watcher failed to start: {e}"))?;
 
 	Paths.iter().for_each(|Directory| {
 		match Notifier.watch(Directory, notify::RecursiveMode::NonRecursive) {
 			Ok(()) => {},
-			Err(e) => {
-				crate::Debug::Warn::Fn(&format!("config auto-reload: cannot watch {}: {e}", Directory.display()))
-			},
+			Err(e) => crate::Debug::Warn::Fn(&format!("config auto-reload: cannot watch {}: {e}", Directory.display())),
 		}
 	});
 

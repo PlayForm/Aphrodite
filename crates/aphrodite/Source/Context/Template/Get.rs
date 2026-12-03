@@ -1,6 +1,6 @@
 //! Reading the registered `[templates]` section.
 
-use crate::{Session::Template::Struct as TemplatesConfiguration, Context::Template::State::Fn as State};
+use crate::{Context::Template::State::Fn as State, Session::Template::Struct as TemplatesConfiguration};
 
 /// Currently registered `[templates]` config (None = hardcoded builders).
 ///

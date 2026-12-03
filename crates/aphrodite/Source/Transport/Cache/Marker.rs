@@ -6,9 +6,7 @@
 //! protocol would make the model's retrieval vocabulary wrong in one of the two
 //! modes.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Format::Fn as Format;
-use crate::Transport::Body::Chars::Fn as CharPrefix;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Body::Chars::Fn as CharPrefix, Format::Fn as Format};
 
 /// Cache-mode CCR output - a 512-CHARACTER head plus the marker.
 pub(crate) fn Fn(hash:&str, Analysis:&ContentAnalysis<'_>, Center:Option<&str>) -> String {

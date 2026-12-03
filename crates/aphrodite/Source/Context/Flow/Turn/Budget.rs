@@ -30,14 +30,11 @@
 pub mod Measured;
 pub mod Outcome;
 
-use crate::Context::Flow::{
-	Section::{
-		Join::Fn as JoinSections,
-		Protection::Enum as Protection,
-		Size::Fn as JoinedBytes,
-		Struct as Section,
-	},
-	Turn::Budget::{Measured::Struct as Measured, Outcome::Enum as Outcome},
+use crate::Context::Flow::Section::{
+	Join::Fn as JoinSections,
+	Protection::Enum as Protection,
+	Size::Fn as JoinedBytes,
+	Struct as Section,
 };
 
 /// Drop trailing optional sections until the joined context fits `Budget`.
@@ -45,7 +42,7 @@ use crate::Context::Flow::{
 /// A `Required` section stops the drop: the search only ever shortens the list
 /// from the end and only over sections that are `Optional`, so the protected text
 /// at the top of the list can never be trimmed away by a budget decision.
-pub(crate) fn Fn(mut Sections:Vec<Section>, Budget:usize) -> Outcome {
+pub(crate) fn Fn(mut Sections:Vec<Section>, Budget:usize) -> Outcome::Enum {
 	debug_assert_eq!(
 		JoinedBytes(&Sections),
 		JoinSections(&Sections).len(),
@@ -74,10 +71,10 @@ pub(crate) fn Fn(mut Sections:Vec<Section>, Budget:usize) -> Outcome {
 		.iter()
 		.filter(|Section| Section.Protection == Protection::Required)
 		.count();
-	let Surviving = Measured { Sections, Bytes, Floor };
+	let Surviving = Measured::Struct { Sections, Bytes, Floor };
 
 	match Fitting {
-		Some(_) => Outcome::Fits(Surviving),
-		None => Outcome::ProtectedOverflow { Excess:Bytes - Budget, Surviving, Limit:Budget },
+		Some(_) => Outcome::Enum::Fits(Surviving),
+		None => Outcome::Enum::ProtectedOverflow { Excess:Bytes - Budget, Surviving, Limit:Budget },
 	}
 }

@@ -10,6 +10,8 @@
 //! Layout: `Write` decides one file's outcome, `Outcome` is that decision as a
 //! value, `Report` is what the outcomes accumulate into, and this leaf folds
 //! them. It owns no filesystem decision of its own.
+//!
+//! Implementation detail: `Fill` (private helper) used only by `Fn`; `Fail` (private helper) used only by `Fn`.
 
 pub mod Outcome;
 pub mod Report;
@@ -17,10 +19,7 @@ pub mod Write;
 
 use std::fs;
 
-use crate::Directive::{
-	Builtin,
-	Entry,
-};
+use crate::Directive::{Builtin, Entry};
 
 /// Provision the embedded builtin directives into `Dir`.
 ///

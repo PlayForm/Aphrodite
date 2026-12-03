@@ -12,11 +12,12 @@ pub mod Recommendation;
 
 use std::collections::BTreeMap;
 
-use self::Enrich;
 use crate::{
-	Session::Catalog::{Mode, Size::Fn as FmtSize},
-	Session::State::Struct as AphroditeState,
 	Content::Format::Floor::Fn as FloorBoundary,
+	Session::{
+		Catalog::{Mode, Size::Fn as FmtSize},
+		State::Struct as AphroditeState,
+	},
 };
 
 /// Full catalog result with items, by_type grouping and stats.

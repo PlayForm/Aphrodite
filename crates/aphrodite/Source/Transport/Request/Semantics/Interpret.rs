@@ -19,17 +19,20 @@
 //! identity - and is then dropped: the identity carries the canonical bytes the
 //! cache compares, so nothing downstream needs the tree, and keeping it alive in
 //! `Transport::Request::Context` only held the request's JSON for the request's lifetime.
+//!
+//! Implementation detail: `IsChat` (private helper) used only by `Fn`.
 
 use serde_json::Value;
 
-use crate::Transport::Cache::Identity::Struct as CacheIdentity;
-use crate::Transport::Request::{
-	Body::Enum as RequestBody,
-	Cacheability::Enum as RequestCacheability,
-	Delivery::Enum as RequestDelivery,
-	Route::Classify::Fn as ClassifyRoute,
-	Route::Enum as RequestRoute,
-	Semantics::Struct as RequestSemantics,
+use crate::Transport::{
+	Cache::Identity::Struct as CacheIdentity,
+	Request::{
+		Body::Enum as RequestBody,
+		Cacheability::Enum as RequestCacheability,
+		Delivery::Enum as RequestDelivery,
+		Route::{Classify::Fn as ClassifyRoute, Enum as RequestRoute},
+		Semantics::Struct as RequestSemantics,
+	},
 };
 
 /// A Chat Completions request: a string `model` and a `messages` member.

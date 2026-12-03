@@ -55,7 +55,8 @@ pub(crate) fn Fn(sid:&str) -> Arc<Mutex<AphroditeState>> {
 		None => {
 			let Seed = Arc::new(Mutex::new(Template::Fn().clone()));
 
-			let Some(mut Map) = aphrodite::Runtime::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(HashMap::new()))) else {
+			let Some(mut Map) = aphrodite::Runtime::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(HashMap::new())))
+			else {
 				// Wedged between the lookup and the insert: hand back the seed
 				// rather than block. The session registers on a later call.
 				return Seed;

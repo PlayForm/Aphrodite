@@ -17,12 +17,7 @@ use std::path::Path;
 
 use crate::Runtime::Prefetch::Read::{
 	Guard::Fn as Guard,
-	Refuse::{
-		Home::Fn as UnderHome,
-		NonFile::Fn as NonFile,
-		SSH::Fn as UnderSSH,
-		Sensitive::Fn as Sensitive,
-	},
+	Refuse::{Home::Fn as UnderHome, NonFile::Fn as NonFile, SSH::Fn as UnderSSH, Sensitive::Fn as Sensitive},
 };
 
 /// Refuse a path that must never be prefetched - the core-crate equivalent of the
@@ -34,7 +29,7 @@ use crate::Runtime::Prefetch::Read::{
 ///   prefetch must never absorb credentials),
 /// - anything under `~/.ssh`,
 /// - anything under the Hermes home (`~/.hermes`, or `$HERMES_HOME` when set -
-///   resolved the same way the bridge does via `Home::Hermes::Fn`),
+///   resolved the same way the bridge does via `Runtime::Home::Hermes::Fn`),
 /// - existing non-file paths (directories etc.).
 ///
 /// Returns the refusal reason, or `None` when the path is allowed through to the
@@ -48,7 +43,7 @@ use crate::Runtime::Prefetch::Read::{
 pub(in crate::Runtime::Prefetch) fn Fn(path:&Path) -> Option<String> {
 	Sensitive(path).or_else(|| {
 		let Canon = Guard(path);
-		let HermesHome = crate::Home::Hermes::Fn();
+		let HermesHome = crate::Runtime::Home::Hermes::Fn();
 		let HermesHome = HermesHome.canonicalize().unwrap_or(HermesHome);
 
 		UnderSSH(&Canon, path)

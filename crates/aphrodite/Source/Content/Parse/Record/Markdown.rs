@@ -1,7 +1,6 @@
 //! Recognise one markdown heading.
 
-use crate::Content::Record::Markdown::Struct as Heading;
-use crate::Content::Line::Markdown::Heading as Predicate;
+use crate::Content::{Line::Markdown::Heading as Predicate, Record::Markdown::Struct as Heading};
 
 /// Reduce a heading line to its level and text, or `None` when it is not a heading.
 ///

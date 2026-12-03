@@ -56,7 +56,7 @@ mod Test {
 	//! so a byte-identity regression cannot hide behind a passing load test.
 
 	mod Arrival;
-	mod Prefetch;
+	mod Files;
 	mod Refuse;
 	mod Status;
 }

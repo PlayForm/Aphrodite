@@ -8,8 +8,10 @@ use std::sync::{Arc, atomic::Ordering};
 
 use axum::response::{IntoResponse, Json, Response};
 
-use crate::Transport::State::Struct as AppState;
-use crate::Transport::Relay::{Execute::Fn as Execute, Response::Struct as RelayResponse};
+use crate::Transport::{
+	Relay::{Execute::Fn as Execute, Response::Struct as RelayResponse},
+	State::Struct as AppState,
+};
 
 /// Run the tool and render its answer.
 pub(crate) async fn Fn(state:&Arc<AppState>, Tool:&str, Params:&serde_json::Value) -> Response {

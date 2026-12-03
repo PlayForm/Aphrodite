@@ -1,4 +1,6 @@
 //! Render a test-run preview from the first summary shape that answers.
+//!
+//! Implementation detail: `FailureShown` (constant) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 use super::{

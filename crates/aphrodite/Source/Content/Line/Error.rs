@@ -5,6 +5,8 @@
 //! capitalised variant must never be missed. This module is the single
 //! definition of "this line is an error" that every preview arm shares, so the
 //! build arm, the error arm and the linter arm cannot disagree about it.
+//!
+//! Implementation detail: `Colon` (private helper) used only by `Fn`.
 
 /// True for a line that is a real compiler/build error line.
 ///

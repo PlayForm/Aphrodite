@@ -9,14 +9,12 @@
 
 use std::sync::atomic::Ordering;
 
-use crate::{
-	Transport::{
-		Command::Create::Struct as CreateCommand,
-		Create::Rejection::Enum as CreateRejection,
-		Outcome::Create::Struct as CreateOutcome,
-		State::Struct as AppState,
-		Storage::Put::Fn as PutContent,
-	},
+use crate::Transport::{
+	Command::Create::Struct as CreateCommand,
+	Create::Rejection::Enum as CreateRejection,
+	Outcome::Create::Struct as CreateOutcome,
+	State::Struct as AppState,
+	Storage::Put::Fn as PutContent,
 };
 
 /// Store the command's content.

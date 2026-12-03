@@ -1,8 +1,8 @@
 //! The TOC-only fields.
 
-use crate::{
-	Session::Catalog::{Build::Recommendation, Mode},
-	Session::State::Struct as AphroditeState,
+use crate::Session::{
+	Catalog::{Build::Recommendation, Mode},
+	State::Struct as AphroditeState,
 };
 
 /// Add the fields only a TOC catalog carries.

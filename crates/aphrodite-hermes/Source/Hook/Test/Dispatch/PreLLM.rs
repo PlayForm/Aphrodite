@@ -24,7 +24,10 @@ fn test_call_hook_pre_llm_call_injects_active_directive_context() {
 	with_shared(|state| {
 		state.Directive.Loaded.insert(
 			"focus".into(),
-			aphrodite::Context::Directive::Model::Struct { name:"focus".into(), Content:"stay concise, 1-2 tools/turn".into() },
+			aphrodite::Context::Directive::Model::Struct {
+				name:"focus".into(),
+				Content:"stay concise, 1-2 tools/turn".into(),
+			},
 		);
 		state.Directive.Active = vec!["focus".into()];
 	});
@@ -66,7 +69,10 @@ fn test_call_hook_pre_llm_includes_directives() {
 	with_shared(|state| {
 		state.Directive.Loaded.insert(
 			"focus".into(),
-			aphrodite::Context::Directive::Model::Struct { name:"focus".into(), Content:"stay targeted, 1-2 tools".into() },
+			aphrodite::Context::Directive::Model::Struct {
+				name:"focus".into(),
+				Content:"stay targeted, 1-2 tools".into(),
+			},
 		);
 		state.Directive.Active = vec!["focus".into()];
 	});

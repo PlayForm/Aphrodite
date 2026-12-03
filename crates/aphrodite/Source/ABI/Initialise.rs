@@ -41,7 +41,7 @@ pub unsafe extern "C" fn AphroditeInit(Path:*const c_char) -> *mut c_char {
 
 		let mut State = AphroditeState::default();
 
-		// 01-F4/F9: delegate to `ConfigurationLoader::Configuration::Struct` instead of hand-parsing
+		// 01-F4/F9: delegate to `Configuration::Document::Struct` instead of hand-parsing
 		// four `[compression]` keys here - this hand-rolled copy had already
 		// drifted from `Apply::Startup::Fn`'s own key names (e.g. `ToolThreshold`
 		// vs `tool_threshold_token`) and never honored env var overrides, unlike
@@ -52,7 +52,7 @@ pub unsafe extern "C" fn AphroditeInit(Path:*const c_char) -> *mut c_char {
 		// pair are published here. They are process-wide, so an init that skipped them
 		// left every render point on the previous document's values.
 		(!Path.is_empty()).then(|| {
-			let Configuration = crate::ConfigurationLoader::Configuration::Struct::Read(&Path);
+			let Configuration = crate::Configuration::Document::Struct::Read(&Path);
 
 			Configuration.Startup(&mut State);
 			Configuration.Global();

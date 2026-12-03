@@ -1,8 +1,7 @@
 //! Rust source: the `fn`/`struct`/`impl`/`trait` names a reader needs to
 //! navigate the file, plus its line count.
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// Language, the items, then the line count.
 pub(crate) fn Fn(Analysis:&ContentAnalysis<'_>) -> Vec<MetadataField> {

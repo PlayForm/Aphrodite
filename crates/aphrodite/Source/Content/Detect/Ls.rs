@@ -3,9 +3,10 @@
 //! A listing is recognised by `ls -l` mode strings or by a majority of bare path-like tokens. This
 //! detector votes on those. It is not a filesystem check - nothing is stat'ed, so the text is all that
 //! is judged.
+//!
+//! Implementation detail: `ModeLength` (constant) used only by `Fn`.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::Path;
+use crate::Content::{Input::Struct as Input, Line::Path};
 
 /// Longest mode string an `ls -l` line opens with.
 const ModeLength:usize = 10;

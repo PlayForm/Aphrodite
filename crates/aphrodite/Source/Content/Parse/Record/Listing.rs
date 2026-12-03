@@ -1,9 +1,8 @@
 //! Recognise one listing entry.
+//!
+//! Implementation detail: `ModeLength` (constant) used only by `Fn`.
 
-use crate::Content::{
-	Parse::Kind::Listing::Enum as Kind,
-	Record::Listing::Struct as Entry,
-};
+use crate::Content::{Parse::Listing::Kind::Enum as Kind, Record::Listing::Struct as Entry};
 
 /// Longest mode string an `ls -l` line opens with.
 const ModeLength:usize = 10;

@@ -13,8 +13,6 @@ pub mod Label;
 pub mod Protection;
 pub mod Size;
 
-use self::Protection::Enum as Protection;
-
 /// One candidate section: the text the model would read, and whether the budget
 /// may drop it.
 ///
@@ -26,13 +24,13 @@ pub(crate) struct Struct {
 	/// The exact text this section contributes.
 	pub(crate) Text:String,
 	/// Whether the budget may drop it.
-	pub(crate) Protection:Protection,
+	pub(crate) Protection:Protection::Enum,
 }
 
 impl Struct {
 	/// A section the budget may never drop.
-	pub(crate) fn Required(Text:String) -> Struct { Struct { Text, Protection:Protection::Required } }
+	pub(crate) fn Required(Text:String) -> Struct { Struct { Text, Protection:Protection::Enum::Required } }
 
 	/// A section the budget drops before any required one.
-	pub(crate) fn Optional(Text:String) -> Struct { Struct { Text, Protection:Protection::Optional } }
+	pub(crate) fn Optional(Text:String) -> Struct { Struct { Text, Protection:Protection::Enum::Optional } }
 }

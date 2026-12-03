@@ -1,11 +1,6 @@
 //! One occurrence appended to the output.
 
-use crate::Session::Resolve::{
-	Halt,
-	Nested,
-	Parse::Occurrence::Struct as Occurrence,
-	Traversal::Struct as Traversal,
-};
+use crate::Session::Resolve::{Halt, Nested, Parse::Occurrence::Struct as Occurrence, Traversal::Struct as Traversal};
 
 /// Append the gap before this occurrence and the text that replaces it.
 ///

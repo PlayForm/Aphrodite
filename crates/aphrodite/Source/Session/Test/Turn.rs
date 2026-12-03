@@ -1,6 +1,6 @@
 //! The turn counter advances and the scan cursor resets.
 
-use crate::{Session::Turn::Advance::Fn as Turn, Session::State::Struct as AphroditeState};
+use crate::Session::{State::Struct as AphroditeState, Turn::Advance::Fn as Turn};
 
 #[test]
 fn Advance() {

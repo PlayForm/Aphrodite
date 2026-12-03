@@ -19,7 +19,7 @@ use crate::{
 		Completion::Struct as Completion,
 		Registry::{Complete::Fn as Complete, From::Fn as Registry},
 	},
-	Session::{Entry::Marker::Entry::Struct as Entry, State::Struct as AphroditeState},
+	Session::{Catalog::Marker::Entry::Struct as Entry, State::Struct as AphroditeState},
 };
 
 /// Put the output in the store, record the marker, complete the task.

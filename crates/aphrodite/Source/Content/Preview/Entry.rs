@@ -7,8 +7,7 @@
 
 use std::sync::atomic::Ordering;
 
-use crate::Content::{Input, Limit, State::Maximum::Value, Type};
-use crate::Content::Render;
+use crate::Content::{Input, Limit, Render, State::Maximum::Value, Type};
 use super::Dispatch;
 
 /// Build a compact, human-readable preview of compressed content.

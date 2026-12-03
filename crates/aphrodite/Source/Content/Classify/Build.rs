@@ -1,4 +1,6 @@
 //! Classify one build-log line.
+//!
+//! Implementation detail: `SummaryKeywords` (constant) used only by `Fn`.
 
 use crate::Content::Class::Build::Enum;
 

@@ -6,11 +6,7 @@
 pub mod Narrow;
 pub mod Target;
 
-use crate::Tool::{
-	Arg,
-	Execute::Dispatch::Handler::Type as Handler,
-	Unwrap::Read,
-};
+use crate::Tool::{Arg, Execute::Dispatch::Handler::Type as Handler, Unwrap::Read};
 
 /// The `aphrodite_retrieve` handler.
 ///

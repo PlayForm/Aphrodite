@@ -3,6 +3,8 @@
 //! Two rows with an identical field count is the strongest available signal for CSV, and it is weak
 //! enough to need a second test. This detector applies both. It is not a CSV parser: it only decides
 //! whether the shape is a grid.
+//!
+//! Implementation detail: `RowsMinimum` (constant) used only by `Fn`; `ColumnsMinimum` (constant) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 

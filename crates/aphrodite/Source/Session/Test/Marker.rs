@@ -1,7 +1,7 @@
 //! The recent-marker catalog cap and its front-eviction arithmetic.
 
 use crate::Session::{
-	Entry::Marker::{Cap::Const as Cap, Entry::Struct as Entry},
+	Catalog::Marker::{Cap::Const as Cap, Entry::Struct as Entry},
 	State::Struct as AphroditeState,
 };
 

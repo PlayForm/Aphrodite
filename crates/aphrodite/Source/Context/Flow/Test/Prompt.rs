@@ -7,7 +7,7 @@
 
 use super::Support::WithPrompt;
 use crate::{
-	Context::Flow::Prompt::{Shipped::Const as Shipped, Render::Fn as Render},
+	Context::Flow::Prompt::{Render::Fn as Render, Shipped::Const as Shipped},
 	Session::State::Struct as AphroditeState,
 };
 

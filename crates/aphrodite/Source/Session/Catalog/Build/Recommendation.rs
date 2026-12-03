@@ -1,6 +1,6 @@
 //! The retrieve recommendations a TOC catalog carries.
 
-use crate::{Session::State::Struct as AphroditeState, Content::Format::Floor::Fn as FloorBoundary};
+use crate::{Content::Format::Floor::Fn as FloorBoundary, Session::State::Struct as AphroditeState};
 
 /// The ten most recent entries as one-line retrieve suggestions, or `None` when there
 /// is nothing to suggest.

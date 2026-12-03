@@ -1,4 +1,6 @@
 //! Classify a hash against what the walk already knows.
+//!
+//! Implementation detail: `Remaining` (private helper) used only by `Fn`.
 
 use std::cmp::Ordering;
 

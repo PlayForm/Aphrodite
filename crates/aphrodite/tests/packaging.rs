@@ -4,47 +4,47 @@
 //! actually ship in the uploaded tarball - it only validates the manifest
 //! (that a lib/bin target exists). The v1.3.8 release was un-installable
 //! because `exclude = ["*.md"]` stripped the builtin directive `.md` files,
-//! which `Source/Context/Directive/Builtin.rs` embeds via `include_str!`. Local
+//! which `Source/Context/Directive/Embedded.rs` embeds via `include_str!`. Local
 //! `cargo build`/`cargo test` passed because the files exist in the checkout;
 //! only a build of the *packaged tarball* (what `cargo install` consumes)
 //! reveals the break.
 //!
 //! This test shells out to `cargo package --list` (the real tarball contents)
-//! and asserts every `include_str!` target in `Source/Context/Directive/Builtin.rs` is
+//! and asserts every `include_str!` target in `Source/Context/Directive/Embedded.rs` is
 //! present. It runs in `cargo test`, so CI's `Test` job catches regressions
 //! before any publish. A `build.rs` cannot do this reliably: it runs against
 //! the checkout (files present) and is skipped under `cargo publish --no-verify`.
 
 use std::{path::Path, process::Command};
 
-/// Extract the path argument from `include_str!("...")` occurrences wherever
-/// they appear on a line (they sit inside a tuple, e.g.
-/// `("focus", include_str!("../../../BuiltinDirective/focus.md"))`). The path is
-/// relative to the embedding file (`Source/Context/Directive/`), so in the tarball the
-/// target appears as `Source/BuiltinDirective/focus.md`. We normalize the
-/// `../` and `Source/` forms to that tarball path.
+/// Extract the asset path from every `include_str!` occurrence on a line.
+///
+/// Two addressing forms are in use, and both carry the asset path as the last
+/// string literal on the line:
+///
+/// - a literal `include_str!("../../../BuiltinDirective/focus.md")`;
+/// - the depth-independent
+///   `include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/BuiltinDirective/focus.md"))`,
+///   which R2 introduced so a relocated module cannot break the address.
+///
+/// Either way the tarball path is `Source/BuiltinDirective/<name>`, so we split
+/// on `BuiltinDirective/` rather than on a particular number of `../`.
 fn CollectIncludeStrPaths(Source:&str) -> Vec<String> {
 	let mut Out = Vec::new();
 	for Line in Source.lines() {
 		let Line = Line.trim();
+		if !Line.contains("include_str!") {
+			continue;
+		}
 		let mut Rest = Line;
-		// find every `include_str!("...")` on the line
-		while let Some(Pos) = Rest.find("include_str!") {
-			let AfterKw = &Rest[Pos + "include_str!".len()..];
-			if let Some(Open) = AfterKw.find('"') {
-				let Inner = &AfterKw[Open + 1..];
-				if let Some(Close) = Inner.find('"') {
-					let path = &Inner[..Close];
-					let Normalized = path.trim_start_matches("../");
-					let Normalized = Normalized.strip_prefix("Source/").unwrap_or(Normalized);
-					if Normalized.starts_with("BuiltinDirective/") {
-						Out.push(format!("Source/{}", Normalized));
-					}
-					Rest = &Inner[Close + 1..];
-					continue;
-				}
+		while let Some(Open) = Rest.find('"') {
+			let Inner = &Rest[Open + 1..];
+			let Some(Close) = Inner.find('"') else { break };
+			let Path = &Inner[..Close];
+			if let Some((_, Tail)) = Path.split_once("BuiltinDirective/") {
+				Out.push(format!("Source/BuiltinDirective/{Tail}"));
 			}
-			break;
+			Rest = &Inner[Close + 1..];
 		}
 	}
 	Out

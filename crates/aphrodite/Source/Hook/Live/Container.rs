@@ -1,8 +1,7 @@
 //! Store content as a live container and emit the instant marker.
 
 use super::{Marker, Object::Install::Fn as InstallObject};
-use crate::Session::Entry::Marker::Entry::Struct as MarkerEntry;
-use crate::Session::State::Struct as AphroditeState;
+use crate::Session::{Catalog::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState};
 
 /// Live-container transform (pre-Rust port of `_wrap_as_live_container`):
 /// store the content as one container object, record a `Live` marker entry, and

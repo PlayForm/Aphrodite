@@ -12,6 +12,8 @@
 //! contract. `find` preserves it and stops at the first hit, so the later
 //! predicates never run once an earlier one has claimed the content - which a
 //! precomputed tuple of booleans matched afterwards would not.
+//!
+//! Implementation detail: `Rules` (constant) used only by `Fn`; `Errorish` (private helper) used only by `Rules`; `Buildish` (private helper) used only by `Rules`; `Linterish` (private helper) used only by `Rules`.
 
 pub mod Rule;
 

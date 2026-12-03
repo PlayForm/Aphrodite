@@ -3,6 +3,8 @@
 //! YAML is recognised by unindented `key: value` lines. The trap is a compiler log, which also
 //! prints `error: ...` at column zero - so the predicate has to exclude the log-marker keys or
 //! every rustc run would preview as YAML.
+//!
+//! Implementation detail: `KeyMaximum` (constant) used only by `Fn`; `LogMarkers` (constant) used only by `Fn`.
 
 /// Longest key a top-level YAML key line may carry: sixty-four characters.
 const KeyMaximum:usize = 64;

@@ -3,6 +3,8 @@
 //! `git status --porcelain` writes a two-column code, a space, then a path. The git arm tallies staged
 //! against unstaged by reading those two columns, so the reader has to be strict: indented prose is not
 //! a status line, and a two-space prefix is not a code.
+//!
+//! Implementation detail: `Codes` (constant) used only by `Fn`.
 
 /// The bytes a status column may carry.
 const Codes:&[u8] = b"MADRCU?! T";

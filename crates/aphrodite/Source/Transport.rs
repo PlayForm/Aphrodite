@@ -230,3 +230,6 @@ pub mod Upstream {
 	pub mod Headers;
 	pub mod Media;
 }
+
+#[cfg(test)]
+pub(crate) mod Test;

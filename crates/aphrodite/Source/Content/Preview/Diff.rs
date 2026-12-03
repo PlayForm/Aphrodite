@@ -4,6 +4,8 @@
 //! needs the second half. This arm names the changed files. It is not a diff parser: it
 //! counts `diff --git` blocks and leading `+`/`-` lines, so a diff without those headers (a
 //! bare unified diff) names its files from the `---`/`+++` pairs instead.
+//!
+//! Implementation detail: `FilesShown` (constant) used only by `GitHeaders` and `HeaderPairs`; `GitHeaders` (private helper) used only by `Fn`; `HeaderPairs` (private helper) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 use super::More::Fn as More;

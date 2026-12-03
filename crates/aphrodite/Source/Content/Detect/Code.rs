@@ -4,8 +4,8 @@
 //! own, while statement lines only vote. This detector applies both grades. It
 //! is not a language detector - the language is a separate question.
 
-use crate::Content::Input::Struct as Input;
-use crate::Preview::{
+use crate::Content::{
+	Input::Struct as Input,
 	Line::Code::{Strong, Vote},
 };
 

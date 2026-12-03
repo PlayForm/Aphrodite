@@ -1,4 +1,6 @@
 //! A bare `test <name> ... ok|FAILED|ignored` log.
+//!
+//! Implementation detail: `Markers` (constant) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 use super::Totals::Struct as Totals;

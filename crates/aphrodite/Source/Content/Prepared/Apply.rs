@@ -2,7 +2,7 @@
 
 use crate::{
 	Content::Prepared::{Claims::Fn as BatchClaims, Struct as Prepared},
-	Session::{Entry::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
+	Session::{Catalog::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
 };
 
 /// Store every prepared segment, record its marker, and render the payload.

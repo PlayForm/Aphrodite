@@ -5,6 +5,8 @@
 //! trait, impl and class counts plus the first signature - so the dylib/hook path matches
 //! the proxy's preview quality. It is not a syntax tree: the map comes from the structure
 //! extractor, so an unusual dialect can under-count.
+//!
+//! Implementation detail: `SignatureShown` (constant) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 

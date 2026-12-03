@@ -15,15 +15,13 @@ use std::sync::Arc;
 use axum::{extract::State, response::Response};
 use bytes::Bytes;
 
-use crate::{
-	Transport::State::Struct as AppState,
-	Transport::{
-		Build::Command::Fn as BuildCommand,
-		Create::{Rejection::Render::Fn as RenderRejection, Render::Fn as RenderCreate},
-		Decode::Create::Fn as DecodeBody,
-		Execute::Create::Fn as ExecuteCreate,
-		Notification::Schedule::Fn as ScheduleNotification,
-	},
+use crate::Transport::{
+	Build::Command::Fn as BuildCommand,
+	Create::{Rejection::Render::Fn as RenderRejection, Render::Fn as RenderCreate},
+	Decode::Create::Fn as DecodeBody,
+	Execute::Create::Fn as ExecuteCreate,
+	Notification::Schedule::Fn as ScheduleNotification,
+	State::Struct as AppState,
 };
 
 /// `POST /ccr/create` - store content directly into the CCR backend.

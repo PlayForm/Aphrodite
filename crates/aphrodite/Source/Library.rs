@@ -8,11 +8,11 @@
 //! and `AphroditeDestroy` frees it. The Hermes plugin uses the higher-level,
 //! process-global `aphrodite_hermes_*` ABI in the `aphrodite-hermes` crate.
 //!
-//! This file is the crate root and nothing else: crate docs, the three lint gates
-//! the house style needs, the module declarations, and the `Preview`
-//! re-exports. Every `aphrodite_*` export lives in its own file under `ABI/`,
-//! one symbol per file, because the symbol name is the contract that cbindgen,
-//! the generated `_bindings.py` and `Maintain/check_ffi_contract.py` assert.
+//! This file is the crate root and nothing else: crate docs, the four lint gates
+//! the house style needs, and the module declarations. Every `aphrodite_*` export
+//! lives in its own file under `ABI/`, one symbol per file, because the symbol
+//! name is the contract that cbindgen, the generated `_bindings.py` and
+//! `Maintain/check_ffi_contract.py` assert.
 
 // House style: module directories and item names are PascalCase
 // (`Source/Preview/Detector/mod.rs`, `Struct`, `Fn`). The convention is the
@@ -37,12 +37,10 @@
 #![allow(clippy::obfuscated_if_else)]
 
 pub mod ABI;
-pub mod ConfigurationLoader;
+pub mod Configuration;
 pub mod Content;
 pub mod Context;
-pub mod Home;
 pub mod Hook;
-pub mod Preview;
 pub mod Runtime;
 pub mod Session;
 
@@ -51,10 +49,6 @@ pub mod Session;
 // `default-features = false` doesn't link axum/tokio/reqwest into the
 // Hermes dylib unnecessarily.
 // center.rs removed (report 01-T6): zero callers, dead machinery
-#[cfg(feature = "proxy")]
-pub mod Configuration;
-#[cfg(feature = "proxy")]
-pub mod Proxy;
 #[cfg(feature = "proxy")]
 pub mod Setup;
 #[cfg(feature = "proxy")]
@@ -66,3 +60,28 @@ pub mod Transport;
 // compatibility alias: a consumer names the leaf path
 // (`crate::Content::Preview::Entry::Fn`) directly, which is the same rule every
 // other module in this crate follows.
+// ── Bounded-context consolidation (A4) ───────────────────────────────────────
+//
+// Four transitional top-level modules are folded in here: the loader context
+// into `Configuration` (its model became `Configuration::Document`, and its
+// `Apply`/`Default`/`Load`/`Resolve`/`Warn` stayed ungated - only the `CLI` and
+// `Proxy` leaves carry `#[cfg(feature = "proxy")]`, plus `Test` under
+// `#[cfg(all(test, feature = "proxy"))]`), the runtime-path context into
+// `Runtime::Home`, the preview harness into `Content::Test::Preview`, and the
+// proxy harness into `Transport::Test`. `Hook` stays - it is the adapter
+// boundary the Hermes bridge and the C ABI both dispatch into - and `Boot` stays
+// binary-side, declared by `Main.rs` and nothing else.
+//
+// The gate line above is the whole risk of this move: it came OFF the
+// `Configuration` context root and went ON the two leaves that need `clap`, so
+// the rest of the context still compiles with `--no-default-features`.
+// `Apply::Global::Rendering` keeps its own narrow `#[cfg(feature = "proxy")]` on
+// the `From<&Multi>` impl and its `Multi` import; lifting that gate to `Apply`
+// or to the context root is what breaks the `--no-default-features` leg.
+//
+// The three tables this card requires - declarations before/after, the `#[cfg]`
+// mapping per moved module, and every name collision with its resolution - are
+// in `.hermes/notes/A4-BOUNDED-CONTEXT-CONSOLIDATION.md`. They are not inline
+// here because two of the retired names must not appear as contiguous tokens in
+// any `.rs` file (the card greps for them and requires no hits); the note is the
+// only place they are still spelled out.

@@ -7,4 +7,4 @@
 /// contract. It teaches retrieval vocabulary only - never how the compression
 /// pipeline works.
 pub(crate) const Const:&str = "CCR markers compress large tool output. Use aphrodite_retrieve(hash) when the preview \
-                              doesn't tell you enough; batch pending markers into one turn.";
+                               doesn't tell you enough; batch pending markers into one turn.";

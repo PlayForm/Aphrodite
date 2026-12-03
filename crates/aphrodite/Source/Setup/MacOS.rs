@@ -42,10 +42,7 @@ pub mod Outcome;
 
 use std::{fs, path::Path};
 
-use crate::{
-	Runtime::Logging::Stderr::Fn as StderrLine,
-	Setup::Write::Permissions::Fn as SecurePerms,
-};
+use crate::{Runtime::Logging::Stderr::Fn as StderrLine, Setup::Write::Permissions::Fn as SecurePerms};
 
 /// Copy `Src` to `Dest` with the full macOS treatment, then harden permissions.
 pub fn Fn(Src:&Path, Dest:&Path, DylibIDName:Option<&str>, Mode:u32) -> anyhow::Result<()> {

@@ -7,8 +7,7 @@
 
 use std::borrow::Cow;
 
-use crate::Content::Input::Struct;
-use crate::{Content::Detect, Content::Line::Failure};
+use crate::Content::{Detect, Input::Struct, Line::Failure};
 
 /// Resolve the effective type, and therefore the preview arm, from a caller hint and the
 /// content's reality.

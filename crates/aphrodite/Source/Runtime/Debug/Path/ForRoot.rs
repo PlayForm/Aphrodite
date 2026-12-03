@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use crate::Runtime::Debug::Path::Runtime::Fn as Runtime;
+use crate::Runtime::Debug::Path::Home::Fn as Home;
 
 /// DEV-ONLY: the log file path for a root session (test/visibility helper -
 /// honors the test-home isolation).
@@ -10,4 +10,4 @@ use crate::Runtime::Debug::Path::Runtime::Fn as Runtime;
 /// Takes the root as an argument instead of reading the current one so the
 /// bridge can resolve the path of a session it is not hosting, and so a test
 /// never has to publish a global to ask where a file would land.
-pub fn Fn(Root:&str) -> PathBuf { Runtime().join(format!("debug.{Root}")) }
+pub fn Fn(Root:&str) -> PathBuf { Home().join(format!("debug.{Root}")) }

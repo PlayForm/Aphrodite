@@ -49,7 +49,7 @@ impl Struct {
 	/// dirs (`~/.hermes/aphrodite/scripts` and `scripts/aphrodite` relative to
 	/// the cwd). Missing dirs are skipped silently.
 	///
-	/// The home dir is the platform user home rather than `Home::Runtime::Fn`:
+	/// The home dir is the platform user home rather than `Runtime::Home::Runtime::Fn`:
 	/// this is a pre-Rust compatibility surface whose directory is part of the
 	/// documented layout, and moving it would orphan every script a user has
 	/// already installed.

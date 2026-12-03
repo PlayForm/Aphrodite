@@ -9,7 +9,6 @@
 use std::collections::HashMap;
 
 use crate::{
-	Session::Template::Struct as TemplatesConfiguration,
 	Context::Template::{
 		Family::{Get::Fn as FamilyGet, Set::Fn as FamilySet},
 		Get::Fn as Get,
@@ -17,6 +16,7 @@ use crate::{
 		Render::Fn as Render,
 		Set::Fn as Set,
 	},
+	Session::Template::Struct as TemplatesConfiguration,
 };
 
 fn Fam(Entries:&[(&str, &str)]) -> HashMap<String, String> {

@@ -32,8 +32,9 @@ pub(crate) fn Fn(Session:&str, Parent:&str) -> String {
 			// learned and the walk cannot run, so `?` degrades to the caller's
 			// `unwrap_or_else` - the session is its own root, the same answer
 			// `Chain::Fn` gives a caller that holds no guard.
-			let mut Map =
-				aphrodite::Runtime::Sync::Bounded::Fn(Chain::Parent::Static.get_or_init(|| Mutex::new(HashMap::new())))?;
+			let mut Map = aphrodite::Runtime::Sync::Bounded::Fn(
+				Chain::Parent::Static.get_or_init(|| Mutex::new(HashMap::new())),
+			)?;
 
 			Map.entry(Session.to_string()).or_insert_with(|| Parent.to_string());
 

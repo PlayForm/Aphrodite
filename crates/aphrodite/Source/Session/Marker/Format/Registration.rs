@@ -13,8 +13,6 @@
 //! - `With.rs` - the reader, a closure so nothing is cloned per render.
 //! - `Guard.rs` - the test serialisation, compiled only under `cfg(test)`.
 
-//! The registration as one value.
-
 #[cfg(test)]
 pub mod Guard;
 pub mod Published;

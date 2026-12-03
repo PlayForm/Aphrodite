@@ -1,4 +1,6 @@
 //! The markdown outline.
+//!
+//! Implementation detail: `LevelMaximum` (constant) used only by `Struct` and `new`.
 
 use crate::Content::Record::Markdown::Struct as Heading;
 

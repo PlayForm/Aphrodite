@@ -12,29 +12,33 @@
 //! Choices are decided sequentially (`StreamExt::then`), not concurrently: the
 //! decisions share the store, the counters and the ratio EMA, and running them
 //! in parallel would interleave those effects for no gain.
+//!
+//! Implementation detail: `Decide` (private helper) used only by `Fn`; `Compress` (private helper) used only by `Fn` and `Decide`; `Inline` (private helper) used only by `Decide`; `RenderMarker` (private helper) used only by `Compress`.
 
 use std::sync::{Arc, atomic::Ordering};
 
 use futures::StreamExt;
 use headroom_core::ccr::{CcrStore, compute_key};
 
-use crate::Configuration::Proxy::Mode::Enum as ProxyMode;
-use crate::Transport::Analysis::{Analyse::Fn as AnalyseContent, Struct as ContentAnalysis};
-use crate::Transport::Cache::Marker::Fn as CacheMarker;
-use crate::Transport::Measurement::Content::Struct as ContentAccounting;
-use crate::Transport::Request::Context::Struct as RequestContext;
-use crate::Transport::State::Struct as AppState;
-use crate::Transport::Storage::{
-	Evidence::Struct as StoreEvidence,
-	Store::Fn as StoreContent,
-	Store::Outcome::Enum as StoreOutcome,
+use crate::{
+	Configuration::Proxy::Mode::Enum as ProxyMode,
+	Transport::{
+		Analysis::{Analyse::Fn as AnalyseContent, Struct as ContentAnalysis},
+		Cache::Marker::Fn as CacheMarker,
+		Compress::Chat::{
+			Rewrite::Enum as ContentRewrite,
+			Sizing::{Classify::Fn as ClassifySizing, Enum as ContentSizing},
+		},
+		Marker::Fn as SmartMarker,
+		Measurement::Content::Struct as ContentAccounting,
+		Request::Context::Struct as RequestContext,
+		State::Struct as AppState,
+		Storage::{
+			Evidence::Struct as StoreEvidence,
+			Store::{Fn as StoreContent, Outcome::Enum as StoreOutcome},
+		},
+	},
 };
-use crate::Transport::Compress::Chat::{
-	Rewrite::Enum as ContentRewrite,
-	Sizing::Classify::Fn as ClassifySizing,
-	Sizing::Enum as ContentSizing,
-};
-use crate::Transport::Marker::Fn as SmartMarker;
 
 /// One decision per choice, in choice order.
 ///

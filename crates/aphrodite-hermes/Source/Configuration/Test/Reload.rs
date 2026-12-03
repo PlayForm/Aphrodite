@@ -20,7 +20,7 @@ fn test_config_reload_preserves_directives_and_applies_thresholds() {
 		.as_nanos();
 	let Path = std::env::temp_dir().join(format!("aphrodite-cfg-reload-{Stamp}.toml"));
 	std::fs::write(&Path, "[compression]\nterminal_threshold = 2048\n").unwrap();
-	let Configuration = aphrodite::ConfigurationLoader::Configuration::Struct::Read(Path.to_str().unwrap());
+	let Configuration = aphrodite::Configuration::Document::Struct::Read(Path.to_str().unwrap());
 	let _ = std::fs::remove_file(&Path);
 	assert!(Configuration.ParseFailure.is_none());
 

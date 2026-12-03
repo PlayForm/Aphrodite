@@ -7,14 +7,11 @@
 //! any point in the session.
 
 pub mod Add;
+pub mod Categories;
 pub mod Samples;
 pub mod Sum;
 
-/// Timing categories - the length of both storage arrays.
-///
-/// Private to this family and checked against the enum below, so the sum array, the
-/// count array and the discriminants cannot drift apart.
-const Categories:usize = 4;
+use self::Categories::Const as Categories;
 
 /// Both arrays hold exactly one slot per enum discriminant.
 ///

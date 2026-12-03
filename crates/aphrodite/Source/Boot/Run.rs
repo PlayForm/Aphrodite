@@ -7,6 +7,7 @@
 //! one screen.
 
 use crate::Boot::{
+	Banner,
 	Configuration::{self, Source},
 	Listen,
 };

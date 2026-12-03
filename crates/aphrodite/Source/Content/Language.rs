@@ -5,13 +5,13 @@
 //! Rust or Python. The rules are re-expressed line-based from the old proxy classifier so the
 //! proxy path and the hook/FFI path classify identically. It is not a language detector in
 //! general - it only refines content already classified as code.
+//!
+//! Implementation detail: `Minimum` (constant) used only by `Fn`; `Rule` (type alias) used only by `Rules` and `Fn`; `Rules` (constant) used only by `Fn`.
 
 pub mod Go;
 pub mod JS;
 pub mod Python;
 pub mod Rust;
-
-use self::{Go, JS, Python, Rust};
 
 /// Lines a snippet needs before a language rule runs: three. Below it the shape is
 /// `code` and no language is named.

@@ -8,9 +8,9 @@ use super::Enum;
 /// Anything that is not exactly `"toc"` is `Full`: that is what the builder's
 /// `Mode == "toc"` tests meant, and a caller passing an unrecognised mode must keep
 /// getting the complete projection rather than an empty one.
-pub fn Fn(Mode:&str) -> Enum::Enum {
+pub fn Fn(Mode:&str) -> Enum {
 	match Mode {
-		"toc" => Enum::Enum::TOC,
-		_ => Enum::Enum::Full,
+		"toc" => Enum::TOC,
+		_ => Enum::Full,
 	}
 }

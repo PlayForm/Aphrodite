@@ -4,9 +4,10 @@
 //! message. This arm surfaces that line. It is not a diagnostic aggregator: it shows one
 //! issue, so a run with fifty findings previews as one finding plus nothing, and the model
 //! has to retrieve the payload for the rest.
+//!
+//! Implementation detail: `HintShown` (constant) used only by `Fn`.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::Lint;
+use crate::Content::{Input::Struct as Input, Line::Lint};
 
 /// Characters of the hint the preview shows: sixty.
 const HintShown:usize = 60;

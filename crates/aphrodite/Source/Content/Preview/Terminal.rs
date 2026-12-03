@@ -3,6 +3,8 @@
 //! Shell output is usually a trace ending in an exit code, and the exit code is the answer.
 //! This arm surfaces it. It is not a command reader: the command is not reconstructed, and
 //! the arm is only reached when the classifier overrode the type to `terminal`.
+//!
+//! Implementation detail: `SummaryShown` (constant) used only by `Fn`.
 
 use crate::Content::{Input::Struct as Input, Text::FirstMeaningful};
 

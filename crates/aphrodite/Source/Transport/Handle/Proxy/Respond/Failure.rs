@@ -13,11 +13,13 @@ use std::sync::atomic::Ordering;
 
 use axum::response::Response;
 
-use crate::Transport::Log::Dev::Fn as DevLog;
-use crate::Transport::Request::Context::Struct as RequestContext;
-use crate::Transport::Handle::Proxy::{
-	Forward::Failure::{Kind::Enum as FailureKind, Struct as FailureStruct},
-	Respond::BadGateway::Fn as BadGateway,
+use crate::Transport::{
+	Handle::Proxy::{
+		Forward::Failure::{Kind::Enum as FailureKind, Struct as FailureStruct},
+		Respond::BadGateway::Fn as BadGateway,
+	},
+	Log::Dev::Fn as DevLog,
+	Request::Context::Struct as RequestContext,
 };
 
 /// Count the failure, record it, and answer the client.

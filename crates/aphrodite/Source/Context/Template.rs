@@ -9,7 +9,7 @@
 //! unknown variables degrade to empty string - never a panic.
 //!
 //! Registration mirrors the `Content::State` `Set`
-//! pattern: a process-global registry set by `ConfigurationLoader::apply_templates`
+//! pattern: a process-global registry set by `Configuration::Apply::Global::Publish::Fn`
 //! (dylib path), `main.rs` (engine binary), and the proxy `/reload` handler
 //! (hot-reload).
 //!

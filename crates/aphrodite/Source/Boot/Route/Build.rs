@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use aphrodite::Transport::State::Struct as AppState;
-use aphrodite::Transport::Guard::{
-	Bearer::Middleware::Fn as RequireMgmtToken, Loopback::Middleware::Fn as LoopbackOnly,
+use aphrodite::Transport::{
+	Guard::{Bearer::Middleware::Fn as RequireMgmtToken, Loopback::Middleware::Fn as LoopbackOnly},
+	State::Struct as AppState,
 };
 use axum::{Router, extract::DefaultBodyLimit, middleware};
 

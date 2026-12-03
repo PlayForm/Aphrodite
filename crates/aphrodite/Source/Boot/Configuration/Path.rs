@@ -7,7 +7,7 @@
 pub mod Found;
 pub mod Resolved;
 
-use aphrodite::Home;
+use aphrodite::Runtime::Home;
 
 /// Resolve the config path and whether a config file was found there.
 ///
@@ -35,9 +35,9 @@ use aphrodite::Home;
 pub(crate) fn Fn() -> Resolved::Struct {
 	// A candidate that only counts when the file is really there.
 	let Existing = |Path:std::path::PathBuf| {
-		std::fs::metadata(&Path).ok().map(|_| {
-			Resolved::Struct { Path:Path.to_string_lossy().into_owned(), Found:Found::Enum::Present }
-		})
+		std::fs::metadata(&Path)
+			.ok()
+			.map(|_| Resolved::Struct { Path:Path.to_string_lossy().into_owned(), Found:Found::Enum::Present })
 	};
 
 	let Explicit = std::env::var("APHRODITE_CONFIG_PATH").ok().map(|Path| {
@@ -52,7 +52,5 @@ pub(crate) fn Fn() -> Resolved::Struct {
 	Explicit
 		.or_else(|| Existing(std::path::PathBuf::from("aphrodite.toml")))
 		.or_else(|| Existing(Home::Configuration::Fn()))
-		.unwrap_or_else(|| {
-			Resolved::Struct { Path:String::from("aphrodite.toml"), Found:Found::Enum::Absent }
-		})
+		.unwrap_or_else(|| Resolved::Struct { Path:String::from("aphrodite.toml"), Found:Found::Enum::Absent })
 }

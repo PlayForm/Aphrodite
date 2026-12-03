@@ -1,12 +1,12 @@
 //! Session start: every per-session field returns to its configured default.
 
-use crate::{Session::Start::Fn as Start, Session::State::Struct as AphroditeState};
+use crate::Session::{Start::Fn as Start, State::Struct as AphroditeState};
 
 #[test]
 fn Resets() {
 	let mut s = AphroditeState::default();
 	s.Turn.Counter = 42;
-	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+	s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 		hash:"abc".into(),
 		CCRType:"text".into(),
 		Size:100,

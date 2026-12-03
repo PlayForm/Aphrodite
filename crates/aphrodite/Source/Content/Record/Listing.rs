@@ -1,6 +1,6 @@
 //! One listing entry.
 
-use crate::Content::Parse::Kind::Listing::Enum as Kind;
+use crate::Content::Parse::Listing::Kind::Enum as Kind;
 
 /// A listing line reduced to its name and whether it is a directory.
 ///

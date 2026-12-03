@@ -88,5 +88,5 @@ pub fn Fn(State:&Arc<AppState>) -> Router<Arc<AppState>> {
 				}
 			}),
 		)
-		.merge(Metrics::Route::Fn(State))
+		.merge(Metrics::Fn(State))
 }

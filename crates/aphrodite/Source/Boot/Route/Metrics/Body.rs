@@ -17,9 +17,4 @@ use crate::Boot::Route::Metrics::{Piece, Table};
 /// so a missing member emits no line at all. Nothing here branches on a value:
 /// the order of `Table::Const` is the only thing that decides which metrics
 /// exist, and `Piece::Render` answers one piece with its lines.
-pub fn Fn(Stats:&Value) -> String {
-	Table::Const
-		.iter()
-		.map(|Piece| Piece::Render::Fn(*Piece, Stats))
-		.collect()
-}
+pub fn Fn(Stats:&Value) -> String { Table::Const.iter().map(|Piece| Piece::Render::Fn(*Piece, Stats)).collect() }

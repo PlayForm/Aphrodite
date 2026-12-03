@@ -1,10 +1,6 @@
 //! Resolve the path a write-style tool wrote.
 
-use crate::Hook::Path::{
-	Argument::Fn as FromArgument,
-	Output::Fn as FromOutput,
-	Resolved::Struct as Resolved,
-};
+use crate::Hook::Path::{Argument::Fn as FromArgument, Output::Fn as FromOutput, Resolved::Struct as Resolved};
 
 /// Infer the written path for a write-style tool (P2/T6, feeds P11).
 ///

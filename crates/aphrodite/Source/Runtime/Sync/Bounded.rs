@@ -1,4 +1,6 @@
 //! `Bounded`: acquire a mutex within a wall-clock deadline, or give up.
+//!
+//! Implementation detail: `Deadline` (constant) used only by `Retry` and `Fn`; `Retry` (constant) used only by `Fn`.
 
 use std::{
 	sync::{Mutex, MutexGuard, TryLockError},

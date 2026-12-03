@@ -4,9 +4,7 @@
 //! tally, then render it with the `search` wire word. It is not a ranking and it does not
 //! read match text.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Parse;
-use crate::Content::{Render, Summary};
+use crate::Content::{Input::Struct as Input, Parse, Render, Summary};
 
 /// Build a preview of search results.
 ///
@@ -14,7 +12,7 @@ use crate::Content::{Render, Summary};
 /// is not the grep arm: the path here need not look file-ish, so a result whose path has
 /// no extension still counts - which is the whole difference between the two shapes.
 pub(crate) fn Fn(Inp:&Input<'_>) -> String {
-	let Summary = Inp.raw.lines().filter_map(Parse::Plain::Search::Fn).fold(
+	let Summary = Inp.raw.lines().filter_map(Parse::Search::Plain::Fn).fold(
 		Summary::Search::Struct::new(),
 		|mut Summary, Hit| {
 			Summary.Push(Hit);

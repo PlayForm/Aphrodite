@@ -42,29 +42,27 @@ pub(crate) fn Fn(Context:&SetupContext) -> anyhow::Result<()> {
 
 	let mut Copied = 0u32;
 
-	Names::Const
-		.iter()
-		.try_for_each(|&(Name, Requirement)| -> anyhow::Result<()> {
-			let Dest = Context.BinariesDirectory.join(Name);
+	Names::Const.iter().try_for_each(|&(Name, Requirement)| -> anyhow::Result<()> {
+		let Dest = Context.BinariesDirectory.join(Name);
 
-			match Locate::Fn(Name, &SearchPaths, Locate::Target::Fn(ExeDirectory, Name)) {
-				Source::Enum::Search(Src) | Source::Enum::Build(Src) => {
-					println!("copying dylib {} -> {}", Name, Dest.display());
+		match Locate::Fn(Name, &SearchPaths, Locate::Target::Fn(ExeDirectory, Name)) {
+			Source::Enum::Search(Src) | Source::Enum::Build(Src) => {
+				println!("copying dylib {} -> {}", Name, Dest.display());
 
-					Install::Fn(&Src, &Dest, Name)?;
+				Install::Fn(&Src, &Dest, Name)?;
 
-					Copied += 1;
-				},
-				Source::Enum::Downloaded => {
-					match Download::Fn(Name, &Dest) {
-						Ok(()) => Copied += 1,
-						Err(e) => Unavailable::Fn(Requirement, Name, e)?,
-					}
-				},
-			}
+				Copied += 1;
+			},
+			Source::Enum::Downloaded => {
+				match Download::Fn(Name, &Dest) {
+					Ok(()) => Copied += 1,
+					Err(e) => Unavailable::Fn(Requirement, Name, e)?,
+				}
+			},
+		}
 
-			Ok(())
-		})?;
+		Ok(())
+	})?;
 
 	println!("copied {Copied} dylib(s)");
 

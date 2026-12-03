@@ -2,13 +2,11 @@
 
 pub mod Loaded;
 
-use aphrodite::{
-	Configuration::{
-		CLI::Struct as CLI,
-		Environment::Bool::Fn as Bool,
-		Proxy::Multi::Struct as Multi,
-	},
-	ConfigurationLoader::Configuration::Apply::Global::{Publish, Rendering},
+use aphrodite::Configuration::{
+	Apply::Global::{Publish, Rendering},
+	CLI::Struct as CLI,
+	Environment::Bool::Fn as Bool,
+	Proxy::Multi::Struct as Multi,
 };
 use clap::Parser;
 

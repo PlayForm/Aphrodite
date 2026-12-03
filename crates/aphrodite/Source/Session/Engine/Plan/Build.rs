@@ -1,8 +1,8 @@
 //! Build one context-engine archive with no session mutation.
 
-use crate::{
-	Session::Engine::{Gate::Enum as Gate, Plan::Struct as Plan},
-	Session::State::Struct as AphroditeState,
+use crate::Session::{
+	Engine::{Gate::Enum as Gate, Plan::Struct as Plan},
+	State::Struct as AphroditeState,
 };
 
 /// Pack the middle turns into one retrievable payload and render its marker.
@@ -48,8 +48,11 @@ pub(crate) fn Fn(State:&AphroditeState, Total:usize, HeadN:usize, TailN:usize, M
 	let Hash = headroom_core::ccr::compute_key(Packed.as_bytes());
 	let Preview = Packed.chars().take(120).collect::<String>();
 	let Marker = crate::Session::Marker::Format::Fn(&Hash, "context", Packed.len(), &Preview, None, None, None);
-	let Rendered =
-		crate::Context::Flow::Prompt::Render::Fn(State, "engine_offload", &[("hash", &Hash), ("tail", &TailN.to_string())]);
+	let Rendered = crate::Context::Flow::Prompt::Render::Fn(
+		State,
+		"engine_offload",
+		&[("hash", &Hash), ("tail", &TailN.to_string())],
+	);
 	let Prompt = format!("{Marker}\n{Rendered}");
 
 	Ok(Plan { HeadN, TailN, MiddleN, MiddleKeys, Packed, Hash, Preview, Prompt })

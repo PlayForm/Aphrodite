@@ -1,11 +1,7 @@
 //! Capacity is a non-zero type, and admission never exceeds it.
 
 use crate::{
-	Runtime::Poll::{
-		Insert::Fn as Insert,
-		Registry::Capacity::Struct as Capacity,
-		Task::Maximum::Const as Maximum,
-	},
+	Runtime::Poll::{Insert::Fn as Insert, Registry::Capacity::Struct as Capacity, Task::Maximum::Const as Maximum},
 	Session::{Identity::Command::Struct as Command, State::Struct as AphroditeState},
 };
 

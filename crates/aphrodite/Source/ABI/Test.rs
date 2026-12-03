@@ -26,7 +26,7 @@ use crate::{
 		Dispatch::AphroditeDispatch,
 		FreeString::AphroditeFreeString,
 		Guard::Content::Maximum::Const as Maximum,
-		Handle::{Guard::Fn as Guarded, Registry::Handles::Static},
+		Handle::{Guard::Fn as Guarded, Registry::Handles::Static as Handles},
 		Initialise::AphroditeInit,
 		Reload::AphroditeReload,
 		Retrieve::AphroditeRetrieve,

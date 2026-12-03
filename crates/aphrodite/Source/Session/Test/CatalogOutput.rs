@@ -1,9 +1,9 @@
 //! The catalog battery: item grouping, savings arithmetic, TOC mode and the
 //! markdown table's window and overflow notice.
 
-use crate::{
-	Session::Catalog::{Build::Fn as Build, Format::Fn as Table},
-	Session::State::Struct as AphroditeState,
+use crate::Session::{
+	Catalog::{Build::Fn as Build, Format::Fn as Table},
+	State::Struct as AphroditeState,
 };
 
 #[test]
@@ -16,7 +16,7 @@ fn TestEmptyCatalog() {
 #[test]
 fn TestCatalogWithItems() {
 	let mut s = AphroditeState::default();
-	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+	s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 		hash:"abc123def456".into(),
 		CCRType:"code_rust".into(),
 		Size:1024,
@@ -25,7 +25,7 @@ fn TestCatalogWithItems() {
 		Center:None,
 		meta:None,
 	});
-	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+	s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 		hash:"def789abc012".into(),
 		CCRType:"diff".into(),
 		Size:2048,
@@ -49,7 +49,7 @@ fn TestCatalogWithItems() {
 #[test]
 fn TestTocMode() {
 	let mut s = AphroditeState::default();
-	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+	s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 		hash:"abc".into(),
 		CCRType:"text".into(),
 		Size:100,
@@ -75,7 +75,7 @@ fn TestTocHintUsesConfiguredSearchHintTemplate() {
 		.unwrap()
 		.Prompts
 		.insert("search_hint".into(), "custom search hint".into());
-	s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+	s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 		hash:"abc".into(),
 		CCRType:"text".into(),
 		Size:100,
@@ -111,7 +111,7 @@ fn TestByTypeJSONDeterministic() {
 	.iter()
 	.enumerate()
 	.for_each(|(i, (hash, CCRType, Preview))| {
-		s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+		s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 			hash:hash.to_string(),
 			CCRType:CCRType.to_string(),
 			Size:100 + i * 10,
@@ -137,7 +137,7 @@ fn TestTableSortsByTurnAndCapsTwenty() {
 	// insertion order would wrongly place it in the newest window.
 	let mut s = AphroditeState::default();
 	(0..25).for_each(|i| {
-		s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+		s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 			hash:format!("h{:02}", i),
 			CCRType:"text".into(),
 			Size:100,

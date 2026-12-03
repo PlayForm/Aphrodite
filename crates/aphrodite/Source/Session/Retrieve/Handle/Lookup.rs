@@ -2,8 +2,10 @@
 
 use std::sync::atomic::Ordering;
 
-use crate::Transport::State::{CCR::Get::Fn as CCRGet, Struct as AppState};
-use crate::Session::Retrieve::Handle::{Failure, Served};
+use crate::{
+	Session::Retrieve::Handle::{Failure, Served},
+	Transport::State::{CCR::Get::Fn as CCRGet, Struct as AppState},
+};
 
 /// Resolve `hash` to its content and the store that served it, or name the failure.
 ///

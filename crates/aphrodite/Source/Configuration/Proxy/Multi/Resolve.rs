@@ -27,7 +27,7 @@ impl Struct {
 	///
 	/// `None` on any knob means "not configured here" and never "zero": each
 	/// chain ends in the compiled-in default named beside it.
-	pub fn Resolve(&self, Entry:&crate::Configuration::Proxy::Proxy::Struct) -> anyhow::Result<CLI> {
+	pub fn Resolve(&self, Entry:&crate::Configuration::Proxy::Struct) -> anyhow::Result<CLI> {
 		let Defaults = self.Defaults.as_ref();
 		let Key:String = Entry
 			// API key fallback chain: explicit config → APHRODITE_API_KEY

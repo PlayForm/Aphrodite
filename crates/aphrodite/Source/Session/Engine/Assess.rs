@@ -1,15 +1,9 @@
 //! Decide what the context engine will do, with no session mutation.
 
-use crate::{
-	Session::{
-		Engine::{
-			Assessment::Enum as Assessment,
-			Gate::Resolve::Fn as ResolveGate,
-			Plan::Build::Fn as BuildPlan,
-		},
-		Turn::Cap::Const as Cap,
-	},
-	Session::State::Struct as AphroditeState,
+use crate::Session::{
+	Engine::{Assessment::Enum as Assessment, Gate::Resolve::Fn as ResolveGate, Plan::Build::Fn as BuildPlan},
+	State::Struct as AphroditeState,
+	Turn::Cap::Const as Cap,
 };
 
 /// Assess the index and answer either a refusal or a fully built archive plan.

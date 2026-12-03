@@ -41,4 +41,3 @@ pub fn Fn(Content:&str, Offset:usize, Limit:usize) -> anyhow::Result<(String, bo
 
 	Ok((Render::Text::Fn(Content, &Outcome), Render::Truncated::Fn(&Outcome)))
 }
-

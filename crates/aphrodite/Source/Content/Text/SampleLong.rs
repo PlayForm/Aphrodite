@@ -5,6 +5,8 @@
 //! happened. This module samples both ends. It is not a line splitter and it never invents an
 //! ellipsis position: the budget is fixed, so two callers sampling the same line get the same
 //! string.
+//!
+//! Implementation detail: `Threshold` (constant) used only by `Fn`; `Length` (constant) used only by `Fn`; `Cap` (constant) used only by `Fn`.
 
 use std::num::NonZeroUsize;
 

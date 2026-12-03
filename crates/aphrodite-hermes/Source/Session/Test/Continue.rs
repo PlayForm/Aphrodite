@@ -58,11 +58,7 @@ fn probe_every_reached_session_turning_reload_off_stops() {
 #[test]
 fn probe_a_parse_failure_keeps_watching() {
 	assert!(
-		Continue::Fn(&Outcome::Enum::Failed(Report::Struct {
-			Applied:0,
-			Skipped:2,
-			Reload:0
-		})),
+		Continue::Fn(&Outcome::Enum::Failed(Report::Struct { Applied:0, Skipped:2, Reload:0 })),
 		"a parse failure must keep watching even when no session could be reached"
 	);
 }

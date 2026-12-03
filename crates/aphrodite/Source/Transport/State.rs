@@ -60,12 +60,13 @@ use reqwest::Client as HttpClient;
 use headroom_core::ccr::CcrStore;
 use tokio_util::task::TaskTracker;
 
-use crate::Configuration::Proxy::Mode::Enum as ProxyMode;
-use crate::Transport::Cache::{
-	Entry::Struct as CacheEntry,
-	Identity::Struct as CacheIdentity,
+use crate::{
+	Configuration::Proxy::Mode::Enum as ProxyMode,
+	Transport::{
+		Cache::{Entry::Struct as CacheEntry, Identity::Struct as CacheIdentity},
+		Secret::Struct as Secret,
+	},
 };
-use crate::Transport::Secret::Struct as Secret;
 
 /// Shared proxy state: upstream client config, CCR backend, and all
 /// counters/caches used by request handlers. Wrapped in `Arc` and cloned

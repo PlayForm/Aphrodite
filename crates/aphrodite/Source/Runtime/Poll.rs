@@ -56,11 +56,12 @@ pub mod Should {
 	//! The backgrounding decision, split by what each hook can observe.
 	//!
 	//! Three questions, three owners: `Floor` asks whether the output is worth
-	//! tracking at all, `Command` asks which rule matched, and `Plan` is the answer -
-	//! the identity and the label the task will carry. `Entry` holds the two public
-	//! predicates and composes them, so a divergence between the pre-execution hook and
-	//! the post-execution one stays a difference of inputs rather than a difference of
-	//! rules.
+	//! tracking at all, `Command` asks whether the command is backgroundable (a
+	//! known-slow prefix, or any command when `poll_worker_all` is on), and `Plan`
+	//! is the answer - the identity and the label the task will carry. `Entry`
+	//! holds the two public predicates and composes them, so a divergence between
+	//! the pre-execution hook and the post-execution one stays a difference of
+	//! inputs rather than a difference of rules.
 	//!
 	//! The split exists because the table has one owner - a second copy of it is how a
 	//! command starts backgrounding on the pre-hook and not the post-hook.
@@ -72,8 +73,8 @@ pub mod Should {
 		//! They differ only in what they can see: `After` runs after the tool
 		//! produced output and can therefore also apply the minimum-size floor, while
 		//! `Before` runs before execution and only has the command. Both are
-		//! the same decision - a known-slow command - so neither may grow a second
-		//! heuristic of its own.
+		//! the same decision - a known-slow command, or any command under
+		//! `poll_worker_all` - so neither may grow a second heuristic of its own.
 		//!
 		//! The two entry points that decide whether a tool call becomes a poll worker.
 
@@ -136,14 +137,14 @@ mod Test {
 	mod Status;
 
 	mod Update {
-		//! Poll ingestion, split by what it proves: `Poll/` covers exit-code detection and
-		//! output accumulation, `Live/` covers the live-container progress surface and the
-		//! instant-marker contract, `Attribution/` covers which task a poll applies to, and
-		//! `Cap/` covers the accumulator's bound.
+		//! Poll ingestion, split by what it proves: `Ingest/` covers exit-code detection
+		//! and output accumulation, `Live/` covers the live-container progress surface and
+		//! the instant-marker contract, `Attribution/` covers which task a poll applies
+		//! to, and `Cap/` covers the accumulator's bound.
 
 		mod Attribution;
 		mod Cap;
+		mod Ingest;
 		mod Live;
-		mod Poll;
 	}
 }

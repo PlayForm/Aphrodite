@@ -7,8 +7,7 @@
 //! only overrides the classifier's verdict for shapes it is certain about, and returns `None`
 //! otherwise so the classifier's own opinion stands.
 
-use crate::Content::Input::Struct;
-use crate::Content::Detect;
+use crate::Content::{Detect, Input::Struct};
 
 /// Detect a common tool-output shape the classifier would flatten.
 ///

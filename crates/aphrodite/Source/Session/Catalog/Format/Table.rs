@@ -3,9 +3,12 @@
 use std::collections::VecDeque;
 
 use crate::{
-	Session::Catalog::Size::Fn as FmtSize,
-	Session::{Entry::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
 	Content::Format::Floor::Fn as FloorBoundary,
+	Session::{
+		Catalog::Size::Fn as FmtSize,
+		Catalog::Marker::Entry::Struct as MarkerEntry,
+		State::Struct as AphroditeState,
+	},
 };
 
 /// The header, the newest 20 rows and the "not shown" footer.

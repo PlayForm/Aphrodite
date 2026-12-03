@@ -12,12 +12,13 @@
 
 use std::sync::atomic::Ordering;
 
-use crate::Configuration::Proxy::Mode::Enum as ProxyMode;
-use crate::Transport::ContentType::Family::{
-	Classify::Fn as ClassifyFamily,
-	Enum as ContentFamily,
+use crate::{
+	Configuration::Proxy::Mode::Enum as ProxyMode,
+	Transport::{
+		ContentType::Family::{Classify::Fn as ClassifyFamily, Enum as ContentFamily},
+		State::Struct as AppState,
+	},
 };
-use crate::Transport::State::Struct as AppState;
 
 impl AppState {
 	pub(crate) fn CompressThreshold(&self) -> usize {

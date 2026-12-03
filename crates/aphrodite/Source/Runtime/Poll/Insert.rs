@@ -14,7 +14,10 @@
 //! fact about the set, not about this call.
 
 use crate::{
-	Runtime::Poll::{Registry::{Admit::Fn as Admit, From::Fn as Registry}, Task::New::Fn as New},
+	Runtime::Poll::{
+		Registry::{Admit::Fn as Admit, From::Fn as Registry},
+		Task::New::Fn as New,
+	},
 	Session::{Identity::Command::Struct as Command, State::Struct as AphroditeState},
 };
 

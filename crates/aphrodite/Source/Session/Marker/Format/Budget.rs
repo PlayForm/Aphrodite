@@ -1,5 +1,7 @@
 //! The budget's percentage to its truncation.
 
+pub mod Truncation;
+
 use self::Truncation::Enum as Limit;
 
 /// Turn a headroom budget into the truncation it asks for.

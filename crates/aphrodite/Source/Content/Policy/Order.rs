@@ -1,4 +1,6 @@
 //! The category order per language.
+//!
+//! Implementation detail: `RUST` (static) used only by `Fn`; `PYTHON` (static) used only by `Fn`; `GO` (static) used only by `Fn`; `JS` (static) used only by `Fn`.
 
 use crate::Content::{
 	Policy::Category::Struct as Category,

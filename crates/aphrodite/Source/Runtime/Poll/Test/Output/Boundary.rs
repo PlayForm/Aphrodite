@@ -5,11 +5,7 @@
 //! separator and the truncation charge is visible in the assertion instead of being
 //! inside a quarter megabyte.
 
-use crate::Runtime::Poll::Output::{
-	Append::Fn as AppendTo,
-	Outcome::Enum as Append,
-	Struct as Accumulator,
-};
+use crate::Runtime::Poll::Output::{Append::Fn as AppendTo, Outcome::Enum as Append, Struct as Accumulator};
 
 #[test]
 fn Separator() {

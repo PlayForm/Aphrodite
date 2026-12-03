@@ -8,10 +8,7 @@ use std::time::Duration;
 
 use reqwest::Client as HttpClient;
 
-use crate::Transport::Notification::{
-	Event::Struct as NotificationEvent,
-	Outcome::Enum as NotificationOutcome,
-};
+use crate::Transport::Notification::{Event::Struct as NotificationEvent, Outcome::Enum as NotificationOutcome};
 
 /// Deliver one event.
 pub(crate) async fn Fn(

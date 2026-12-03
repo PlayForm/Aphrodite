@@ -1,4 +1,6 @@
 //! Render the `git status` tally.
+//!
+//! Implementation detail: `PathShown` (constant) used only by `Fn`.
 
 use std::num::NonZeroUsize;
 

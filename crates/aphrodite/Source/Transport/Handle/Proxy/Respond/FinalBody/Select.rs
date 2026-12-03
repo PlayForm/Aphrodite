@@ -12,8 +12,10 @@
 
 use bytes::Bytes;
 
-use crate::Transport::Compress::Chat::Outcome::Struct as CompressOutcome;
-use crate::Transport::Handle::Proxy::Respond::FinalBody::Enum as FinalBody;
+use crate::Transport::{
+	Compress::Chat::Outcome::Struct as CompressOutcome,
+	Handle::Proxy::Respond::FinalBody::Enum as FinalBody,
+};
 
 /// Select the emitted bytes from the upstream body and the rewrite outcome.
 pub(crate) fn Fn(Original:&Bytes, Outcome:Option<CompressOutcome>) -> FinalBody {

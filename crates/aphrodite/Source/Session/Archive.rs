@@ -1,6 +1,6 @@
 //! Record one archived compression against the current turn.
 
-use crate::{Session::Turn::Cap::Const as Cap, Session::Turn::Struct as Turn};
+use crate::Session::Turn::{Cap::Const as Cap, Struct as Turn};
 
 /// Archive a compression at end of turn into the conversation index.
 ///

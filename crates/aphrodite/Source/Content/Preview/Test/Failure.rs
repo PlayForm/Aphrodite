@@ -1,4 +1,6 @@
 //! The first failing test's name.
+//!
+//! Implementation detail: `Shapes` (constant) used only by `Fn`.
 
 /// The three shapes a runner names a failure in, in the order they are tested.
 const Shapes:[&str; 3] = ["--- FAIL: ", "test ", "FAILED "];

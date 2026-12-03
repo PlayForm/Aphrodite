@@ -7,6 +7,8 @@
 //!
 //! Content with no `diff --git` header at all returns `None`: that is not a diff, and summarising it
 //! as "0 files" would be a lie.
+//!
+//! Implementation detail: `FilesShown` (constant) used only by `Fn` and `Render`; `Render` (private helper) used only by `Fn`.
 
 pub mod Classify;
 pub mod Event;

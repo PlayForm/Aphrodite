@@ -12,7 +12,7 @@ pub mod Kilobyte;
 pub mod Megabyte;
 pub mod Unit;
 
-use self::{Classify, Kilobyte::Const as Kilobyte, Megabyte::Const as Megabyte, Unit};
+use self::{Kilobyte::Const as Kilobyte, Megabyte::Const as Megabyte};
 
 /// Render a byte count as `B`, `KB` or `MB`.
 ///

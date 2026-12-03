@@ -28,11 +28,13 @@ use crate::{
 		CLI::Struct as CLI,
 		Proxy::{Compression::Struct as CompressionConfiguration, Mode::Enum as ProxyMode},
 	},
-	Transport::State::Struct as AppState,
-	Transport::Threshold::{
-		InitialFill::Fn as InitialFill,
-		InitialRatio::Const as InitialRatio,
-		Resolve::Fn as ResolveThresholds,
+	Transport::{
+		State::Struct as AppState,
+		Threshold::{
+			InitialFill::Fn as InitialFill,
+			InitialRatio::Const as InitialRatio,
+			Resolve::Fn as ResolveThresholds,
+		},
 	},
 };
 
@@ -67,7 +69,7 @@ pub async fn Fn(CLI:&CLI, Compression:Option<&CompressionConfiguration>) -> anyh
 					// $HOME -> platform default), so the token proxy's SQLite
 					// database lives in the same home the plugin shim resolves
 					// (issue 40) - never a second, shadow home.
-					match crate::Home::Runtime::Opt::Fn() {
+					match crate::Runtime::Home::Runtime::Opt::Fn() {
 						Some(Home) => Home.join("ccr.db"),
 						None => {
 							// W2-3: degrade, never bail. A missing home dir

@@ -18,10 +18,7 @@
 //! `arguments = "<<<CCR:...>>>"` - unparseable JSON that breaks every real
 //! OpenAI-tools client. Only `message.content` is a legitimate target.
 
-use crate::Transport::Compress::Chat::{
-	Outcome::Summary::Enum as RewriteSummary,
-	Rewrite::Enum as ContentRewrite,
-};
+use crate::Transport::Compress::Chat::{Outcome::Summary::Enum as RewriteSummary, Rewrite::Enum as ContentRewrite};
 
 /// Write every replacement into `Choices`, and summarise what was done.
 pub(crate) fn Fn(Choices:&mut [serde_json::Value], Rewrites:Vec<ContentRewrite>) -> Vec<RewriteSummary> {

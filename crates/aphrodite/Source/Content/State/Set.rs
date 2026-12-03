@@ -9,7 +9,7 @@ use super::Maximum::Value;
 /// Returns the previous value so callers - tests and the hot-reload path - can restore it.
 /// Wiring: the engine binary sets it right after `MultiConfig::load`, the proxy `/reload`
 /// handler re-sets it on hot reload, and the Hermes bridge applies it via
-/// `ConfigurationLoader::Configuration::Struct::apply_previews` at dylib init.
+/// `Configuration::Apply::Global::Publish::Fn` at dylib init.
 ///
 /// It is not a validation point: a cap smaller than a marker is accepted and simply truncates
 /// every preview, because refusing the value would leave the previous cap in force with no

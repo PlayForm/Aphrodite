@@ -8,13 +8,13 @@
 
 use std::sync::{Arc, atomic::Ordering};
 
-use crate::{
-	Transport::State::Struct as AppState,
-	Transport::Notification::{
+use crate::Transport::{
+	Notification::{
 		Deliver::Fn as DeliverNotification,
 		Event::Struct as NotificationEvent,
 		Outcome::Enum as NotificationOutcome,
 	},
+	State::Struct as AppState,
 };
 
 /// Schedule one delivery, when a webhook is configured.

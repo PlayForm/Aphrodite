@@ -1,4 +1,6 @@
 //! The counter storage.
+//!
+//! Implementation detail: `Slots` (constant) used only by `Static`.
 
 use std::sync::atomic::AtomicU64;
 

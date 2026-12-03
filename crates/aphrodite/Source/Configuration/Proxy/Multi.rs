@@ -15,7 +15,7 @@ use crate::Configuration::Proxy::{
 	Defaults::Struct as Defaults,
 	Previews::Struct as PreviewsConfiguration,
 	Prompts::Struct as PromptsConfiguration,
-	Proxy::Struct as ProxyConfiguration,
+	Struct as ProxyConfiguration,
 };
 
 /// Multi-proxy configuration loaded from aphrodite.toml.

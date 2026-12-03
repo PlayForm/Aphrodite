@@ -14,8 +14,7 @@ use std::{sync::Arc, time::Instant};
 
 use axum::http::{HeaderMap, Method};
 
-use crate::Transport::Request::Semantics::Struct as RequestSemantics;
-use crate::Transport::State::Struct as AppState;
+use crate::Transport::{Request::Semantics::Struct as RequestSemantics, State::Struct as AppState};
 
 /// One request, as the stages below `Route` read it.
 pub(crate) struct Struct<'a> {

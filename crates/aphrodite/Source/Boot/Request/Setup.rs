@@ -1,10 +1,6 @@
 //! The `setup` subcommand, when the second argument asks for it.
 
-use aphrodite::Configuration::CLI::{
-	Command::Enum as Command,
-	Setup::Struct as SetupArgs,
-	Struct::Struct as CLI,
-};
+use aphrodite::Configuration::CLI::{Command::Enum as Command, Setup::Struct as SetupArgs, Struct as CLI};
 use clap::Parser;
 
 use super::Enum;

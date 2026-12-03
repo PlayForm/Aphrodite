@@ -21,13 +21,13 @@
 //!   parsed outside the session lock and applied inside it.
 //! - `Route` - the dispatch routing table, decoded and prepared before the
 //!   session lock is taken.
-//! - `Macro` - the `stateful!` shape.
+//! - `Stateful` - the `stateful!` shape.
 
 // `macro_rules!` is textually scoped: this declaration must stay above the
 // modules that expand the macro (`Compress`, `Transform`, `Terminal`), or their
 // call sites fail with "cannot find macro `stateful` in this scope".
 #[macro_use]
-pub(crate) mod Macro;
+pub(crate) mod Stateful;
 
 pub mod Boundary {
 	//! The C ABI boundary: one adapter every export routes through.

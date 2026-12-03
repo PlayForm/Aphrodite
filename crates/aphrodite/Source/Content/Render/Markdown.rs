@@ -1,4 +1,6 @@
 //! Render the markdown outline.
+//!
+//! Implementation detail: `HeadingShown` (constant) used only by `Fn`.
 
 use crate::Content::Summary::Markdown::Struct as Summary;
 

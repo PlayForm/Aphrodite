@@ -100,8 +100,14 @@ fn Expand() {
 	// recursive expansion lands on the nested text itself.
 	let ContentHash = r["hash"].as_str().unwrap().to_string();
 	assert!(r["marker"].as_str().unwrap().starts_with("<<<CCR:"));
-	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, &ContentHash), Some(Nested.to_string()));
-	assert_eq!(crate::Session::Resolve::Expand::Fn(&mut s, &NestedHash), Some(Nested.to_string()));
+	assert_eq!(
+		crate::Session::Resolve::Expand::Fn(&mut s, &ContentHash),
+		Some(Nested.to_string())
+	);
+	assert_eq!(
+		crate::Session::Resolve::Expand::Fn(&mut s, &NestedHash),
+		Some(Nested.to_string())
+	);
 }
 
 #[test]
@@ -168,4 +174,60 @@ fn Bypass() {
 		"auto-expand must store+expand below-threshold content so no marker leaks"
 	);
 	assert_eq!(r["expanded"], Content);
+}
+
+// ── Chain split on the tool-result path: a backgrounded command's output
+// arrives as a `process` poll result, not as terminal output, so the segment
+// markers must be split HERE too or the model would read `__APHRODITE_SEG__`
+// as if it were output. ──
+
+#[test]
+fn Split() {
+	let mut s = AphroditeState::default();
+	s.ChainSplit.Enable = true;
+	s.Configuration.ToolThreshold = 0; // always compress
+	let Marker = crate::Content::Segment::Marker::Const;
+	let Content = format!("segment one output\n{Marker}\nsegment two output\n");
+	let r = Transform(&mut s, &Content, "process");
+	assert_eq!(r["compressed"], true);
+	assert_eq!(r["chain_split"], true, "marked tool-result content must split");
+	assert_eq!(r["segments"], 2);
+	let Markers = r["markers"].as_array().unwrap();
+	assert_eq!(Markers.len(), 2, "one marker per segment");
+	assert!(
+		r.get("hash").is_none(),
+		"a split carries per-segment markers, not one whole-content marker"
+	);
+	let hash = Markers[0]["hash"].as_str().unwrap();
+	assert_eq!(
+		crate::Session::Resolve::Expand::Fn(&mut s, hash),
+		Some("segment one output".to_string()),
+		"each segment must resolve to its own text"
+	);
+}
+
+#[test]
+fn SplitOff() {
+	let mut s = AphroditeState::default(); // chain_split = false
+	s.Configuration.ToolThreshold = 0;
+	let Marker = crate::Content::Segment::Marker::Const;
+	let Content = format!("segment one output\n{Marker}\nsegment two output\n");
+	let r = Transform(&mut s, &Content, "process");
+	assert!(
+		r.get("chain_split").is_none(),
+		"chain splitting must stay off unless the feature is enabled"
+	);
+}
+
+// Below-threshold marked output must split rather than pass through: a
+// passthrough would hand the model the raw `__APHRODITE_SEG__` line.
+#[test]
+fn SplitBelowThreshold() {
+	let mut s = AphroditeState::default();
+	s.ChainSplit.Enable = true;
+	s.Configuration.ToolThreshold = 10000;
+	let Marker = crate::Content::Segment::Marker::Const;
+	let Content = format!("a\n{Marker}\nb\n");
+	let r = Transform(&mut s, &Content, "process");
+	assert_eq!(r["chain_split"], true, "split precedes the threshold gate");
 }

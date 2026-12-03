@@ -1,4 +1,6 @@
 //! `/health/upstream` - a cached probe of the upstream API.
+//!
+//! Implementation detail: `Ttl` (constant) used only by `Fresh`; `Refusal` (private helper) used only by `Fn`; `Answer` (private helper) used only by `Fn`; `Fresh` (private helper) used only by `Answer`; `Probe` (private helper) used only by `Answer`.
 
 use std::{
 	net::SocketAddr,

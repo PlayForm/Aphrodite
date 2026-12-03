@@ -1,4 +1,6 @@
 //! Arrow-function bindings.
+//!
+//! Implementation detail: `Keywords` (constant) used only by `Fn`.
 
 use crate::Content::Declaration::Enum as Declaration;
 

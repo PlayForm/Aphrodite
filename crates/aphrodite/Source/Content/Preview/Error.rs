@@ -4,10 +4,12 @@
 //! a Python traceback opens with `Traceback (most recent call last):`, a compiler log with
 //! `Compiling`. This arm finds the real error line instead. It is not a stack-trace reader:
 //! it surfaces one line verbatim and never reconstructs a cause chain.
+//!
+//! Implementation detail: `HintShown` (constant) used only by `Fn`.
 
-use crate::{
-	Content::Input::Struct as Input,
-	Content::Line::{Error, Failure},
+use crate::Content::{
+	Input::Struct as Input,
+	Line::{Error, Failure},
 };
 
 /// Characters of the hint the preview shows: sixty.

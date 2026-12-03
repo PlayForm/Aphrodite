@@ -12,4 +12,3 @@ pub struct Struct {
 	/// How much of the source has been consumed.
 	pub Cursor:usize,
 }
-

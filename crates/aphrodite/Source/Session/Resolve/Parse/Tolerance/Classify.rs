@@ -31,4 +31,3 @@ pub(crate) fn Fn(Content:&str, Start:usize) -> Enum<'_> {
 		None => Enum::Hashless { End },
 	}
 }
-

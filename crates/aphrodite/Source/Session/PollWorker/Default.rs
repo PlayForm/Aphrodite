@@ -5,5 +5,5 @@ use std::collections::VecDeque;
 use super::Struct;
 
 impl Default for Struct {
-	fn default() -> Self { Self { Tasks:VecDeque::new(), Enable:true } }
+	fn default() -> Self { Self { Tasks:VecDeque::new(), Enable:true, All:false } }
 }

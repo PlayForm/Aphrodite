@@ -1,7 +1,8 @@
 //! Classify a tag document as HTML, XML or neither.
+//!
+//! Implementation detail: `HtmlOpenings` (constant) used only by `Fn`.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Detect::XML::Document::Enum as Document;
+use crate::Content::{Detect::XML::Document::Enum as Document, Input::Struct as Input};
 
 /// Document openings that make a payload HTML.
 ///

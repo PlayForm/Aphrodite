@@ -2,7 +2,7 @@
 
 use crate::{
 	Hook::LLM::{Post::Fn as PostLLMCall, Pre::Fn as PreLLMCall},
-	Session::{Entry::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
+	Session::{Catalog::Marker::Entry::Struct as MarkerEntry, State::Struct as AphroditeState},
 };
 
 // ── T13 (F11): post_llm_call must archive the turn's last marker into

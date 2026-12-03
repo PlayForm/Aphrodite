@@ -25,7 +25,7 @@ pub(crate) fn Fn() -> PathBuf {
 	}
 	#[cfg(not(test))]
 	{
-		aphrodite::Home::Runtime::Opt::Fn()
+		aphrodite::Runtime::Home::Runtime::Opt::Fn()
 			.unwrap_or_else(|| std::env::temp_dir().join(".hermes").join("aphrodite"))
 	}
 }

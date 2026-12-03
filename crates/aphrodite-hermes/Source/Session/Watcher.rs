@@ -28,6 +28,8 @@
 //! the loop, `Wait` the wake, `Apply` the per-session application, `Continue`
 //! the keep-watching policy, and `Source` the notifier itself - all of which
 //! are compiled in the test build because none of them needs a thread.
+//!
+//! Implementation detail: `Timeout` (constant) used only by `Fn`.
 
 pub mod Apply;
 pub mod Continue;
@@ -116,7 +118,7 @@ pub(crate) fn Fn() -> Start::Enum {
 	match ReadyReceiver.recv_timeout(Timeout) {
 		Ok(Ready::Enum::Watching) => {
 			let Previous = {
-				let mut Slot = State::Running
+				let mut Slot = Running::Static
 					.get_or_init(|| std::sync::Mutex::new(None))
 					.lock()
 					.unwrap_or_else(std::sync::PoisonError::into_inner);

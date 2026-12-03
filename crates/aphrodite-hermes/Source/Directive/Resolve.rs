@@ -4,7 +4,7 @@
 //! precedence chain can be tested without touching a filesystem. The chain
 //! exists because three different actors pick a runtime home - the FFI
 //! caller, the core loader's env overrides, and the shared
-//! `aphrodite::Home::Runtime::Fn` decision - and they must never disagree:
+//! `aphrodite::Runtime::Home::Runtime::Fn` decision - and they must never disagree:
 //! a directive written into a shadow home is invisible to the loader that
 //! reads the canonical one (issue 40).
 //!
@@ -29,7 +29,7 @@ use std::path::PathBuf;
 ///      override (core crate candidate 0); materialize straight into it.
 ///   3. `$APHRODITE_HOME` - home-level override; directives go to
 ///      `<APHRODITE_HOME>/directives/`.
-///   4. The shared runtime-home resolution (`aphrodite::Home::Runtime::Fn`:
+///   4. The shared runtime-home resolution (`aphrodite::Runtime::Home::Runtime::Fn`:
 ///      `$HERMES_HOME`/aphrodite, then `$HOME/.hermes/aphrodite`, then the
 ///      platform user home) - one decision with the engine binary and the
 ///      plugin shim, so directives can never land in a second, shadow home

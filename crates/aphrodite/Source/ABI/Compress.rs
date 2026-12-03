@@ -57,7 +57,7 @@ stateful!(
 		let Preview = crate::Content::Preview::Entry::Fn(&Type, &Content);
 		let Marker = crate::Session::Marker::Format::Fn(&Hash, &Type, Content.len(), &Preview, None, None, None);
 
-		s.Marker.Record(crate::Session::Entry::Marker::Entry::Struct {
+		s.Marker.Record(crate::Session::Catalog::Marker::Entry::Struct {
 			hash:Hash.clone(),
 			CCRType:Type.clone(),
 			Size:Content.len(),

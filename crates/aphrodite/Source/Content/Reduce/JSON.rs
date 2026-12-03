@@ -7,6 +7,8 @@
 //!
 //! Unparseable content returns `None` rather than a guess: a truncated or malformed payload reduced
 //! to "some JSON-looking text" would be worse than leaving the original in place.
+//!
+//! Implementation detail: `KeysShown` (constant) used only by `Fn`.
 
 use crate::Content::Name;
 

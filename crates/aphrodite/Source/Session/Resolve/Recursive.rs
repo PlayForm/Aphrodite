@@ -50,7 +50,6 @@ pub mod Prior;
 pub mod Walk;
 
 use crate::Session::Resolve::{Expansion, Halt, Traversal::Struct as Traversal};
-use self::{Prior, Walk};
 
 /// Recursively resolve a hash and all nested CCR markers.
 ///
@@ -72,15 +71,9 @@ pub(crate) fn Fn(Traversal:&mut Traversal, Hash:&str, Depth:usize) -> Result<Exp
 		// On the path already: the entry as loaded is the only answer that terminates.
 		Prior::Enum::Revisit => Traversal.Cached(Hash).cloned().ok_or(Halt::Enum::Absent),
 		// At the cap the entry is answered as stored, never expanded further.
-		Prior::Enum::AtCap => {
-			Traversal
-				.Load(Hash)
-				.map(Expansion::Enum::Loaded)
-				.ok_or(Halt::Enum::Absent)
-		},
+		Prior::Enum::AtCap => Traversal.Load(Hash).map(Expansion::Enum::Loaded).ok_or(Halt::Enum::Absent),
 		// Resolved earlier in this tree, off the current path: reuse it.
 		Prior::Enum::Cached(Cached) => Ok(Cached),
 		Prior::Enum::Fresh => Walk::Fn(Traversal, Hash, Depth),
 	}
 }
-

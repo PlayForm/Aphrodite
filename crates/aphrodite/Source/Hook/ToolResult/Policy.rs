@@ -22,4 +22,8 @@ pub struct Struct {
 	pub Threshold:usize,
 	/// The live-container path is available.
 	pub Live:bool,
+	/// Chain splitting is enabled; marked tool-result content is split per
+	/// segment. Needed here because a backgrounded command's output arrives as
+	/// a `process` poll result, not as terminal output.
+	pub ChainSplit:bool,
 }

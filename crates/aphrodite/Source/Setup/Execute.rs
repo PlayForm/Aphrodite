@@ -21,10 +21,7 @@ pub mod Plugin {
 pub mod Registration;
 pub mod Report;
 
-use crate::{
-	Configuration::CLI::Setup::Struct as SetupArgs,
-	Setup::Plan,
-};
+use crate::{Configuration::CLI::Setup::Struct as SetupArgs, Setup::Plan};
 
 /// Perform every step of `Plan`, recording what completed.
 ///
@@ -37,10 +34,7 @@ use crate::{
 /// dropped with it, so a run that stopped at step 6 of 9 can say which five artifacts
 /// are on disk. There is no rollback: nothing here records what a step replaced, so
 /// nothing here can undo one.
-pub(crate) fn Fn(
-	Plan:&Plan::Struct,
-	Args:&SetupArgs,
-) -> Result<Report::Struct, Failure::Struct> {
+pub(crate) fn Fn(Plan:&Plan::Struct, Args:&SetupArgs) -> Result<Report::Struct, Failure::Struct> {
 	Plan.Steps.iter().try_fold(
 		Report::Struct { Completed:Vec::new(), Registration:None },
 		|mut Report, Step| Apply::Fn(&mut Report, Step, Plan, Args).map(|()| Report),

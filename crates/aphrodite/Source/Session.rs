@@ -18,9 +18,6 @@ pub mod ChainSplit;
 pub mod Configuration;
 pub mod Directive;
 pub mod Engine;
-pub mod Entry {
-	pub mod Marker;
-}
 pub mod Event;
 pub mod File;
 pub mod Identity;

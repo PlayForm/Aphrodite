@@ -18,7 +18,7 @@ use crate::Session::Retrieve::{Handle::Fn as Handle, Request::Struct as Request}
 // duplicating its ~47-field literal.
 #[test]
 fn TestHandleRetrieveNormalizesPipeSuffixedAndWhitespaceHash() {
-	let state = crate::Proxy::Test::Support::State::WithCCR();
+	let state = crate::Transport::Test::Support::State::WithCCR();
 	{
 		let mut Map = state.InlineCCR.lock().unwrap();
 		Map.put("abc123".to_string(), "<the real content>".to_string());
@@ -52,7 +52,7 @@ fn TestHandleRetrieveNormalizesPipeSuffixedAndWhitespaceHash() {
 // miss (which turned every request into a confusing 404). ──
 #[test]
 fn TestHandleRetrievePoisonedInlineCCRLockReturns500() {
-	let state = crate::Proxy::Test::Support::State::WithCCR();
+	let state = crate::Transport::Test::Support::State::WithCCR();
 	// Poison the mutex: panic while holding the guard (contained via
 	// catch_unwind so it stays inside this test).
 	let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

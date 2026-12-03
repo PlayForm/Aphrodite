@@ -1,4 +1,6 @@
 //! Resolve a terminal output's kind, one decision at a time.
+//!
+//! Implementation detail: `FAILURE` (constant) used only by `Fn`; `BUILD` (constant) used only by `Fn`; `ERROR` (constant) used only by `Fn`.
 
 use crate::Tool::Unwrap::Matcher::Terminal::Classify::Kind;
 

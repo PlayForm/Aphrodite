@@ -1,6 +1,6 @@
 //! Resolve which gate refuses, if any.
 
-use crate::{Session::Engine::Gate::Enum as Gate, Session::State::Struct as AphroditeState};
+use crate::Session::{Engine::Gate::Enum as Gate, State::Struct as AphroditeState};
 
 /// The first gate that refuses, or `None` when the engine may archive.
 ///

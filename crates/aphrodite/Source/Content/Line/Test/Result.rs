@@ -1,4 +1,6 @@
 //! `test <name> ... ok|FAILED|ignored` result-line predicate.
+//!
+//! Implementation detail: `Markers` (constant) used only by `Fn`.
 
 /// The three result markers a bare test log prints.
 const Markers:[&str; 3] = ["ok", "FAILED", "ignored"];

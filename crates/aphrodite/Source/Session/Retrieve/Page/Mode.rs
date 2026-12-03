@@ -30,4 +30,3 @@ pub enum Enum {
 	/// A line window: zero-based `Offset`, `Limit` of `None` for the tail.
 	Window { Offset:usize, Limit:Option<NonZeroUsize> },
 }
-

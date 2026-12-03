@@ -10,13 +10,13 @@ use std::sync::atomic::Ordering;
 
 use axum::response::Response;
 
-use crate::Transport::Request::Context::Struct as RequestContext;
 use crate::Transport::{
 	Handle::Proxy::Respond::{
 		Buffered::Fn as RespondBuffered,
 		Status::{Classify::Fn as ClassifyStatus, Enum as ResponseStatus},
 		Stream::Fn as RespondStream,
 	},
+	Request::Context::Struct as RequestContext,
 	Upstream::{
 		Head::Extract::Fn as ExtractHead,
 		Media::{Classify::Fn as ClassifyMedia, Enum as UpstreamMedia},

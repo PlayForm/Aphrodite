@@ -9,11 +9,12 @@
 //! payload contains, which is a behaviour change and not a cleanup - so the walk
 //! stays, and the budget is spent with `ControlFlow` instead of an error
 //! sentinel that made a successful scan look like a failed traversal.
+//!
+//! Implementation detail: `KeysLimit` (constant) used only by `CollectKeys` and `ScanLine`; `CollectKeys` (private helper) used only by `Fn`; `ScanLine` (private helper) used only by `CollectKeys`.
 
 use std::{cmp::Ordering, ops::ControlFlow};
 
-use crate::Transport::Analysis::Struct as ContentAnalysis;
-use crate::Transport::Metadata::Field::Struct as MetadataField;
+use crate::Transport::{Analysis::Struct as ContentAnalysis, Metadata::Field::Struct as MetadataField};
 
 /// How many keys the model is shown.
 const KeysLimit:usize = 10;

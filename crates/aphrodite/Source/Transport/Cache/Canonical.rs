@@ -14,6 +14,8 @@
 //! other's entries. `serde_json` is built with `preserve_order` in this
 //! workspace, so a plain `to_vec` would keep the client's order and make the
 //! identity a function of the request text rather than of its contract.
+//!
+//! Implementation detail: `WriteValue` (private helper) used only by `Fn`, `WriteMember` and `WriteItem`; `WriteMember` (private helper) used only by `WriteValue`; `WriteItem` (private helper) used only by `WriteValue`.
 
 pub mod Comma;
 

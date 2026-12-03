@@ -1,10 +1,7 @@
 //! Binding one listener and building its state.
 
 use anyhow::Context;
-use aphrodite::Configuration::{
-	CLI::Struct as CLI,
-	Proxy::Compression::Struct as CompressionConfiguration,
-};
+use aphrodite::Configuration::{CLI::Struct as CLI, Proxy::Compression::Struct as CompressionConfiguration};
 
 use super::Database;
 use crate::Boot::{State, State::Listener::Struct as Bound};

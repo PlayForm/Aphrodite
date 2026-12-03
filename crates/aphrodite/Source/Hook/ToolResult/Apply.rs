@@ -1,6 +1,7 @@
 //! Execute a selected tool-result plan.
 
 use crate::{
+	Content::Prepared::Apply::Fn as ApplyPrepared,
 	Hook::{
 		Classify::{Fn as Classification, Hint::Enum as Hint},
 		Emit::Fn as Emit,
@@ -23,6 +24,7 @@ use crate::{
 pub(crate) fn Fn(State:&mut AphroditeState, Plan:Plan<'_>) -> serde_json::Value {
 	match Plan {
 		Plan::Passthrough(Reason) => crate::Hook::Passthrough::Fn(Reason.Text()),
+		Plan::Split(Prepared) => ApplyPrepared(State, Prepared),
 		Plan::Live { Input } => {
 			let Resolved = Classification(Input.Content, Input.Classify, Hint::Tool);
 

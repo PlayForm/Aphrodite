@@ -43,4 +43,3 @@ pub(crate) enum Enum<'a> {
 	/// the delimiter and keeps looking.
 	Unterminated,
 }
-

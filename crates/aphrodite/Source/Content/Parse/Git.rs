@@ -1,10 +1,6 @@
 //! `git status` line parsing - aggregate status lines into the status summary.
 
-use crate::Content::{
-	Input::Struct as Input,
-	Parse::Record::Git::Fn as Record,
-};
-use crate::Content::Summary::Git::Struct as Summary;
+use crate::Content::{Input::Struct as Input, Parse::Record::Git::Fn as Record, Summary::Git::Struct as Summary};
 
 /// Parse a status listing into its per-code tally and its first few paths.
 ///

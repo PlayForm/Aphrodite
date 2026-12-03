@@ -1,6 +1,6 @@
 //! Reading the root session id.
 
-use crate::Runtime::Debug::{Path::Runtime::Fn as Runtime, Root::Static as RootSession};
+use crate::Runtime::Debug::{Path::Home::Fn as Home, Root::Static as RootSession};
 
 /// Resolve the current root session id: the in-process static, falling back
 /// to the `session.current` file the bridge persists across restarts.
@@ -25,7 +25,7 @@ pub fn Fn() -> String {
 		.and_then(|Guard| (!Guard.is_empty()).then(|| Guard.clone()));
 
 	InProcess.unwrap_or_else(|| {
-		std::fs::read_to_string(Runtime().join("session.current"))
+		std::fs::read_to_string(Home().join("session.current"))
 			.ok()
 			.map(|s| s.trim().to_string())
 			.unwrap_or_default()

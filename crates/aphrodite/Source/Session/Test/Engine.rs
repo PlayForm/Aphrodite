@@ -5,7 +5,7 @@
 //! runs inside `PreLLMCall`, where a partial mutation would show the model a
 //! history that no archive explains.
 
-use crate::{Session::Engine::Fn as Engine, Session::State::Struct as AphroditeState};
+use crate::Session::{Engine::Fn as Engine, State::Struct as AphroditeState};
 
 // ── Context-engine archiving (pre-Rust port of _engine.py) ──
 

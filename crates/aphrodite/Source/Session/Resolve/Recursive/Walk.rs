@@ -25,4 +25,3 @@ pub(crate) fn Fn(Traversal:&mut Traversal, Hash:&str, Depth:usize) -> Result<Exp
 
 	Out
 }
-

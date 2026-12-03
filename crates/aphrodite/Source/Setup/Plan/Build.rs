@@ -4,7 +4,7 @@ use anyhow::Context;
 
 use crate::{
 	Configuration::CLI::Setup::Struct as SetupArgs,
-	Home,
+	Runtime::Home,
 	Setup::{
 		Plan::{Ownership, Step, Struct},
 		Run::Context::Struct as SetupContext,
@@ -35,10 +35,10 @@ use crate::{
 /// it writes the file when there is none, replaces it under `--force`, and
 /// otherwise adds the spec keys the operator's copy is missing without touching a
 /// single value it already carries.
-pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
+pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct> {
 	let HermesHome = Home::Hermes::Opt::Fn().context("no Hermes home resolvable (set HERMES_HOME or HOME)")?;
-	let RuntimeHome = Home::Runtime::Opt::Fn()
-		.context("no runtime home resolvable (set APHRODITE_HOME, HERMES_HOME, or HOME)")?;
+	let RuntimeHome =
+		Home::Runtime::Opt::Fn().context("no runtime home resolvable (set APHRODITE_HOME, HERMES_HOME, or HOME)")?;
 	let OwnPath = std::env::current_exe().context("resolve the path of this executable")?;
 	let OwnHash = SelfHash(&OwnPath);
 	let PluginDirectory = HermesHome.join("plugins").join("aphrodite");
@@ -77,5 +77,5 @@ pub(crate) fn Fn(Args:&SetupArgs) -> anyhow::Result<Struct::Struct> {
 	.chain([Step::Enum::Pin, Step::Enum::Register])
 	.collect();
 
-	Ok(Struct::Struct { Context, Ownership, Steps, Preserved })
+	Ok(Struct { Context, Ownership, Steps, Preserved })
 }

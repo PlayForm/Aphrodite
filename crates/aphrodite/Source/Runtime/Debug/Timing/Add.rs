@@ -4,11 +4,7 @@ use std::sync::atomic::Ordering;
 
 use crate::Runtime::Debug::{
 	Level::Enabled::Fn as Enabled,
-	Timing::{
-		Enum as TimingCat,
-		Samples::Static as TimingN,
-		Sum::Static as TimingSum,
-	},
+	Timing::{Enum as TimingCat, Samples::Static as TimingN, Sum::Static as TimingSum},
 };
 
 /// Add a timing sample (no-op when the logger is off).

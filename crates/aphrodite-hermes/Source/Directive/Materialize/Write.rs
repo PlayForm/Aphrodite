@@ -39,10 +39,7 @@ pub(crate) fn Fn(Dir:&Path, Entry:&Entry::Struct) -> Outcome::Enum {
 			}
 		},
 		Err(e) => {
-			Outcome::Enum::Warned {
-				Message:format!("could not read directives/{File}: {e}; leaving as-is"),
-				File,
-			}
+			Outcome::Enum::Warned { Message:format!("could not read directives/{File}: {e}; leaving as-is"), File }
 		},
 	}
 }

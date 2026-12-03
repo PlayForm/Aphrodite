@@ -11,11 +11,7 @@
 
 use std::{path::PathBuf, sync::Mutex, time::SystemTime};
 
-use crate::Context::Script::{
-	Engine::Struct as Engine,
-	Payload::Struct as HookPayload,
-	Struct as Script,
-};
+use crate::Context::Script::{Engine::Struct as Engine, Payload::Struct as HookPayload, Struct as Script};
 
 fn Script(Source:&str) -> Script {
 	Script {

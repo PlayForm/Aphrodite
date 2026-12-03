@@ -7,10 +7,7 @@
 //! the index says which task in it went first. The victim is returned, not
 //! logged - the caller decides whether an eviction is worth saying out loud.
 
-use crate::Runtime::Poll::{
-	Registry::Reader::Struct as Reader,
-	Select::Priority::Compute::Fn as Priority,
-};
+use crate::Runtime::Poll::{Registry::Reader::Struct as Reader, Select::Priority::Compute::Fn as Priority};
 
 /// The task to evict, or `None` for an empty registry.
 pub(crate) fn Fn(This:&Reader) -> Option<usize> {

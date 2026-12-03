@@ -38,14 +38,15 @@ use crate::Session::{
 /// exactly the right answer for "could not look".
 pub(crate) fn Fn(f:impl Fn(&mut AphroditeState)) -> Report::Struct {
 	let Sessions:Vec<Arc<Mutex<AphroditeState>>> =
-		match aphrodite::Runtime::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(std::collections::HashMap::new()))) {
+		match aphrodite::Runtime::Sync::Bounded::Fn(Store.get_or_init(|| Mutex::new(std::collections::HashMap::new())))
+		{
 			None => return Report::Struct { Applied:0, Skipped:0, Reload:0 },
 			Some(Guard) => Guard.values().cloned().collect(),
 		};
 
-	Sessions.into_iter().fold(
-		Report::Struct { Applied:0, Skipped:0, Reload:0 },
-		|mut Report, State| {
+	Sessions
+		.into_iter()
+		.fold(Report::Struct { Applied:0, Skipped:0, Reload:0 }, |mut Report, State| {
 			match Lock::Fn(&State) {
 				Outcome::Enum::Held(mut Guard) => {
 					f(&mut Guard);
@@ -60,6 +61,5 @@ pub(crate) fn Fn(f:impl Fn(&mut AphroditeState)) -> Report::Struct {
 			}
 
 			Report
-		},
-	)
+		})
 }

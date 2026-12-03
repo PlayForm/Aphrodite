@@ -4,8 +4,13 @@
 //! the empty string. That last arm is deliberate: an unknown prompt name
 //! renders as "" instead of panicking, because a typo in a prompt knob must
 //! degrade the injected context, never take the turn down.
+//!
+//! Implementation detail: `Compiled` (private helper) used only by `Fn`.
 
-use crate::{Context::Flow::Prompt::Fallback::Const as Fallback, Session::Marker::Format::Vars::Fn as Substitute, Session::State::Struct as AphroditeState};
+use crate::{
+	Context::Flow::Prompt::Fallback::Const as Fallback,
+	Session::{Marker::Format::Vars::Fn as Substitute, State::Struct as AphroditeState},
+};
 
 /// Render a `[templates.prompts]` template (pre-Rust port of
 /// `_core/template.py` `_render_prompt_tmpl`).

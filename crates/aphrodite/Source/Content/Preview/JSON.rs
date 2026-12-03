@@ -4,6 +4,8 @@
 //! are called. This arm renders that, matching the quality of stage2's JSON reducer. It is
 //! not a schema: nesting is reported as depth of shape, never as types, and an unparseable
 //! payload falls back to a crude count rather than failing.
+//!
+//! Implementation detail: `KeysShown` (constant) used only by `Keys`; `Keys` (private helper) used only by `Fn`.
 
 use serde_json::Value as JSONValue;
 

@@ -4,6 +4,8 @@
 //! Every one of them is best-effort: a poisoned mutex drops the sample instead
 //! of propagating, because observability must never fail a request that
 //! otherwise succeeded.
+//!
+//! Implementation detail: `BucketLimits` (constant) used only by `RecordLatency`.
 
 pub mod Cap;
 

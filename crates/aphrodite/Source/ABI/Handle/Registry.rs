@@ -18,10 +18,7 @@ pub mod Resolve;
 pub mod Session;
 pub mod With;
 
-use std::{
-	collections::HashMap,
-	sync::Mutex,
-};
+use std::{collections::HashMap, sync::Mutex};
 
 /// The process-global handle table: a caller's handle to that session's state.
 ///

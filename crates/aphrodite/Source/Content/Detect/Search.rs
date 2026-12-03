@@ -4,8 +4,7 @@
 //! old proxy pattern accepted. It is the grep detector minus the file-ish path
 //! requirement, and that difference is the only thing separating the two arms.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::Grep::Search;
+use crate::Content::{Input::Struct as Input, Line::Grep::Search};
 
 /// True when the content looks like search results.
 ///

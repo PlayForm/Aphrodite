@@ -42,5 +42,3 @@ impl Enum {
 		}
 	}
 }
-
-pub mod Resolve;

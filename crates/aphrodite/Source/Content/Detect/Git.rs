@@ -4,8 +4,7 @@
 //! majority so a diff hunk or prose is not mistaken for a listing. It is not a repository query - the
 //! text is all that is read.
 
-use crate::Content::Input::Struct as Input;
-use crate::Content::Line::Git::Status;
+use crate::Content::{Input::Struct as Input, Line::Git::Status};
 
 /// True when the content looks like `git status` output.
 ///

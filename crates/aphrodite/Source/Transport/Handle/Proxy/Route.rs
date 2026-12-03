@@ -21,16 +21,13 @@ use std::sync::{Arc, atomic::Ordering};
 use axum::http::Method;
 use bytes::Bytes;
 
-use crate::Transport::Cache::Lookup::{Enum as CacheLookup, Resolve::Fn as LookupCache};
-use crate::Transport::Log::Dev::Fn as DevLog;
-use crate::Transport::Request::{
-	Context::Struct as RequestContext,
-	Semantics::Interpret::Fn as InterpretRequest,
-};
-use crate::Transport::State::Struct as AppState;
 use crate::Transport::{
 	Body::Truncate::Fn as Truncate,
+	Cache::Lookup::{Enum as CacheLookup, Resolve::Fn as LookupCache},
 	Handle::Proxy::Route::Send::Fn as SendUpstream,
+	Log::Dev::Fn as DevLog,
+	Request::{Context::Struct as RequestContext, Semantics::Interpret::Fn as InterpretRequest},
+	State::Struct as AppState,
 };
 
 pub(crate) async fn Fn(

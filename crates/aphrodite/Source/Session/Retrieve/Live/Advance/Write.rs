@@ -1,7 +1,6 @@
 //! Persist a live container's advanced progress.
 
-use crate::Transport::State::Struct as AppState;
-use crate::Session::Retrieve::Live::Container::Struct as Container;
+use crate::{Session::Retrieve::Live::Container::Struct as Container, Transport::State::Struct as AppState};
 
 /// Write the advanced `Arrived` count back into the container's envelope.
 ///

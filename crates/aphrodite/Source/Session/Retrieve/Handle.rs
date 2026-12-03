@@ -19,15 +19,16 @@ use axum::{
 	response::{IntoResponse, Json},
 };
 
-use crate::Transport::State::Struct as AppState;
-use crate::Session::Retrieve::{
-	Filter::Fn as Filter,
-	Handle::{Failure, Lookup, Reply},
-	Live::{Advance, Lookup::Fn as Reassemble},
-	Page::{Mode, Render, Slice},
-	Request::Struct as Request,
-	Response::Struct as Response,
-	Source,
+use crate::{
+	Session::Retrieve::{
+		Filter::Fn as Filter,
+		Live::{Advance, Lookup::Fn as Reassemble},
+		Page::{Mode, Render, Slice},
+		Request::Struct as Request,
+		Response::Struct as Response,
+		Source,
+	},
+	Transport::State::Struct as AppState,
 };
 
 /// Resolve a CCR marker hash back to its original content, optionally filtered by `query` and
@@ -96,4 +97,3 @@ pub async fn Fn(State(state):State<Arc<AppState>>, Json(Body):Json<Request>) -> 
 	})
 	.into_response()
 }
-

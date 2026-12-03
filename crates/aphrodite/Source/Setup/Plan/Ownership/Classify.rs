@@ -1,9 +1,10 @@
 //! Classifying the plugin directory.
+//!
+//! Implementation detail: `Canonical` (private helper) used only by `Fn`; `Inside` (private helper) used only by `Canonical`.
 
 use std::path::Path;
 
 use crate::Setup::Write::Marker;
-
 use super::Enum;
 
 /// Decide who owns `PluginDirectory`, without writing anything.
@@ -51,7 +52,10 @@ pub(crate) fn Fn(PluginDirectory:&Path, HermesHome:&Path) -> Enum {
 fn Canonical(PluginDirectory:&Path, HermesHome:&Path) -> Enum {
 	match (std::fs::canonicalize(PluginDirectory), std::fs::canonicalize(HermesHome)) {
 		(Ok(Resolved), Ok(Home)) => {
-			Resolved.starts_with(&Home).then(|| Inside(PluginDirectory)).unwrap_or(Enum::Dev)
+			Resolved
+				.starts_with(&Home)
+				.then(|| Inside(PluginDirectory))
+				.unwrap_or(Enum::Dev)
 		},
 		(Err(e), _) => Enum::Uninspectable { Cause:format!("resolve {}: {e}", PluginDirectory.display()) },
 		(_, Err(e)) => Enum::Uninspectable { Cause:format!("resolve the Hermes home {}: {e}", HermesHome.display()) },
@@ -68,5 +72,9 @@ fn Canonical(PluginDirectory:&Path, HermesHome:&Path) -> Enum {
 /// install as a catalog install and silently stops refreshing the loader, which is
 /// an upgrade that leaves a shim older than the dylib.
 fn Inside(PluginDirectory:&Path) -> Enum {
-	PluginDirectory.join(Marker::Const).exists().then_some(Enum::Dev).unwrap_or(Enum::Catalog)
+	PluginDirectory
+		.join(Marker::Const)
+		.exists()
+		.then_some(Enum::Dev)
+		.unwrap_or(Enum::Catalog)
 }

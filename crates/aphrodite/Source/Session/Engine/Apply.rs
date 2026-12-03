@@ -1,12 +1,10 @@
 //! Apply a prepared context-engine archive.
 
-use crate::{
-	Session::{
-		Archive::Fn as Archive,
-		Engine::Plan::Struct as Plan,
-		Entry::Marker::Entry::Struct as Entry,
-		State::Struct as AphroditeState,
-	},
+use crate::Session::{
+	Archive::Fn as Archive,
+	Engine::Plan::Struct as Plan,
+	Catalog::Marker::Entry::Struct as Entry,
+	State::Struct as AphroditeState,
 };
 
 /// Store the packed payload and replace the middle of the index with its marker.

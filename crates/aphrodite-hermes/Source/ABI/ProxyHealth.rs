@@ -13,6 +13,4 @@ use crate::{
 /// rebuild the question is not "is it alive" but "is it the image I just built",
 /// and a version cannot answer that.
 #[unsafe(no_mangle)]
-pub extern "C" fn aphrodite_hermes_proxy_health() -> *mut c_char {
-	guarded(|| ToJSON::Fn(&Proxy::Fn()))
-}
+pub extern "C" fn aphrodite_hermes_proxy_health() -> *mut c_char { guarded(|| ToJSON::Fn(&Proxy::Fn())) }

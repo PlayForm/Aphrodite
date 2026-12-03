@@ -66,13 +66,13 @@ fn SSH() {
 
 #[test]
 fn Home() {
-	// Hold the SHARED env guard (crate::Home::Environment::Guard::Fn - one mutex for
+	// Hold the SHARED env guard (crate::Runtime::Home::Environment::Guard::Fn - one mutex for
 	// every env-mutating test) for the WHOLE test, and clear HERMES_HOME
 	// first: the default-home refusal must never observe a concurrent
 	// test's transient override (that would silently turn `Refused` into
 	// `Missing`). Default Hermes home (`~/.hermes`): refusal is by
 	// prefix, no file needed on disk.
-	let _G = crate::Home::Environment::Guard::Fn();
+	let _G = crate::Runtime::Home::Environment::Guard::Fn();
 	let Prior = std::env::var_os("HERMES_HOME");
 	unsafe { std::env::remove_var("HERMES_HOME") };
 	let Home = dirs::home_dir().expect("test machine has a home");

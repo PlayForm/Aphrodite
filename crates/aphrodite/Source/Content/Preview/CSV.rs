@@ -5,6 +5,8 @@
 //! quoting, embedded commas and line continuations are not honoured, so a quoted field
 //! containing a comma inflates the column count. That is accepted because the alternative
 //! is a parser for a preview line.
+//!
+//! Implementation detail: `HeaderShown` (constant) used only by `Fn`.
 
 use crate::Content::Input::Struct as Input;
 use super::More::Fn as More;

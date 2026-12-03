@@ -20,12 +20,7 @@ pub mod Stat;
 
 use std::collections::HashMap;
 
-use self::{
-	Code::Fn as Code,
-	Computed::Fn as Computed,
-	Default::Fn as Defaults,
-	Derive::Fn as Derive,
-};
+use self::{Code::Fn as Code, Computed::Fn as Computed, Default::Fn as Defaults, Derive::Fn as Derive};
 
 /// Build the template variable set from content, mirroring the pre-Rust
 /// `_make_ccr_preview` vars dict (plus its `fx`/`cmx`/`sig1` variables).

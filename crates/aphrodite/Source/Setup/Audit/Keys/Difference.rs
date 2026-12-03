@@ -1,4 +1,6 @@
 //! Comparing the shipped spec against an installed configuration.
+//!
+//! Implementation detail: `Flat` (private helper) used only by `Fn`.
 
 /// Keys the spec declares and the existing document does not.
 pub(crate) fn Fn(Spec:&str, Existing:&str) -> Vec<String> {
@@ -20,11 +22,13 @@ fn Flat(Document:&str) -> Vec<String> {
 
 	Table
 		.into_iter()
-		.flat_map(|(Name, Value)| match Value {
-			toml::Value::Table(Inner) => {
-				Inner.into_iter().map(|(Key, _)| format!("{Name}.{Key}")).collect::<Vec<_>>()
-			},
-			_ => vec![Name],
+		.flat_map(|(Name, Value)| {
+			match Value {
+				toml::Value::Table(Inner) => {
+					Inner.into_iter().map(|(Key, _)| format!("{Name}.{Key}")).collect::<Vec<_>>()
+				},
+				_ => vec![Name],
+			}
 		})
 		.collect()
 }

@@ -1,11 +1,10 @@
 //! The directory-listing tally.
+//!
+//! Implementation detail: `Extension` (constant) used only by `Push`.
 
 use std::collections::HashMap;
 
-use crate::Content::{
-	Parse::Kind::Listing::Enum as Kind,
-	Record::Listing::Struct as Entry,
-};
+use crate::Content::{Parse::Listing::Kind::Enum as Kind, Record::Listing::Struct as Entry};
 
 /// Characters an extension key may occupy, including its leading dot: eight.
 ///
