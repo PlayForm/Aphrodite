@@ -85,10 +85,16 @@ compressed marker. The full tool-API doctrine lives in
 2. **Retrieve, don't re-read** - on `<<<CCR:hash|type|size>>>`, call
    `aphrodite_retrieve(hash)`. Never call `read_file` again on the same file,
    because each call returns a fresh compressed marker.
-3. **Write terminal output to files** - `cmd > .hermes/tmp/out.txt 2>&1`,
-   then prefetch/retrieve the file instead of reading raw output. Scratch
-   belongs in `.hermes/tmp/`; never `/tmp`, because scratch must stay
-   reachable by the prefetch/retrieve workflow.
+3. **Write terminal output to files, then read only the decisive lines** -
+   `cmd > .hermes/tmp/out.txt 2>&1`, then prefetch/retrieve the file instead
+   of reading raw output. Never `read_file` a gate log whole: a workspace
+   `cargo test --release` run emits thousands of warning lines, and one
+   `read_file` on it costs the entire file (measured: 3,239 lines, 187 KB) to
+   answer a question four lines hold. Extract first -
+   `grep -nE '^(=== |EXIT:|test result:|error\[|error:)' out.txt > summary.txt`
+   - and read the summary; keep the raw log for when a summary line needs its
+   context. Scratch belongs in `.hermes/tmp/`; never `/tmp`, because scratch
+   must stay reachable by the prefetch/retrieve workflow.
 4. **Do other work while waiting** - dispatch prefetches and independent
    tasks, then poll readiness.
 5. **Issue ANY tool call directly when its output can be compressed, not through

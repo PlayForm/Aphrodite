@@ -218,6 +218,43 @@ promote it into the repo first.
 - Run the preflight gate before any edit; leave edits unstaged in the working
   tree.
 
+### Retiring a tool a skill ships
+
+When a `scripts/` entry or a named checker is deleted, the deletion is not
+finished until the library stops naming it: a skill that tells a worker to run
+a missing file is worse than silence, because the worker runs it, reads
+`No such file`, and concludes the gate is broken rather than absent. Sweep the
+WHOLE tree, not the skill that shipped the tool -
+`grep -rn '<script-name>\|<command>' .hermes/ --include=*.md` - and expect the
+references of other skills to be the majority of the hits. Replace each one
+with the current instrument and the output shape it actually prints, and drop
+the prose that described the old tool's buckets (`FAIL` lines, `checked=`, a
+summary counter): leaving that prose attached to a new command teaches a worker
+to read fields that no longer exist.
+
+### Reconciling SKILL-MANIFEST.md
+
+`SKILL-MANIFEST.md` is a projection of the tree, so it drifts silently. Reconcile
+it by scan, never by eye: parse every `SKILL.md` frontmatter (`name`, `version`,
+`status`, `mutation_level`) and diff the set against the manifest's rows -
+missing names, extra names, and per-row field mismatches. Two rules on the
+result:
+
+- A skill whose frontmatter declares no `mutation_level` is NOT drift; the
+  manifest documents `local` as the default. Compare only fields the tree
+  actually declares, or every row reads as wrong.
+- When the tree and the manifest disagree, **record the drift rather than
+  rewriting the rows to match.** A version bump is a claim that a review
+  happened; a table edit that copies the newer number launders a claim nobody
+  made. Reconcile in place only the rows this change actually touched, and add
+  a `## Drift` section naming the count, the two kinds (version vs
+  mutation_level) and that reconciling the rest is a separate pass.
+
+Verify an edit with the card's own acceptance command, verbatim. A `grep -c
+"<phrase>"` in a definition-of-done is case-sensitive: prose that says `Schema
+index:` where the check greps `schema index` prints `0` and reads as a failed
+edit. Run the literal check, not a case-insensitive stand-in.
+
 ## Common Pitfalls
 
 1. **Using `skill_manage(action='create')` for a repo skill.** It writes to
