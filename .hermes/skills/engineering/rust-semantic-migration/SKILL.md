@@ -186,6 +186,13 @@ definition. This catches what a per-file `cmp` cannot, because after a wave the
 files no longer correspond one-to-one (46 legacy files became 26), so there is
 no pair left to compare.
 
+The multiset deliberately drops comment lines, so it proves bodies and string
+literals and is BLIND to docs: a merge that drops a whole `//!` facade paragraph
+leaves `old - new` empty. Prove docs with a second multiset over the `//!` and
+`///` lines. Attributes ARE meaningful lines, so a retyped `mod` list that loses
+a `#[cfg(test)]` gate does surface - read every attribute line in `old - new`
+before dismissing it as noise.
+
 Two baselines, and they disagree: the WORKING TREE is the source of truth for
 content, HEAD is the source of truth for originality. An earlier card may
 already have edited a file inside your scope - fixing a cross-family path in
@@ -240,6 +247,10 @@ python3 Maintain/check_ffi_contract.py
 the person says the wave must not commit, build or verify, every card carries
 that prohibition verbatim, the wave ends structurally consistent but UNVERIFIED,
 and the handoff says so instead of letting a clean board imply a green tree.
+Read such a prohibition as the build/test/format gates it enumerates, not as
+silence on evidence: the read-only resolvers, the line multiset and the
+stale-path sweep change nothing, stay in scope, and are what makes the handoff
+honest. Say which gate was DEFERRED; never write that the tree was verified.
 Phase 4 then belongs to one named follow-up card (or the next session) that runs
 the matrix above and reports before anything else touches the tree. A migration
 of a few thousand files without a compile is not a smaller migration, it is a

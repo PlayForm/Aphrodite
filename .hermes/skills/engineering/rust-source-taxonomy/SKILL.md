@@ -193,6 +193,13 @@ takes the verb (`Event` enum beside `Classify` fn); the operation keeps the
 subject-parented address. Both halves of such a pair cannot share one path, and
 neither may be given a kind-only directory to separate them.
 
+Which half keeps the legacy name follows the WORD, not the file kind: when the
+legacy relation name is a NOUN the value keeps it and the operation takes a verb
+child (`Gate.rs` beside `Gate/Resolve.rs`, `Plan.rs` beside `Plan/Build.rs`);
+when it is a VERB the operation keeps it and the value takes a noun sibling
+(`Engine/Assessment.rs` beside `Engine/Assess.rs`). Do not hang a noun file
+under a verb directory just to preserve the old spelling.
+
 ## Vocabulary and placement
 
 Use PascalCase, full words, singular nouns and present-tense verbs. Acronyms

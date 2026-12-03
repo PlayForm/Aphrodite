@@ -221,7 +221,13 @@ A collapsed const leaf is that same pair, emitted together: `X/Const.rs` holding
 one named const becomes `X/<Name>.rs` holding `Const`, so the parent file gains
 `pub mod <Name>;` and every body that used the old name imports
 `...::<Name>::Const as <OldName>`. Emit both halves in the same edit; the
-parent-only half is E0583, the site-only half is E0433. The same rule catches a
+parent-only half is E0583, the site-only half is E0433. When the item's own name
+IS the parent module's name (`Registration/Const.rs` holding
+`static Registration`), `X/<Name>.rs` degenerates to `X/X.rs`: name the child
+for the VALUE's subject instead (`Registration/Published.rs` holding `Static`),
+and call sites read `Registration::Published::Static as Registration`. A static
+or const alias may reuse the module's name because it lives in the value
+namespace, so this choice costs no body edit. The same rule catches a
 leaf that gained children during a collapse - a merged `Nudge/Push.rs` must
 declare `pub mod Maximum;`, a merged `Retrieval/Guidance.rs` must declare
 `Standard` and `Verbose` - so before moving on, grep each new leaf's parent for

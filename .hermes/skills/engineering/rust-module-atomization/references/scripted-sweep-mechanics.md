@@ -107,6 +107,44 @@ rewrite instead of failing loudly.
 
 Re-run the grep that motivated the pass and require an empty result, and re-run
 rust-semantic-migration's `check-mod-declarations.py` at the CRATE ROOT: a
-scripted pass creates module declarations as fast as it creates files, and a
-declaration whose file never got written is E0583 that no anchor assertion
+scripted pass creates module declarations as fast as it creates files, and a declaration whose file never got written is E0583 that no anchor assertion
 catches.
+
+## The doc extractor stops at the first item
+
+A `split_doc`-style helper that returns the leading `//!` block returns ONLY the
+module doc: every `///` item doc lives in the body. An anchor written against a
+`///` line therefore matches 0 times when applied to the doc variable - the
+assert fires, which is the good outcome, but the temptation is to drop the
+anchor instead of moving it to the body. Split the header into `//!` lines and
+`rest`, apply `//!` anchors to the first and `///` anchors to the second, and
+never widen an anchor to a substring that happens to appear in both.
+
+## Declarations come from the facade, not from memory
+
+Build the merged file's child `mod` list by reading the facade's own `mod` lines,
+not by retyping the names. A retyped list drops the annotations attached to
+them: `#[cfg(test)] pub mod Guard;` becomes `pub mod Guard;` and the gate is gone
+with no anchor to fail on. When the list must be reordered (alphabetical in the
+landing tree), sort the lines you read rather than the names you remember, and
+carry each line's preceding attribute with it.
+
+## A renamed module at the HEAD of a brace group is a different string
+
+Full-path rules (`Session::Engine::Apply::Fn::Fn`) never match the group form,
+because the head is the module that was renamed:
+
+```rust
+Session::Engine::{
+    Apply::Fn::Fn as ApplyPlan,
+    Assess::{Enum::Enum as Assessment, Fn::Fn as Assess},
+}
+Format::{Entry::Fn as Marker, Registration::Guard::Fn::Fn as Serialise}
+```
+
+After the full-path pass, grep the moved subtree for the bare kind pair and
+repair these by hand: the group head moves to the new module name and the
+members lose one kind segment. A repo-wide bare `::Kind::Kind` grep is useless
+as a signal - it returns thousands of lines from families other cards have not
+migrated yet - so scope it to your subtree plus the call sites you enumerated,
+and read the count per file, never repo-wide.
