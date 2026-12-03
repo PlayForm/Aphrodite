@@ -155,9 +155,15 @@ vocabulary.
 Stored session state is a model of its relations, not a generic State
 dumping ground. Session/Store.rs may own the atomic Struct with related
 operation files, but transposition must respect inherent method ownership,
-privacy and all cross-crate consumers. Prefer stable semantic relations
-such as Session/Entry/Marker.rs or Session/Record/Marker.rs when they truly
-mean a marker entry versus recording one. Do not invent a persistent database:
+privacy and all cross-crate consumers. The marker collection is not an
+exception: `Session/Entry/Marker.rs` is a unary relation directory (its stem
+duplicates the wire-format sibling `Session/Marker.rs`) and is never a valid
+target. The landed form nests the stored ring under the catalog it belongs to:
+`Session/Catalog/Marker.rs` (the bounded collection) beside
+`Session/Catalog/Marker/{Entry,Record,Cap}.rs`, while the wire-format grammar
+stays at `Session/Marker.rs` + `Session/Marker/Format.rs`. `Session/Catalog.rs`
+is the catalog's summary (`Fn`), so the ring is its subordinate value - the
+`Build.rs`/`Build/Stamp.rs` shape. Do not invent a persistent database:
 the current inline store and transport/backend storage differ in lifetime
 and contract.
 

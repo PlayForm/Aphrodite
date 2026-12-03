@@ -105,6 +105,18 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 
 ## Compile-time pitfalls
 
+- A card's candidate layout is a proposal, not an address map: run the
+  unary-relation-directory diagnostic on the rows BEFORE the first `mv`. A row
+  written `<Context>/<Relation>/<Subject>.rs` beside a `<Context>/<Subject>.rs`
+  row (e.g. `Catalog/Entry/Marker.rs` beside `Catalog/Marker.rs`) is the
+  anti-pattern the card itself forbids; the correct form is
+  `<Context>/<Subject>/<Relation>.rs` (`Catalog/Marker/Entry.rs`). Once the
+  files are scattered, every unary directory looks individually defensible.
+- A verification gate that forbids the old path anywhere under the source root
+  can force an edit outside the subtree the card calls the only allowed one: a
+  sibling crate that imports the moved item must be repointed. Do it and record
+  the conflict; keeping the import to stay in scope is a broken build, and a
+  re-export at the old path fails the same grep.
 - Collapsing a unary `<Parent>/Fn.rs` into `<Parent>.rs` needs three repairs
   beyond the move itself: the `::Fn::Fn` tail at every call site becomes
   `::Fn`; a brace-grouped `use crate::X::{A, Moved::Struct::Struct}` only
@@ -184,7 +196,8 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   role - the entry file, or the shared record both producers return. Drop a
   kind-only facade doc ("`X` leaves.") outright: it names no domain concept.
 - A patch call that errors while decoding its own response may still have
-  applied the edit. Re-read the target before re-applying, or the retry inserts
+  applied the edit. Re-read the target before re-applying, or run the sweep as
+  an idempotent `str.replace` pass (a no-op once applied), or the retry inserts
   the replacement twice - a duplicate `use` line is E0252, and in a wave of
   hundreds of patches it will not be the one you re-check by hand.
 - For a wave of twenty or more mechanical edits, run them as ONE scripted pass

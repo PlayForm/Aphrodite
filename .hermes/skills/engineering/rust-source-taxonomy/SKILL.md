@@ -247,9 +247,12 @@ The diagnostic is mechanical: a relation directory holding exactly one file,
 whose name is the subject of a sibling `<Subject>.rs` entry in the same
 parent, is the anti-pattern. `<Context>/Parse/<Relation>/<Subject>.rs` repeated
 once per relation beside a `<Context>/Parse/<Subject>.rs` entry is one machine,
-not five relations - write `Parse/<Subject>/<Relation>.rs` instead. Apply this
-check before the first `mv`: once the files are scattered, every unary relation
-directory looks individually defensible and the shape survives review.
+not five relations - write `Parse/<Subject>/<Relation>.rs` instead. Apply the
+diagnostic to a PROPOSED row as well as the landed tree - a candidate
+`<Parent>/<Relation>/<Subject>.rs` beside a `<Parent>/<Subject>.rs` candidate
+is the same anti-pattern - and do it before the first `mv`: once the files are
+scattered, every unary relation directory looks individually defensible and the
+shape survives review.
 
 The check is one command per parent, and it is worth running over the whole tree
 before designing a wave:
