@@ -38,6 +38,27 @@ mutation_level: mutate
 Read rust-source-taxonomy first. This skill owns how the semantic key becomes
 a legal Rust module graph; it does not decide the meaning of that key.
 
+## When to Use
+
+Load this when a Rust edit changes where a definition LIVES - a relocation, a
+family collapse, a new named root beside a folder, an inline namespace index, a
+kind-named leaf - and the question is whether the resulting module graph is
+legal and whether every reference to it still resolves. Read
+rust-source-taxonomy first: it decides the semantic key, this skill only
+materialises it.
+
+## Map
+
+- `references/declaration-integrity.md` - the E0255/E0428/E0432 family: the
+  three alias resolutions, duplicate declarations, missing child declarations
+  and their verification gates.
+- `references/reference-integrity-sweep.md` - the E0433/E0425 family: the
+  context greps, the `--all-targets` gate that reaches `#[cfg(test)]` code, and
+  per-segment triage of a moved root versus a moved middle segment.
+
+The sections below are the always-on module-graph rules, in the order a
+relocation meets them.
+
 ## Named modules and sibling folders
 
 In a crate rooted at Source/Library.rs, a declaration pub mod Content; resolves
@@ -384,7 +405,15 @@ the value namespace while the module occupies the type namespace. E0255 is a
 TYPE-namespace rule; a module name may be reused by an item that is not a type.
 In expression position the alias is also what a call binds to
 (`Allowed.contains(..)` resolves to the const, not to the sibling module), so
-the body identifier survives untouched.
+the body identifier survives untouched. That safety ends the moment the body
+spells a path THROUGH the alias: `use Maximum::{Parameters::Const as Parameters}`
+beside a body of `Parameters::Const` is E0433 "`Parameters` is declared as a
+constant, not a type", because the FIRST segment of a multi-segment path is
+resolved in the type namespace and a const is not a type. When the body walks
+`Module::Const`, import the MODULE (`use crate::Content::Maximum::{Parameters,
+Signature};`) and let the path carry the kind - never alias the const under the
+module's own name, and never "fix" the site by rewriting `Parameters::Const` to
+a bare `Parameters` when the item is a different value.
 
 A collapsed const leaf is that same pair, emitted together: `X/Const.rs` holding
 one named const becomes `X/<Name>.rs` holding `Const`, so the parent file gains
@@ -467,8 +496,9 @@ is unchanged (`X/Y/Child.rs` where `Y` merely became an inline block) keeps its
 
 That re-anchor is for an ITEM reached THROUGH a sibling module. An import of the
 MODULE ITSELF must be DELETED, not re-anchored: after the collapse the file
-declares `pub mod Sibling;`, so `use self::Sibling;` in that same file is E0252 -
-the name is defined twice - and so is the crate-rooted form
+declares `pub mod Sibling;`, so `use self::Sibling;` in that same file is E0255 (the import-vs-item
+form; two `use` imports of one name is E0252) - the name is defined twice -
+and so is the crate-rooted form
 `use crate::Setup::Execute::{Apply, Failure};` inside the file that became
 `Execute.rs`. Three shapes, one rule:
 
@@ -503,6 +533,16 @@ the real break in the diff.
   configuration, Cargo target paths, scripts, packaging and workflow filters
   according to their actual resolution rule. Compute relative paths from the
   new source file, not by guessing a number of parent segments.
+- For a blob under a fixed crate-relative path, prefer
+  `include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/Source/..."))`. That
+  address is depth-independent, so a later move of the source file cannot break
+  it; a `../` count always re-encodes the depth the move just changed. Before
+  repairing an include path, prove the blobs are intact against the policy
+  baseline (`git diff --stat <baseline> -- <assets dir>` empty): an empty diff
+  is a path bug, a non-empty one is content loss and needs a different repair.
+- Format the touched file through the repo's pinned toolchain; the
+  stable-vs-nightly divergence and single-file scoping belong to
+  `repo-formatting-gates`, not here.
 - Preserve all outer and inner attributes, cfg, cfg_attr, lint gates, module
   docs, macro ordering and test declarations. When an inline block replaces
   a module file, place its attributes and inner docs at the correct boundary:
@@ -524,13 +564,22 @@ the real break in the diff.
 | ------- | ------------ | ---------------- |
 | E0583 | Missing declared module file | Resolve relative to the owning logical module |
 | E0761 | Both Foo.rs and Foo/mod.rs | Choose one canonical owner |
-| E0428 | Duplicate module or item | Compare semantic keys and declarations |
-| E0255 | Local alias duplicates a module declared in the same file | Qualify the type, or rename the alias - never the module (see Imports and names) |
-| E0432/E0433 | Stale import, wrong root or cfg | Resolve symbol in the correct target graph |
+| E0428 | Duplicate `pub mod X;` in one file, or duplicate item | Delete the later declaration; compare semantic keys for items |
+| E0255 | `use`/alias name equals a `pub mod` name in the same file (type namespace) | Delete a redundant module import, qualify a nested-kind alias (`X::Enum`), or keep a const/static/fn alias (value namespace) - never `as Other*` or a module rename |
+| E0432/E0433 | Stale import, wrong root or cfg, a missing `pub mod X;` for an existing child file, or a MIDDLE segment that moved while the root survives | Resolve symbol in the correct target graph; add the declaration if the file exists |
 | E0603/E0616 | Module or field privacy changed | Inspect previous visibility and actual consumer |
 | E0573 | Imported module instead of type | Use canonical module::Struct or ::Enum |
 | E0119 | Trait impl split into multiple impls | Restore complete trait impl |
 | E0753 | Inner doc in wrong context | Move docs to the owning module boundary |
+
+The full post-relocation repair order for the E0255/E0428/E0432 family - the
+three resolutions, duplicate declarations, missing child declarations and the
+verification gates - is in `references/declaration-integrity.md`.
+
+The E0433/E0425 reference sweep - the four context greps, the `--all-targets`
+gate that reaches `#[cfg(test)]` code, and the per-segment triage that tells a
+moved middle segment from a moved root - is in
+`references/reference-integrity-sweep.md`.
 
 ## Verification
 
@@ -543,6 +592,14 @@ status from the correct checkout and target.
 | Claim | Evidence source | Test | Pass condition | Failure response |
 | ----- | --------------- | ---- | -------------- | ---------------- |
 | Inline namespace resolves | Rust module declarations | cargo check for owning target | No resolution errors | Repair logical owner |
+| References resolve in test targets | `#[cfg(test)]` modules, `tests/`, `examples/`, `benches/` | `cargo check --all-targets` | Zero E0433/E0425 in that run | Repair the stale `use`; a lib-only check is not evidence |
 | Visibility preserved | Both packages and binaries | Check consumer targets | No privacy regression | Review narrow visibility |
 | Feature isolation | Cargo manifests | Separate no-default/feature checks | All supported graphs compile | Repair gates or report blocker |
 | File references preserved | include macros and packaging | Packaging and FFI gates | Embedded assets and symbols unchanged | Restore path/contract |
+
+A card whose definition of done is a `grep -c <token>` count is defeated by
+prose that names the token: a doc comment mentioning `CARGO_MANIFEST_DIR` makes
+the count read 8 for 7 includes. Keep the counted token out of comments, or
+count a pattern only the code can carry
+(`grep -c 'env!("CARGO_MANIFEST_DIR")'`) - and read a `grep -c` result as a
+count, not a verdict, when the surrounding text can match the same pattern.

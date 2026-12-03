@@ -175,6 +175,16 @@ nightly` setup AND a separate "fmt only" step with its own dated pin
   `git status` shows edits that vanish on re-read: re-run the CI-pinned
   command after the sweep settles, and grep the diff list for YOUR tree
   before claiming your files are clean or dirty.
+- **Decide whether a format failure is YOURS before reformatting a shared
+  file.** On a tree that already carries other workers' dirty files, run the
+  formatter against the committed version (`git show HEAD:<file> > <scratch>`,
+  then `<formatter> --check <scratch>`) and diff the formatter's own output
+  against the working file (`<formatter> <file> > <scratch2>; diff -u <file>
+  <scratch2>`): if no hunk touches the lines you added, the failure belongs to
+  someone else's prose. Never `--write` that file to make your own gate green -
+  it rewrites their paragraphs into your diff and buries your change. Report
+  the pre-existing failure with that evidence and leave the file to its owner;
+  a write pass over a shared file is a merge conflict you authored.
 - **A pnpm-workspace.yaml ABOVE the repo hijacks `pnpm exec` / `pnpm
 install` from inside it.** Repos living under a parent workspace root that
   carries its own pnpm-workspace.yaml resolve upward: `pnpm exec prettier` runs

@@ -1,6 +1,6 @@
 ---
 name: rust-semantic-migration
-description: "Use when planning or executing a behavior-preserving transition from directory-first Rust modules to atomic reverse-relational source addresses. Requires a reviewed semantic move ledger and phase-gated verification."
+description: "Use when migrating Rust modules to ARRT source addresses."
 version: 1.0.0
 author: Hermes Agent
 license: MIT
@@ -36,6 +36,13 @@ mutation_level: mutate
 ---
 
 # Semantic Source Migration
+
+## When to Use
+
+A reviewed map, or an audit's proposed moves, has to become a verified source
+relocation: a carded wave, a phase-gated migration, or the repair wave after one
+shipped broken. Not for fixing a bug in place, and not for a rename with no
+schema behind it.
 
 This skill turns a proposed source schema into a verified move. It is not
 authority to change behavior, merge independent items, touch submodules,
@@ -411,6 +418,19 @@ of a few thousand files without a compile is not a smaller migration, it is a
 larger debt: the first `cargo check` is where the slips surface, and it must be
 run by someone who expects to find them.
 
+A drained board is not a completed wave, and this is the specific state to test
+for before opening the next one: every card `done`, the working tree clean, the
+ledger complete, and `cargo check` red. It happens whenever each card was scoped
+structurally and the one card that owns the build was never created - the board
+reads finished because nothing failed, and the debt is exactly the deferred
+matrix. Before the next wave starts, run the matrix and require it green; if it
+is red, the next wave's FIRST cards are repair cards and every improvement card
+is gated behind them. A green static FFI checker is not evidence the dylib
+builds: it parses symbols, it does not compile, and it will pass on a tree that
+cannot produce a dylib at all. references/post-migration-repair.md carries the
+four error kinds a mechanical relocation leaves, the dominant namespace-collision
+family, and the baseline-equivalence procedure that proves behaviour survived.
+
 "Structurally consistent" is still a claim you have to earn without cargo. After
 the moves and before the handoff, run
 `python3 <skill-dir>/scripts/check-use-paths.py <crate>/Source` - the crate
@@ -558,3 +578,8 @@ was lost; every `-` line must be a rewrite you can name.
   wave: confirming you are last from the board DB, the crate-root invariants,
   named-root vs inline, "empty" asset directories, leftover legacy test
   pockets, the test-harness exception, and the no-cargo verification set.
+- [Post-migration repair](references/post-migration-repair.md) - the wave that
+  runs when a relocation shipped and the tree does not compile: the four error
+  kinds and their order, the module/alias collision family, the embedded-asset
+  depth trap, the repair-card programme shape, and proving behavioural
+  equivalence against the pre-migration baseline with a detached worktree.

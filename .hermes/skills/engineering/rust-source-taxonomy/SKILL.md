@@ -137,6 +137,32 @@ beside it stays. The parent declares `pub mod Cache;` and aliases the value back
 in the same file (`use self::Cache::Const as Cache;`) - legal, because the
 module holds the type namespace and the const the value namespace.
 
+That namespace split is also a trap in the other direction, and it is the single
+largest source of compile errors after a relocation wave. `pub mod X;` puts `X`
+in the type namespace, so a `use … X::Enum as X` in the same module is a
+duplicate definition (E0255), and every `X::Variant` at a use site then resolves
+to the module and fails as "expected type, found module" (E0573) or "cannot find
+variant" (E0531) - one bad alias line manufactures four to eight downstream
+errors in the same file. Never resolve it with the compiler's own `as OtherX`
+suggestion: a second name for one definition destroys the invariant that the
+path is the name, and the alias is what the next reader deletes by mistake.
+Exactly three resolutions are legal, in this order:
+
+1. **Delete the import** when the module name is already in scope. `use
+   self::{Prior, Walk};` after `pub mod Prior; pub mod Walk;`, or a bare
+   `use self::Enrich;` after `pub mod Enrich;`, is pure redundancy.
+2. **Delete the alias and write the qualified path** at the use sites:
+   `Protection::Enum::Required`, `Assessment::Enum::Skip`,
+   `Budget::Truncation::Enum`. The full path IS the address.
+3. **Keep it** only when it aliases a CONST or STATIC, which lives in the value
+   namespace and collides with no module.
+
+Sweep with `grep -rn "as Other" <source root>` - every hit is a manufactured
+alias - and check each module file for a name declared twice
+(`awk '/^pub mod /{print $3}' <file> | sort | uniq -d`), which is E0428 and
+survives every file-existence check because both declarations resolve to real
+files.
+
 A fourth case is decided by the family root's own doc. When the facade
 enumerates its children ("Two items, because they answer different questions:
 `Policy/` ... and `Iter/` ..."), a stray const belongs IN the root file beside
@@ -224,6 +250,29 @@ once per relation beside a `<Context>/Parse/<Subject>.rs` entry is one machine,
 not five relations - write `Parse/<Subject>/<Relation>.rs` instead. Apply this
 check before the first `mv`: once the files are scattered, every unary relation
 directory looks individually defensible and the shape survives review.
+
+The check is one command per parent, and it is worth running over the whole tree
+before designing a wave:
+
+```sh
+for d in Source/*/*/; do n=$(ls "$d" | wc -l); [ "$n" = 1 ] && echo "$d $(ls "$d")"; done
+```
+
+Read the output against the sibling files: a single-file directory whose stem
+matches a sibling `<Stem>.rs` is the anti-pattern; a single-file directory whose
+stem matches nothing beside it is a real relation and stays. Recurse one level
+for deeper families.
+
+**An audit that praises a family is not evidence that the family is correct.** A
+review can call a subtree "the strongest implementation of the proposal" while
+it is nine unary relation directories, and in the same breath propose
+transposing the one family that already has the right shape - because the review
+matched path strings against its own reading of the grammar instead of applying
+this diagnostic. Run the command on every family an audit names, in both
+directions: confirm the ones it praises and the ones it wants moved. A family
+that is already `Subject.rs` beside `Subject/{Relation,Relation}.rs` is the
+finished form; "normalise it to match the other family" would create the defect
+it claims to remove.
 
 A relation that holds both an operation and the value it produces
 (`X/Relation/Fn.rs` beside `X/Relation/Struct.rs`) likewise does not become two
