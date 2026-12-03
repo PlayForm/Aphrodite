@@ -323,6 +323,15 @@ anchor instead of moving it to the body. Split the header into `//!` lines and
 `rest`, apply `//!` anchors to the first and `///` anchors to the second, and
 never widen an anchor to a substring that happens to appear in both.
 
+Anchor the OTHER variable too. A count asserted over the body misses an
+occurrence the same rewrite must fix inside the `//!` block: a module doc that
+spells a path as prose ("the resolution itself is `Resolve::Fn::Fn`") carries
+the very segment the call site below it is collapsing, so the pass reports
+`found 1, expected 2` on a file whose two occurrences are one doc and one call.
+Run the rewrite over both variables and assert each count, or over the whole
+text before splitting it - a doc left holding the old path is the one stale
+reference no compiler ever reads.
+
 ## Declarations come from the facade, not from memory
 
 Build the merged file's child `mod` list by reading the facade's own `mod` lines,
@@ -399,7 +408,11 @@ zero leftovers; then rewrite, stage-and-assert before writing), or a mid-pass
 assert stops with every file already moved and no import repaired. A resume
 script that starts at the failed step must assert the earlier steps landed
 rather than replaying them - `shutil.move` on a missing source raises, and
-re-running the move half is not idempotent.
+re-running the move half is not idempotent. Label every assertion
+(`rep(t, old, new, count=2, label='Port call')`) so the failure names the step,
+then read the tree and cut a CONTINUATION from that section: the sections above
+it already wrote their targets and deleted their legacy files, so re-running
+the head of the script raises on the first `read()` of a file it removed.
 
 ## A `grep` for `Proxy::Family` misses brace-grouped outside references
 
@@ -422,3 +435,24 @@ one-line `//!` lifted from its own `///` doc, and the item is renamed to `Const`
 `pub mod <Name>;` declarations and rewrite every call site to
 `...::<Name>::Const as <Name>` (value namespace, so the old spelling keeps
 working) - the parent-only half is E0583, the site-only half is E0433.
+
+## Splitting a multi-item `Fn.rs` in the same pass
+
+A leaf whose module doc names four target addresses is a four-way split, and the
+same pass can do it. Slice the file on the first line of each item's `///` doc
+(the doc line is unique per item; a bare `///` anchor matches every one), then
+emit one file per item:
+
+- rename the item to `Fn`, keep its `///` doc verbatim above it;
+- give the file a one-line `//!` lifted from that doc's first sentence - the
+  module's umbrella `//!` belongs to the parent root now, and a paragraph in it
+  that described the split as blocked is false once the split lands, so drop it
+  rather than re-addressing it;
+- give each file only the `std` imports its own body needs. `use std::{ffi::{CStr,
+  CString}, os::raw::c_char};` becomes two separate statements across the
+  outputs, which the code multiset reports as `ffi::{CStr, CString}` gone and
+  `ffi::CStr` / `ffi::CString` added - an expected rewrite, not a lost line;
+- an item that calls a sibling emits `use super::<Sibling>::Fn as <old_name>;`,
+  so its body keeps the old identifier and the call sites that spell
+  `Guard::Panic::Fn` read exactly like the ones that spell `guarded` through the
+  alias.

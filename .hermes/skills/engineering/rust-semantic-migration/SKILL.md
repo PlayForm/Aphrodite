@@ -250,7 +250,9 @@ a deferred-build wave that sees it.
 The multiset deliberately drops comment lines, so it proves bodies and string
 literals and is BLIND to docs: a merge that drops a whole `//!` facade paragraph
 leaves `old - new` empty. Prove docs with a second multiset over the `//!` and
-`///` lines. Attributes ARE meaningful lines, so a retyped `mod` list that loses
+`///` lines. Drop the `//===FILE===` headers first when that pass runs over a
+dump rather than a tree walk - they start with `//` and arrive as a page of
+"lost" doc lines naming every legacy file. Attributes ARE meaningful lines, so a retyped `mod` list that loses
 a `#[cfg(test)]` gate does surface - read every attribute line in `old - new`
 before dismissing it as noise.
 
@@ -340,16 +342,24 @@ by an earlier card (`Source/Transport.rs`) is untracked, so `git diff -- <root>`
 prints nothing even after your inline-block insertion landed. Read the file to
 confirm the edit; never re-run the insertion to "make it take", because a second
 `pub mod Body { ... }` block beside the first is E0428 in a file whose correct
-content git cannot restore for you.
+content git cannot restore for you. The same silence covers an out-of-scope
+REFERENCE repair: when most of the files you edited were created untracked by
+earlier cards, `git diff --stat` lists only the tracked minority and the change
+looks half-applied. Verify a reference repair by reading the line, not by the
+diff.
 
 A reference sweep must find nothing, so a shell search that exits 1 means no
 matches and is the PASS condition. Print `rc=$?` beside each sweep and read 1
-as clean, 0 as a hit to repair, 2 as a real error - never invert them. Use
-`search_files` for interactive lookup; use the shell sweep only where its exit
-status is itself the evidence, and scope it to `crates/ bench/ Maintain/` - a
-`grep -rn` from the repository root walks `vendor/`, `Site/` and `.hermes/tmp/`
-and hits the command timeout before it prints anything, which costs a turn and
-proves nothing.
+as clean, 0 as a hit to repair, 2 as a real error - never invert them. Use `search_files` for interactive lookup; use the shell sweep only where its exit
+status is itself the evidence, and scope it to `crates/ bench/ Maintain/` with
+`--include='*.rs'` - a `grep -rn` from the repository root walks `vendor/`,
+`Site/` and `.hermes/tmp/` and hits the command timeout before it prints
+anything, which costs a turn and proves nothing. The scope alone is not enough
+on an external-volume checkout: `grep -rn <sym> crates/ bench/ Maintain/`
+without the include filter still timed out at 180 s over the same tree, because
+the sweep reads fixtures and corpora it cannot match. The exit-1 evidence only
+eeds Rust sources, so filter to them and treat a timeout as "no evidence",
+never as "no matches".
 
 A sweep for the old module name still hits preserved test names and a prose
 family name, and that is the PASS state, not a leftover: test identities are a

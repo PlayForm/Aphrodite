@@ -154,7 +154,14 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   mostly `#[test]` functions plus one private helper, they are one cohesive
   harness, and splitting them changes every test's module path and discovery
   name. Keep the battery whole in `X.rs`, drop the unary facade, and record it -
-  scan for `#[test]` before counting items as definitions.
+  scan for `#[test]` before counting items as definitions. Read the leaf's own
+  module doc before counting, too: it may already name the reviewed target
+  addresses and the family that blocks the split (`Fn/` carrying four items
+  "where the house style wants `Guard::FromC`, `Guard::ToC`, `Guard::Error` and
+  `Guard::Panic`", blocked on `Hook::Call`). A blocker that names another
+  family is resolved the moment that family has been migrated: finish the split
+  at the documented addresses, drop the now-false blocker paragraph, and record
+  the drop - keeping a note whose premise is gone is worse than dropping it.
 - A module-level `const` or private helper that only its own item uses is an
   implementation detail of that item, not a new independent definition: keep
   it in the same file when relocating. The landed cards of this wave already
@@ -193,6 +200,12 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not
   Parse::Git::Fn::Fn. A method defined in a separate impl file is called
   through its owning type, not imported as a free function.
+- A leaf's fn can carry a qualifier instead of `Fn` (`Proxy/Fn.rs` holding
+  `proxy_health`), and the leaf's own doc usually says the bare `Fn` is the name
+  it wants. Rename it, then give every consumer an import alias back to the old
+  name (`use crate::Health::Proxy::Fn as proxy_health;`) so no call expression
+  changes: the out-of-scope edit stays one line, and the bodies in other
+  families remain byte-identical while their imports move one token.
 - A trait impl cannot be split into multiple impl Trait for T blocks.
   An inherent impl can split, subject to private field access.
 - A renamed module can shadow a type in another namespace, and a collapsed leaf
@@ -226,7 +239,8 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 - references/kind-named-leaf-compile.md: compiler rules and exceptions.
 - references/scripted-sweep-mechanics.md: the scripted pass that carries a
   hundred-plus-file wave - anchor assertions, nested brace groups, `use`
-  binding preservation, and doc assembly for merged files.
+  binding preservation, doc assembly for merged files, and the one-file-per-item
+  split recipes for a multi-const `Const.rs` and a multi-item `Fn.rs`.
 - references/alias-sweep.md: historical alias cleanup mechanics; adapt the
   resolved paths to the current semantic ledger, never introduce new aliases.
 - references/legacy-directory-atomization.md: retired directory-first

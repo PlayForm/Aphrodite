@@ -128,7 +128,14 @@ to the type and the const takes a child named for the VALUE's subject
 `Registration/Published.rs`, and the reason a leaf already named `Const` still
 must not live in `Const.rs`. A const
 used only by the one function beside it is that function's implementation
-detail and may stay in its file as a documented exception.
+detail and may stay in its file as a documented exception. The same rules apply
+when the consts are not in a `Const.rs` at all: a kind leaf that also holds the
+entry fn (`Port/Fn.rs` with `const Cache` and `const Token`) still gives each
+const with a SECOND consumer its own `<Parent>/<Value>.rs` holding `Const`,
+because sharing is decided by consumers; only the const used by the one fn
+beside it stays. The parent declares `pub mod Cache;` and aliases the value back
+in the same file (`use self::Cache::Const as Cache;`) - legal, because the
+module holds the type namespace and the const the value namespace.
 
 A fourth case is decided by the family root's own doc. When the facade
 enumerates its children ("Two items, because they answer different questions:
@@ -218,6 +225,16 @@ child (`Gate.rs` beside `Gate/Resolve.rs`, `Plan.rs` beside `Plan/Build.rs`);
 when it is a VERB the operation keeps it and the value takes a noun sibling
 (`Engine/Assessment.rs` beside `Engine/Assess.rs`). Do not hang a noun file
 under a verb directory just to preserve the old spelling.
+
+A contest the word does not settle is settled by the tree. When a family root is
+claimed at once by the entry operation and by the value it produces
+(`Build/Fn.rs` reading `Build/Struct.rs`), read an already-migrated sibling
+family before choosing: the landed wave puts the entry `Fn` at the family root
+and each subordinate value at a subject-named child, so `Build.rs` holds `Fn`
+and the stamp becomes `Build/Stamp.rs`. Name that child from the value's own
+doc (`The compile-time stamp of the dylib`), never from its kind - `Struct.rs`
+holding `struct Struct` is the deviation, `Stamp.rs` holding `Struct` is the
+repair - and record the deviation from a map row that said `<X>` stays `<X>`.
 
 ## Vocabulary and placement
 

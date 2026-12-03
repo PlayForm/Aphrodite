@@ -14,7 +14,10 @@ do not depend on it to identify the card.
 / `HERMES_KANBAN_BOARD`, otherwise the `current` symlink). Query
 `select id,status,title from tasks where status!='archived'` and confirm every
 sibling family card is `done` before touching a shared root. A family card that
-is still `ready` owns its subtree - do not finish it for them.
+is still `ready` owns its subtree - do not finish it for them. A query that
+returns plausible rows but none of the wave's sibling cards means you opened the
+root `~/.hermes/kanban.db`, not the active board - read `$HERMES_KANBAN_DB`
+first and use the query result only when the expected card ids appear in it.
 
 ## Crate root invariants
 
@@ -38,6 +41,13 @@ one; `mv Context/mod.rs Context.rs` is byte-preserving and resolves identically.
 block of that shape, or the node is small. A 50-line doc with sixteen children
 inside `Library.rs` stops the crate root from being an index.
 - Record the deviation when the card body says "inline into Library.rs".
+- A namespace-only CONTEXT root stays a named `Context.rs` even when the card
+body says "convert a namespace-only context to an inline `mod Context { ... }`
+block". Every landed context root is a pure declaration index (`Health.rs`,
+`ABI.rs`, `Tool.rs`, ...) and the crate root is a flat `pub mod Context;` index;
+inlining one makes it the only inline root in the crate and rewrites a shape an
+earlier card landed. "Extend the shape it already has, never convert one shape
+into the other" overrides that card step - record it as the deviation.
 
 ## "Empty" directories
 
@@ -46,7 +56,16 @@ directory beside `Source` is not a module directory: `BuiltinDirective/` holds
 the seven `.md` files consumed by `include_str!` in
 `Context/Directive/Embedded.rs` and asserted by
 `crates/aphrodite/tests/packaging.rs`, so deleting it breaks the build and the
-packaging test. Delete only a directory `find -type d -empty` reports empty.
+packaging test. Delete only a directory `find -type d -empty` reports empty;
+sweep depth-first so a parent emptied by its last child goes in the same pass:
+
+```sh
+find <crate>/Source -depth -type d -empty -print -exec rmdir {} \;
+```
+
+Print every removed path - ten stale relation directories under
+`Configuration/`, `Health/` and `Guard/` are typical after family cards moved
+their leaves, and the printed list is what proves the sweep hit only those.
 
 ## Leftover legacy test pockets
 
@@ -66,6 +85,20 @@ the exact strings repo-wide first, then assert each replacement count; a pocket
 of 25 hits across 14 files is typical.
 - Gate on `#[test]` count before == after and on no function body or string
 literal changing.
+
+### A `#[cfg(test)]` battery facade becomes an inline block
+
+When the owner file already declares `#[cfg(test)] mod Test;` and
+`Test/mod.rs` is namespace-only (a doc plus the area modules), the conversion is
+one edit, not a file move: replace the declaration with an inline block in the
+owner (`Tool.rs`), keep the facade's `//!` block verbatim INSIDE the block above
+the first `mod` line (above `mod Test {` it is E0753), and keep every child
+private (`mod Catalog;`, never `pub mod`) so the battery does not widen. The
+logical path `Tool::Test::Catalog` is unchanged, so test discovery names are
+unchanged; `Test/` keeps the leaves and only `mod.rs` is deleted. A
+`mv Test/mod.rs Test.rs` beside `Test/` is also legal, but it leaves a
+namespace-only named file the parent already declares inline - prefer the inline
+block when the gate is already on the declaration.
 
 ## Test-harness exception
 
