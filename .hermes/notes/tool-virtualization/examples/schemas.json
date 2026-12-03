@@ -1,0 +1,1215 @@
+{
+  "format": "aphrodite.orientation.schema.v1",
+  "status": "illustrative-not-live",
+  "hermes_revision": "30d00825fb4253b34fb568e036f3a33988a9bc9e",
+  "notes": [
+    "Native schemas are source-derived parameter shapes with shortened descriptions; defaults omitted where dynamic. Not byte-for-byte provider captures.",
+    "Native+ is proposed additive view control; schema override not required for result-only phase. Validate view and strip it before dispatch. Preserve all native fields and provider-specific variants.",
+    "Relational and Code Mode are optional experiments, not exhaustive replacements. Conditional requirements enforced by host; provider sanitizers may strip top-level unions.",
+    "No model-supplied scope, audience, auth or internal capability fields."
+  ],
+  "native": [
+    {
+      "name": "terminal",
+      "description": "Execute shell in configured backend. Background jobs return a process session ID; don't rerun a pending command.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command"
+          },
+          "background": {
+            "type": "boolean",
+            "description": "Tracked background job",
+            "default": false
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Maximum seconds",
+            "minimum": 1
+          },
+          "workdir": {
+            "type": "string",
+            "description": "Absolute per-command working directory"
+          },
+          "pty": {
+            "type": "boolean",
+            "description": "Interactive local background PTY",
+            "default": false
+          },
+          "notify": {
+            "description": "Background completion or patterns",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "heartbeat": {
+            "type": "integer",
+            "description": "Background heartbeat; zero disables",
+            "minimum": 0,
+            "default": 0
+          },
+          "persist_on_release": {
+            "type": "boolean",
+            "description": "Only explicit user-requested persistence beyond session",
+            "default": false
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    },
+    {
+      "name": "process_manage",
+      "description": "Manage a tracked terminal process. Session ID required except list; submit adds Enter; write sends raw data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Action",
+            "enum": [
+              "list",
+              "poll",
+              "log",
+              "wait",
+              "kill",
+              "write",
+              "submit",
+              "close",
+              "handoff"
+            ]
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Native process session ID, not conversation ID"
+          },
+          "data": {
+            "type": "string",
+            "description": "Stdin or handoff purpose"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Wait seconds",
+            "minimum": 1
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Log line offset"
+          },
+          "acknowledge": {
+            "type": "boolean",
+            "description": "Acknowledge exited poll result"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Log lines",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "read_file",
+      "description": "Read numbered text lines or list a directory. Preserve native pagination and read tracking.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File or directory"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "One-based; negative tail",
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum lines",
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "search_files",
+      "description": "Search content by regex or files by glob.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regex or glob"
+          },
+          "target": {
+            "type": "string",
+            "description": "Search target",
+            "enum": [
+              "content",
+              "files"
+            ],
+            "default": "content"
+          },
+          "path": {
+            "type": "string",
+            "description": "Search root",
+            "default": "."
+          },
+          "file_glob": {
+            "type": "string",
+            "description": "Content file filter"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Result limit",
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Result offset",
+            "default": 0
+          },
+          "order": {
+            "type": "string",
+            "description": "File search order",
+            "enum": [
+              "discovery",
+              "modified"
+            ],
+            "default": "discovery"
+          },
+          "output_mode": {
+            "type": "string",
+            "description": "Content search projection",
+            "enum": [
+              "content",
+              "files_only",
+              "count"
+            ],
+            "default": "content"
+          },
+          "context": {
+            "type": "integer",
+            "description": "Surrounding lines",
+            "default": 0
+          }
+        },
+        "required": [
+          "pattern"
+        ]
+      }
+    },
+    {
+      "name": "write_file",
+      "description": "Write complete file; existing files require native current full read/write baseline. Preserve syntax and verification evidence.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File"
+          },
+          "content": {
+            "type": "string",
+            "description": "Complete contents"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "patch",
+      "description": "Targeted unique replacement; native variant may expose V4A multi-file patch.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File"
+          },
+          "old_string": {
+            "type": "string",
+            "description": "Unique matched text"
+          },
+          "new_string": {
+            "type": "string",
+            "description": "Replacement, empty deletes"
+          },
+          "replace_all": {
+            "type": "boolean",
+            "description": "Replace all",
+            "default": false
+          }
+        },
+        "required": [
+          "path",
+          "old_string",
+          "new_string"
+        ]
+      }
+    },
+    {
+      "name": "execute_code",
+      "description": "Run Python with granted Hermes tools. Print final result; persistent kernel may reset on timeout/interruption.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Python source"
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Discard kernel before execution"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "aphrodite_retrieve",
+      "description": "Resolve full hash or workspace path (path wins if both); optional substring query.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "description": "Full exact hash",
+            "pattern": "^[0-9a-fA-F]{8,64}$"
+          },
+          "query": {
+            "type": "string",
+            "description": "Case-insensitive matching lines"
+          },
+          "path": {
+            "type": "string",
+            "description": "Workspace-confined file"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "aphrodite_search",
+      "description": "Search previews/types only; miss is inconclusive; use catalog.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Preview/type keyword"
+          },
+          "type": {
+            "type": "string",
+            "description": "Exact CCR type"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "aphrodite_catalog",
+      "description": "List recorded CCR entries newest first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Catalog form",
+            "enum": [
+              "full",
+              "toc"
+            ],
+            "default": "full"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "native_plus": [
+    {
+      "name": "terminal",
+      "description": "Execute shell in configured backend. Background jobs return a process session ID; don't rerun a pending command.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command"
+          },
+          "background": {
+            "type": "boolean",
+            "description": "Tracked background job",
+            "default": false
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Maximum seconds",
+            "minimum": 1
+          },
+          "workdir": {
+            "type": "string",
+            "description": "Absolute per-command working directory"
+          },
+          "pty": {
+            "type": "boolean",
+            "description": "Interactive local background PTY",
+            "default": false
+          },
+          "notify": {
+            "description": "Background completion or patterns",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "heartbeat": {
+            "type": "integer",
+            "description": "Background heartbeat; zero disables",
+            "minimum": 0,
+            "default": 0
+          },
+          "persist_on_release": {
+            "type": "boolean",
+            "description": "Only explicit user-requested persistence beyond session",
+            "default": false
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    },
+    {
+      "name": "process_manage",
+      "description": "Manage a tracked terminal process. Session ID required except list; submit adds Enter; write sends raw data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Action",
+            "enum": [
+              "list",
+              "poll",
+              "log",
+              "wait",
+              "kill",
+              "write",
+              "submit",
+              "close",
+              "handoff"
+            ]
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Native process session ID, not conversation ID"
+          },
+          "data": {
+            "type": "string",
+            "description": "Stdin or handoff purpose"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Wait seconds",
+            "minimum": 1
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Log line offset"
+          },
+          "acknowledge": {
+            "type": "boolean",
+            "description": "Acknowledge exited poll result"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Log lines",
+            "minimum": 1
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "read_file",
+      "description": "Read numbered text lines or list a directory. Preserve native pagination and read tracking.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File or directory"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "One-based; negative tail",
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum lines",
+            "maximum": 2000
+          },
+          "view": {
+            "type": "string",
+            "description": "Exact default; explicit projection does not establish full-file coverage",
+            "enum": [
+              "full",
+              "signature",
+              "imports",
+              "exports",
+              "tests"
+            ],
+            "default": "full"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "search_files",
+      "description": "Search content by regex or files by glob.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regex or glob"
+          },
+          "target": {
+            "type": "string",
+            "description": "Search target",
+            "enum": [
+              "content",
+              "files"
+            ],
+            "default": "content"
+          },
+          "path": {
+            "type": "string",
+            "description": "Search root",
+            "default": "."
+          },
+          "file_glob": {
+            "type": "string",
+            "description": "Content file filter"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Result limit",
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Result offset",
+            "default": 0
+          },
+          "order": {
+            "type": "string",
+            "description": "File search order",
+            "enum": [
+              "discovery",
+              "modified"
+            ],
+            "default": "discovery"
+          },
+          "output_mode": {
+            "type": "string",
+            "description": "Content search projection",
+            "enum": [
+              "content",
+              "files_only",
+              "count"
+            ],
+            "default": "content"
+          },
+          "context": {
+            "type": "integer",
+            "description": "Surrounding lines",
+            "default": 0
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "pattern"
+        ]
+      }
+    },
+    {
+      "name": "write_file",
+      "description": "Write complete file; existing files require native current full read/write baseline. Preserve syntax and verification evidence.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File"
+          },
+          "content": {
+            "type": "string",
+            "description": "Complete contents"
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "patch",
+      "description": "Targeted unique replacement; native variant may expose V4A multi-file patch.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File"
+          },
+          "old_string": {
+            "type": "string",
+            "description": "Unique matched text"
+          },
+          "new_string": {
+            "type": "string",
+            "description": "Replacement, empty deletes"
+          },
+          "replace_all": {
+            "type": "boolean",
+            "description": "Replace all",
+            "default": false
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "path",
+          "old_string",
+          "new_string"
+        ]
+      }
+    },
+    {
+      "name": "execute_code",
+      "description": "Run Python with granted Hermes tools. Print final result; persistent kernel may reset on timeout/interruption.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Python source"
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Discard kernel before execution"
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "aphrodite_retrieve",
+      "description": "Resolve one scoped hash or authorized workspace path. Bounded exact retrieval or explicit partial/error; no unbounded recursion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "description": "Full exact hash",
+            "pattern": "^[0-9a-fA-F]{8,64}$"
+          },
+          "query": {
+            "type": "string",
+            "description": "Case-insensitive matching lines"
+          },
+          "path": {
+            "type": "string",
+            "description": "Workspace-confined file"
+          },
+          "fields": {
+            "type": "array",
+            "description": "Typed field selectors",
+            "items": {
+              "type": "string",
+              "description": "Field path"
+            }
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Offset in selected representation",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum units",
+            "minimum": 1
+          },
+          "budget": {
+            "type": "integer",
+            "description": "Maximum estimated output tokens",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation"
+          },
+          "exact": {
+            "type": "boolean",
+            "description": "Require exact selected representation",
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "aphrodite_search",
+      "description": "Search previews/types only; miss is inconclusive; use catalog.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Preview/type keyword"
+          },
+          "type": {
+            "type": "string",
+            "description": "Exact CCR type"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "aphrodite_catalog",
+      "description": "List recorded CCR entries newest first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Catalog form",
+            "enum": [
+              "full",
+              "toc"
+            ],
+            "default": "full"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "relational": [
+    {
+      "name": "search",
+      "description": "Discover files, symbols, tool schemas, or stored evidence. Choose domain; result is bounded.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain",
+            "enum": [
+              "file",
+              "symbol",
+              "tool",
+              "evidence"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "description": "Regex/glob/keyword appropriate to domain"
+          },
+          "path": {
+            "type": "string",
+            "description": "Workspace root when applicable"
+          },
+          "kind": {
+            "type": "string",
+            "description": "File query type",
+            "enum": [
+              "content",
+              "files"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "description": "Projection",
+            "items": {
+              "type": "string",
+              "description": "Field"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max results",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Continuation"
+          }
+        },
+        "required": [
+          "domain",
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read",
+      "description": "Read native file page, symbol relation, stored evidence or authorized tool description. Exactly one target; preserve coverage.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Workspace path"
+          },
+          "ref": {
+            "type": "string",
+            "description": "Opaque scoped reference"
+          },
+          "tool": {
+            "type": "string",
+            "description": "Discovered tool name"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Symbol, requires path or ref"
+          },
+          "view": {
+            "type": "string",
+            "description": "Representation",
+            "enum": [
+              "full",
+              "signature",
+              "imports",
+              "exports",
+              "tests",
+              "diagnostics",
+              "diff"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Offset, native file lines are one-based"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Limit",
+            "minimum": 1
+          },
+          "budget": {
+            "type": "integer",
+            "description": "Estimated output-token budget",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Continuation"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply",
+      "description": "Perform native authorized file mutation. Select operation; no authority bypass.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "description": "Mutation",
+            "enum": [
+              "write",
+              "replace",
+              "patch"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Workspace path"
+          },
+          "content": {
+            "type": "string",
+            "description": "Complete replacement"
+          },
+          "old_string": {
+            "type": "string",
+            "description": "Unique existing text"
+          },
+          "new_string": {
+            "type": "string",
+            "description": "Replacement text"
+          },
+          "replace_all": {
+            "type": "boolean",
+            "description": "Replace all"
+          },
+          "patch": {
+            "type": "string",
+            "description": "V4A patch body; model-family handling retained"
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "run",
+      "description": "Execute native terminal or Python. Exactly one command/code matching kind; approval rules unchanged.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Execution kind",
+            "enum": [
+              "shell",
+              "python"
+            ]
+          },
+          "command": {
+            "type": "string",
+            "description": "Shell command"
+          },
+          "code": {
+            "type": "string",
+            "description": "Python code"
+          },
+          "workdir": {
+            "type": "string",
+            "description": "Native shell workdir"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Shell seconds",
+            "minimum": 1
+          },
+          "background": {
+            "type": "boolean",
+            "description": "Native shell background only"
+          },
+          "notify": {
+            "description": "Native shell background notification",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "pty": {
+            "type": "boolean",
+            "description": "Native shell PTY"
+          },
+          "heartbeat": {
+            "type": "integer",
+            "description": "Native shell background heartbeat",
+            "minimum": 0
+          },
+          "persist_on_release": {
+            "type": "boolean",
+            "description": "Explicit user intent"
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Python kernel reset"
+          },
+          "view": {
+            "type": "string",
+            "description": "Model delivery preference; auto is conservative; full preserves available native content; ack only if semantically sufficient",
+            "enum": [
+              "auto",
+              "full",
+              "diff",
+              "ref",
+              "ack"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "state",
+      "description": "Inspect native process or CCR catalog/stats. Process mutations are explicitly named and authorized.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain",
+            "enum": [
+              "process",
+              "evidence"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "description": "Operation",
+            "enum": [
+              "list",
+              "poll",
+              "log",
+              "wait",
+              "kill",
+              "write",
+              "submit",
+              "close",
+              "handoff",
+              "stats",
+              "catalog"
+            ]
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Native process ID"
+          },
+          "data": {
+            "type": "string",
+            "description": "Process input/handoff"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Wait seconds",
+            "minimum": 1
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Log offset"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Log limit",
+            "minimum": 1
+          },
+          "acknowledge": {
+            "type": "boolean",
+            "description": "Acknowledge exit"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Evidence catalog",
+            "enum": [
+              "full",
+              "toc"
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "code_mode": [
+    {
+      "name": "discover",
+      "description": "Find granted tool definitions by semantic query; list only allowed tools.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Tool query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Limit",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "describe",
+      "description": "Fetch precise schema for a discovered and still-granted tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tool name"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "execute_code",
+      "description": "Run Python with granted Hermes tools. Print final result; persistent kernel may reset on timeout/interruption.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Python source"
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Discard kernel before execution"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    }
+  ]
+}

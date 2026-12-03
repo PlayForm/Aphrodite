@@ -1,0 +1,75 @@
+# Illustrative candidate manifest; NOT a supported CLI/config today.
+# No live calls are authorized by this file. Paths and IDs are placeholders.
+schema_version = 1
+name = "rust-harness-orientation"
+suites = ["replay", "service", "conversation"]
+repetitions = 3
+randomization_seed = 7331
+max_concurrent_cells = 1
+live_enabled = false
+max_spend_usd = "0.00"
+max_cell_seconds = 900
+cache_conditions = ["cold", "warm"]
+
+[[hermes]]
+id = "hermes-pinned"
+executable = "artifacts/hermes/bin/hermes"
+revision = "403e21026342e4fb5856fee10926213e10b9e678"
+sha256 = "REPLACE_WITH_VERIFIED_DIGEST"
+
+[[aphrodite]]
+id = "development"
+binary = "artifacts/development/aphrodite"
+dylib = "artifacts/development/libaphrodite_hermes"
+loader = "artifacts/development/plugin"
+revision = "58f576e90f1ce21c3f2a248a1db20a3b9fa5d2cb"
+binary_sha256 = "REPLACE_WITH_VERIFIED_DIGEST"
+dylib_sha256 = "REPLACE_WITH_VERIFIED_DIGEST"
+loader_revision = "bfa900f4792b0be4f18519d3c01319e4fd6073b2"
+
+[[aphrodite]]
+id = "historical-example"
+# Resolve and validate actual release pair before adding to eligible matrix.
+binary_version = "1.8.2"
+plugin_version = "2.3.3"
+binary_sha256 = "REPLACE_WITH_VERIFIED_DIGEST"
+dylib_sha256 = "REPLACE_WITH_VERIFIED_DIGEST"
+
+[[models]]
+id = "mock"
+provider = "fixture"
+model = "fixture-model"
+api_mode = "chat_completions"
+live = false
+
+[[models]]
+id = "operator-selected"
+provider = "REPLACE"
+model = "REPLACE_EXACT_MODEL"
+api_mode = "REPLACE"
+credential_env = "BENCH_PROVIDER_TOKEN"
+live = true
+
+[[policies]]
+id = "native"
+topology = "hermes-native"
+
+[[policies]]
+id = "inline"
+topology = "plugin-inline"
+
+[[policies]]
+id = "token"
+topology = "plugin-token"
+
+[[tasks]]
+id = "coding"
+version = "v1"
+fixture = "Fixture/Task/Coding"
+scorer = "coding-v1"
+
+[[tasks]]
+id = "debugging"
+version = "v1"
+fixture = "Fixture/Task/Debugging"
+scorer = "debugging-v1"

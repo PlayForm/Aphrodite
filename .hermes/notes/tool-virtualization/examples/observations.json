@@ -1,0 +1,737 @@
+{
+  "status": "synthetic-not-live-captures",
+  "note": "Before payloads are abbreviated illustrative JSON, not authoritative native result schema. Digests/sizes/IDs are placeholders. After metadata is an expected design behavior, not current wire.",
+  "cases": [
+    {
+      "id": "terminal-clean",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo fmt --check"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "",
+        "error": null
+      },
+      "after": {
+        "delivery": "ack",
+        "text": "OK | formatting check passed",
+        "outcome": "success"
+      },
+      "reason": "Empty output plus verified exit; no claim that build or tests passed."
+    },
+    {
+      "id": "terminal-build",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "Checking demo\nFinished dev profile",
+        "error": null
+      },
+      "after": {
+        "delivery": "project",
+        "text": "OK | cargo check passed",
+        "outcome": "success"
+      },
+      "reason": "Only known command semantics; warning-free fixture."
+    },
+    {
+      "id": "terminal-warning",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "warning: unused import at src/lib.rs:3\nFinished",
+        "error": null
+      },
+      "after": {
+        "delivery": "project",
+        "text": "OK | warning: unused import src/lib.rs:3",
+        "outcome": "success"
+      },
+      "reason": "Do not hide actionable warning."
+    },
+    {
+      "id": "terminal-error",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check"
+      },
+      "before": {
+        "exit_code": 101,
+        "output": "error[E0432]: unresolved import at src/lib.rs:7\nhelp: check the module export",
+        "error": null
+      },
+      "after": {
+        "delivery": "reference",
+        "text": "ERR 101 | E0432 src/lib.rs:7 unresolved import; check export | <<<CCR:0123456789abcdef|build_error|120>>>",
+        "outcome": "failure",
+        "requires_recoverable_ref": true
+      },
+      "reason": "Synthetic digest/size stand-in; actual emitted marker must name stored exact sanitized bytes."
+    },
+    {
+      "id": "terminal-data",
+      "tool": "terminal",
+      "args": {
+        "command": "printf '42\\n'"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "42\n",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Output is the requested data even on success."
+    },
+    {
+      "id": "terminal-nomatch",
+      "tool": "terminal",
+      "args": {
+        "command": "grep -n needle fixture.txt"
+      },
+      "before": {
+        "exit_code": 1,
+        "output": "",
+        "error": null
+      },
+      "after": {
+        "delivery": "project",
+        "text": "NO MATCH | exit 1",
+        "outcome": "success"
+      },
+      "reason": "Command-specific no-match outcome; native exit preserved, not generic failure."
+    },
+    {
+      "id": "terminal-interrupt",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo test"
+      },
+      "before": {
+        "exit_code": 130,
+        "output": "[Command interrupted]",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "cancelled"
+      },
+      "reason": "Do not infer from exit code alone; explicit native interruption."
+    },
+    {
+      "id": "terminal-timeout",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo test",
+        "timeout": 1
+      },
+      "before": {
+        "exit_code": 124,
+        "output": "partial output",
+        "error": "timeout"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "unknown"
+      },
+      "reason": "Fixture not authoritative native timeout shape; preserve actual runtime metadata."
+    },
+    {
+      "id": "terminal-background",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo test",
+        "background": true,
+        "notify": true
+      },
+      "before": {
+        "status": "running",
+        "session_id": "proc_fixture_1"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "pending"
+      },
+      "reason": "Native process session ID preserved. No rerun."
+    },
+    {
+      "id": "process-poll",
+      "tool": "process_manage",
+      "args": {
+        "action": "poll",
+        "session_id": "proc_fixture_1"
+      },
+      "before": {
+        "status": "running",
+        "output": "Compiling demo"
+      },
+      "after": {
+        "delivery": "project",
+        "text": "PENDING | proc_fixture_1 | Compiling demo",
+        "outcome": "pending"
+      },
+      "reason": "Only if native ID and pending semantics remain visible."
+    },
+    {
+      "id": "process-failed",
+      "tool": "process_manage",
+      "args": {
+        "action": "poll",
+        "session_id": "proc_fixture_1"
+      },
+      "before": {
+        "status": "exited",
+        "exit_code": 101,
+        "output": "test failed: parser"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure"
+      },
+      "reason": "Poll result must not become generic OK."
+    },
+    {
+      "id": "read-exact",
+      "tool": "read_file",
+      "args": {
+        "path": "src/lib.rs",
+        "offset": 1,
+        "limit": 10
+      },
+      "before": {
+        "content": "1|pub fn parse() {}\n",
+        "total_lines": 1,
+        "truncated": false
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Essential native bypass."
+    },
+    {
+      "id": "read-page",
+      "tool": "read_file",
+      "args": {
+        "path": "src/lib.rs",
+        "offset": 1,
+        "limit": 10
+      },
+      "before": {
+        "content": "1|pub fn parse() {}\n",
+        "total_lines": 300,
+        "truncated": true,
+        "next_offset": 11
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "partial"
+      },
+      "reason": "Preserve native continuation. Fixture excerpt is abbreviated."
+    },
+    {
+      "id": "read-unchanged",
+      "tool": "read_file",
+      "args": {
+        "path": "src/lib.rs",
+        "offset": 1,
+        "limit": 10
+      },
+      "before": {
+        "status": "unchanged",
+        "dedup": true,
+        "content_returned": false,
+        "path": "src/lib.rs"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Native dedup cannot establish residency if earlier content was hidden."
+    },
+    {
+      "id": "search-count",
+      "tool": "search_files",
+      "args": {
+        "pattern": "Parser",
+        "path": "src",
+        "output_mode": "count"
+      },
+      "before": {
+        "total_count": 3,
+        "matches": [
+          {
+            "path": "src/parser.rs",
+            "count": 2
+          },
+          {
+            "path": "src/lib.rs",
+            "count": 1
+          }
+        ]
+      },
+      "after": {
+        "delivery": "project",
+        "text": "3 matches | src/parser.rs 2; src/lib.rs 1",
+        "outcome": "success"
+      },
+      "reason": "Illustrative result fields; verify actual native adapter."
+    },
+    {
+      "id": "search-page",
+      "tool": "search_files",
+      "args": {
+        "pattern": "Parser",
+        "limit": 2
+      },
+      "before": {
+        "matches": [
+          {
+            "path": "src/a.rs",
+            "line": 4
+          },
+          {
+            "path": "src/b.rs",
+            "line": 9
+          }
+        ],
+        "truncated": true
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "partial"
+      },
+      "reason": "Preserve pagination; don't infer global total."
+    },
+    {
+      "id": "write-verified",
+      "tool": "write_file",
+      "args": {
+        "path": "scratch.txt",
+        "content": "hello\n"
+      },
+      "before": {
+        "path": "scratch.txt",
+        "verified": true,
+        "error": null
+      },
+      "after": {
+        "delivery": "project",
+        "text": "OK | scratch.txt written; hash verified",
+        "outcome": "success"
+      },
+      "reason": "No extra read merely to verify hash; syntax checks still matter."
+    },
+    {
+      "id": "write-refused",
+      "tool": "write_file",
+      "args": {
+        "path": "scratch.txt",
+        "content": "hello\n"
+      },
+      "before": {
+        "error": "Existing file requires a current full read",
+        "verified": false
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure"
+      },
+      "reason": "No bypass via retrieve or projected signature."
+    },
+    {
+      "id": "patch-warning",
+      "tool": "patch",
+      "args": {
+        "path": "src/lib.rs",
+        "old_string": "a()",
+        "new_string": "b()"
+      },
+      "before": {
+        "success": true,
+        "diff": "-a()\n+b()",
+        "warning": "new lint warning"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "unknown"
+      },
+      "reason": "Patch result fields illustrative; preserve warnings and verification."
+    },
+    {
+      "id": "patch-ambiguous",
+      "tool": "patch",
+      "args": {
+        "path": "src/lib.rs",
+        "old_string": "a()",
+        "new_string": "b()"
+      },
+      "before": {
+        "error": "Multiple matches; provide unique context"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure"
+      },
+      "reason": "Never repeat mutation automatically."
+    },
+    {
+      "id": "code-result",
+      "tool": "execute_code",
+      "args": {
+        "code": "print(42)"
+      },
+      "before": {
+        "status": "success",
+        "output": "42\n"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Printed data is final observation."
+    },
+    {
+      "id": "code-inner-error",
+      "tool": "execute_code",
+      "args": {
+        "code": "print('done')"
+      },
+      "before": {
+        "status": "success",
+        "output": "done\n",
+        "tool_errors": [
+          {
+            "tool": "read_file",
+            "error": "not found"
+          }
+        ]
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "partial"
+      },
+      "reason": "Script success does not erase nested failures."
+    },
+    {
+      "id": "code-reset",
+      "tool": "execute_code",
+      "args": {
+        "code": "print(data)"
+      },
+      "before": {
+        "status": "error",
+        "error": "NameError",
+        "kernel": "reset"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure"
+      },
+      "reason": "Never claim persistence after reset."
+    },
+    {
+      "id": "programmatic-read",
+      "tool": "read_file",
+      "args": {
+        "path": "src/lib.rs"
+      },
+      "before": {
+        "content": "1|pub fn parse() {}\n"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success",
+        "audience": "program"
+      },
+      "reason": "Return native JSON string unchanged, not CCR."
+    },
+    {
+      "id": "programmatic-terminal",
+      "tool": "terminal",
+      "args": {
+        "command": "printf '[]'"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "[]",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success",
+        "audience": "program"
+      },
+      "reason": "No early transform or automatic background."
+    },
+    {
+      "id": "unknown-audience",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "Finished",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "unknown",
+        "audience": "unknown"
+      },
+      "reason": "Unknown audience is pass-through."
+    },
+    {
+      "id": "retrieve-narrow",
+      "tool": "aphrodite_retrieve",
+      "args": {
+        "hash": "0123456789abcdef",
+        "query": "E0432"
+      },
+      "before": {
+        "found": true,
+        "source": "ccr",
+        "hash": "0123456789abcdef",
+        "content": "error[E0432]: unresolved import"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Own tool bypass; do not recursively recompress."
+    },
+    {
+      "id": "retrieve-miss",
+      "tool": "aphrodite_retrieve",
+      "args": {
+        "hash": "0123456789abcdef"
+      },
+      "before": {
+        "found": false,
+        "error": "Unknown hash"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure"
+      },
+      "reason": "No lookup in last global session."
+    },
+    {
+      "id": "search-miss",
+      "tool": "aphrodite_search",
+      "args": {
+        "query": "unseen content"
+      },
+      "before": {
+        "query": "unseen content",
+        "total": 0,
+        "results": []
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Preview search miss does not establish missing full content."
+    },
+    {
+      "id": "storage-failure",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo check"
+      },
+      "before": {
+        "exit_code": 101,
+        "output": "error[E0432]: unresolved import",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure",
+        "store_available": false
+      },
+      "reason": "No reference may be emitted without durable evidence."
+    },
+    {
+      "id": "unknown-tool",
+      "tool": "connector_unknown",
+      "args": {
+        "id": "x"
+      },
+      "before": {
+        "ok": true,
+        "record": {
+          "id": "x",
+          "status": "pending"
+        }
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "unknown"
+      },
+      "reason": "Unknown envelope, never collapse generic ok to success."
+    },
+    {
+      "id": "mcp-error",
+      "tool": "mcp_fixture",
+      "args": {},
+      "before": {
+        "isError": true,
+        "content": [
+          {
+            "type": "text",
+            "text": "Authorization required"
+          }
+        ]
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "failure"
+      },
+      "reason": "Preserve consent/error."
+    },
+    {
+      "id": "mcp-structured",
+      "tool": "mcp_fixture",
+      "args": {},
+      "before": {
+        "structuredContent": {
+          "rows": [
+            {
+              "id": 1,
+              "state": "open"
+            }
+          ]
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "1 row"
+          }
+        ]
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "unknown"
+      },
+      "reason": "Project only known output schema; preserve typed fields for program."
+    },
+    {
+      "id": "multimodal",
+      "tool": "vision_analyze",
+      "args": {},
+      "before": {
+        "content": [
+          {
+            "type": "image",
+            "source": {
+              "type": "fixture",
+              "id": "image-1"
+            }
+          }
+        ]
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "unknown"
+      },
+      "reason": "Synthetic multimodal payload. Don't stringify or omit image."
+    },
+    {
+      "id": "approval",
+      "tool": "terminal",
+      "args": {
+        "command": "git push"
+      },
+      "before": {
+        "error": "User approval required",
+        "status": "pending_approval"
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "pending"
+      },
+      "reason": "Do not execute again or substitute authorization."
+    },
+    {
+      "id": "secret-sentinel",
+      "tool": "terminal",
+      "args": {
+        "command": "printenv"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "API_KEY=[REDACTED]",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Only sanitized result fixture; test synthetic canary absent across archive and logs."
+    },
+    {
+      "id": "full-request",
+      "tool": "terminal",
+      "args": {
+        "command": "cargo test",
+        "view": "full"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "running 3 tests\nall passed",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Proposed view stripped before native dispatch."
+    },
+    {
+      "id": "explicit-ack-data",
+      "tool": "terminal",
+      "args": {
+        "command": "printf '42\\n'",
+        "view": "ack"
+      },
+      "before": {
+        "exit_code": 0,
+        "output": "42\n",
+        "error": null
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "success"
+      },
+      "reason": "Unsafe ack preference can be overridden by policy."
+    },
+    {
+      "id": "cancelled-mutation",
+      "tool": "patch",
+      "args": {
+        "path": "src/lib.rs",
+        "old_string": "a()",
+        "new_string": "b()"
+      },
+      "before": {
+        "error": "Interrupted during update",
+        "partial": true
+      },
+      "after": {
+        "delivery": "full",
+        "outcome": "partial"
+      },
+      "reason": "Report unknown/partial effect; never reapply without reconciliation."
+    }
+  ]
+}
