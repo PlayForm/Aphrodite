@@ -129,8 +129,28 @@ Never hard reset or overwrite an auto-committer's unrelated work.
   it, not by skipping it: the value takes the subject (`Subject.rs` holding
   `Enum`) and the producer takes the verb (`Subject/Classify.rs` holding `Fn`),
   so call sites become `Subject::Classify::Fn` while `Subject::Enum::Variant`
-  loses one segment. A blanket regex cannot tell the two cases apart, so scope
-  it to the module names you actually collapsed.
+  loses one segment.  A blanket regex cannot tell the two cases apart, so scope
+  it to the module names you actually collapsed - and anchor each rewrite on
+  the owning path prefix, not on the bare module name. A scoped name is also
+  an INTERIOR segment of other families' paths: collapsing `Guard::Fn::Fn` for
+  your own `Read/Guard` equally matches
+  `crate::Home::Environment::Guard::Fn::Fn` in an unmigrated neighbour, which
+  retargets that call at the module and still parses. A whitelist of collapsed
+  names is necessary, never sufficient. The foreign hit surfaces as an
+  unexplained `old - new` line in the code multiset, so read every such line
+  whose family is not yours before calling the move lossless - and sweep the
+  `//` comments too, because the code multiset drops them and a collapsed
+  path inside one survives the proof broken.
+- A leaf named `Fn.rs` is not proof of one function. The filename names the
+  MODULE; the items inside can be several independent definitions
+  (`Entry/Fn.rs` holding `After`, `Before` and a shared private `Pair`). Scan
+  every leaf's top-level item count before planning the wave, split each extra
+  item into its own subject-named file, and give a helper that two of them share
+  `pub(super)` - it moves into a sibling module, so the private visibility it had
+  beside them no longer reaches its callers. The structural resolvers report the
+  missed split only as a stale item path in a `use` (`Entry::Fn::After` once the
+  module collapsed to `Entry`), which reads like an import bug rather than a
+  missing file.
 - A module-level `const` or private helper that only its own item uses is an
   implementation detail of that item, not a new independent definition: keep
   it in the same file when relocating. The landed cards of this wave already

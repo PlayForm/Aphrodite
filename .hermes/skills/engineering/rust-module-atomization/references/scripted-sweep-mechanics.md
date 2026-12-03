@@ -19,8 +19,18 @@ per file with the anchor it matched.
   included. A teardown that removes only the leaves and then asserts "no
   leftover files" stops MID-teardown - every new file written, every leaf gone,
   the facades still standing - which is the one state that reads as success in
-  a directory listing and is not. Delete the facades in the same pass, and make
+  a directory listing and is not.  Delete the facades in the same pass, and make
   that leftover check a pre-write inventory assertion, not a post-write one.
+- A teardown that walks the scope directories and deletes every file deletes
+  your own output. The pass writes the merged targets first, and they sit under
+  the same directories the legacy leaves came from (`Terminal/Entry.rs` beside
+  `Terminal/Entry/Fn.rs`), so `for f in walk(scope): remove(f)` erases them
+  together with the legacy files - only the top-level `Node.rs` files escape,
+  and the tree reads as a half-applied move. Build the target set from the move
+  table and skip it explicitly (`if rel in targets: continue`), or delete the
+  legacy files BEFORE writing any target. Snapshot the legacy inventory first
+  and assert `removed == len(legacy)` so an over-match stops the pass instead
+  of shrinking the tree silently.
 - Prune the emptied tree bottom-up and never sort the walk. `sorted(os.walk(d,
   topdown=False))` restores parent-before-child, so the first `rmdir` of a
   parent hits a non-empty directory, raises, and aborts the teardown with files
@@ -119,6 +129,39 @@ Track the `use` state per line: set it on a line whose stripped text starts
 `use `, clear it on a line ending `;`. That covers every brace-group shape in
 this tree, including a group whose members resolve through two crate roots.
 
+## A renamed item is a second rewrite shape, not the kind-pair collapse
+
+`X::Kind::Kind` -> `X::Kind` collapses a kind DIRECTORY. A leaf that held a
+named item (`Struct.rs` with `struct Accumulator`) collapses differently: the
+module loses its kind segment AND the item is renamed to the kind, so the
+call-site path is `X::Struct` with the trailing old item name gone
+(`X::Struct::Accumulator` -> `X::Struct`). A `::Kind::Kind` regex misses it, and
+a blanket "drop the last segment" rule corrupts every path that ends in a real
+item name. Enumerate both shapes from the move table before sweeping -
+`(path, kind, kind)` for a kind directory, `(path, kind, old_item)` for a renamed
+item - and apply the longer suffixes first.
+
+The renamed-item case needs an IMPOSED alias, not just a shorter path: the body
+still spells `Accumulator::NewWithin(..)`, so the `use` that binds the type must
+emit `...::Output::Struct as Accumulator`. Model rules as
+`(old suffix, new suffix, alias to impose)` over the segment tuple and set the
+alias when the rule fires; embedding ` as Accumulator` in a replacement STRING
+instead breaks the next pass, because the regrouped path then contains a
+fragment that is not a path segment.
+
+## One alias rule, one file that must not take it
+
+An imposed alias is global to the family, and the merged file that declares a
+child of that name is the exception: `Registry/Capacity/Struct.rs` renamed to
+`struct Struct` wants `Registry::Capacity::Struct as Capacity` at its consumers,
+but `Registry.rs` itself declares `pub mod Capacity;`, so the same import there
+is E0255. Keep a per-file suppress list keyed by the REWRITTEN suffix
+(`Runtime::Poll::Registry::Capacity::Struct`) and drop the entry BEFORE
+regrouping - editing the import afterwards means re-parsing a rendered group -
+then qualify the one type position that used the alias (`Bound:Capacity::Struct`).
+A suppressed member with no type position to qualify is a member you never
+needed to import.
+
 ## Doc blocks when two files become one
 
 `facade_doc + "\n" + leaf_doc` glues the facade's last `//!` line directly onto
@@ -194,6 +237,17 @@ rust-semantic-migration's `check-mod-declarations.py` at the CRATE ROOT: a
 scripted pass creates module declarations as fast as it creates files, and a declaration whose file never got written is E0583 that no anchor assertion
 catches.
 
+A leftover `X/mod.rs` beside the new `X.rs` is invisible to BOTH resolvers.
+`check-mod-declarations.py` reports `missing=0`, because nothing declares `X`
+twice and it has no collision to report; `check-orphan-modules.py` files the
+leftover under its legacy-facade count instead of calling it an orphan. Only the
+compiler sees it, as E0761, and a deferred-build wave has no compiler. So the
+pass is not finished when the writes and deletes succeed: close it with
+`find <scope> -name mod.rs` and require exactly the context roots you
+deliberately kept (the crate-level `Node.rs` equivalents), reading the file list
+rather than a count of zero - a scan rooted at the family instead of the scope
+reports a clean zero while the sibling facade sits one level up.
+
 ## The doc extractor stops at the first item
 
 A `split_doc`-style helper that returns the leading `//!` block returns ONLY the
@@ -212,6 +266,14 @@ them: `#[cfg(test)] pub mod Guard;` becomes `pub mod Guard;` and the gate is gon
 with no anchor to fail on. When the list must be reordered (alphabetical in the
 landing tree), sort the lines you read rather than the names you remember, and
 carry each line's preceding attribute with it.
+
+Subtract the child whose file you just merged in. The facade's list is the
+subtree's shape BEFORE the merge, so `Task/Status/Stored/mod.rs` still says
+`pub mod Struct;` after `Struct.rs` became the body of `Stored.rs`; emitting it
+declares a file that does not exist, and the declaration resolver is the only
+gate that reports it (`missing=1` on a line you skim past in a 1,400-line
+check). Read the facade's list, then delete the entry naming the leaf you
+merged.
 
 ## A renamed module at the HEAD of a brace group is a different string
 
@@ -232,6 +294,14 @@ members lose one kind segment. A repo-wide bare `::Kind::Kind` grep is useless
 as a signal - it returns thousands of lines from families other cards have not
 migrated yet - so scope it to your subtree plus the call sites you enumerated,
 and read the count per file, never repo-wide.
+
+Enumerate the rewrite set by grepping the OLD fragments over the subtree, not
+by listing the `use` statements. A fully-qualified call expression carries the
+same collapsed tail and appears nowhere in a `use`:
+`crate::Hook::Passthrough::Fn::Fn(Reason.Text())` survives every import-oriented
+rule and fails at the call as E0433. After the pass, grep the subtree for the
+bare kind pair, classify each hit by owner, and repair every hit in your own
+families - a hit in an unmigrated neighbour belongs to that card.
 
 ## A failed anchor aborts before any write - and never via `SystemExit`
 

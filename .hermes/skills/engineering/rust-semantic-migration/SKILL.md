@@ -90,11 +90,18 @@ find crates/*/Source -name '*.rs' -exec basename {} \; | sort | uniq -c | sort -
 ```
 
 Measured on the baseline: 1,097 `mod.rs`, 670 `Fn.rs`, 141 `Struct.rs`, 96
-`Enum.rs`, 59 `Const.rs`. A tree in that shape is already atomic at the leaf - the
+`Enum.rs`, 59 `Const.rs`. A tree in that shape is MOSTLY atomic at the leaf - the
 wave is facade dissolution (`mod.rs` to inline `mod`, `X/Fn.rs` to `X.rs`) plus
 kind-renaming of items and their call sites, NOT wholesale family transposition.
-Size and card the phases from the histogram, not from the directory listing: it
-tells you where the edits actually are.
+"Mostly" is load-bearing: `<X>/Fn.rs` names the MODULE, not the item, so one leaf
+can hold several independent functions (`Entry/Fn.rs` with `After`, `Before` and
+a shared private `Pair` is three files, not one). Count top-level items per leaf
+before sizing the card - one regex over the dump
+(`^(pub\S*\s+)?(fn|struct|enum|const|static|type)\s+`) prints every multi-item
+file in a single pass, and the test tree is the only expected multi-item family.
+Size and card the phases from the histogram PLUS that scan, not from the
+directory listing: the histogram tells you where the edits are, the scan tells
+you how many files each one becomes.
 
 ## Phase 1 - Classify before moving
 
@@ -217,6 +224,14 @@ planned count, and refuse to report unless they are equal and the old line total
 is non-zero; treat `old - new == 0` next to a non-empty `new - old` as a broken
 baseline, never as a pass.
 
+The mirror failure is on the CANDIDATE side. A new-file list built by walking
+only the scope directories misses every `Node.rs` that sits BESIDE its `Node/`
+directory (`Terminal.rs`, `ToolResult.rs`), so the new counter is short and the
+verdict reads as a large `old - new` against an EMPTY `new - old` - the same
+broken proof from the other end. Collect the candidate set as `walk(dir)` PLUS
+`dir + ".rs"` for each node, print the new file count beside the old, and treat
+an empty `new - old` as a broken candidate baseline.
+
 Scope the doc multiset to the same file set as the code multiset and expect
 false drops. A namespace-only facade's `//!` block lands in no moved leaf - it
 lands in the parent declaration index (`Source/Transport.rs`) as an inline
@@ -226,6 +241,14 @@ line in the handoff as relocated rather than lost. The same applies to a facade
 one-liner you deliberately dropped because the leaf's doc already carries it,
 and to a sentence the move falsified (`The item lives in \`Const.rs\`` once the
 item lives in the file that declared it).
+
+A third false drop is INDENTATION. A facade's `//!` lines that land inside an
+inline `mod X { ... }` block gain a leading tab, so a strict line multiset
+reports every one of them missing while the block holds them verbatim - 30 of 32
+"lost" doc lines in one wave were this. Strip leading whitespace from both sides
+before concluding a doc line was lost, and keep the strict comparison for the
+verdict so a genuinely reworded or re-addressed line still surfaces. The two
+lines that survive the strip are the move's real doc edits; name them.
 
 Two baselines, and they disagree: the WORKING TREE is the source of truth for
 content, HEAD is the source of truth for originality. An earlier card may
@@ -341,8 +364,15 @@ calling it a break; a count in the hundreds with a clean `fail` is that noise,
 not a broken graph. For the exact answer run
 `python3 <skill-dir>/scripts/check-mod-declarations.py <crate>/Source`:
 it resolves each declaration against the logical module directory and tracks
-inline `mod Y { ... }` ancestors, so it reports only genuinely missing files and
-both-file/mod.rs collisions. Pass the crate root alone, not a subtree: the
+inline `mod Y { ... }` ancestors, so it reports genuinely missing files and the
+collisions among declarations it resolves. It does NOT report a surviving
+`X/mod.rs` beside a new `X.rs` when nothing declares `X` a second time - that
+pair is E0761, a compile-only error, and a deferred-build wave reaches the
+handoff with it intact (measured: `checked=1397 missing=0` while fifteen
+`X.rs`/`X/mod.rs` pairs still stood). End every facade-collapse pass with the
+inventory assertion that `find <scope> -name mod.rs` lists only the context
+roots you deliberately kept (`Hook/mod.rs`); the file count, not the resolver,
+is that gate. Pass the crate root alone, not a subtree: the
 subtree form filters out the named node files that sit beside their
 directories, so its `checked` count reads like a pass while those declarations
 go unchecked. Run it at the CRATE ROOT: a named node file (`Context/Flow.rs`) sits BESIDE its directory, so a

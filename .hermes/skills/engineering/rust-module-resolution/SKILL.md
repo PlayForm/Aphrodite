@@ -94,10 +94,16 @@ and leave the leaves where they are. A wave that defers the build still catches
 this: rust-semantic-migration's `scripts/check-use-paths.py` reports it as
 `e0583`, which is why that resolver runs before the handoff.
 
-Use a pure inline namespace only when there is no canonical atomic item for
-it. If an index grows to dominate its owner, document a named declaration-only
-file exception; do not generate code or create thousands of lines in
-Library.rs simply to meet a count. Keep the module order deterministic and
+Use a pure inline namespace only when there is no canonical atomic item for it
+and the node is small. A node with several children and a substantive doc takes
+the named declaration-only `Node.rs` beside its `Node/` directory - the landed
+tree's shape (`Content.rs`, `Runtime.rs`, `Content/Prepared.rs`) - which keeps
+the doc out of the shared root and gives review one file to read; inlining that
+doc would put it inside a declaration index another card also edits. A node
+with ONE child and no definition of its own is usually better collapsed into
+the subject file (`Outcome/Record/Fn.rs` -> `Outcome.rs`) than materialized at
+all. Do not generate code or create thousands of lines in Library.rs simply to
+meet a count. Keep the module order deterministic and
 preserve cfg annotations, docs and visibility. Which doc survives a collapse
 depends on its shape: a namespace-only facade keeps its doc verbatim on the
 inline block, re-addressing only the path references it names; a facade whose
@@ -109,7 +115,10 @@ the facade doc is the leaf's one-line summary PLUS a rationale the leaf lacks
 (the two halves fail differently, so they are split). Keep the facade doc alone
 and drop the leaf's duplicate line - keeping both repeats the same sentence
 twice, and dropping the facade loses the only statement of why the split
-exists. When one `//!` block describes a pair of
+exists. A scripted assembler can encode the whole choice as: emit exactly ONE
+block, the longer of facade and leaf, ties keeping the facade - and print the
+dropped block beside the kept one, so a paragraph that carried unique rationale
+is visible in the batch output instead of silently gone. When one `//!` block describes a pair of
 consts that must split into two files, the block stays on the first file and the
 second takes a one-line module doc lifted from its own item doc; do not invent a
 second paragraph and do not duplicate the shared one into both files.
@@ -218,7 +227,19 @@ the members too: turning `use crate::{Resolve::X, Session::State::Struct}` into
 own leading `Session::`; leaving it in produces `crate::Session::Session::...`,
 which still parses as a path and so surfaces late and far from the edit. Use
 the single-root form only when all members really do share the new root;
-otherwise split into one `use` per root. Resolve self/super, nested use trees, glob imports, local aliases,
+otherwise split into one `use` per root. A brace group whose ROOT is
+unchanged still hides a moved prefix inside its members: moving `Prefetch`
+under `Runtime` leaves `use crate::{Prefetch::Outcome::Enum,
+Session::State::Struct};` with no `crate::Prefetch` substring to replace, so a
+`text.replace("crate::Prefetch", "crate::Runtime::Prefetch")` pass misses it -
+the members are the only place the old root appears. A bare `Prefetch::`
+replacement then over-corrects the members already rewritten, and
+`crate::Runtime::Runtime::Prefetch` still parses, so it surfaces late. Rewrite
+the member root with a lookbehind that excludes both a segment separator and
+the new prefix (`(?<![\w:])Prefetch::` -> `Runtime::Prefetch::`, applied AFTER
+the `crate::Prefetch` pass), and cover the multi-line member form
+(`use crate::{\n\tPrefetch::{...},\n\tSession::...,\n};`) where the member
+begins a line and no `crate::` precedes it at all. Resolve self/super, nested use trees, glob imports, local aliases,
 associated paths, type positions and macro paths. Keep a local import alias
 when needed to distinguish two Fn/Struct imports; local use aliases are not
 public re-exports. An alias may NOT equal a module declared in the same file
@@ -269,9 +290,14 @@ resolver cannot catch this one**: it validates declarations that exist, so a
 file nothing declares is never compiled and the tree reports `missing=0`. A
 hand-built merged file that gains `Middleware.rs` but not `pub mod Middleware;`
 is invisible to every resolver and to a `cargo check` of the parent. Run
-`python3 rust-semantic-migration/scripts/check-orphan-modules.py <dir>` after a
-scripted merge pass; a surviving `pub mod Child;` in the line multiset's
-`old - new` is the same finding.
+`python3 rust-semantic-migration/scripts/check-orphan-modules.py <crate>/Source`
+- the crate root, never the context directory - after a scripted merge pass; a
+surviving `pub mod Child;` in the line multiset's `old - new` is the same
+finding. The root matters for the same file-over-directory reason as the other
+resolvers: a context root (`Runtime.rs`) sits BESIDE its directory, so a scan
+rooted at `Source/Runtime` cannot see it and reports every child of that root as
+an orphan - 13 false orphans for a subtree that had none, which reads as your
+own breakage.
 Verify a borderline case with a standalone
 `rustc --edition 2021 --crate-type lib --out-dir <scratch> probe.rs` instead of
 guessing from memory. `-o /dev/null` alone is not enough on a sandboxed host:
@@ -297,7 +323,15 @@ choosing Macro. See rust-module-atomization/references/kind-named-leaf-compile.m
 Relative imports move only when the logical depth does. A file collapsing from
 `X/Fn.rs` to `X.rs` loses one level, so a former sibling module that is now its
 child is reached as `self::Sibling`: `use super::Line::Fn::Fn as Line;` becomes
-`use self::Line::Fn as Line;`. Replacing a `mod.rs` facade with an inline block
+`use self::Line::Fn as Line;`.
+
+Count `super` from the MODULE PATH, not from the directory: `X/Y/Fn.rs` is the
+module `X::Y::Fn` (the kind-named file is itself a module), so `super::super`
+inside it is `X`, not the parent of `Y`. Reading `super` off the directory makes
+a correct import look one level too deep and invites "fixing" it into `super::`,
+which then resolves to `X::Y` and fails at the call. Derive the level from
+`path.with_suffix("").parts()` (every component, `Fn` included) and subtract
+only the levels the collapse actually removed. Replacing a `mod.rs` facade with an inline block
 moves nothing logically, so `super::Sibling` inside its children still resolves
 and must be left byte-identical - rewriting it to `crate::` is churn that buries
 the real break in the diff.

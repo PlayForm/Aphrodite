@@ -129,6 +129,17 @@ to the type and the const takes a child named for the VALUE's subject
 must not live in `Const.rs`. A const
 used only by the one function beside it is that function's implementation
 detail and may stay in its file as a documented exception.
+
+A fourth case is decided by the family root's own doc. When the facade
+enumerates its children ("Two items, because they answer different questions:
+`Policy/` ... and `Iter/` ..."), a stray const belongs IN the root file beside
+those declarations, not in a new `<Value>.rs` sibling: the root already holds
+the node's definition slot, the directory named the const's subject, and folding
+keeps the doc's count true without editing prose the migration may not rewrite.
+Split a sibling only when the root file is already claimed by a definition whose
+subject the const is not (`Key/Chunk/Fn.rs` claims `Chunk.rs`, so the const
+takes `Chunk/Suffix.rs`). Read the facade doc before choosing - the file layout
+it describes is a constraint on the collapse, not commentary on it.
 Keep visibility at the minimum necessary; nameless does not mean public.
 
 One file owns one independent semantic definition, including a private one.
