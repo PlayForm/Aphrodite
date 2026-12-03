@@ -53,7 +53,10 @@ Hard rules for probing, testing, and verifying the Aphrodite plugin and its dyli
 For atomic source migrations use rust-semantic-migration and
 rust-source-schema-audit. Compare discovered test identities through the
 old-to-new ledger and counts, not just a passing suite: a missing module
-declaration can silently remove tests. Exercise each crate target,
+declaration can silently remove tests. `cargo test --list` names embed the
+module path, so a relocation that moves families makes a literal name-set diff
+non-empty by construction - compare the leaf-function multiset and map old
+names to new one-to-one before calling a test lost. Exercise each crate target,
 no-default and supported feature combinations, public paths, FFI symbols,
 generated bindings, embedded assets and packaging. Preserve real plugin
 round-trip behavior, schema and marker bytes. A remote documentation-only
@@ -99,6 +102,8 @@ result = mod._call_json(dylib, "aphrodite_hermes_version")  # forces c_void_p, f
 ## Rule 3 - Scratch lives in .hermes/tmp, NOT /tmp
 
 All probe scripts, generated fixtures, research dumps, and intermediate artifacts go in `.hermes/tmp/` (repo-local, gitignored contents, tracked `.gitkeep`). Never write scratch to `/tmp` because the OS cleans it, the repo cannot see it, and scattered artifacts there caused the "where is the code?" confusion. NEVER create or write to any other scratch location (repo root, .hermes, notes, or any other scratch tree) because the user explicitly removed the stray scratch dir and forbids it - an agent that creates it is killed and the dir deleted. The ONLY scratch dirs are `.hermes/tmp/` (repo work) and a separate personal scratch dir (under the user's scratch tree).
+
+A baseline BUILD TREE is not a scratch artifact. A detached git worktree used to build and test another commit belongs at a neutral path outside the repository AND outside `~/.hermes`: the prefetch guard refuses every path under the Hermes home (`refusing path under Hermes home (...)`), so a baseline checked out under the personal scratch dir makes every prefetch test in that tree fail on a path artifact, not a code difference. A sibling of the repo on the same volume is the right place.
 
 ## Rule 4 - Verify through the path the USER sees
 

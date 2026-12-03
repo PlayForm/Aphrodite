@@ -168,28 +168,65 @@ preserved behaviour. Measure against the last tree that actually ran, without
 disturbing the working tree:
 
 ```sh
-git worktree add --detach /tmp/<name>-baseline <baseline-sha>
+# outside the repository AND outside ~/.hermes: a path under the Hermes home is
+# refused by the prefetch guard, and every prefetch test in that tree then fails
+# on a path artifact rather than a code difference
+git worktree add --detach <neutral-path>/<name>-baseline <baseline-sha>
+git -C <neutral-path>/<name>-baseline submodule update --init --recursive
+git -C <neutral-path>/<name>-baseline rev-parse HEAD   # must equal <baseline-sha>
 ```
+
+Confirm the SHA rather than trusting the checkout message: a repo
+`post-checkout` hook may try to re-attach the detached HEAD to a branch. Skip
+the submodule line only when the build has no submodule dependencies - an empty
+`vendor/` produces a missing-crate error that reads like a code defect.
 
 Then compare, cheapest sharpest signal first:
 
 ```sh
-# test-name sets - the sharpest signal, because a renamed fn silently
-# disappears from discovery and the suite still reports green
+# test discovery. `--list` names embed the MODULE PATH, so after a relocation
+# that moves families (X -> Session::X, Preview -> Content, X/Fn.rs -> X.rs) a
+# literal set diff is non-empty BY CONSTRUCTION and proves nothing.
 cargo test --workspace --release -- --list 2>/dev/null | grep ': test$' \
-  | sed 's/: test$//' | sort -u > /tmp/head.tests
-(cd /tmp/<name>-baseline && cargo test --workspace --release -- --list 2>/dev/null \
-  | grep ': test$' | sed 's/: test$//' | sort -u) > /tmp/base.tests
-comm -23 /tmp/base.tests /tmp/head.tests    # must print nothing
+  | sed 's/: test$//' | sort -u > <out>/head.tests
+(cd <neutral-path>/<name>-baseline && cargo test --workspace --release -- --list 2>/dev/null \
+  | grep ': test$' | sed 's/: test$//' | sort -u) > <out>/base.tests
 
-# exported symbol set
-nm -gU <dylib> | awk '{print $NF}' | grep '^<prefix>_' | sort -u > /tmp/head.syms
-diff /tmp/base.syms /tmp/head.syms          # must print nothing
+# discovery survived iff the LEAF-FUNCTION multiset is identical ...
+awk -F'::' '{print $NF}' <out>/base.tests | sort | uniq -c > <out>/base.leaves
+awk -F'::' '{print $NF}' <out>/head.tests | sort | uniq -c > <out>/head.leaves
+diff <out>/base.leaves <out>/head.leaves    # must print nothing
+
+# ... and every old name maps one-to-one onto a new name by leaf plus longest
+# common trailing suffix. Write the map to a file and require 0 unmatched and 0
+# left over; then a non-empty `comm -23` is the relocation, not a lost test.
 ```
 
-State the dylib path you measured: `Target/release/` and
-`Target/<triple>/release/` are both possible and a diff against the wrong one
-reads as total symbol loss.
+```sh
+# exported symbol set. macOS prepends `_` to every C symbol, so the naive
+# `grep '^<prefix>_'` prints ZERO on a healthy dylib - strip the underscore.
+nm -gU <dylib> | awk '{print $NF}' | grep '^_<prefix>_' | sed 's/^_//' | sort -u > <out>/head.syms
+diff <out>/base.syms <out>/head.syms        # must print nothing
+```
+
+State the dylib path you measured: `target/release/` and
+`target/<triple>/release/` are both possible (this workspace uses lowercase
+`target/`), and a diff against the wrong one reads as total symbol loss.
+
+Run both suites with `--no-fail-fast`: `cargo test` stops at the first failing
+test target, so a bare run reports a partial pass count for the rest of the
+workspace.
+
+```sh
+(cd <neutral-path>/<name>-baseline && cargo test --workspace --release --no-fail-fast) > <out>/base-test.log 2>&1
+cargo test --workspace --release --no-fail-fast > <out>/head-test.log 2>&1
+```
+
+Report baseline -> HEAD for discovered, passed, failed and ignored counts. The
+baseline is not automatically green: a flaky test can pass one run and fail the
+next, so run a suspect target more than once. A HEAD pass count one below
+baseline with zero failures is usually a test HEAD `#[ignore]`s - name the
+delta and the reason instead of calling it a regression.
 
 Add the wire-format round trip (render then parse, fixture bytes identical) and
 the generated-bindings check. A difference is a **finding**, not a test to
@@ -198,8 +235,9 @@ declaration that dropped a test file, a `cfg` that no longer reaches the test
 target). Editing the test to match new behaviour destroys the only evidence you
 have.
 
-Remove the worktree before closing (`git worktree remove`) and assert it is gone
-- a stale detached worktree holds a `Target/` and confuses the next baseline
+Remove the worktree before closing (`git worktree remove --force` when the build
+left untracked `target/` files) and assert `git worktree list` no longer names
+it - a stale detached worktree holds a `target/` and confuses the next baseline
 measurement.
 
 ## Pitfalls

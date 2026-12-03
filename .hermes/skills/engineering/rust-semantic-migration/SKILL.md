@@ -79,8 +79,10 @@ merge. The same probe decides a leaf that has two plausible homes
 (`Configuration/Home` vs `Runtime/Home`): they are not interchangeable when
 only one of the candidate parents is ungated, so the gate picks the owner and
 the semantic argument is secondary.
-Use .hermes/tmp for scratch. Never restore an unrelated dirty workspace or
-rewind Development to undo a partial migration.
+Use .hermes/tmp for scratch. A detached baseline worktree is a build tree, not
+scratch: place it outside the repository and outside `~/.hermes` (the prefetch
+guard refuses Hermes-home paths), and initialize its submodules. Never restore
+an unrelated dirty workspace or rewind Development to undo a partial migration.
 
 ### The corpus, measured - "all Rust files" is not `find -name '*.rs'`
 
