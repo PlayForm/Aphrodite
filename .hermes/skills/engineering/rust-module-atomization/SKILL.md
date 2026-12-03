@@ -64,6 +64,10 @@ rust-semantic-migration and for compiler mechanics rust-module-resolution.
    capitalized. A single function exports Fn, a type Struct or Enum, and
    so on. No duplicate kind component in the filename. A canonical file
    beside its child directory can own an item plus module declarations.
+   Read the family root's own doc before choosing the name: a facade that
+   states its split rule (`split by the leaf each test exercises`, `one file
+   per route group`) decides the replacement name, and that sentence must be
+   updated with it.
 3. Pure extraction: move bodies, docs, attrs and cfg without logic edits.
    Keep the full trait impl indivisible; separate inherent methods where
    legal and preserve their names. Private independent helpers need their
@@ -236,7 +240,9 @@ Never hard reset or overwrite an auto-committer's unrelated work.
 
 ## References
 
-- references/kind-named-leaf-compile.md: compiler rules and exceptions.
+- references/kind-named-leaf-compile.md: compiler rules and exceptions -
+  kind-pair collapse, a leaf that repeats its directory, and the
+  `macro_rules!` rename carve-out.
 - references/scripted-sweep-mechanics.md: the scripted pass that carries a
   hundred-plus-file wave - anchor assertions, nested brace groups, `use`
   binding preservation, doc assembly for merged files, and the one-file-per-item

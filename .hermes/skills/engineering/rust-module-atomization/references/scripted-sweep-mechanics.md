@@ -462,3 +462,12 @@ emit one file per item:
   so its body keeps the old identifier and the call sites that spell
   `Guard::Panic::Fn` read exactly like the ones that spell `guarded` through the
   alias.
+
+## Scope every tree-wide grep
+
+`grep -rn <pattern> crates/` can exceed a two-minute timeout on this tree, and a
+timed-out grep returns exit 124 with no output - which reads exactly like a
+clean sweep. Scope the search to the source roots (`crates/*/Source`,
+`crates/*/tests`) or use the ripgrep-backed search tool, which skips build and
+dependency trees. The same rule applies to the post-pass verification grep: a
+gate that cannot finish is not a gate that passed.

@@ -108,7 +108,69 @@ Two repairs, chosen by how the name is used:
   kind - and keep the import alias, so the body stays untouched.
 
 Check it before the deferred build: list each new module's child `mod` names
-against its import aliases and treat an exact intersection as E0255. A module
+against its import aliases and treat an exact intersection as E0255. Run the
+same intersection as a NAMING test before the move: if the declaring module
+already binds the candidate name (`use ...::Task::Struct as Record;`), then
+`<Name>.rs` is unavailable there, and the answer is another semantic name or
+keeping the current path - never renaming the alias to make room. A module
 named `Type` collides the same way with a `type Type` alias, so a leaf that has
 to keep a `Type` child gives the alias a different subject name
 (`Recognizer/Type`).
+
+## A leaf that repeats its directory: collapse onto the node
+
+A leaf whose name only repeats the directory (`Configuration/Proxy/Proxy.rs`,
+`Boot/Route/Metrics/Route.rs`) adds no distinction, but the repair is chosen by
+what the directory already is, not by the leaf's own name:
+
+- **The directory is a namespace with children and has no sibling
+  `<Dir>.rs`** - the node has no canonical definition yet, so the leaf becomes
+  it: write `<Parent>/<Dir>.rs` holding the item, keep `<Parent>/<Dir>/` for the
+  children, and convert the parent's inline `pub mod Dir { ... }` block into
+  `pub mod Dir;`. Move the block's `//!` doc to the new file's `//!`, its
+  `pub mod` lines below it, then the item under its own `///`. Delete any
+  `#[allow(clippy::module_inception)]` and its justification comment with the
+  inception. Rewrite `Dir::Dir::Item` -> `Dir::Item` everywhere, including
+  brace-group members (`Dir::{A, Dir::Struct as Alias}` -> `Dir::{A, Struct as
+  Alias}`) and the `use` group that imported the inner module.
+- **A sibling `<Dir>.rs` already owns a definition** - the directory is the
+  subject's family and the leaf is its relation, so the LEAF is what is wrong,
+  not the directory. Rename it to the operation it performs
+  (`Ownership/Fn.rs` holding the read of the ownership record becomes
+  `Ownership/Read.rs`) and leave the subject file alone.
+
+Both repairs keep one definition per file. Do not fold the leaf's item into the
+sibling `<Dir>.rs` when that file already holds a type: `enum Enum` plus
+`fn Fn` in one file is two independent definitions, and the type is not the
+accessor's implementation detail.
+
+The operation-first alternative (`<Parent>/<Operation>/<Subject>.rs`) is legal
+only when `<Parent>/<Subject>` is a pure namespace. Beside a sibling
+`<Subject>.rs` it creates a unary directory whose one file's stem equals the
+sibling's - the anti-pattern this tree rejects - so a card offering
+"operation-first or collapse" has a third, correct answer whenever the subject
+file is a definition: keep the family, rename the leaf.
+
+## A `Macro.rs` leaf: rename the file, keep the identifier and the position
+
+A `macro_rules!` identifier is the contract - every invocation spells
+`stateful!` - so the file takes the semantic name (`ABI/Macro.rs` becomes
+`ABI/Stateful.rs`) and the macro keeps its spelling, the same carve-out as a
+`#[no_mangle]` export. Locate the file before editing it: a card or move ledger
+that names a path is a hypothesis, and the same-named module often exists in
+both crates.
+
+Two checks before the move:
+
+1. `grep -n 'macro_rules!'` and the invocation sites in the declaring module.
+   `#[macro_use] mod X;` makes the macro textually available only BELOW that
+   line, so the move is safe exactly when every expansion site is declared
+   after it. Renaming the file and the `mod` line in place preserves the
+   scope; no call site changes.
+2. If an expansion site is declared ABOVE the `#[macro_use]` line, do not move
+   the file: the fix is a `pub(crate) use <macro>;` export, a different change
+   with its own visibility review.
+
+`grep -rn '::Macro\b\|mod Macro'` finds the two places that must change - the
+parent's `mod` line and any facade bullet that lists it - and nothing else,
+because a macro module is never imported by path at its call sites.
