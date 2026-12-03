@@ -37,6 +37,7 @@
 
 [alias]
 ci-check = "check --workspace --release"
+ci-schema = "run --manifest-path Maintain/SourceSchema/Cargo.toml -- --root crates/aphrodite/Source --root crates/aphrodite-hermes/Source --audit declaration,collision,import,reachability"
 ci-clippy = "clippy -p aphrodite -p aphrodite-hermes -- -D warnings"
 ci-fmt = "fmt --all -- --check"
 ci-test = "test --workspace --release"
