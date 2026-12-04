@@ -18,6 +18,24 @@ existing control-flow idioms consult the
 [functional style](RUST-STYLE-FUNCTIONAL.md) and
 [rewrite playbook](RUST-REWRITE-PLAYBOOK.md).
 
+## Start with the macro and allocator implementation
+
+The [field guide](rust-flow/INDEX.md) includes ten chapters and a standalone
+[four-file Rust example](rust-flow/examples/allocator-flow/main.rs). The
+[macro definitions](rust-flow/examples/allocator-flow/macros.rs) compose
+selection, fallible reservation and recovery. The [allocator](rust-flow/examples/allocator-flow/storage.rs)
+implements Rust's `Allocator` trait and owns the counter's backing storage.
+
+```rust
+counter_flow!(review: i64, overflow = ask, undo = entry);
+let step = run_in!(review, allocator = LayoutLimit(64),
+    initial = i64::MAX - 3, deltas = vec![2, 2, 1]);
+```
+
+See the [expansion](rust-flow/09-MACROS.md) for what the caller receives after
+overflow, and [allocator walkthrough](rust-flow/10-ALLOCATOR.md) for which
+resource survives each answer.
+
 ## A recipe for a leaf and its caller
 
 1. **Read both sides.** Follow a normal entry point into the leaf and its
