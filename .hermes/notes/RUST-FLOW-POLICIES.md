@@ -20,7 +20,7 @@ existing control-flow idioms consult the
 
 ## Start with the macro and allocator implementation
 
-The [field guide](rust-flow/INDEX.md) includes ten chapters and a standalone
+The [field guide](rust-flow/INDEX.md) includes a [finite-domain undo compiler](rust-flow/11-DERIVED-UNDO.md) and a standalone
 [four-file Rust example](rust-flow/examples/allocator-flow/main.rs). The
 [macro definitions](rust-flow/examples/allocator-flow/macros.rs) compose
 selection, fallible reservation and recovery. The [allocator](rust-flow/examples/allocator-flow/storage.rs)

@@ -16,6 +16,11 @@ modules: [macro definitions](examples/allocator-flow/macros.rs),
 notes and targets Rust 2024 and Rust 1.100+. The example's standard Rust file
 names belong to this standalone crate.
 
+For the next stage, read [Derive undo from the behavior](11-DERIVED-UNDO.md).
+Its [second Rust example](examples/derived-undo/main.rs) composes forward rules,
+derives the smallest fixed-width predecessor rank per output and reserves
+packed journal storage before mutating a caller's batch.
+
 ## Find a chapter by the change you are making
 
 | Question | Chapter |
@@ -30,6 +35,7 @@ names belong to this standalone crate.
 | What would reveal an unintended change during a rewrite? | [Rewrite worksheet](08-REVIEW.md) |
 | What Rust does a declaration generate? | [Macro implementations and expansions](09-MACROS.md) |
 | Where does allocation happen, fail, survive and get reclaimed? | [Allocator-backed flow](10-ALLOCATOR.md) |
+| Can the compiler derive an inverse and its evidence from a forward rule? | [Derived undo](11-DERIVED-UNDO.md) |
 
 ## Use it for a patch
 

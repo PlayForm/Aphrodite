@@ -11,7 +11,7 @@ were moved into category directories, each with an INDEX.md.
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | [ARCHITECTURE.md](ARCHITECTURE.md)                           | The current-state architecture: FFI pipeline, runtime home, plugin loader, preview system.                                 |
 | [RUST-FLOW-POLICIES.md](RUST-FLOW-POLICIES.md)               | Rewrite Rust from caller outcomes, ownership and recovery, with worked Aphrodite examples.                                 |
-| [Rust flow field guide](rust-flow/INDEX.md)                  | Ten chapters and a four-file Rust reference implementation for macros, allocators, recovery and migration.                |
+| [Rust flow field guide](rust-flow/INDEX.md)                  | Rust policy chapters and reference implementations for macros, allocator-backed flows and derived undo.                |
 | [ISSUE-11.md](ISSUE-11.md)                                   | The full Issue #11 history: root cause, fix design, what landed (WS1/2/4 + residuals), battery before/after, what remains. |
 | [CEREMONY.md](CEREMONY.md)                                   | The release ceremony: Phase A push-down, Phase B sync-back, B4 branch-identity audit gate.                                 |
 | [SESSION-LOG-2026-09-17-18.md](SESSION-LOG-2026-09-17-18.md) | The chronological session record (2026-09-15 -> 2026-09-18), absorbing every per-task report as a dated entry.             |
