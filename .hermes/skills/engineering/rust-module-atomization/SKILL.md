@@ -71,7 +71,12 @@ rust-module-resolution.
    declarations. Record a move ledger.
 2. Choose a semantic key for every item. Put operation and relation before
    subject within a meaningful context; keep words complete and acronyms
-   capitalized. A single function exports Fn, a type Struct or Enum, and so on.
+    **fully cased** - `NPM`, `CLI`, `JSON`, `URL`, `ID`, never `Npm` / `Cli` /
+    `Json`. "Capitalized" is the wording this line used to carry, and it
+    licensed title-case file names (`Build/CLI/Cli.rs`, `Build/JsonEdit.rs`)
+    for years; a semantic key that is an acronym is cased in the file name, the
+    `mod` line and every `use` path together. The full inventory, and the
+    command-vs-identifier exception, live in `house-identifier-style`. A single function exports Fn, a type Struct or Enum, and so on.
    No duplicate kind component in the filename. A canonical file beside its
    child directory can own an item plus module declarations. Read the family
    root's own doc before choosing the name: a facade that states its split rule
@@ -123,11 +128,44 @@ or overwrite an auto-committer's unrelated work.
   anti-pattern the card itself forbids; the correct form is
   `<Context>/<Subject>/<Relation>.rs` (`Catalog/Marker/Entry.rs`). Once the
   files are scattered, every unary directory looks individually defensible.
+- A card bullet that enumerates several definitions under one path
+  (`Interface/Format.rs` - `Kind`, `Target`, `Outcome`, `Report`) names the
+  FAMILY, not a multi-definition file: write the index (the
+  `Schema index: this file declares its children and holds no definition.`
+  line, one `pub mod` per child, no definition of its own) and give each named
+  type its own child file, the shape the sibling `Interface/Manifest.rs` and
+  `Interface/Plan.rs` families already have. A behaviour family reads the same
+  way - `Function/Format.rs` naming a walk, a dispatch and six passes is ten
+  child modules, not one. Record the reading in the handoff: a reviewer who
+  diffs the card's path list against the tree sees one file where the card
+  named four and reads it as three missing definitions unless the decision
+  says the bullet named the family.
 - A verification gate that forbids the old path anywhere under the source root
   can force an edit outside the subtree the card calls the only allowed one: a
   sibling crate that imports the moved item must be repointed. Do it and record
   the conflict; keeping the import to stay in scope is a broken build, and a
   re-export at the old path fails the same grep.
+- A gate written as a grep over source text is satisfied by the PROPERTY it
+  names, never by the spelling it matches. When a card says "`rg 'X'` must
+  match only file Y", the intent is that Y is the single owner of that
+  behaviour; rewriting an import so the literal disappears
+  (`use std::process::Command as C;` -> `use std::process::{Command as C, S};`)
+  passes the grep and leaves the duplicate owner in place. Do the real work
+  instead: if the remaining sites need something the single owner cannot carry
+  (an environment, inherited streams, a working directory), extend the owner so
+  it can, then route them through it. When the extension is a new entry point
+  rather than a new parameter, name it for what it does differently and say so
+  in the module doc - a seam that cannot express the callers it must absorb is
+  not a seam.
+- The gate reads YOUR OWN PROSE as a hit. A module doc that explains the seam
+  by naming the literal (`// ... so std::process::Command appears in one file`)
+  fails the same grep it documents, and the failure looks like a code defect.
+  Describe the property without spelling the path the gate hunts, and re-run
+  the gate after the docs are written, not only after the code is.
+- Distinguish "the gate is a proxy I must satisfy" from "the gate is wrong".
+  A pre-existing site that predates the gate is still a site: convert it, and
+  record any site the gate's pattern cannot see (an aliased import, a differently
+  named process wrapper) as a finding rather than declaring the property met.
 - Collapsing a unary `<Parent>/Fn.rs` into `<Parent>.rs` needs three repairs
   beyond the move itself: the `::Fn::Fn` tail at every call site becomes `::Fn`;
   a brace-grouped `use crate::X::{A, Moved::Struct::Struct}` only matches a
@@ -225,6 +263,30 @@ or overwrite an auto-committer's unrelated work.
 - A free function at Parse/Git.rs is Parse::Git::Fn, not Parse::Git::Fn::Fn. A
   method defined in a separate impl file is called through its owning type, not
   imported as a free function.
+- A `use` path copied from a neighbouring file arrives with THAT file's arity,
+  and the two shapes differ by exactly one segment: an index file (`X.rs`
+  declaring `pub mod Y;` and holding no definition of its own) is addressed
+  `X::Y::Y`, while a file that holds its own definition is `X::X`. Paste
+  `Policy::Policy::Policy` into a module whose target is the definition-holding
+  `Interface/Policy.rs` and the third segment resolves to nothing; the reverse
+  paste silently drops a real segment and still reads as an ordinary path.
+  Resolve the path against the target's own shape - does that file declare
+  children, or define the item? - before pasting. A sibling that already
+  carries the wrong arity is not precedent: a broken path copied twice reads as
+  consistent and survives review, so correct your own path and report the
+  sibling rather than matching it (repairing a file the card does not list also
+  breaks its "status lists only this card's files" gate). The rule bites just
+  as hard when you AUTHOR a family instead of migrating one: a card bullet
+  naming `Interface/Release.rs` - `ReleasePlan { Version, Crates, Notes }` -
+  means the root file HOLDS the struct (family root with relations), so the
+  import is `Interface::Release::ReleasePlan`; writing
+  `Release::ReleasePlan::ReleasePlan` because the name repeats reads plausible
+  and resolves to nothing, and nothing in the tree contradicts it until a
+  build you may not run. Decide index-vs-entry from the root file's own doc
+  (`Schema index:` line and no definition of its own = index) before writing
+  the first `use`, then prove the family shape mechanically:
+  `scripts/rust-static-sweep.py <source root>` resolves every `pub mod Y;`
+  against the family-root-vs-index rule and reports the one that lands nowhere.
 - A leaf's fn can carry a qualifier instead of `Fn` (`Proxy/Fn.rs` holding
   `proxy_health`), and the leaf's own doc usually says the bare `Fn` is the name
   it wants. Rename it, then give every consumer an import alias back to the old
@@ -272,6 +334,17 @@ or overwrite an auto-committer's unrelated work.
   resolved paths to the current semantic ledger, never introduce new aliases.
 - references/legacy-directory-atomization.md: retired directory-first procedure
   preserved for legacy diagnosis and prior failure lessons.
+- references/no-build-verification.md: how to prove a Rust tree resolves when
+  the card forbids `cargo build|check|test|fmt` - the name-resolution,
+  coercion and derived-trait checklist, the executable-oracle procedure that
+  catches logic defects reading cannot, fetching a crate's published source to
+  verify an API, the defect classes a mirror catches, and what reading cannot
+  prove.
+- scripts/rust-static-sweep.py: the re-runnable sweep for a card that forbids
+  the build - `pub mod` resolution by the family-root-vs-index rule, a module
+  or fn declared twice in one file, the column limit with the tree-wide banner
+  excepted, forbidden tokens, a mandated exact phrase that is absent, and
+  delimiter balance. Run it after the LAST edit, not after the first file.
 - rust-semantic-migration: authoritative wave, ledger and verification process.
 
 ## Local claim-to-test matrix

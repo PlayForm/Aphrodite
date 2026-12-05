@@ -33,8 +33,25 @@ root-wide sweep the CI gate does not make.
 A formatter plugin must have a surface. Census the repo's file types before
 installing one (`git ls-files | sed 's/.*\.//' | sort | uniq -c`): a plugin
 declared in `plugins` but absent from `node_modules` aborts the entire run, and
-a plugin with no matching file never runs at all. Record the rejected plugins
+a plugin with no matching file type never runs at all. Record the rejected plugins
 and the reason in the config header.
+
+Two rules apply to every whole-tree run, before any of the detail below:
+
+- **A run that reports `changed N` on an already-formatted tree has not
+  converged.** Prove it with pass -> formatter -> pass; if the second pass still
+  wants changes, the pipeline is generating churn and no number from it means
+  anything (`references/pipeline-convergence.md`).
+- **Time the passes before optimising any of them, and measure the walk
+  separately.** A `find ... -not -path ...` sweep descends into every excluded
+  tree; on a monorepo that is ~7x the entries and ~20x the time
+  (`references/tree-walk-and-scan-cost.md`).
+- **A formatter's stderr is evidence, not noise.** rustfmt prints
+  `Error writing files: failed to resolve mod ...` and then leaves the file
+  untouched; `2>/dev/null` turns that into "already formatted". Capture the log
+  and filter only known-noisy phrases, or a pipeline that inserts text before
+  normalising ships the inserted text as its final output
+  (`references/formatter-write-refusals.md`).
 
 ## Map
 
@@ -45,6 +62,19 @@ and the reason in the config header.
   plugins used across `~/Developer`, which config is the house base, how to scan
   a fleet tree without hanging, and why a plugin with no matching file type is
   never installed.
+- `references/tree-walk-and-scan-cost.md` - why a whole-tree pass spends its
+  time walking rather than formatting, the `-prune` rewrite, the `-path`
+  trailing-`*` trap, wrapper-vs-vendored pruning, and when a walkdir runner
+  beats `find | xargs`.
+- `references/formatter-config-resolution.md` - which config a formatter
+  actually loads, the rustfmt width-key warning flood on auto-discovery, and
+  Prettier's `babel-ts` parser rejecting valid TypeScript.
+- `references/pipeline-convergence.md` - the pass/formatter/pass test that
+  proves a pipeline converges, the insert-then-normalise design where churn is
+  intentional, and why cosmetic blank-line passes fight the real formatter.
+- `references/formatter-write-refusals.md` - why a formatter silently skipped a
+  file, the doc-comment placements that make rustfmt refuse to write (E0753),
+  and how to scan for them without flagging multi-line attributes.
 
 ## Procedure
 
@@ -135,12 +165,30 @@ output lies about its size.
     `find`+`-exec ... {} +` over `| xargs`, which runs the formatter once with
     no arguments on an empty file set.
 
-- **A shell guard may refuse to execute a `node_modules/.bin/*` shim.** When
-  that happens the formatter is not broken and the gate script is not wrong:
-  invoke the CLI entry directly
-  (`node node_modules/prettier/bin/prettier.cjs --check .`) to get the verdict,
-  and leave the script calling the local binary, which is what a normal shell
-  and CI run.
+- **A dead `node_modules/.bin/*` shim makes the pass skip silently.** The shim
+  is a symlink whose target is not always executable, so `[ -x .../.bin/prettier ]`
+  is false on a tree that HAS prettier installed - and the whole TS/JS/JSON/MD
+  pass reports success having done nothing. Add the fallback to the package
+  entry point and put it in ONE helper both the write pass and the glob mode
+  call, instead of duplicating the if/elif in every mode:
+
+    ```sh
+    Prettier() {
+    	if [ -x "$Root/node_modules/.bin/prettier" ]; then
+    		"$Root/node_modules/.bin/prettier" "$@"
+    	elif [ -f "$Root/node_modules/prettier/bin/prettier.cjs" ]; then
+    		node "$Root/node_modules/prettier/bin/prettier.cjs" "$@"
+    	else
+    		\echo "Prettier not found in node_modules - skipping."
+    		return 1
+    	fi
+    }
+    ```
+
+    Settle the verdict the same way when diagnosing (`node
+    node_modules/prettier/bin/prettier.cjs --check .`), but do not leave the
+    script on the bare shim: a silent skip is indistinguishable from a clean
+    tree.
 - **Latest ruff formats Python blocks inside .md files** - a
   `ruff format --check .` at the repo root flags doc/note files (and vendored
   wikis) that the CI's scoped ruff never checks. This is a tool-version change,
@@ -253,6 +301,17 @@ output lies about its size.
   indent style for editors. Move them in one commit and update the comment that
   quotes the old number; a lone change means half the tree wraps at the old
   width and re-diffs on every later pass.
+- **A hand-rolled width check flags the repo's own boxed module-doc borders, not
+  code.** `awk 'length > 80'` over a tree whose files open with a
+  `//=====…=====//` header reports three hits per file - the top border, the
+  second border and the closing one - and no code line at all. That is the
+  delimiter, not a violation: the border is drawn to the width the repo already
+  uses, which is often one column over the nominal limit, so measure an existing
+  file (`head -1 <a sibling> | awk '{print length}'`) and match it. Shrinking
+  yours to the nominal number makes the new boxes ragged beside every older one,
+  and "repairing" the reported lines is a three-per-file sweep that changes
+  nothing but the diff. Either report the count as the box or scope the check to
+  lines that do not open with the comment marker.
 - **"Tabs everywhere" stops at YAML and TOML.** Those grammars reject tab
   indentation, so the prettier overrides that keep `*.{yml,yaml}`, `*.json` and
   `*.toml` on two spaces are load-bearing, not leftovers - removing one makes
@@ -263,5 +322,41 @@ output lies about its size.
   lines exactly as authored, so a saved file looks untouched. Set
   `proseWrap: "always"` (the shared `~/Developer` base does) so prose reflows to
   `printWidth` - that is what makes `.hermes/**/*.md` visibly formatted. The
-  repo config is `prettier.config.mjs`, not `.prettierrc`; the shared base lives
-  at `Application/NikolaRHristov/DotFile/.config/base/prettier.config.mjs`.
+  shared base lives at
+  `Application/NikolaRHristov/DotFile/.config/base/prettier.config.mjs`; a
+  repo's own config may be `.js`, `.mjs`, `.cjs` or a `package.json` key -
+  resolve it with `prettier --find-config-path <a file>` and never by assuming
+  an extension.
+- **Never discover a config with `ls` under zsh - one unmatched glob aborts the
+  whole command.** `ls -l prettier.config.* .prettierrc*` prints nothing and
+  exits non-zero when only the second pattern misses, so a config that exists
+  reads as absent. Check each pattern separately with `2>/dev/null`, then settle
+  which file is authoritative with `prettier --find-config-path`. And a
+  duplicate config in a second extension is INERT: Prettier resolves one config
+  by its own order (`.js` ahead of `.mjs`), so a file written beside an existing
+  one is silently ignored and every later check still uses the old one - delete
+  the duplicate rather than "merging" them.
+- **In a comma-joined exclude list a broad pattern defeats the narrow one.**
+  `formatFiles.excludePattern` (and every VS Code `*.exclude` map) is a set:
+  `**/Dependency/*/Dependency/**/*,**/Dependency/**/*` hides the whole vendored
+  tree, because the second entry matches everything the first was narrowing.
+  When the intent is "hide the forks, keep the wrappers visible", the broad
+  entry is DELETED, not appended beside the narrow one - and the same
+  fork-level pattern goes in `.prettierignore`, `files.exclude`,
+  `search.exclude`, `files.watcherExclude` and the formatter's own ignore list,
+  or one surface still sees what the others hide. "Never reformat vendored
+  code" and "exclude at the fork level" are compatible: the exclusion names
+  where the upstream code lives (`Dependency/<owner>/Dependency/**`), not the
+  wrapper that holds several forks.
+- **Extend the repo's own format entry point with a mode; never add a parallel
+  script.** A repo whose `Format` npm script shells to `Maintain/Format.sh` has
+  one router: a new language or a new scope is a `case` arm plus a function in
+  that script (`dum Format python`, `dum Format glob`), not a second script and
+  not a second npm script. Two entry points diverge on their exclude lists
+  within a week and the person runs whichever they remember. The `glob` arm is
+  the shape an editor task wants - Prettier over an explicit extension glob
+  with `--ignore-path .prettierignore`, so it can be pointed at a subset and it
+  honours exactly the ignore file the write pass does. A Python formatter joins
+  the same router as `pyproject.toml` `[tool.ruff]` (`line-length`, tabs, LF)
+  plus one `ruff format .` call; `prettier --check` exit 1 means "unformatted",
+  exit 2 means "no parser for that file" - only the second is a config fault.

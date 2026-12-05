@@ -64,7 +64,10 @@ destructive-operation discipline.
 - `references/renaming-submodule-paths.md` - the four records that move
   together, case-insensitive no-op renames, nested pointers, `sync` vs `init`.
 - `references/user-repo-conventions.md` - user remote/branch conventions
-  (`Source`, `Parent`, `Current`).
+  (`Source`, `Parent`, `Current`, `Integration`, tracking, remote order).
+- `references/ignore-all-gitlink-commits.md` - keeping `ignore = all` while
+  committing pointer moves (pre-commit recipe, `GIT_DIR` trap, committer
+  ordering, diffs hidden by the marker).
 
 ## Core rules
 
@@ -106,7 +109,11 @@ git add <submodule-path>                     # stage the gitlink bump, no commit
 Staging makes it stick; without it, `git submodule update` snaps back.
 `git submodule status`: `+` = ahead; `(heads/<branch>)` = pinned.
 **`ignore = all` makes `git add <sub>` SKIP the gitlink** - use
-`git add -f <sub>`. Compare the RECORDED gitlink (`git ls-tree HEAD <sub>`):
+`git add -f <sub>`. In the CodeEditorLand fleet that marker is DELIBERATE (it
+keeps submodules out of `git status`/`git add` so pointers move by hand) -
+never strip it to make staging work; commit pointer moves with the pre-commit
+recipe in `references/ignore-all-gitlink-commits.md`. Compare the RECORDED
+gitlink (`git ls-tree HEAD <sub>`):
 equal = checkout-only drift; older = real advance (confirm
 `git -C <sub> merge-base --is-ancestor <old> <new>` first).
 
@@ -177,7 +184,11 @@ fuzzy-patch attempts, use an exact-byte replacement script. Detail:
 ## Cleanup discipline (standing user rules)
 
 - **NEVER `git rebase` - any form, any repo, ever.** Cleanup:
-  `git reset`/merge/commit-forward only.
+  `git reset`/merge/commit-forward only. This ban is scoped to the
+  submodule/vendor fleets this skill owns: the Land/Dependency vendored-fork
+  two-branch sync prescribes `git rebase --onto` in its own card (skill
+  `fork-mirror-two-branch-sync`) - follow the card there, and do not carry
+  rebase back into the fleets.
 - **`git push --force` is authorized WHEN NEEDED**, after `git fetch Source` +
   `git log Source/Current..Current` prove remote-only commits are pure
   descendants.
@@ -285,6 +296,12 @@ roster URL, one local branch + negatives (no `https://github.com`, no stray
 always print a count; iterate the driver's own roster
 (`--list | awk '!/^total:/{print $1}'`), never a glob. Detail:
 `references/fleet-driver-patterns.md` §Verify.
+
+A timed-out search is not evidence of absence. A broad `search_files` sweep
+over a multi-gigabyte tree can be killed at its timeout and still print a clean,
+plausible partial result - so "nothing documents this convention" must be backed
+by a search scoped to the subtree that would hold the answer (or a re-run with
+no timeout), never by the first command's empty output.
 
 ## Remote-sync verification (parent + submodules)
 

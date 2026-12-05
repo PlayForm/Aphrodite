@@ -275,6 +275,17 @@ load it before describing a surface.
   load; a flagged template (eval/exec patterns, encoded payloads) quarantines
   the skill until a re-scan passes. Keep skill templates minimal, innocuous
   plain content.
+- **Skill discovery is a tier ladder, and the index carries no bodies** -
+  trusted project dirs (`<repo>/.hermes/skills`, gated by
+  `skills.trusted_project_dirs`) > `$HERMES_HOME/skills` > `skills.create_dir` >
+  `skills.external_dirs`, first tier wins per name and a lower copy is shadowed
+  silently. The `## Skills` block lists names and descriptions only, and its
+  manifest hashes `SKILL.md`/`DESCRIPTION.md`, so a rewritten body or reference
+  is invisible there. When the question is "does session/card X actually load
+  skill Y", probe the resolver (`agent/skill_utils.get_skill_search_roots`,
+  `fresh_skill_names`) instead of reading the index: the `skill-adoption`
+  reference under `hermes-kanban-operations` carries the ladder, the shadowing
+  rule and the freshness preload.
 
 ## Local claim-to-test matrix
 

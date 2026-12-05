@@ -57,3 +57,52 @@ Throwaway `git init` dir with no remote: `gh repo view` fails → Cache.sh must
 yield `OwnerParent=null NameParent=null`; run Remote.sh → `git remote -v` must
 show only `Source`; Fetch.sh must exit 0. Proves the guard without touching a
 real repo.
+
+## Repos that have moved (GitHub redirects)
+
+A renamed/transferred repo keeps working: GitHub answers the old path with a
+redirect, so `fetch`, `push` and `ls-remote` all succeed and the only symptom is
+`remote: This repository moved. Please use the new location:` on **push**. A
+fleet whose `Source` URLs still name the old org is one transfer away from
+confusing failures (and a `Source` URL in a foreign org looks like a mistake
+when it is only a stale path).
+
+Detect it with the authenticated API, per remote:
+
+```sh
+gh api repos/<owner>/<repo> --jq .full_name     # prints the canonical owner/repo
+```
+
+Then rewrite in the SAME style as the existing URL and confirm the re-scan is
+clean:
+
+```sh
+git -C <repo> remote set-url Source "ssh://git@github.com/<new-owner>/<new-repo>.git"
+```
+
+Two detection traps, both of which report "nothing moved":
+
+- **`git ls-remote` follows redirects silently** - the notice only appears on
+  `push`, so a scan built on `ls-remote` proves nothing.
+- **Unauthenticated `api.github.com` returns `429`** under load, which is
+  indistinguishable from `404`/no-move unless you branch on the status code.
+  Only `301`/`302` mean moved; `gh api` is authoritative and also sees private
+  repos.
+
+Verification that actually settles it: re-run the scan (expect zero moves) and
+`git -C <repo> push --dry-run` on a sample - the redirect notice is gone.
+Rewriting a URL does not disturb remote-tracking refs, because the remote NAME
+is unchanged.
+
+**`git submodule sync` UNDOES an ad-hoc `set-url`.** `sync` copies `.gitmodules`
+urls into each repo's config, so a fleet rewritten with `git remote set-url`
+while `.gitmodules` still names the old path silently reverts on the next sync
+pass - and a repo whose `Sync.sh` step runs before anything else reverts it
+immediately. Treat `.gitmodules` as the single source of truth: fix the url
+there first, then `git submodule sync --recursive`, then assert the two agree
+before believing the rewrite landed.
+
+```sh
+git config -f .gitmodules --get-regexp '^submodule\..*\.url$'   # canonical
+git -C <sub> config --get-regexp '^remote\..*\.url$'            # actual
+```

@@ -238,10 +238,20 @@ recursed INTO the submodule and found a self-referential gitlink whose
 .gitmodules entry does not exist.
 
 The removal commit must land on EVERY branch consumers gitlink to, not just the
-branch being worked: a parent branch still recording the pre-removal commit
+A parent branch still recording the pre-removal commit
 (e.g. Development pointed at the sweep commit) keeps breaking clones until its
 gitlink is floated to a phantom-free commit (the submodule's own branch tip, or
 a recreated removal commit on that branch).
+
+The same fatal fires when the entry is merely MISSING, not self-referential: a
+`160000` gitlink with no `[submodule]` entry in that repo's `.gitmodules` makes
+`git submodule foreach --recursive` abort mid-tree, so a wrapper script that
+ignores the exit code still prints success while whole subtrees were never
+visited. Sweep for it before any recursive pass - `comm -23` of
+`git ls-files -s | awk '$1=="160000"{print $4}'` against the `.gitmodules`
+`path` values - and append the missing entry with its real url (a
+non-checked-out path makes `git -C <path> remote get-url` return the PARENT's
+url).
 
 ## Disable the hook set for manual gitlink surgery
 
@@ -250,6 +260,12 @@ parent, force-checkout the branch). Point `core.hooksPath` at an empty dir in
 BOTH repos for the surgery session
 (`git config core.hooksPath ~/.hermes/tmp/hermes-no-hooks`), then restore the
 original values (`.githooks` / `../../.githooks`) afterwards.
+
+The hooks also fire on operations that look file-only: `git checkout -- <path>`
+runs `post-checkout`, and a fleet post-checkout that re-syncs submodules
+(`git submodule update --recursive --merge`) will move working trees you never
+asked to touch. Restore a single file without waking the hook:
+`git -c core.hooksPath=/dev/null checkout -- <path>`.
 
 ## Do NOT add a parent pre-commit auto-stage of gitlinks
 

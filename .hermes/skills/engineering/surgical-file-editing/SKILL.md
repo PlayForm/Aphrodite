@@ -1,8 +1,6 @@
 ---
 name: surgical-file-editing
-description:
-    "Use when patch mangles whitespace on multi-line edits in the Aphrodite
-    monorepo (crates, plugin Python, .hermes docs)."
+description: "Use when patch mangles whitespace or a bulk edit is needed."
 version: 1.1.0
 author: Hermes Agent
 license: MIT
@@ -32,6 +30,8 @@ edits honest.
   `plugins/aphrodite/`: it ADDS indentation when asked to remove it).
 - Multi-region edits in one file (merge-conflict resolution, mechanical rewrites
   across `crates/`, `plugins/`, `.hermes/skills/`).
+- A rename or repoint that touches dozens of files - read
+  `references/bulk-rewrite-passes.md` for the pass shape before starting.
 - Files with CRLF line endings, or files whose line endings got mixed by a git
   merge.
 - JSONC files: .json files containing `//` comments that patch/write_file refuse
@@ -137,8 +137,23 @@ After any multi-region edit:
   mixed-indentation file, import the module (or run its tests) before declaring
   done. For Rust, `cargo fmt --check` deterministically normalizes matcher
   re-indentation - run it after multi-line patches.
-- Never fight the fuzzy matcher more than twice - script it; the matcher's
-  whitespace normalization is not a stable transform for multi-line blocks.
+- **`write_file` refuses a file you last read with `offset`/`limit`.** The guard answers `was last
+  read with offset/limit pagination (partial view)` and leaves the file untouched, which reads like
+  a permissions error. A paginated `read_file` - including one that auto-paginated because the file
+  exceeded the character budget - does not satisfy the full-read precondition. Read it whole (no
+  offset, or every page) and then write, or make the change with `patch` and skip the overwrite.
+- **In a tree of submodule repositories, diff and restore from the OWNING
+  repo.** `git status`/`git diff` in the outer repo show nothing for a file
+  inside a submodule, and `git show HEAD:<submodule-relative path>` run from the
+  outer repo returns empty silently - the restore ladder then writes an empty
+  file. Resolve each path to the repo that tracks it and run status, diff and
+  restore there; verify per repo at the end.
+- **If `git show HEAD:<file>` already contains your edit, HEAD moved under you.**
+  The workspace auto-committer runs on its own schedule; check `git log -1`
+  before concluding the restore failed, because restoring from that HEAD
+  restores your own intermediate state. Say in the handoff that the sweep
+  committed - never imply you ran git yourself.
+- Never fight the fuzzy matcher more than twice - script it; the matcher's whitespace normalization is not a stable transform for multi-line blocks.
 - Anchor lines you mean to KEEP must be re-emitted in new_string: an old_string
   that ends with a line you only included to locate the region gets consumed
   (and deleted) when new_string omits it - observed twice as a silently
@@ -163,11 +178,39 @@ After any multi-region edit:
   across the WHOLE file, so a prose-heavy edit stages hundreds of
   punctuation-only lines. Check `git diff --numstat HEAD -- <file>` after any
   such edit before staging; the detection check, the parent-line restore and the
-  auto-committer interaction live in `git-operations` ->
-  `references/workspace-commit-hygiene.md`. Do not re-derive the restore here.
+  auto-committer interaction live in the `git-operations` skill, in its
+  `workspace-commit-hygiene` reference. Do not re-derive the restore here.
+- **The same folding hits a one-line edit in a file that merely CONTAINS
+  non-ASCII elsewhere.** A single `match`-arm replacement in a Rust file with two
+  em dashes in its doc comments ASCII-folded both of them (`-` for `--`, `0-3`
+  for `0..3`). Re-patching the folded line with the original characters does
+  NOT restore them - the write path folds it again and still reports a clean
+  `+2/-2` diff. Restore at byte level: read the file with `Path.read_bytes()`, do
+  an exact `bytes.replace()`, write with `write_bytes()`, then assert every
+  non-ASCII run found in `git show HEAD:<file>` is present in the working copy
+  (`re.findall(rb"[^\x00-\x7f]+", ...)`, set-difference both ways). Cheap enough
+  to run over the whole touched set after every patch pass on a non-ASCII file -
+  `scripts/non_ascii_preserved.py <git-dir> <path>...` does exactly that and
+  exits 1 when a run was folded away.
 - A resolver that replaces whole marker blocks must know what follows each
   block: code-followed blocks need the trailing newline, blank-followed blocks
   do not.
 - Shell scripts must stay executable: a rewrite via write_file preserves the
   mode, but verify with `ls -l` after any rename/recreate (repo convention:
   `scripts/` are runnable).
+
+## Files
+
+- `references/bulk-rewrite-passes.md` - the scripted pass that renames or
+  repoints a token across dozens of files: one `re.sub` per pattern (a combined
+  alternation returns the whole alternative, not your inner capture), consuming
+  the `sh`/`./`/`ENV=x` prefix while keeping the environment, the pre-passes for
+  links and URLs, the review-then-restore ladder, why whole-table re-padding is
+  never the edit, submodule topology, and the closing sweep.
+- `scripts/non_ascii_preserved.py <git-dir> <path>...` - the post-patch byte
+  check for a file that carries non-ASCII: compares the multiset of non-ASCII
+  RUNS in `git show HEAD:<path>` against the working copy, prints PRESERVED /
+  FOLDED with the lost and gained runs plus tab and byte counts, and exits 1 on
+  any lost run. Run it over the whole touched set after the last patch of a
+  pass. A GAINED run alone is informational - that is text you added - so only
+  a LOST run fails, which is what an ASCII fold produces.

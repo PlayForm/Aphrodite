@@ -123,7 +123,7 @@ export default {
 			files: "*.{ts,mts,cts,tsx}",
 
 			options: {
-				parser: "babel-ts",
+				parser: "typescript",
 			},
 		},
 

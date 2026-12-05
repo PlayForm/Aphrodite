@@ -33,6 +33,14 @@ unset**; an explicit value wins. A config with `max_width = 120` and every
 sub-width at 80 never uses the extra 40 columns - set `max_width` and confirm
 every explicit width is `<= max_width`, or the umbrella number is decorative.
 
+`use_small_heuristics = "Max"` is the setting that swallows the change
+outright: it lays every construct out at the maximum rather than at the
+configured width, so lowering `max_width` from 120 to 80 can leave the file
+looking unchanged. When the new width is meant to bind, set it to `"Default"`
+and re-read the sub-width keys afterwards - and say in the handoff that the
+heuristics changed, because the diff will be much larger than the width number
+suggests.
+
 Prettier's equivalents are `tabWidth` (column width of one tab) and
 `printWidth`; changing `printWidth` without `tabWidth` changes how many tabs a
 line may hold, which is usually intended, but say so.

@@ -33,7 +33,11 @@ them, every time, without asking.
    `\echo`, and any other command that could be aliased - at EVERY call site,
    including mid-line forms (`$(\echo ...)`, `|| \echo ...`, `; \echo ...`), not
    just line starts. The standing convention is `\cp` everywhere; rewrite all
-   call sites.
+   call sites. Two tokens are NOT commands and must never be escaped: a
+   `Var=value` assignment (`\Var=...` becomes a command whose name contains
+   `=`, shellcheck SC2276) and `true` after `||` (shfmt rewrites `'|| \true'`
+   into `'|| rue'`, a command that does not exist). Write `|| :` for a no-op
+   failure guard - it needs no escape and shfmt leaves it alone.
 2. **Never modify or remove the user's aliases** (e.g. `alias cp='cp -i'` in
    `.bashrc` or an oh-my-zsh common-aliases plugin). The escapes in scripts are
    the fix, aliases are the user's own and stay exactly as they are.
@@ -102,6 +106,13 @@ plugin - that contradicts the repo design. Format touched .sh files with the
 designated tool: `shfmt -w <file>` (locate with `command -v shfmt`), then verify
 `shfmt -d <file>` reports zero diff. shfmt leaves `\echo`/`\cp` escapes intact -
 it only normalizes indentation/quoting/redirection spacing.
+
+The exception is `\true`/`\false`: inside a single-quoted argument shfmt drops
+the backslash and keeps the letter, so `|| \true` becomes `|| rue`. The script
+still passes `sh -n` and `shellcheck` - the breakage only appears when the
+failure branch actually runs, which is exactly when nobody is watching. Use
+`|| :` instead, and after any shfmt write pass over a script that guards with
+`||`, re-read those lines rather than trusting the linter.
 
 ## Verification battery (run before declaring done)
 
