@@ -52,8 +52,9 @@ cbindgen 0.29 -> aphrodite_hermes.h
   `_check_version_published` warn, per-hook/per-tool try/except registration.
 - FFI setup: generated `_bindings.py` `bind_to(dylib)` -> manual
   `_manual_ffi_setup` fallback -> `_REQUIRED_VOID_P` assertion.
-- Skills are dev-side (`.hermes/skills/`, never shipped); the plugin registers
-  tools and hooks only. `aphrodite_hermes_list_skills` was removed.
+- Skills are not shipped: the plugin registers tools and hooks only.
+  `aphrodite_hermes_list_skills` was removed, and the dev skill library moved to
+  the user's local skill library (it no longer lives in this repo).
 
 ## 4. Runtime home + layout self-heal
 

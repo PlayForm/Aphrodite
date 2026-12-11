@@ -5,8 +5,9 @@ proxy + Hermes plugin), anchored to real modules/functions with `file:line`. Two
 runtime worlds are covered: the **proxy binary** (dual loopback listeners, HTTP
 response compression) and the **Hermes plugin** (Python shim → C-ABI dylib →
 shared core crate). They share marker/CCR concepts but run in separate processes
-with separate state. The plugin is now a **pure loader**: skills are dev-side
-(`.hermes/skills/`, never shipped), directives are embedded in the binary
+with separate state. The plugin is now a **pure loader**: skills are not shipped
+(they live in the user's local skill library, not in this repo), directives are
+embedded in the binary
 (`builtin_directives/`) and materialized into `~/.hermes/aphrodite/directives/`
 at startup, and the dylib/binary live in the canonical runtime home
 `~/.hermes/aphrodite/binaries/` with layout self-heal (`layout_check.py` +
