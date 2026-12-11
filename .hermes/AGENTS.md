@@ -33,8 +33,7 @@ the token cost. Read this file first - it is the map.
   (re-copies binaries/directives/hotreload).
 - **Skills live in the user's local skill library** - the 66 dev skills moved
   out of `.hermes/skills/` into that library, categorized by function. Nothing
-  auto-loads from this repo any more; `.hermes/governance/SKILL-MANIFEST.md` is
-  kept as the historical inventory of the tree that was here.
+  auto-loads from this repo any more, and the repo keeps no inventory of them.
 - **Issue #11 preview machinery (landed in 1.4.6)** - honest previews: the
   `ok`-collapse is gone, the caller's type hint wins, build/error/linter/log
   arms surface real lines, `total_count` is real. `preview_max_chars` is wired
@@ -120,9 +119,7 @@ Release claims are backed by the gate output recorded above.
 The dev skill library moved out of this repo on 2026-12-11: all 66 skills now
 live in the user's local skill library, re-categorized by function (58 kept, 8
 merged into a newer live skill that already owned the subject). Nothing
-auto-loads from this repo any more. `.hermes/governance/SKILL-MANIFEST.md` is
-kept as the historical inventory of the tree that was here; the live library is
-not inventoried in this repo.
+auto-loads from this repo any more, and the repo keeps no inventory of them.
 
 ## Standing rules
 
