@@ -31,9 +31,10 @@ the token cost. Read this file first - it is the map.
   (binary + dylib, auto-downloaded/auto-updated), `directives/`, `hotreload/`
   (dylib hot-reloads on mtime), `ccr.db`. The layout self-heals on start
   (re-copies binaries/directives/hotreload).
-- **Skills live dev-side** in `.hermes/skills/` (66 skills) and auto-load
-  because the repo is listed in `skills.trusted_project_dirs`
-  (`~/.hermes/config.yaml`).
+- **Skills live in the user's local skill library** - the 66 dev skills moved
+  out of `.hermes/skills/` into that library, categorized by function. Nothing
+  auto-loads from this repo any more; `.hermes/governance/SKILL-MANIFEST.md` is
+  kept as the historical inventory of the tree that was here.
 - **Issue #11 preview machinery (landed in 1.4.6)** - honest previews: the
   `ok`-collapse is gone, the caller's type hint wins, build/error/linter/log
   arms surface real lines, `total_count` is real. `preview_max_chars` is wired
@@ -62,7 +63,7 @@ the token cost. Read this file first - it is the map.
 | Config          | `aphrodite.toml.example` (tracked); `aphrodite.toml` (local, gitignored)          |
 | Runtime         | `~/.hermes/aphrodite/`                                                            |
 | Release         | `.hermes/release/RELEASE-TEMPLATE.md`, `.hermes/release-notes/` (v1.4.0...v1.4.6) |
-| Dev archive     | `.hermes/` - skills/, tmp/ (scratch), scripts/, classification/, notes/, uml/     |
+| Dev archive     | `.hermes/` - tmp/ (scratch), scripts/, classification/, notes/, uml/             |
 | Maintenance     | `Maintain/` (scripts/, tests/, CHANGELOG.md)                                      |
 
 ## Dev loop
@@ -116,22 +117,12 @@ Release claims are backed by the gate output recorded above.
 
 ## Skills
 
-The repo skill library lives in `.hermes/skills/` (66 skills, 65 active + 1
-archived), organized by category; the canonical inventory (version, status,
-mutation level, successor) is `.hermes/governance/SKILL-MANIFEST.md`. Skills
-auto-load (trusted project dir) and are edited in place.
-
-| Category    | Path                                    | Count |
-| ----------- | --------------------------------------- | ----- |
-| aphrodite   | `.hermes/skills/aphrodite/`             | 19    |
-| git         | `.hermes/skills/git/`                   | 7     |
-| github      | `.hermes/skills/github/`                | 8     |
-| hermes      | `.hermes/skills/hermes/`                | 7     |
-| release     | `.hermes/skills/release/`               | 2     |
-| docs        | `.hermes/skills/docs/`                  | 2     |
-| engineering | `.hermes/skills/engineering/`           | 18    |
-| curation    | `.hermes/skills/curation/`              | 2     |
-| archived    | `.hermes/skills/benchmark-run-summary/` | 1     |
+The dev skill library moved out of this repo on 2026-12-11: all 66 skills now
+live in the user's local skill library, re-categorized by function (58 kept, 8
+merged into a newer live skill that already owned the subject). Nothing
+auto-loads from this repo any more. `.hermes/governance/SKILL-MANIFEST.md` is
+kept as the historical inventory of the tree that was here; the live library is
+not inventoried in this repo.
 
 ## Standing rules
 

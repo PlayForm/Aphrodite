@@ -1,5 +1,11 @@
 # Skill Manifest
 
+> **Historical (2026-12-11).** The tree this file inventories is gone: all 66
+> skills moved to the user's local skill library and were re-categorized by
+> function, and 8 of them were merged into a newer live skill that already owned
+> the subject. The rows below describe the retired repo tree, not the live
+> library, which is not inventoried here.
+
 The canonical inventory of the repo skill library: every skill under
 `.hermes/skills/<category>/<skill>/SKILL.md`, with its version, status, mutation
 level, category, and (for archived skills) successor. The library is organized
