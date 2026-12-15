@@ -179,6 +179,16 @@ pub fn build_first_turn_injection(state:&AphroditeState) -> String {
 	state.session_inject.replace("{VERSION}", env!("CARGO_PKG_VERSION"))
 }
 
+/// Build the active-directive context section, honouring
+/// `[directives] inject_once`: when set, active directives render only at
+/// conversation start (`turn_counter == 0`) instead of every turn.
+pub fn active_directive_context(state:&AphroditeState) -> String {
+	if state.directives_inject_once && state.turn_counter > 0 {
+		return String::new();
+	}
+	crate::directives::build_directive_context(&state.directives, &state.active_directives)
+}
+
 /// Assemble the complete per-turn injected context, in fixed order, hard-capped
 /// at `state.flow_budget_chars`.
 ///
@@ -211,7 +221,7 @@ pub fn build_turn_context(state:&mut AphroditeState, est_request_bytes:Option<us
 	let session_inject = build_first_turn_injection(state);
 
 	// ── Always-survive sections (top priority) ──
-	let directives = crate::directives::build_directive_context(&state.directives, &state.active_directives);
+	let directives = active_directive_context(state);
 	let nudges = render_nudges(state);
 
 	// ── Context-engine trigger + offload prompt (fires only when the engine
@@ -748,6 +758,30 @@ mod tests {
 			"{{VERSION}} must be replaced: {ctx}"
 		);
 		assert!(!ctx.contains("{VERSION}"), "unreplaced {{VERSION}} placeholder: {ctx}");
+	}
+
+	// ── [directives] inject_once: rendered at turn 0, suppressed after ──
+	#[test]
+	fn test_directives_inject_once_renders_on_turn_zero_only() {
+		let mut s = state_with_directive("focus", "stay targeted");
+		s.directives_inject_once = true;
+		s.turn_counter = 0;
+		let ctx0 = build_turn_context(&mut s, None);
+		assert!(ctx0.contains("[directives: focus]"), "turn 0 must include directives: {ctx0}");
+		s.turn_counter = 1;
+		let ctx1 = build_turn_context(&mut s, None);
+		assert!(!ctx1.contains("[directives:"), "turn 1 must suppress directives: {ctx1}");
+	}
+
+	#[test]
+	fn test_directives_default_repeat_every_turn() {
+		let mut s = state_with_directive("focus", "stay targeted");
+		s.turn_counter = 1;
+		let ctx = build_turn_context(&mut s, None);
+		assert!(
+			ctx.contains("[directives: focus]"),
+			"default repeats directives every turn: {ctx}"
+		);
 	}
 
 	// ── [templates.prompts] rendering (pre-Rust port of

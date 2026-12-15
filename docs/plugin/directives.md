@@ -65,9 +65,15 @@ after its file stem - the built-ins are not special-cased.
 ```toml
 [directives]
 active = []                        # e.g. ["focus", "foresight"]
+inject_once = false                # true: render active block only at turn 0
 ```
 
 `active` only seeds which loaded directives start active.
+
+`inject_once` (default `false`) makes the active block a conversation-start
+orientation: it renders on `turn_counter == 0` and is suppressed on later turns.
+With it off, the block repeats on every `pre_llm_call` so a `swap` takes effect
+on the next turn.
 
 Names not found in the loaded set are filtered out rather than erroring.
 
@@ -100,7 +106,7 @@ focus:
 | Header line | `[directives: name1, name2]` - active names, comma-joined                                                                                                      |
 | Body        | Each active directive's **full** (per-file-capped) body, not just its title line - leading `#` markers stripped, blank lines dropped, remaining lines indented |
 | Placement   | First section of the assembled context string returned by `pre_llm_call`; empty when no directives are active                                                  |
-| Frequency   | Every `pre_llm_call` - the block reflects the active set at that moment, so a `swap` takes effect on the very next turn                                        |
+| Frequency   | Every `pre_llm_call` - the block reflects the active set at that moment, so a `swap` takes effect on the very next turn. With `[directives] inject_once = true`, rendered only on turn 0 (conversation start) |
 
 ## The `aphrodite_directive` tool
 

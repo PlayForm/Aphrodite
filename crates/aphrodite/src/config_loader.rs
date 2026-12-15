@@ -388,6 +388,10 @@ impl Config {
 		// turn proves it needs focus/explore/foresight/cleanup).
 		let active = self.get_string_list("directives", "active");
 		state.active_directives = active.into_iter().filter(|name| state.directives.contains_key(name)).collect();
+		// `[directives] inject_once` - render active directives only at
+		// conversation start (turn_counter == 0), not every turn.
+		state.directives_inject_once =
+			self.get_bool("APHRODITE_DIRECTIVES_INJECT_ONCE", "directives", "inject_once", false);
 		if state.active_directives.is_empty() && !state.directives.is_empty() {
 			for name in ["focus", "foresight", "lazy"] {
 				if state.directives.contains_key(name) {

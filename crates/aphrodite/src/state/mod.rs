@@ -155,6 +155,9 @@ pub struct AphroditeState {
 	pub directives:std::collections::HashMap<String, crate::directives::Directive>,
 	/// Currently active directive names (the ones injected into context).
 	pub active_directives:Vec<String>,
+	/// `[directives] inject_once` - when true, active directives render only
+	/// at conversation start (`turn_counter == 0`) instead of every turn.
+	pub directives_inject_once:bool,
 	/// Ephemeral (one-shot / TTL) directives - inline nudges that render once
 	/// (or for a bounded number of turns) then self-purge (P3/T9). Distinct
 	/// from `active_directives` (permanent-until-removed named entries).
@@ -289,6 +292,7 @@ impl Default for AphroditeState {
 			dev_mode:false,
 			directives:std::collections::HashMap::new(),
 			active_directives:Vec::new(),
+			directives_inject_once:false,
 			ephemeral_directives:Vec::new(),
 			flow_budget_chars:4000,
 			session_inject:String::new(),

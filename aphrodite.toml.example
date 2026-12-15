@@ -226,7 +226,10 @@ OPERATING RULES (token-efficiency):
 # cleanup, explore, lazy, lazy-eval.
 # Swap mid-conversation via aphrodite_directive("swap", "explore").
 # An empty list seeds focus + foresight + lazy from the loaded set.
+# `inject_once = true` renders the active block only at conversation start
+# (turn 0) instead of repeating it on every turn.
 active = ["lazy", "lazy-eval", "foresight"]
+inject_once = false
 
 
 # ══════════════════════════════════════════════════════════════════════════════
