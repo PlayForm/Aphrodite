@@ -1,10 +1,4 @@
 /** @type {import('prettier').Config} */
-// Mirrors the shared ~/Developer base config
-// (Application/NikolaRHristov/DotFile/.config/base/prettier.config.mjs) so every
-// repo in the workspace formats identically. Repo-specific overrides at the
-// bottom keep JSON/YAML at 2 spaces (matching .editorconfig) and pin Markdown
-// to proseWrap "always" at printWidth 80 - the setting that makes .hermes
-// markdown actually reflow instead of being left as authored.
 export default {
 	// =========================================================================
 	// Core formatting
